@@ -1,0 +1,3955 @@
+{
+  "source": "ECCD-Checklist_Table-of-Score.pdf (ECCD Council)",
+  "tables": [
+    {
+      "instrument": "record-1",
+      "age_band": {
+        "label": "Ages 0 - 3 months",
+        "min_months": 0,
+        "max_months": 3
+      },
+      "source_page": 2,
+      "domains": {
+        "gross_motor": [
+          {
+            "scaled": 7,
+            "raw_min": 0,
+            "raw_max": 0
+          },
+          {
+            "scaled": 9,
+            "raw_min": 1,
+            "raw_max": 1
+          },
+          {
+            "scaled": 10,
+            "raw_min": 2,
+            "raw_max": 2
+          },
+          {
+            "scaled": 12,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 13,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 14,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 16,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 17,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 18,
+            "raw_min": 8,
+            "raw_max": 22
+          }
+        ],
+        "fine_motor": [
+          {
+            "scaled": 8,
+            "raw_min": 0,
+            "raw_max": 0
+          },
+          {
+            "scaled": 10,
+            "raw_min": 1,
+            "raw_max": 1
+          },
+          {
+            "scaled": 13,
+            "raw_min": 2,
+            "raw_max": 2
+          },
+          {
+            "scaled": 15,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 18,
+            "raw_min": 4,
+            "raw_max": 14
+          }
+        ],
+        "self_help": [
+          {
+            "scaled": 2,
+            "raw_min": 0,
+            "raw_max": 0
+          },
+          {
+            "scaled": 10,
+            "raw_min": 1,
+            "raw_max": 1
+          },
+          {
+            "scaled": 18,
+            "raw_min": 2,
+            "raw_max": 10
+          }
+        ],
+        "receptive_language": [
+          {
+            "scaled": 6,
+            "raw_min": 0,
+            "raw_max": 0
+          },
+          {
+            "scaled": 7,
+            "raw_min": 1,
+            "raw_max": 1
+          },
+          {
+            "scaled": 9,
+            "raw_min": 2,
+            "raw_max": 2
+          },
+          {
+            "scaled": 10,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 12,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 13,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 14,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 16,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 17,
+            "raw_min": 8,
+            "raw_max": 15
+          }
+        ],
+        "expressive_language": [
+          {
+            "scaled": 8,
+            "raw_min": 0,
+            "raw_max": 0
+          },
+          {
+            "scaled": 9,
+            "raw_min": 1,
+            "raw_max": 1
+          },
+          {
+            "scaled": 11,
+            "raw_min": 2,
+            "raw_max": 2
+          },
+          {
+            "scaled": 12,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 14,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 15,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 17,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 18,
+            "raw_min": 7,
+            "raw_max": 22
+          }
+        ],
+        "cognitive": [
+          {
+            "scaled": 7,
+            "raw_min": 0,
+            "raw_max": 0
+          },
+          {
+            "scaled": 8,
+            "raw_min": 1,
+            "raw_max": 1
+          },
+          {
+            "scaled": 10,
+            "raw_min": 2,
+            "raw_max": 2
+          },
+          {
+            "scaled": 11,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 13,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 14,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 16,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 17,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 19,
+            "raw_min": 8,
+            "raw_max": 18
+          }
+        ],
+        "social_emotional": [
+          {
+            "scaled": 7,
+            "raw_min": 0,
+            "raw_max": 0
+          },
+          {
+            "scaled": 8,
+            "raw_min": 1,
+            "raw_max": 1
+          },
+          {
+            "scaled": 10,
+            "raw_min": 2,
+            "raw_max": 2
+          },
+          {
+            "scaled": 11,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 13,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 15,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 16,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 18,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 19,
+            "raw_min": 8,
+            "raw_max": 14
+          }
+        ]
+      }
+    },
+    {
+      "instrument": "record-1",
+      "age_band": {
+        "label": "Ages 4 - 6 months",
+        "min_months": 4,
+        "max_months": 6
+      },
+      "source_page": 2,
+      "domains": {
+        "gross_motor": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 1
+          },
+          {
+            "scaled": 3,
+            "raw_min": 2,
+            "raw_max": 2
+          },
+          {
+            "scaled": 5,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 6,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 8,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 9,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 11,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 13,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 14,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 16,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 17,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 19,
+            "raw_min": 12,
+            "raw_max": 22
+          }
+        ],
+        "fine_motor": [
+          {
+            "scaled": 4,
+            "raw_min": 0,
+            "raw_max": 0
+          },
+          {
+            "scaled": 6,
+            "raw_min": 1,
+            "raw_max": 1
+          },
+          {
+            "scaled": 7,
+            "raw_min": 2,
+            "raw_max": 2
+          },
+          {
+            "scaled": 9,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 11,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 12,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 14,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 15,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 17,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 18,
+            "raw_min": 9,
+            "raw_max": 14
+          }
+        ],
+        "self_help": [
+          {
+            "scaled": 5,
+            "raw_min": 0,
+            "raw_max": 0
+          },
+          {
+            "scaled": 7,
+            "raw_min": 1,
+            "raw_max": 1
+          },
+          {
+            "scaled": 9,
+            "raw_min": 2,
+            "raw_max": 2
+          },
+          {
+            "scaled": 11,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 13,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 15,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 17,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 19,
+            "raw_min": 7,
+            "raw_max": 10
+          }
+        ],
+        "receptive_language": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 2
+          },
+          {
+            "scaled": 4,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 6,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 9,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 11,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 14,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 16,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 19,
+            "raw_min": 9,
+            "raw_max": 15
+          }
+        ],
+        "expressive_language": [
+          {
+            "scaled": 4,
+            "raw_min": 0,
+            "raw_max": 0
+          },
+          {
+            "scaled": 5,
+            "raw_min": 1,
+            "raw_max": 1
+          },
+          {
+            "scaled": 6,
+            "raw_min": 2,
+            "raw_max": 2
+          },
+          {
+            "scaled": 8,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 9,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 10,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 11,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 12,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 13,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 14,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 16,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 17,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 18,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 19,
+            "raw_min": 13,
+            "raw_max": 22
+          }
+        ],
+        "cognitive": [
+          {
+            "scaled": 2,
+            "raw_min": 0,
+            "raw_max": 0
+          },
+          {
+            "scaled": 3,
+            "raw_min": 1,
+            "raw_max": 1
+          },
+          {
+            "scaled": 5,
+            "raw_min": 2,
+            "raw_max": 2
+          },
+          {
+            "scaled": 6,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 7,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 8,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 10,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 11,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 12,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 14,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 15,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 16,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 18,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 19,
+            "raw_min": 13,
+            "raw_max": 18
+          }
+        ],
+        "social_emotional": [
+          {
+            "scaled": 3,
+            "raw_min": 0,
+            "raw_max": 0
+          },
+          {
+            "scaled": 4,
+            "raw_min": 1,
+            "raw_max": 1
+          },
+          {
+            "scaled": 5,
+            "raw_min": 2,
+            "raw_max": 2
+          },
+          {
+            "scaled": 6,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 7,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 8,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 9,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 10,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 11,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 12,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 13,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 14,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 15,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 16,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 17,
+            "raw_min": 14,
+            "raw_max": 14
+          }
+        ]
+      }
+    },
+    {
+      "instrument": "record-1",
+      "age_band": {
+        "label": "Ages 7 - 9 months",
+        "min_months": 7,
+        "max_months": 9
+      },
+      "source_page": 2,
+      "domains": {
+        "gross_motor": [
+          {
+            "scaled": 4,
+            "raw_min": 0,
+            "raw_max": 5
+          },
+          {
+            "scaled": 5,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 7,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 8,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 9,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 10,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 11,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 12,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 13,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 14,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 15,
+            "raw_min": 15,
+            "raw_max": 15
+          },
+          {
+            "scaled": 16,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 17,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 18,
+            "raw_min": 18,
+            "raw_max": 18
+          },
+          {
+            "scaled": 19,
+            "raw_min": 19,
+            "raw_max": 22
+          }
+        ],
+        "fine_motor": [
+          {
+            "scaled": 4,
+            "raw_min": 0,
+            "raw_max": 1
+          },
+          {
+            "scaled": 5,
+            "raw_min": 2,
+            "raw_max": 2
+          },
+          {
+            "scaled": 6,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 7,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 9,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 10,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 11,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 12,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 14,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 15,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 16,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 17,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 19,
+            "raw_min": 13,
+            "raw_max": 14
+          }
+        ],
+        "self_help": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 1
+          },
+          {
+            "scaled": 4,
+            "raw_min": 2,
+            "raw_max": 2
+          },
+          {
+            "scaled": 6,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 8,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 11,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 13,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 15,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 17,
+            "raw_min": 8,
+            "raw_max": 10
+          }
+        ],
+        "receptive_language": [
+          {
+            "scaled": 2,
+            "raw_min": 0,
+            "raw_max": 3
+          },
+          {
+            "scaled": 4,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 7,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 9,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 11,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 13,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 16,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 18,
+            "raw_min": 10,
+            "raw_max": 15
+          }
+        ],
+        "expressive_language": [
+          {
+            "scaled": 2,
+            "raw_min": 0,
+            "raw_max": 0
+          },
+          {
+            "scaled": 3,
+            "raw_min": 1,
+            "raw_max": 1
+          },
+          {
+            "scaled": 4,
+            "raw_min": 2,
+            "raw_max": 2
+          },
+          {
+            "scaled": 5,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 6,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 7,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 8,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 9,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 10,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 11,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 12,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 13,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 14,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 15,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 16,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 17,
+            "raw_min": 15,
+            "raw_max": 22
+          }
+        ],
+        "cognitive": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 1
+          },
+          {
+            "scaled": 2,
+            "raw_min": 2,
+            "raw_max": 2
+          },
+          {
+            "scaled": 3,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 5,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 6,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 7,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 8,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 9,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 10,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 11,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 12,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 13,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 14,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 15,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 16,
+            "raw_min": 15,
+            "raw_max": 15
+          },
+          {
+            "scaled": 17,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 18,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 19,
+            "raw_min": 18,
+            "raw_max": 18
+          }
+        ],
+        "social_emotional": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 2
+          },
+          {
+            "scaled": 2,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 4,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 5,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 6,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 7,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 8,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 9,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 10,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 11,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 12,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 14,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 15,
+            "raw_min": 14,
+            "raw_max": 14
+          }
+        ]
+      }
+    },
+    {
+      "instrument": "record-1",
+      "age_band": {
+        "label": "Ages 10 - 12 months",
+        "min_months": 10,
+        "max_months": 12
+      },
+      "source_page": 2,
+      "domains": {
+        "gross_motor": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 7
+          },
+          {
+            "scaled": 3,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 4,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 5,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 6,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 8,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 9,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 10,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 11,
+            "raw_min": 15,
+            "raw_max": 15
+          },
+          {
+            "scaled": 13,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 14,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 15,
+            "raw_min": 18,
+            "raw_max": 18
+          },
+          {
+            "scaled": 16,
+            "raw_min": 19,
+            "raw_max": 19
+          },
+          {
+            "scaled": 18,
+            "raw_min": 20,
+            "raw_max": 20
+          },
+          {
+            "scaled": 19,
+            "raw_min": 21,
+            "raw_max": 22
+          }
+        ],
+        "fine_motor": [
+          {
+            "scaled": 2,
+            "raw_min": 0,
+            "raw_max": 1
+          },
+          {
+            "scaled": 3,
+            "raw_min": 2,
+            "raw_max": 2
+          },
+          {
+            "scaled": 4,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 5,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 7,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 8,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 9,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 10,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 11,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 12,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 13,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 14,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 16,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 17,
+            "raw_min": 14,
+            "raw_max": 14
+          }
+        ],
+        "self_help": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 2
+          },
+          {
+            "scaled": 4,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 6,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 8,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 11,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 13,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 15,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 18,
+            "raw_min": 9,
+            "raw_max": 10
+          }
+        ],
+        "receptive_language": [
+          {
+            "scaled": 2,
+            "raw_min": 0,
+            "raw_max": 3
+          },
+          {
+            "scaled": 3,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 5,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 7,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 9,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 11,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 13,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 15,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 17,
+            "raw_min": 11,
+            "raw_max": 15
+          }
+        ],
+        "expressive_language": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 2
+          },
+          {
+            "scaled": 2,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 3,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 4,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 5,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 6,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 8,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 9,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 10,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 11,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 12,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 13,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 14,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 15,
+            "raw_min": 15,
+            "raw_max": 22
+          }
+        ],
+        "cognitive": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 2
+          },
+          {
+            "scaled": 2,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 3,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 4,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 5,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 6,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 7,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 8,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 9,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 10,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 11,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 12,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 13,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 14,
+            "raw_min": 15,
+            "raw_max": 15
+          },
+          {
+            "scaled": 15,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 16,
+            "raw_min": 17,
+            "raw_max": 18
+          }
+        ],
+        "social_emotional": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 4
+          },
+          {
+            "scaled": 2,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 3,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 5,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 6,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 7,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 9,
+            "raw_min": 10,
+            "raw_max": 11
+          },
+          {
+            "scaled": 11,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 13,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 14,
+            "raw_min": 14,
+            "raw_max": 14
+          }
+        ]
+      }
+    },
+    {
+      "instrument": "record-1",
+      "age_band": {
+        "label": "Ages 13 - 18 months (1.1 - 1.6 years)",
+        "min_months": 13,
+        "max_months": 18
+      },
+      "source_page": 3,
+      "domains": {
+        "gross_motor": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 11
+          },
+          {
+            "scaled": 2,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 3,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 5,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 6,
+            "raw_min": 15,
+            "raw_max": 15
+          },
+          {
+            "scaled": 7,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 9,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 10,
+            "raw_min": 18,
+            "raw_max": 18
+          },
+          {
+            "scaled": 11,
+            "raw_min": 19,
+            "raw_max": 19
+          },
+          {
+            "scaled": 13,
+            "raw_min": 20,
+            "raw_max": 20
+          },
+          {
+            "scaled": 14,
+            "raw_min": 21,
+            "raw_max": 21
+          },
+          {
+            "scaled": 15,
+            "raw_min": 22,
+            "raw_max": 22
+          }
+        ],
+        "fine_motor": [
+          {
+            "scaled": 2,
+            "raw_min": 0,
+            "raw_max": 6
+          },
+          {
+            "scaled": 4,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 5,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 7,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 8,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 10,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 12,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 13,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 15,
+            "raw_min": 14,
+            "raw_max": 14
+          }
+        ],
+        "self_help": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 3
+          },
+          {
+            "scaled": 3,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 5,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 7,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 9,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 11,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 13,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 15,
+            "raw_min": 10,
+            "raw_max": 10
+          }
+        ],
+        "receptive_language": [
+          {
+            "scaled": 2,
+            "raw_min": 0,
+            "raw_max": 4
+          },
+          {
+            "scaled": 4,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 5,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 7,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 8,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 9,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 11,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 12,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 14,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 15,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 16,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 18,
+            "raw_min": 15,
+            "raw_max": 15
+          }
+        ],
+        "expressive_language": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 7
+          },
+          {
+            "scaled": 2,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 4,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 5,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 7,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 8,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 10,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 11,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 13,
+            "raw_min": 15,
+            "raw_max": 15
+          },
+          {
+            "scaled": 14,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 16,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 17,
+            "raw_min": 18,
+            "raw_max": 18
+          },
+          {
+            "scaled": 19,
+            "raw_min": 19,
+            "raw_max": 22
+          }
+        ],
+        "cognitive": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 6
+          },
+          {
+            "scaled": 2,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 4,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 5,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 6,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 7,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 8,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 9,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 10,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 11,
+            "raw_min": 15,
+            "raw_max": 15
+          },
+          {
+            "scaled": 12,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 13,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 15,
+            "raw_min": 18,
+            "raw_max": 18
+          }
+        ],
+        "social_emotional": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 8
+          },
+          {
+            "scaled": 3,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 5,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 7,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 9,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 11,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 12,
+            "raw_min": 14,
+            "raw_max": 14
+          }
+        ]
+      }
+    },
+    {
+      "instrument": "record-1",
+      "age_band": {
+        "label": "Ages 19 - 24 months (1.7 - 2.0 years)",
+        "min_months": 19,
+        "max_months": 24
+      },
+      "source_page": 3,
+      "domains": {
+        "gross_motor": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 15
+          },
+          {
+            "scaled": 3,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 5,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 7,
+            "raw_min": 18,
+            "raw_max": 18
+          },
+          {
+            "scaled": 9,
+            "raw_min": 19,
+            "raw_max": 19
+          },
+          {
+            "scaled": 11,
+            "raw_min": 20,
+            "raw_max": 20
+          },
+          {
+            "scaled": 13,
+            "raw_min": 21,
+            "raw_max": 21
+          },
+          {
+            "scaled": 15,
+            "raw_min": 22,
+            "raw_max": 22
+          }
+        ],
+        "fine_motor": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 7
+          },
+          {
+            "scaled": 3,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 5,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 6,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 8,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 10,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 11,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 13,
+            "raw_min": 14,
+            "raw_max": 14
+          }
+        ],
+        "self_help": [
+          {
+            "scaled": 3,
+            "raw_min": 0,
+            "raw_max": 6
+          },
+          {
+            "scaled": 5,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 8,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 11,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 14,
+            "raw_min": 10,
+            "raw_max": 10
+          }
+        ],
+        "receptive_language": [
+          {
+            "scaled": 3,
+            "raw_min": 0,
+            "raw_max": 6
+          },
+          {
+            "scaled": 4,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 6,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 7,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 8,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 10,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 11,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 12,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 13,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 15,
+            "raw_min": 15,
+            "raw_max": 15
+          }
+        ],
+        "expressive_language": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 7
+          },
+          {
+            "scaled": 2,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 3,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 4,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 5,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 6,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 7,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 9,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 10,
+            "raw_min": 15,
+            "raw_max": 15
+          },
+          {
+            "scaled": 11,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 12,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 13,
+            "raw_min": 18,
+            "raw_max": 18
+          },
+          {
+            "scaled": 14,
+            "raw_min": 19,
+            "raw_max": 19
+          },
+          {
+            "scaled": 15,
+            "raw_min": 20,
+            "raw_max": 20
+          },
+          {
+            "scaled": 16,
+            "raw_min": 21,
+            "raw_max": 21
+          },
+          {
+            "scaled": 17,
+            "raw_min": 22,
+            "raw_max": 22
+          }
+        ],
+        "cognitive": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 8
+          },
+          {
+            "scaled": 2,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 3,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 5,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 6,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 7,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 9,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 10,
+            "raw_min": 15,
+            "raw_max": 15
+          },
+          {
+            "scaled": 11,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 13,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 14,
+            "raw_min": 18,
+            "raw_max": 18
+          }
+        ],
+        "social_emotional": [
+          {
+            "scaled": 2,
+            "raw_min": 0,
+            "raw_max": 10
+          },
+          {
+            "scaled": 5,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 7,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 10,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 12,
+            "raw_min": 14,
+            "raw_max": 14
+          }
+        ]
+      }
+    },
+    {
+      "instrument": "record-1",
+      "age_band": {
+        "label": "Ages 25 - 30 months (2.1 - 2.6 years)",
+        "min_months": 25,
+        "max_months": 30
+      },
+      "source_page": 3,
+      "domains": {
+        "gross_motor": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 16
+          },
+          {
+            "scaled": 3,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 5,
+            "raw_min": 18,
+            "raw_max": 18
+          },
+          {
+            "scaled": 8,
+            "raw_min": 19,
+            "raw_max": 19
+          },
+          {
+            "scaled": 10,
+            "raw_min": 20,
+            "raw_max": 20
+          },
+          {
+            "scaled": 12,
+            "raw_min": 21,
+            "raw_max": 21
+          },
+          {
+            "scaled": 14,
+            "raw_min": 22,
+            "raw_max": 22
+          }
+        ],
+        "fine_motor": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 8
+          },
+          {
+            "scaled": 3,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 5,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 7,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 8,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 10,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 12,
+            "raw_min": 14,
+            "raw_max": 14
+          }
+        ],
+        "self_help": [
+          {
+            "scaled": 4,
+            "raw_min": 0,
+            "raw_max": 7
+          },
+          {
+            "scaled": 7,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 10,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 13,
+            "raw_min": 10,
+            "raw_max": 10
+          }
+        ],
+        "receptive_language": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 7
+          },
+          {
+            "scaled": 3,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 4,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 6,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 7,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 9,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 10,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 12,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 13,
+            "raw_min": 15,
+            "raw_max": 15
+          }
+        ],
+        "expressive_language": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 10
+          },
+          {
+            "scaled": 2,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 3,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 4,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 5,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 6,
+            "raw_min": 15,
+            "raw_max": 15
+          },
+          {
+            "scaled": 7,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 8,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 9,
+            "raw_min": 18,
+            "raw_max": 18
+          },
+          {
+            "scaled": 10,
+            "raw_min": 19,
+            "raw_max": 19
+          },
+          {
+            "scaled": 11,
+            "raw_min": 20,
+            "raw_max": 20
+          },
+          {
+            "scaled": 13,
+            "raw_min": 21,
+            "raw_max": 21
+          },
+          {
+            "scaled": 14,
+            "raw_min": 22,
+            "raw_max": 22
+          }
+        ],
+        "cognitive": [
+          {
+            "scaled": 2,
+            "raw_min": 0,
+            "raw_max": 13
+          },
+          {
+            "scaled": 4,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 6,
+            "raw_min": 15,
+            "raw_max": 15
+          },
+          {
+            "scaled": 9,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 11,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 13,
+            "raw_min": 18,
+            "raw_max": 18
+          }
+        ],
+        "social_emotional": [
+          {
+            "scaled": 2,
+            "raw_min": 0,
+            "raw_max": 11
+          },
+          {
+            "scaled": 6,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 9,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 12,
+            "raw_min": 14,
+            "raw_max": 14
+          }
+        ]
+      }
+    },
+    {
+      "instrument": "record-1",
+      "age_band": {
+        "label": "Ages 31 - 36 months (2.7 - 3.0 years)",
+        "min_months": 31,
+        "max_months": 36
+      },
+      "source_page": 3,
+      "domains": {
+        "gross_motor": [
+          {
+            "scaled": 2,
+            "raw_min": 0,
+            "raw_max": 17
+          },
+          {
+            "scaled": 5,
+            "raw_min": 18,
+            "raw_max": 18
+          },
+          {
+            "scaled": 7,
+            "raw_min": 19,
+            "raw_max": 19
+          },
+          {
+            "scaled": 9,
+            "raw_min": 20,
+            "raw_max": 20
+          },
+          {
+            "scaled": 11,
+            "raw_min": 21,
+            "raw_max": 21
+          },
+          {
+            "scaled": 14,
+            "raw_min": 22,
+            "raw_max": 22
+          }
+        ],
+        "fine_motor": [
+          {
+            "scaled": 4,
+            "raw_min": 0,
+            "raw_max": 10
+          },
+          {
+            "scaled": 6,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 8,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 10,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 12,
+            "raw_min": 14,
+            "raw_max": 14
+          }
+        ],
+        "self_help": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 7
+          },
+          {
+            "scaled": 5,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 9,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 13,
+            "raw_min": 10,
+            "raw_max": 10
+          }
+        ],
+        "receptive_language": [
+          {
+            "scaled": 2,
+            "raw_min": 0,
+            "raw_max": 8
+          },
+          {
+            "scaled": 3,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 5,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 6,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 8,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 9,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 11,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 12,
+            "raw_min": 15,
+            "raw_max": 15
+          }
+        ],
+        "expressive_language": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 14
+          },
+          {
+            "scaled": 3,
+            "raw_min": 15,
+            "raw_max": 15
+          },
+          {
+            "scaled": 4,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 6,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 7,
+            "raw_min": 18,
+            "raw_max": 18
+          },
+          {
+            "scaled": 8,
+            "raw_min": 19,
+            "raw_max": 19
+          },
+          {
+            "scaled": 10,
+            "raw_min": 20,
+            "raw_max": 20
+          },
+          {
+            "scaled": 11,
+            "raw_min": 21,
+            "raw_max": 21
+          },
+          {
+            "scaled": 12,
+            "raw_min": 22,
+            "raw_max": 22
+          }
+        ],
+        "cognitive": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 13
+          },
+          {
+            "scaled": 4,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 6,
+            "raw_min": 15,
+            "raw_max": 15
+          },
+          {
+            "scaled": 8,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 10,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 12,
+            "raw_min": 18,
+            "raw_max": 18
+          }
+        ],
+        "social_emotional": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 11
+          },
+          {
+            "scaled": 5,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 8,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 12,
+            "raw_min": 14,
+            "raw_max": 14
+          }
+        ]
+      }
+    },
+    {
+      "instrument": "record-2",
+      "age_band": {
+        "label": "Ages 3.1 - 4.0 years",
+        "min_months": 37,
+        "max_months": 48
+      },
+      "source_page": 6,
+      "domains": {
+        "gross_motor": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 3
+          },
+          {
+            "scaled": 2,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 3,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 5,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 6,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 7,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 8,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 10,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 11,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 12,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 14,
+            "raw_min": 13,
+            "raw_max": 13
+          }
+        ],
+        "fine_motor": [
+          {
+            "scaled": 2,
+            "raw_min": 0,
+            "raw_max": 3
+          },
+          {
+            "scaled": 4,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 5,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 7,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 9,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 10,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 12,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 14,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 15,
+            "raw_min": 11,
+            "raw_max": 11
+          }
+        ],
+        "self_help": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 9
+          },
+          {
+            "scaled": 2,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 3,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 4,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 5,
+            "raw_min": 13,
+            "raw_max": 14
+          },
+          {
+            "scaled": 6,
+            "raw_min": 15,
+            "raw_max": 15
+          },
+          {
+            "scaled": 7,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 8,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 9,
+            "raw_min": 18,
+            "raw_max": 19
+          },
+          {
+            "scaled": 10,
+            "raw_min": 20,
+            "raw_max": 20
+          },
+          {
+            "scaled": 11,
+            "raw_min": 21,
+            "raw_max": 21
+          },
+          {
+            "scaled": 12,
+            "raw_min": 22,
+            "raw_max": 22
+          },
+          {
+            "scaled": 13,
+            "raw_min": 23,
+            "raw_max": 24
+          },
+          {
+            "scaled": 14,
+            "raw_min": 25,
+            "raw_max": 25
+          },
+          {
+            "scaled": 15,
+            "raw_min": 26,
+            "raw_max": 26
+          },
+          {
+            "scaled": 16,
+            "raw_min": 27,
+            "raw_max": 27
+          }
+        ],
+        "receptive_language": [
+          {
+            "scaled": 3,
+            "raw_min": 0,
+            "raw_max": 1
+          },
+          {
+            "scaled": 5,
+            "raw_min": 2,
+            "raw_max": 2
+          },
+          {
+            "scaled": 7,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 10,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 12,
+            "raw_min": 5,
+            "raw_max": 5
+          }
+        ],
+        "expressive_language": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 2
+          },
+          {
+            "scaled": 3,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 4,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 6,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 8,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 10,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 12,
+            "raw_min": 8,
+            "raw_max": 8
+          }
+        ],
+        "cognitive": [
+          {
+            "scaled": 3,
+            "raw_min": 0,
+            "raw_max": 0
+          },
+          {
+            "scaled": 4,
+            "raw_min": 1,
+            "raw_max": 1
+          },
+          {
+            "scaled": 5,
+            "raw_min": 2,
+            "raw_max": 3
+          },
+          {
+            "scaled": 6,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 7,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 8,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 9,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 10,
+            "raw_min": 8,
+            "raw_max": 9
+          },
+          {
+            "scaled": 11,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 12,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 13,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 14,
+            "raw_min": 13,
+            "raw_max": 14
+          },
+          {
+            "scaled": 15,
+            "raw_min": 15,
+            "raw_max": 15
+          },
+          {
+            "scaled": 16,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 17,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 18,
+            "raw_min": 18,
+            "raw_max": 18
+          },
+          {
+            "scaled": 19,
+            "raw_min": 19,
+            "raw_max": 21
+          }
+        ],
+        "social_emotional": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 9
+          },
+          {
+            "scaled": 2,
+            "raw_min": 10,
+            "raw_max": 11
+          },
+          {
+            "scaled": 3,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 4,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 5,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 6,
+            "raw_min": 15,
+            "raw_max": 15
+          },
+          {
+            "scaled": 7,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 8,
+            "raw_min": 17,
+            "raw_max": 18
+          },
+          {
+            "scaled": 9,
+            "raw_min": 19,
+            "raw_max": 19
+          },
+          {
+            "scaled": 10,
+            "raw_min": 20,
+            "raw_max": 20
+          },
+          {
+            "scaled": 11,
+            "raw_min": 21,
+            "raw_max": 21
+          },
+          {
+            "scaled": 12,
+            "raw_min": 22,
+            "raw_max": 22
+          },
+          {
+            "scaled": 13,
+            "raw_min": 23,
+            "raw_max": 23
+          },
+          {
+            "scaled": 14,
+            "raw_min": 24,
+            "raw_max": 24
+          }
+        ]
+      }
+    },
+    {
+      "instrument": "record-2",
+      "age_band": {
+        "label": "Ages 4.1 - 5.0 years",
+        "min_months": 49,
+        "max_months": 60
+      },
+      "source_page": 6,
+      "domains": {
+        "gross_motor": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 5
+          },
+          {
+            "scaled": 2,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 4,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 5,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 7,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 8,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 10,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 11,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 13,
+            "raw_min": 13,
+            "raw_max": 13
+          }
+        ],
+        "fine_motor": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 3
+          },
+          {
+            "scaled": 2,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 4,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 5,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 7,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 9,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 10,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 12,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 14,
+            "raw_min": 11,
+            "raw_max": 11
+          }
+        ],
+        "self_help": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 15
+          },
+          {
+            "scaled": 2,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 3,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 4,
+            "raw_min": 18,
+            "raw_max": 18
+          },
+          {
+            "scaled": 5,
+            "raw_min": 19,
+            "raw_max": 19
+          },
+          {
+            "scaled": 6,
+            "raw_min": 20,
+            "raw_max": 20
+          },
+          {
+            "scaled": 8,
+            "raw_min": 21,
+            "raw_max": 21
+          },
+          {
+            "scaled": 9,
+            "raw_min": 22,
+            "raw_max": 22
+          },
+          {
+            "scaled": 10,
+            "raw_min": 23,
+            "raw_max": 23
+          },
+          {
+            "scaled": 11,
+            "raw_min": 24,
+            "raw_max": 24
+          },
+          {
+            "scaled": 12,
+            "raw_min": 25,
+            "raw_max": 25
+          },
+          {
+            "scaled": 13,
+            "raw_min": 26,
+            "raw_max": 26
+          },
+          {
+            "scaled": 14,
+            "raw_min": 27,
+            "raw_max": 27
+          }
+        ],
+        "receptive_language": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 1
+          },
+          {
+            "scaled": 3,
+            "raw_min": 2,
+            "raw_max": 2
+          },
+          {
+            "scaled": 6,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 9,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 11,
+            "raw_min": 5,
+            "raw_max": 5
+          }
+        ],
+        "expressive_language": [
+          {
+            "scaled": 2,
+            "raw_min": 0,
+            "raw_max": 5
+          },
+          {
+            "scaled": 5,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 8,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 11,
+            "raw_min": 8,
+            "raw_max": 8
+          }
+        ],
+        "cognitive": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 0
+          },
+          {
+            "scaled": 2,
+            "raw_min": 1,
+            "raw_max": 1
+          },
+          {
+            "scaled": 3,
+            "raw_min": 2,
+            "raw_max": 3
+          },
+          {
+            "scaled": 4,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 5,
+            "raw_min": 5,
+            "raw_max": 5
+          },
+          {
+            "scaled": 6,
+            "raw_min": 6,
+            "raw_max": 7
+          },
+          {
+            "scaled": 7,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 8,
+            "raw_min": 9,
+            "raw_max": 10
+          },
+          {
+            "scaled": 9,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 10,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 11,
+            "raw_min": 13,
+            "raw_max": 14
+          },
+          {
+            "scaled": 12,
+            "raw_min": 15,
+            "raw_max": 15
+          },
+          {
+            "scaled": 13,
+            "raw_min": 16,
+            "raw_max": 17
+          },
+          {
+            "scaled": 14,
+            "raw_min": 18,
+            "raw_max": 18
+          },
+          {
+            "scaled": 15,
+            "raw_min": 19,
+            "raw_max": 20
+          },
+          {
+            "scaled": 16,
+            "raw_min": 21,
+            "raw_max": 21
+          }
+        ],
+        "social_emotional": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 13
+          },
+          {
+            "scaled": 2,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 3,
+            "raw_min": 15,
+            "raw_max": 15
+          },
+          {
+            "scaled": 4,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 5,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 7,
+            "raw_min": 18,
+            "raw_max": 18
+          },
+          {
+            "scaled": 8,
+            "raw_min": 19,
+            "raw_max": 19
+          },
+          {
+            "scaled": 9,
+            "raw_min": 20,
+            "raw_max": 20
+          },
+          {
+            "scaled": 10,
+            "raw_min": 21,
+            "raw_max": 21
+          },
+          {
+            "scaled": 11,
+            "raw_min": 22,
+            "raw_max": 22
+          },
+          {
+            "scaled": 12,
+            "raw_min": 23,
+            "raw_max": 23
+          },
+          {
+            "scaled": 13,
+            "raw_min": 24,
+            "raw_max": 24
+          }
+        ]
+      }
+    },
+    {
+      "instrument": "record-2",
+      "age_band": {
+        "label": "Ages 5.1 - 5.11 years",
+        "min_months": 61,
+        "max_months": 71
+      },
+      "source_page": 6,
+      "domains": {
+        "gross_motor": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 10
+          },
+          {
+            "scaled": 4,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 7,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 11,
+            "raw_min": 13,
+            "raw_max": 13
+          }
+        ],
+        "fine_motor": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 5
+          },
+          {
+            "scaled": 3,
+            "raw_min": 6,
+            "raw_max": 6
+          },
+          {
+            "scaled": 5,
+            "raw_min": 7,
+            "raw_max": 7
+          },
+          {
+            "scaled": 7,
+            "raw_min": 8,
+            "raw_max": 8
+          },
+          {
+            "scaled": 8,
+            "raw_min": 9,
+            "raw_max": 9
+          },
+          {
+            "scaled": 10,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 12,
+            "raw_min": 11,
+            "raw_max": 11
+          }
+        ],
+        "self_help": [
+          {
+            "scaled": 2,
+            "raw_min": 0,
+            "raw_max": 19
+          },
+          {
+            "scaled": 3,
+            "raw_min": 20,
+            "raw_max": 20
+          },
+          {
+            "scaled": 4,
+            "raw_min": 21,
+            "raw_max": 21
+          },
+          {
+            "scaled": 6,
+            "raw_min": 22,
+            "raw_max": 22
+          },
+          {
+            "scaled": 7,
+            "raw_min": 23,
+            "raw_max": 23
+          },
+          {
+            "scaled": 9,
+            "raw_min": 24,
+            "raw_max": 24
+          },
+          {
+            "scaled": 10,
+            "raw_min": 25,
+            "raw_max": 25
+          },
+          {
+            "scaled": 12,
+            "raw_min": 26,
+            "raw_max": 26
+          },
+          {
+            "scaled": 13,
+            "raw_min": 27,
+            "raw_max": 27
+          }
+        ],
+        "receptive_language": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 2
+          },
+          {
+            "scaled": 4,
+            "raw_min": 3,
+            "raw_max": 3
+          },
+          {
+            "scaled": 8,
+            "raw_min": 4,
+            "raw_max": 4
+          },
+          {
+            "scaled": 11,
+            "raw_min": 5,
+            "raw_max": 5
+          }
+        ],
+        "expressive_language": [
+          {
+            "scaled": 5,
+            "raw_min": 0,
+            "raw_max": 7
+          },
+          {
+            "scaled": 11,
+            "raw_min": 8,
+            "raw_max": 8
+          }
+        ],
+        "cognitive": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 9
+          },
+          {
+            "scaled": 2,
+            "raw_min": 10,
+            "raw_max": 10
+          },
+          {
+            "scaled": 3,
+            "raw_min": 11,
+            "raw_max": 11
+          },
+          {
+            "scaled": 4,
+            "raw_min": 12,
+            "raw_max": 12
+          },
+          {
+            "scaled": 5,
+            "raw_min": 13,
+            "raw_max": 13
+          },
+          {
+            "scaled": 6,
+            "raw_min": 14,
+            "raw_max": 14
+          },
+          {
+            "scaled": 7,
+            "raw_min": 15,
+            "raw_max": 15
+          },
+          {
+            "scaled": 8,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 9,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 10,
+            "raw_min": 18,
+            "raw_max": 18
+          },
+          {
+            "scaled": 11,
+            "raw_min": 19,
+            "raw_max": 19
+          },
+          {
+            "scaled": 12,
+            "raw_min": 20,
+            "raw_max": 20
+          },
+          {
+            "scaled": 13,
+            "raw_min": 21,
+            "raw_max": 21
+          }
+        ],
+        "social_emotional": [
+          {
+            "scaled": 1,
+            "raw_min": 0,
+            "raw_max": 15
+          },
+          {
+            "scaled": 2,
+            "raw_min": 16,
+            "raw_max": 16
+          },
+          {
+            "scaled": 3,
+            "raw_min": 17,
+            "raw_max": 17
+          },
+          {
+            "scaled": 5,
+            "raw_min": 18,
+            "raw_max": 18
+          },
+          {
+            "scaled": 6,
+            "raw_min": 19,
+            "raw_max": 19
+          },
+          {
+            "scaled": 7,
+            "raw_min": 20,
+            "raw_max": 20
+          },
+          {
+            "scaled": 9,
+            "raw_min": 21,
+            "raw_max": 21
+          },
+          {
+            "scaled": 10,
+            "raw_min": 22,
+            "raw_max": 22
+          },
+          {
+            "scaled": 11,
+            "raw_min": 23,
+            "raw_max": 23
+          },
+          {
+            "scaled": 13,
+            "raw_min": 24,
+            "raw_max": 24
+          }
+        ]
+      }
+    }
+  ]
+}

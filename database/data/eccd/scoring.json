@@ -61,8 +61,8 @@
     "Average development",
     "Re-test after 3-6 months"
   ],
-  "scaled_score_table": null,
-  "standard_score_table": null,
-  "interpretation_bands": null,
-  "pending_source": "The scaled score table, standard score table, and interpretation bands must be entered from the ECCD Checklist Administration Manual."
+  "scaled_score_table": "scaled-scores.json",
+  "standard_score_table": "standard-scores.json",
+  "interpretation_bands": "interpretation.json",
+  "pending_source": "The scaled and standard score tables come from ECCD-Checklist_Table-of-Score.pdf (ECCD Council). The interpretation bands and follow-up instructions come from How-to-Use-the-ECCD-Checklist-compressed.pdf (ECCD Council)."
 }
