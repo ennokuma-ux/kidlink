@@ -126,32 +126,23 @@ class Announcement extends Model
         return $user->announcements_seen_at ?? $user->created_at;
     }
 
-    /**
-     * Active announcements posted by someone else since the user last opened
-     * the board. Cached for the request because the sidebar and the mobile
-     * menu button both ask for it.
-     */
+    // Counts active posts by other people since the user last opened the board.
     public static function unseenCountFor(?User $user): int
     {
         if (! $user) {
             return 0;
         }
 
-        static $cache = [];
-        $key = $user->id.'|'.optional($user->announcements_seen_at)->timestamp;
+        try {
+            $query = static::active()->where('author_id', '!=', $user->id);
 
-        return $cache[$key] ??= (function () use ($user) {
-            try {
-                $query = static::active()->where('author_id', '!=', $user->id);
-
-                if ($cutoff = static::seenCutoffFor($user)) {
-                    $query->where('created_at', '>', $cutoff);
-                }
-
-                return $query->count();
-            } catch (\Throwable $e) {
-                return 0;
+            if ($cutoff = static::seenCutoffFor($user)) {
+                $query->where('created_at', '>', $cutoff);
             }
-        })();
+
+            return $query->count();
+        } catch (\Throwable $e) {
+            return 0;
+        }
     }
 }

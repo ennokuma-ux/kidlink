@@ -17,6 +17,29 @@ export default {
     ],
     theme: {
         extend: {
+            colors: {
+                'kl-primary': 'rgb(var(--kl-primary) / <alpha-value>)',
+                'kl-on-primary': 'rgb(var(--kl-on-primary) / <alpha-value>)',
+                'kl-accent': 'rgb(var(--kl-accent) / <alpha-value>)',
+                'kl-on-accent': 'rgb(var(--kl-on-accent) / <alpha-value>)',
+                'kl-success': 'rgb(var(--kl-success) / <alpha-value>)',
+                'kl-warning': 'rgb(var(--kl-warning) / <alpha-value>)',
+                'kl-danger': 'rgb(var(--kl-danger) / <alpha-value>)',
+                'kl-info': 'rgb(var(--kl-info) / <alpha-value>)',
+                'kl-surface': 'rgb(var(--kl-surface) / <alpha-value>)',
+                'kl-surface-muted': 'rgb(var(--kl-surface-muted) / <alpha-value>)',
+                'kl-ink': 'rgb(var(--kl-ink) / <alpha-value>)',
+                'kl-ink-muted': 'rgb(var(--kl-ink-muted) / <alpha-value>)',
+                'kl-border': 'rgb(var(--kl-border) / <alpha-value>)',
+                'kl-focus': 'rgb(var(--kl-focus) / <alpha-value>)',
+                'kl-identity-navy': 'rgb(var(--kl-identity-navy) / <alpha-value>)',
+                'kl-identity-orange': 'rgb(var(--kl-identity-orange) / <alpha-value>)',
+                'kl-topic-letters': 'rgb(var(--kl-topic-letters) / <alpha-value>)',
+                'kl-topic-numbers': 'rgb(var(--kl-topic-numbers) / <alpha-value>)',
+                'kl-topic-colors': 'rgb(var(--kl-topic-colors) / <alpha-value>)',
+                'kl-topic-shapes': 'rgb(var(--kl-topic-shapes) / <alpha-value>)',
+                'kl-topic-animals': 'rgb(var(--kl-topic-animals) / <alpha-value>)',
+            },
             // Same card shadows the old runtime config applied from
             // components/stronger-shadows.blade.php. The page background is a
             // light cream, so Tailwind's default 5% black shadows disappear.

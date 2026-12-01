@@ -3,11 +3,8 @@
 namespace App\Providers;
 
 use App\Database\RetryingPostgresConnection;
-use App\Models\Student;
 use App\Support\Database\PdoDrivers;
 use Illuminate\Database\Connection;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -17,6 +14,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(PdoDrivers::class);
     }
 
+    // Registers the PostgreSQL connection retry handler.
     public function boot(): void
     {
         Connection::resolverFor('pgsql', function ($connection, $database, $prefix, $config) {
@@ -27,25 +25,6 @@ class AppServiceProvider extends ServiceProvider
                 $config,
                 $this->app->make(PdoDrivers::class),
             );
-        });
-
-        View::composer('components.child_mode', function ($view) {
-            $user = Auth::user();
-
-            if (!$user) {
-                $view->with('children', collect());
-                return;
-            }
-
-            if ($user->role === 'parent') {
-                $children = $user->activeChildren();
-            } elseif ($user->role === 'teacher') {
-                $children = Student::where('teacher_id', $user->id)->whereRaw('is_active = true')->get();
-            } else {
-                $children = collect();
-            }
-
-            $view->with('children', $children);
         });
     }
 }

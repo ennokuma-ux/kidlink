@@ -1,175 +1,166 @@
 @php
-    $user = auth()->user();
-    $accounts = (in_array($user->role, ['super_admin', 'admin'], true)
-        ? App\Models\Student::query()
-        : ($user->role === 'teacher' ? $user->teacherStudents() : $user->children()))
-        ->whereRaw('students.is_active = true')
-        ->orderBy('first_name')
-        ->get()
-        ->map(fn ($c) => [
-            'id' => $c->id,
-            'first' => $c->first_name,
-            'name' => $c->name,
-            'class_name' => $c->class_name,
-            'initial' => strtoupper(substr($c->first_name ?: '?', 0, 1)),
-            'url' => route('child-mode.enter', $c),
-        ])
-        ->values()
-        ->all();
-
-    $manageAccountsUrl = match ($user->role) {
+    $manageAccountsUrl = match (auth()->user()->role) {
         'teacher' => route('teacher.accounts.index'),
-        default => route('parent.dashboard'),
+        'parent' => route('parent.dashboard'),
+        'super_admin' => route('admin.users.index'),
+        default => null,
     };
 @endphp
-<script type="application/json" id="childModeLabels">{!! json_encode(['availableOne' => __('child.available_one'), 'availableOther' => __('child.available_other'), 'noSection' => __('child.no_section')], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
-<script type="application/json" id="childModeAccounts">{!! json_encode($accounts, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
-<div x-data="{
-        open: false,
-        search: '',
-        accounts: [],
-        labels: {},
-        init() {
-            try {
-                const accountsNode = document.getElementById('childModeAccounts');
-                const labelsNode = document.getElementById('childModeLabels');
-                this.accounts = accountsNode ? JSON.parse(accountsNode.textContent || '[]') : [];
-                this.labels = labelsNode ? JSON.parse(labelsNode.textContent || '{}') : {};
-            } catch (error) {
-                console.error('KidLink child mode could not load its account list.', error);
-                this.accounts = [];
-                this.labels = {};
-            }
-        },
-        async refresh() {
-            try {
-                const res = await fetch('{{ route('child-mode.accounts') }}', {
-                    method: 'GET',
-                    credentials: 'same-origin',
-                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
-                });
-                if (!res.ok) throw new Error('Account list request failed (' + res.status + ').');
-                const payload = await res.json();
-                if (!payload || !Array.isArray(payload.accounts)) throw new Error('Account list response was invalid.');
-                this.accounts = payload.accounts;
-            } catch (e) {
-                // keep the last known list if the refresh fails
-            }
-        },
-        openPicker() {
-            this.open = true;
-            this.search = '';
-            this.$nextTick(() => {
-                if (this.$refs.pickerSearch) this.$refs.pickerSearch.focus();
-            });
-            this.refresh();
-        },
-        close() {
-            this.open = false;
-            this.search = '';
-        },
-        get filtered() {
-            const q = this.search.trim().toLowerCase();
-            if (!q) return this.accounts;
-            return this.accounts.filter(a => {
-                const haystack = [a.first, a.name, a.class_name].filter(Boolean).join(' ').toLowerCase();
-                return haystack.includes(q);
-            });
-        }
-    }" @keydown.escape.window="close()">
-    <button type="button" @click="openPicker()" class="flex items-center gap-2 bg-[#ff8555] hover:bg-[#f47548] text-white px-4 py-2 rounded-lg text-sm font-semibold transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+
+<div x-data="kidlinkChildPicker" data-accounts-url="{{ route('child-mode.accounts') }}">
+    <x-ui.button variant="secondary" size="sm" x-ref="pickerTrigger" aria-haspopup="dialog"
+        aria-controls="child-mode-picker" @click="openPicker()">
+        <x-icon name="game-controller" class="text-lg" />
         {{ __('child.mode') }}
-    </button>
+    </x-ui.button>
 
-    <div x-show="open"
-         x-transition:enter="transition ease-out duration-150"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100"
-         x-transition:leave="transition ease-in duration-100"
-         x-transition:leave-start="opacity-100"
-         x-transition:leave-end="opacity-0"
-         @click.self="close()"
-         class="fixed inset-0 z-[100] flex items-start justify-center p-4 sm:items-center bg-black/50 overflow-y-auto"
-         style="display: none;"
-         role="dialog"
-         aria-modal="true"
-         aria-label="{{ __('child.choose_aria') }}">
-        <div x-show="open"
-             x-transition:enter="transition ease-out duration-150"
-             x-transition:enter-start="opacity-0 scale-95"
-             x-transition:enter-end="opacity-100 scale-100"
-             class="w-full max-w-md bg-white rounded-2xl shadow-2xl my-auto">
-            <div class="flex items-start justify-between gap-3 p-5 border-b border-gray-100">
-                <div>
-                    <h3 class="text-lg font-bold text-[#182438]">{{ __('child.choose_title') }}</h3>
-                    <p class="text-xs text-gray-500 mt-0.5" x-text="accounts.length + (accounts.length === 1 ? labels.availableOne : labels.availableOther)"></p>
-                </div>
-                <button type="button" @click="close()" aria-label="{{ __('child.close') }}" class="text-gray-500 hover:text-gray-600 text-2xl leading-none">&times;</button>
-            </div>
+    {{-- The padding sits on an inner wrapper so a click that lands on the dialog itself is a backdrop click. --}}
+    <dialog id="child-mode-picker" x-ref="picker" @close="finishPicker()" @click.self="$refs.picker.close()" role="dialog" aria-modal="true"
+        class="theme-child kl-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-kl-border bg-kl-surface p-0 text-kl-ink shadow-xl"
+        aria-labelledby="child-picker-title">
+        <div class="p-4 sm:p-6">
+        <div class="flex items-center justify-between gap-2">
+            <h2 id="child-picker-title" class="text-xl font-bold">{{ __('child.choose_title') }}</h2>
+            <x-ui.button variant="ghost" size="sm" :aria-label="__('child.close')" @click="$refs.picker.close()">
+                <span aria-hidden="true" class="text-2xl">&times;</span>
+            </x-ui.button>
+        </div>
 
-            <div class="p-4 border-b border-gray-100">
-                <div class="relative">
-                    <svg class="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                    <input x-ref="pickerSearch" x-model="search" type="search" autocomplete="off"
-                           placeholder="{{ __('child.search_placeholder') }}"
-                           aria-label="{{ __('child.search_aria') }}"
-                           class="w-full pl-9 pr-3 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-[#ff8555] focus:ring-1 focus:ring-[#ff8555]">
-                </div>
-            </div>
+        <div class="mt-2">
+            <x-ui.field name="q" id="child-picker-search" :label="__('child.search_aria')" type="search"
+                :placeholder="__('child.search_placeholder')" :maxlength="config('kidlink.ui.child_picker_query_limit')" autocomplete="off" autofocus
+                x-model="search" @input.debounce.250ms="loadPage(1)" />
+        </div>
 
-            <div class="max-h-80 overflow-y-auto p-2 space-y-2">
-                <template x-for="a in filtered" :key="a.id">
-                    <form method="POST" :action="a.url">
+        <p class="my-2 text-sm text-kl-ink-muted" role="status"
+           x-text="loading || loadedSearch !== search.trim() ? @js(__('design.child_picker_loading')) : summary"></p>
+
+        <div x-show="failed" class="space-y-2">
+            <x-ui.alert variant="danger">{{ __('design.child_picker_error') }}</x-ui.alert>
+            <x-ui.button variant="secondary" size="sm" @click="loadPage(requestedPage)">{{ __('design.retry') }}</x-ui.button>
+        </div>
+
+        <div x-show="!loading && !failed && loadedSearch === search.trim()">
+            <div class="grid max-h-80 gap-2 overflow-y-auto p-1.5">
+                <template x-for="account in accounts" :key="account.id">
+                    <form method="POST" :action="account.url" @submit="rememberEntry()">
                         @csrf
-                        <button type="submit" class="kidlink-child-option w-full text-left px-3 py-2.5 rounded-xl text-sm text-gray-700 border border-gray-200 bg-white transition flex items-center gap-3">
-                            <span class="kidlink-avatar w-9 h-9 rounded-full flex-shrink-0 flex items-center justify-center bg-gray-100 text-gray-700 text-sm font-bold" x-text="a.initial"></span>
-                            <span class="min-w-0 flex-1">
-                                <span class="block font-semibold text-[#182438] truncate" x-text="a.name"></span>
-                                <span class="block text-xs text-gray-500 truncate" x-text="a.class_name || labels.noSection"></span>
+                        <button type="submit" class="kl-touch kl-focus flex w-full items-center gap-3 rounded-xl border border-kl-border bg-kl-surface px-3 text-left hover:bg-kl-surface-muted">
+                            <span aria-hidden="true" class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-kl-primary font-bold text-kl-on-primary" x-text="account.initial"></span>
+                            <span class="min-w-0 flex-1 py-2">
+                                <span class="block break-words font-semibold" x-text="account.name"></span>
+                                <span class="block text-sm text-kl-ink-muted" x-text="account.class_name || @js(__('child.no_section'))"></span>
                             </span>
-                            <span class="text-xs font-semibold text-gray-500 flex-shrink-0">{{ __('child.play') }}</span>
+                            <x-icon name="game-controller" class="shrink-0 text-lg text-kl-primary" />
+                            <span class="sr-only">{{ __('child.play') }}</span>
                         </button>
                     </form>
                 </template>
-                <div x-show="filtered.length === 0" class="px-4 py-6 text-center">
-                    <p class="text-sm text-gray-500 font-medium" x-show="accounts.length === 0">
-                        {{ __('child.empty_title') }}
-                    </p>
-                    <p class="text-xs text-gray-500 mt-1" x-show="accounts.length === 0">
-                        {{ __('child.empty_hint') }}
-                    </p>
-                    <a x-show="accounts.length === 0" href="{{ $manageAccountsUrl }}"
-                       class="inline-block mt-3 text-sm font-semibold text-[#ff8555] hover:underline">
-                        {{ __('child.manage_accounts') }} &rarr;
-                    </a>
-                    <p x-show="accounts.length > 0" class="text-sm text-gray-500">
-                        {{ __('child.no_match') }}
-                    </p>
-                </div>
             </div>
 
-            <div class="px-4 py-3 border-t border-gray-100 bg-[#fffbf0] rounded-b-2xl">
-                <button type="button" @click="close()" class="w-full text-sm text-[#5f6873] hover:text-[#182438] font-medium transition">{{ __('child.cancel') }}</button>
+            <div x-show="accounts.length === 0" class="space-y-2 py-3 text-kl-ink-muted">
+                <p x-show="search.trim()" class="text-sm">{{ __('child.no_match') }}</p>
+                <p x-show="!search.trim()" class="text-sm">{{ __('child.empty_title') }}</p>
+                @if($manageAccountsUrl)
+                    <x-ui.button x-show="!search.trim()" variant="secondary" size="sm" :href="$manageAccountsUrl">{{ __('child.manage_accounts') }}</x-ui.button>
+                @endif
+            </div>
+
+            <div x-show="lastPage > 1" class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <x-ui.button variant="secondary" size="sm" ::disabled="page <= 1" @click="loadPage(page - 1)">
+                    {{ __('design.previous') }}
+                </x-ui.button>
+                <span class="text-sm font-semibold tabular-nums" x-text="pageLabel" aria-live="polite"></span>
+                <x-ui.button variant="secondary" size="sm" ::disabled="page >= lastPage" @click="loadPage(page + 1)">
+                    {{ __('design.next') }}
+                </x-ui.button>
             </div>
         </div>
-    </div>
+
+        <div class="mt-4 flex justify-end border-t border-kl-border/40 pt-3">
+            <x-ui.button variant="ghost" size="sm" @click="$refs.picker.close()">{{ __('child.cancel') }}</x-ui.button>
+        </div>
+        </div>
+    </dialog>
 </div>
 
-{{-- Tells the child's first page to greet them with the transition screen
-     (see components/child-transition). Harmless if the note is never read:
-     it expires after 10 seconds. --}}
+@once
 <script>
-(function () {
-    if (window.__klEnterNote) return;
-    window.__klEnterNote = true;
-    document.addEventListener('submit', function (event) {
-        var form = event.target;
-        if (!(form instanceof HTMLFormElement) || event.defaultPrevented) return;
-        if (!/\/child-mode\/enter\//.test(form.getAttribute('action') || '')) return;
-        try {
-            sessionStorage.setItem('klTransition', JSON.stringify({ ts: Date.now(), from: '/', kind: 'enter' }));
-        } catch (e) { /* private mode: no greeting screen, nothing else changes */ }
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('kidlinkChildPicker', () => ({
+            search: '',
+            loadedSearch: '',
+            accounts: [],
+            summary: '',
+            page: 1,
+            lastPage: 1,
+            pageLabel: '',
+            requestedPage: 1,
+            requestNumber: 0,
+            loading: false,
+            failed: false,
+
+            // Opens the modal and starts with a fresh list of children.
+            openPicker() {
+                this.search = '';
+                this.loadedSearch = '';
+                this.summary = '';
+                this.$refs.picker.showModal();
+                this.loadPage(1);
+            },
+
+            // Loads a result page and ignores responses superseded by a new search.
+            async loadPage(page) {
+                if (!this.$refs.picker.open) return;
+
+                const request = ++this.requestNumber;
+                const query = this.search.trim();
+                const url = new URL(this.$el.dataset.accountsUrl);
+                url.searchParams.set('page', page);
+                if (query) url.searchParams.set('q', query);
+
+                this.requestedPage = page;
+                this.failed = false;
+                this.loading = true;
+
+                try {
+                    const response = await fetch(url, { headers: { Accept: 'application/json' } });
+                    if (!response.ok) throw new Error(response.status);
+                    const results = await response.json();
+                    if (request !== this.requestNumber || query !== this.search.trim()) return;
+
+                    this.accounts = results.accounts;
+                    this.summary = results.summary;
+                    this.page = results.page;
+                    this.lastPage = results.last_page;
+                    this.pageLabel = results.page_label;
+                    this.loadedSearch = query;
+                } catch {
+                    if (request === this.requestNumber && query === this.search.trim()) {
+                        this.failed = true;
+                        this.summary = '';
+                        this.loadedSearch = query;
+                    }
+                } finally {
+                    if (request === this.requestNumber) this.loading = false;
+                }
+            },
+
+            // Invalidates pending requests and returns focus to the opener.
+            finishPicker() {
+                this.requestNumber++;
+                this.$refs.pickerTrigger.focus();
+            },
+
+            // Lets the student page play its existing greeting after the switch.
+            rememberEntry() {
+                try {
+                    sessionStorage.setItem('klTransition', JSON.stringify({ ts: Date.now(), from: '/', kind: 'enter' }));
+                } catch {
+                    return;
+                }
+            },
+        }));
     });
-})();
 </script>
+@endonce

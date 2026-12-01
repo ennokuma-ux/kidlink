@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ChildModeAccountsRequest;
 use App\Models\Student;
 use App\Models\User;
+use App\Modules\ChildMode\Actions\ListPlayableChildren;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -11,21 +14,21 @@ use Illuminate\Support\Str;
 
 class ChildModeController extends Controller
 {
-    /**
-     * The accounts the current user may play as, always read fresh from the
-     * database so the chooser can never show a stale list.
-     */
-    public function accounts()
+    // Returns a page of active child accounts scoped to the signed-in adult.
+    public function accounts(ChildModeAccountsRequest $request, ListPlayableChildren $list): JsonResponse
     {
+        $accounts = $list(
+            $request->user(),
+            (string) $request->validated('q', ''),
+            (int) $request->validated('page', 1),
+        );
+
         return response()->json([
-            'accounts' => $this->availableAccounts()->map(fn (Student $student) => [
-                'id' => $student->id,
-                'first' => $student->first_name,
-                'name' => $student->name,
-                'class_name' => $student->class_name,
-                'initial' => strtoupper(substr($student->first_name ?: '?', 0, 1)),
-                'url' => route('child-mode.enter', $student),
-            ])->values(),
+            'accounts' => $accounts->items(),
+            'page' => $accounts->currentPage(),
+            'last_page' => $accounts->lastPage(),
+            'page_label' => __('design.page_of', ['page' => $accounts->currentPage(), 'last' => $accounts->lastPage()]),
+            'summary' => trans_choice('design.child_accounts_available', $accounts->total()),
         ]);
     }
 
@@ -122,28 +125,6 @@ class ChildModeController extends Controller
             'ok' => true,
             'student' => ['id' => $student->id, 'name' => $student->name],
         ]);
-    }
-
-    private function availableAccounts()
-    {
-        return $this->playableStudents(auth()->user())
-            ->whereRaw('students.is_active = true')
-            ->orderBy('first_name')
-            ->get();
-    }
-
-    /**
-     * The students a user may open child mode for. Admins oversee the whole
-     * centre, so they see every child; everyone else is limited to their own.
-     */
-    private function playableStudents(User $user)
-    {
-        return match ($user->role) {
-            'teacher' => $user->teacherStudents(),
-            'parent' => $user->children(),
-            'super_admin', 'admin' => Student::query(),
-            default => Student::query()->whereRaw('1 = 0'),
-        };
     }
 
     private function canPlayAs(User $user, Student $student): bool

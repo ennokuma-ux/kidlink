@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#ff8555">
+    <meta name="theme-color" content="{{ View::yieldContent('theme-color', config('kidlink.theme.identity.orange')) }}">
+    <x-theme-tokens />
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <meta name="description" content="{{ __('KidLink: early childhood learning, attendance and progress for teachers, parents and children.') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -27,7 +28,7 @@
     @stack('styles')
     <link href="{{ \App\Support\Asset::v('css/tailwind.css') }}" rel="stylesheet">
 </head>
-<body class="bg-[#fff8e7] antialiased">
+<body class="@yield('body-class', 'bg-[#fff8e7]') antialiased">
     @if(auth()->check() && auth()->user()->role === 'student')
     <x-child-transition />
     @endif

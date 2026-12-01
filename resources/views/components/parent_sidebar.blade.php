@@ -1,4 +1,4 @@
-<aside class="fixed top-0 left-0 h-full w-64 bg-white border-r border-gray-100 shadow-lg z-40 flex flex-col overflow-y-auto transition-transform duration-200 -translate-x-full md:translate-x-0" :class="{ '!translate-x-0': navOpen }">
+<aside id="app-sidebar" class="fixed top-0 left-0 h-full w-64 bg-white border-r border-gray-100 shadow-lg z-40 flex flex-col overflow-y-auto transition-transform duration-200 -translate-x-full md:translate-x-0" :class="{ '!translate-x-0': navOpen }">
     <div class="p-5 border-b border-gray-100 relative">
         <button type="button" @click="navOpen = false" class="md:hidden absolute top-3 right-3 w-9 h-9 rounded-lg text-gray-500 hover:bg-gray-100 text-2xl leading-none" aria-label="Close menu">&times;</button>
         <div class="flex items-center gap-3">
@@ -39,7 +39,6 @@
         <a href="{{ route('announcements.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold transition {{ request()->routeIs('announcements.*') ? 'bg-orange-50 text-orange-600' : 'text-gray-500 hover:bg-gray-50' }}">
             <i class="ico ico-megaphone w-5 h-5" aria-hidden="true"></i>
             <span class="flex-1">{{ __('nav.announcements') }}</span>
-            <x-announcement-badge />
         </a>
     </nav>
     <div class="p-4 border-t border-gray-100">

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\AccountRequest;
 use App\Models\Student;
 use App\Models\User;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -15,9 +17,9 @@ class AccountRequestController extends Controller
 {
     public const FILTERS = ['pending', 'approved', 'rejected', 'all'];
 
-    public function index(Request $request)
+    // Lists account requests in the selected status with counts for every filter.
+    public function index(Request $request): View
     {
-        // Opens on what needs a decision; the other tabs are history.
         $filter = in_array($request->query('status'), self::FILTERS, true) ? $request->query('status') : 'pending';
 
         $counts = AccountRequest::selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
@@ -32,18 +34,21 @@ class AccountRequestController extends Controller
         $requests = AccountRequest::with(['requester', 'student', 'reviewer'])
             ->when($filter !== 'all', fn ($q) => $q->where('status', $filter))
             ->latest()
-            ->get();
+            ->orderByDesc('id')
+            ->paginate(config('kidlink.ui.account_request_page_size'))
+            ->appends(['status' => $filter]);
 
         return view('admin.account-requests', compact('requests', 'pendingCount', 'filter', 'counts'));
     }
 
-    public function approve(AccountRequest $accountRequest)
+    // Approves a pending request and creates its account or standalone child profile.
+    public function approve(AccountRequest $accountRequest): RedirectResponse
     {
         if ($accountRequest->status !== 'pending') {
-            return back()->with('error', 'This request has already been reviewed.');
+            return back()->with('error', __('account_review.already_reviewed'));
         }
         if ($accountRequest->email && User::where('email', $accountRequest->email)->exists()) {
-            return back()->with('error', 'This email already belongs to an account. Reject this request and ask the teacher to submit a corrected request.');
+            return back()->with('error', __('account_review.email_taken'));
         }
 
         $hasLogin = (bool) $accountRequest->email;
@@ -102,28 +107,32 @@ class AccountRequestController extends Controller
 
         $redirect = redirect()->route('admin.account-requests.index');
         if (! $user) {
-            return $redirect->with('success', 'Student account approved (no login was requested).');
+            return $redirect->with('success', __('account_review.no_login_approved'));
         }
 
-        $redirect->with('success', 'Account request approved.');
+        $redirect->with('success', __('account_review.request_approved'));
         if ($generatedPassword !== null) {
             $redirect->with('generated_credentials', ['name' => $user->full_name, 'email' => $user->email, 'password' => $generatedPassword]);
         }
         return $redirect;
     }
 
-    public function reject(Request $request, AccountRequest $accountRequest)
+    // Rejects a pending request and records the optional reason.
+    public function reject(Request $request, AccountRequest $accountRequest): RedirectResponse
     {
         if ($accountRequest->status !== 'pending') {
-            return back()->with('error', 'This request has already been reviewed.');
+            return back()->with('error', __('account_review.already_reviewed'));
         }
-        $validated = $request->validate(['review_notes' => 'nullable|string|max:1000']);
+        $validated = $request->validate([
+            'review_notes' => ['nullable', 'string', 'max:'.config('kidlink.ui.review_notes_limit')],
+        ]);
         $accountRequest->update([
             'status' => 'rejected',
             'reviewed_by' => auth()->id(),
             'reviewed_at' => now(),
             'review_notes' => $validated['review_notes'] ?? null,
         ]);
-        return redirect()->route('admin.account-requests.index', ['status' => $request->query('status', 'pending')])->with('success', 'Account request rejected.');
+        return redirect()->route('admin.account-requests.index', ['status' => $request->query('status', 'pending')])
+            ->with('success', __('account_review.request_rejected'));
     }
 }

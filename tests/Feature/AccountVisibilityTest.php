@@ -279,6 +279,7 @@ class AccountVisibilityTest extends TestCase
         );
     }
 
+    // The picker is a native modal dialog with a search box that closes on Escape or a backdrop click.
     public function test_child_mode_picker_is_a_searchable_popup()
     {
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
@@ -287,50 +288,45 @@ class AccountVisibilityTest extends TestCase
 
         $html = $this->actingAs($teacher)->get('/teacher/dashboard')->assertOk()->getContent();
 
-        // The chooser must be a modal, not an inline dropdown: a fixed
-        // full-screen backdrop that closes on backdrop click or Escape.
-        $this->assertStringContainsString('fixed inset-0', $html, 'Child mode should open in a popup overlay.');
-        $this->assertStringContainsString('role="dialog"', $html, 'Popup should be announced as a dialog.');
-        $this->assertStringContainsString('@click.self="close()"', $html, 'Clicking the backdrop should close the popup.');
-        $this->assertStringContainsString('@keydown.escape.window="close()"', $html, 'Escape should close the popup.');
+        $this->assertStringContainsString('<dialog id="child-mode-picker"', $html, 'Child mode should open in a modal dialog.');
+        $this->assertStringContainsString('aria-modal="true"', $html, 'Popup should be announced as a modal dialog.');
+        $this->assertStringContainsString('@click.self="$refs.picker.close()"', $html, 'Clicking the backdrop should close the popup.');
+        $this->assertStringContainsString('id="child-picker-search"', $html, 'Popup should include a search box.');
+        $this->assertStringContainsString('x-model="search"', $html, 'The search box should drive the result list.');
 
-        // A search field wired to the account list.
-        $this->assertStringContainsString('x-model="search"', $html, 'Popup should include a search box.');
-        $this->assertStringContainsString('get filtered()', $html, 'Search box should filter the account list.');
-        $this->assertStringContainsString('x-for="a in filtered"', $html, 'Account rows should render the filtered results.');
-
-        // The search input is focused as soon as the popup opens.
-        $this->assertStringContainsString('$refs.pickerSearch.focus()', $html, 'Search box should be focused on open.');
-
-        // Both children remain selectable.
-        $this->assertStringContainsString('Rivera', $html);
-        $this->assertStringContainsString('Santos', $html);
+        $names = collect($this->actingAs($teacher)->getJson(route('child-mode.accounts'))->assertOk()->json('accounts'))->pluck('name')->implode(' ');
+        $this->assertStringContainsString('Rivera', $names);
+        $this->assertStringContainsString('Santos', $names);
     }
 
+    // An adult with no children still gets the button, an explanation, and a link to add children.
     public function test_child_mode_button_is_visible_even_with_no_children()
     {
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
 
         $html = $this->actingAs($teacher)->get('/teacher/dashboard')->assertOk()->getContent();
 
-        // The button must stay put when there is nobody to play as, otherwise
-        // it silently disappears and looks broken.
         $this->assertStringContainsString('Child Mode', $html, 'The Child Mode button should always be rendered.');
-        $this->assertStringContainsString('childModeAccounts', $html, 'The picker should render even when empty.');
+        $this->assertStringContainsString('kidlinkChildPicker', $html, 'The picker should render even when empty.');
         $this->assertStringContainsString('No children yet.', $html, 'An empty picker should explain itself.');
         $this->assertStringContainsString('Manage accounts', $html, 'An empty picker should link to where children are added.');
         $this->assertStringContainsString('teacher/accounts', $html, 'A teacher with no children should be pointed at their Accounts page.');
+        $this->assertSame([], $this->actingAs($teacher)->getJson(route('child-mode.accounts'))->assertOk()->json('accounts'));
     }
 
+    // The server-side search matches a child by name and by section.
     public function test_child_mode_picker_searches_by_section_as_well_as_name()
     {
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
         $this->makeStudent($teacher, 'Rivera');
 
-        $html = $this->actingAs($teacher)->get('/teacher/dashboard')->assertOk()->getContent();
+        $byName = $this->actingAs($teacher)->getJson(route('child-mode.accounts', ['q' => 'rivera']))->assertOk()->json('accounts');
+        $bySection = $this->actingAs($teacher)->getJson(route('child-mode.accounts', ['q' => '1-3 years']))->assertOk()->json('accounts');
+        $noMatch = $this->actingAs($teacher)->getJson(route('child-mode.accounts', ['q' => '4-5 years']))->assertOk()->json('accounts');
 
-        // class_name is part of the haystack, so a section name can find a child.
-        $this->assertStringContainsString('[a.first, a.name, a.class_name]', $html, 'Search should match name and section.');
+        $this->assertCount(1, $byName, 'Search should match the name.');
+        $this->assertCount(1, $bySection, 'Search should match the section.');
+        $this->assertCount(0, $noMatch, 'Search should not match another section.');
     }
 
     public function test_child_mode_button_is_visible_to_parents_without_children()

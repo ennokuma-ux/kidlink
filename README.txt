@@ -1,5 +1,13 @@
 KidLink targeted fixes
 
+Build the CSS
+
+With Node.js installed, run .\scripts\build-css.ps1 from the project root.
+The script uses npx to run Tailwind CSS 3.4.19.
+Without Node.js, pass the path to the official 3.4.19 standalone CLI:
+  .\scripts\build-css.ps1 -TailwindCli 'C:\path\to\tailwindcss.exe'
+Both commands compile resources/css/app.css to public/css/tailwind.css.
+
 Included files:
 - public/css/kidlink-theme.css: consistent orange primary action styling, hover, focus, active, and disabled states; avoids recoloring pale orange surfaces.
 - app/Http/Middleware/PreventDuplicateSubmission.php: cache backend failures no longer block form submissions; duplicate submissions return a clearer message.

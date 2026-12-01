@@ -43,6 +43,13 @@ Route::get('/', function () {
     return view('landing');
 })->name('home');
 
+// Shows the component gallery in local and PHPUnit environments.
+Route::get('/ui-kit', function (): \Illuminate\Contracts\View\View {
+    abort_unless(app()->environment('local', 'testing'), 404);
+
+    return view('ui-kit');
+})->name('ui-kit');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login']);
@@ -161,7 +168,8 @@ Route::middleware(['auth', 'active', 'role:teacher', PreventDuplicateSubmission:
 Route::middleware(['auth', 'role:teacher'])
     ->get('/teacher/students', fn () => redirect()->route('teacher.accounts.index'));
 
-  Route::middleware(['auth', 'active', 'role:super_admin,admin,teacher,parent', PreventDuplicateSubmission::class])->prefix('announcements')->name('announcements.')->group(function () {
+  // Allows the same adult roles to open the board and see its bell.
+  Route::middleware(['auth', 'active', 'role:'.implode(',', config('kidlink.ui.announcement_roles')), PreventDuplicateSubmission::class])->prefix('announcements')->name('announcements.')->group(function () {
     Route::get('/', [AnnouncementController::class, 'index'])->name('index');
     Route::post('/{announcement}/comments', [AnnouncementCommentController::class, 'store'])->name('comments.store');
     Route::delete('/{announcement}/comments/{comment}', [AnnouncementCommentController::class, 'destroy'])->name('comments.destroy');
