@@ -46,10 +46,11 @@ class MissingDatabaseDriverTest extends TestCase
             ->assertExitCode(EnvironmentDoctor::EXIT_CONNECTION_FAILED);
     }
 
+    // Prints the PDO extension for whichever connection the suite runs on (SQLite or PostgreSQL).
     public function test_doctor_can_print_only_the_required_extension_name(): void
     {
         $this->artisan('env:doctor --print-driver')
-            ->expectsOutput('pdo_sqlite')
+            ->expectsOutput('pdo_'.config('database.connections.'.config('database.default').'.driver'))
             ->assertExitCode(EnvironmentDoctor::EXIT_OK);
     }
 

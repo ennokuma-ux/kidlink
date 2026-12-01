@@ -56,6 +56,18 @@ class RetryingPostgresConnection extends PostgresConnection
         return parent::getPdo();
     }
 
+    // Sends booleans as 'true'/'false' text because emulated prepares turn Laravel's 1/0 into SQL PostgreSQL rejects.
+    public function prepareBindings(array $bindings)
+    {
+        foreach ($bindings as $key => $value) {
+            if (is_bool($value)) {
+                $bindings[$key] = $value ? 'true' : 'false';
+            }
+        }
+
+        return parent::prepareBindings($bindings);
+    }
+
     protected function tryAgainIfCausedByLostConnection(QueryException $e, $query, $bindings, Closure $callback)
     {
         if (! $this->isTransient($e)) {

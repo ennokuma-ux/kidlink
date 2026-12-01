@@ -17,6 +17,14 @@ class RetryingPostgresConnectionTest extends TestCase
         config(['app.db_retry_attempts' => 4, 'app.db_retry_delay' => 5]);
     }
 
+    // Guards the fix for "operator does not exist: boolean = integer" under emulated prepares.
+    public function test_booleans_are_bound_as_text_postgres_can_compare(): void
+    {
+        $connection = new FakeRetryingConnection;
+
+        $this->assertSame(['true', 'false', 1, 'x'], $connection->prepareBindings([true, false, 1, 'x']));
+    }
+
     public function test_transient_failure_recovers_on_retry(): void
     {
         $connection = new FakeRetryingConnection(failures: 2);
