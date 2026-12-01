@@ -81,7 +81,8 @@ class AnalyticsSectionFilterTest extends TestCase
         $this->assertSame(Student::UNASSIGNED_SECTION, Student::sectionLabel(null));
     }
 
-    public function test_teacher_analytics_offers_the_filter_controls_and_coloured_legend()
+    // Shows the section picker, section colors, and the cohort sort control.
+    public function test_teacher_analytics_offers_the_filter_controls_and_coloured_legend(): void
     {
         $this->makeStudent('Ana', 'Reyes', '1-3 years old', 40);
         $this->makeStudent('Ben', 'Cruz', '4-5 years old', 40);
@@ -89,26 +90,27 @@ class AnalyticsSectionFilterTest extends TestCase
         $response = $this->actingAs($this->teacher)->get('/teacher/analytics');
 
         $response->assertOk()
-            ->assertSee('name="section"', false)
-            ->assertSee('name="sort"', false)
-            ->assertSee('1-3 years old')
-            ->assertSee('4-5 years old')
-            ->assertSee('background-color: ' . Student::colorForSection('1-3 years old'), false)
-            ->assertSee('background-color: ' . Student::colorForSection('4-5 years old'), false);
+            ->assertViewIs('teacher.analytics-select')
+            ->assertSee(route('teacher.dashboard', ['section' => '1-3 years old']))
+            ->assertSee(route('teacher.dashboard', ['section' => '4-5 years old']))
+            ->assertSee('background-color: '.Student::colorForSection('1-3 years old'), false)
+            ->assertSee('background-color: '.Student::colorForSection('4-5 years old'), false);
+
+        $this->get('/teacher/analytics?scope=all')->assertOk()->assertSee('name="sort"', false);
     }
 
-    public function test_teacher_section_filter_narrows_the_whole_page()
+    // Limits analytics and the age distribution to the selected section.
+    public function test_teacher_section_filter_narrows_the_whole_page(): void
     {
         $this->makeStudent('Ana', 'Reyes', '1-3 years old', 40);
         $this->makeStudent('Ben', 'Cruz', '4-5 years old', 40);
 
-        $all = $this->actingAs($this->teacher)->get('/teacher/analytics');
+        $all = $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all');
         $filtered = $this->actingAs($this->teacher)->get('/teacher/analytics?section=' . urlencode('1-3 years old'));
 
         $this->assertSame(2, $all->viewData('summary')['students']);
         $this->assertSame(1, $filtered->viewData('summary')['students']);
 
-        // The age histogram only counts the filtered cohort.
         $this->assertSame(2, array_sum($all->viewData('ageDistribution')));
         $this->assertSame(1, array_sum($filtered->viewData('ageDistribution')));
 
@@ -125,39 +127,40 @@ class AnalyticsSectionFilterTest extends TestCase
         $this->assertSame(['1-3 years old'], $response->viewData('availableSections'));
     }
 
-    public function test_unknown_section_falls_back_to_every_student()
+    // Ignores an unknown section when the whole cohort is selected.
+    public function test_unknown_section_falls_back_to_every_student(): void
     {
         $this->makeStudent('Ana', 'Reyes', '1-3 years old', 40);
         $this->makeStudent('Ben', 'Cruz', '4-5 years old', 40);
 
-        $response = $this->actingAs($this->teacher)->get('/teacher/analytics?section=nursery');
+        $response = $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all&section=nursery');
 
         $response->assertOk();
         $this->assertSame('', $response->viewData('section'));
         $this->assertSame(2, $response->viewData('summary')['students']);
     }
 
-    public function test_teacher_students_can_be_sorted_by_section_then_name()
+    // Checks that section order and alphabetical order produce different rankings.
+    public function test_teacher_students_can_be_sorted_by_section_then_name(): void
     {
-        // Deliberately inserted out of order so the sort has to do the work.
-        $this->makeStudent('Zoe', 'Young', '4-5 years old', 40);
+        $this->makeStudent('Bea', 'Young', '4-5 years old', 40);
         $this->makeStudent('Cara', 'Young', '1-3 years old', 40);
         $this->makeStudent('Ana', 'Young', '1-3 years old', 40);
 
-        $bySection = $this->actingAs($this->teacher)->get('/teacher/analytics?sort=section');
-        $byName = $this->actingAs($this->teacher)->get('/teacher/analytics?sort=name');
-        $byPerformance = $this->actingAs($this->teacher)->get('/teacher/analytics?sort=performance');
+        $bySection = $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all&sort=section');
+        $byName = $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all&sort=name');
+        $byPerformance = $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all&sort=performance');
 
-        $names = fn ($response) => array_column($response->viewData('recommendations'), 'name');
-
-        // Canonical section order first, so both 2-3 names lead, name A-Z inside.
-        $this->assertSame(['Ana Young', 'Cara Young', 'Zoe Young'], $names($bySection));
-
-        // Pure alphabetical ignores section grouping.
-        $this->assertSame(['Ana Young', 'Cara Young', 'Zoe Young'], $names($byName));
-
+        $this->assertSame(
+            ['Ana Young', 'Cara Young', 'Bea Young'],
+            array_column($bySection->viewData('recommendations'), 'name'),
+        );
+        $this->assertSame(
+            ['Ana Young', 'Bea Young', 'Cara Young'],
+            array_column($byName->viewData('recommendations'), 'name'),
+        );
         $this->assertSame('performance', $byPerformance->viewData('sort'));
-        $this->assertNotEmpty($names($byPerformance));
+        $this->assertNotEmpty($byPerformance->viewData('recommendations'));
     }
 
     public function test_legend_counts_every_section_even_while_filtering()
@@ -174,7 +177,8 @@ class AnalyticsSectionFilterTest extends TestCase
         $this->assertSame(Student::colorForSection('4-5 years old'), $legend['4-5 years old']['color']);
     }
 
-    public function test_unassigned_students_get_the_neutral_colour_and_sort_last()
+    // Keeps legacy unassigned students in the cohort with a neutral color.
+    public function test_unassigned_students_get_the_neutral_colour_and_sort_last(): void
     {
         $legacy = Student::create([
             'first_name' => 'Old', 'last_name' => 'Row', 'sex' => 'Female',
@@ -194,76 +198,80 @@ class AnalyticsSectionFilterTest extends TestCase
 
         $this->makeStudent('Ana', 'Reyes', '1-3 years old', 40);
 
-        $response = $this->actingAs($this->teacher)->get('/teacher/analytics');
+        $response = $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all');
 
         $legend = collect($response->viewData('sectionLegend'))->keyBy('label');
 
         $this->assertTrue($legend->has(Student::UNASSIGNED_SECTION));
         $this->assertSame(Student::UNASSIGNED_COLOR, $legend[Student::UNASSIGNED_SECTION]['color']);
 
-        // Unassigned sinks to the end of a section sort.
         $names = array_column($response->viewData('recommendations'), 'name');
         $this->assertSame('Old Row', end($names));
     }
 
-    public function test_admin_analytics_offers_the_filter_controls()
+    // Shows the Super Admin a section picker and cohort sorting.
+    public function test_admin_analytics_offers_the_filter_controls(): void
     {
         $this->makeStudent('Ana', 'Reyes', '1-3 years old', 40);
 
         $response = $this->actingAs($this->admin)->get('/admin/analytics');
 
         $response->assertOk()
-            ->assertSee('name="section"', false)
-            ->assertSee('name="sort"', false)
+            ->assertViewIs('admin.analytics-select')
+            ->assertSee(route('admin.analytics.index', ['section' => '1-3 years old']))
             ->assertSee('1-3 years old');
+
+        $this->get('/admin/analytics?scope=all')->assertOk()->assertSee('name="sort"', false);
     }
 
-    public function test_admin_section_filter_narrows_the_student_tables()
+    // Scopes the ranking to one section and keeps the center-wide class counts.
+    public function test_admin_section_filter_narrows_the_student_tables(): void
     {
         $this->makeStudent('Ana', 'Reyes', '1-3 years old', 90);
         $this->makeStudent('Ben', 'Cruz', '4-5 years old', 40);
 
-        $all = $this->actingAs($this->admin)->get('/admin/analytics');
+        $all = $this->actingAs($this->admin)->get('/admin/analytics?scope=all');
         $filtered = $this->actingAs($this->admin)->get('/admin/analytics?section=' . urlencode('4-5 years old'));
 
         $this->assertCount(2, $all->viewData('topStudents'));
         $this->assertSame(['Ben Cruz'], array_column($filtered->viewData('topStudents'), 'name'));
         $this->assertSame(['Ben Cruz'], array_column($filtered->viewData('needsSupport'), 'name'));
 
-        // The "students per class" breakdown compares classes, so the section
-        // filter must not hide the other class from it.
         $sections = collect($filtered->viewData('classDistribution'))->keyBy('class_name');
         $this->assertCount(2, $sections);
         $this->assertSame(1, $sections['1-3 years old']['total']);
         $this->assertSame(1, $sections['4-5 years old']['total']);
     }
 
-    public function test_admin_top_students_are_grouped_by_section()
+    // Orders the Super Admin leaderboard by section when requested.
+    public function test_admin_top_students_are_grouped_by_section(): void
     {
-        $this->makeStudent('Zoe', 'Young', '4-5 years old', 95);
-        $this->makeStudent('Ana', 'Young', '1-3 years old', 60);
+        $this->makeStudent('Zoe', 'Young', '1-3 years old', 95);
+        $this->makeStudent('Ana', 'Young', '4-5 years old', 60);
 
-        $response = $this->actingAs($this->admin)->get('/admin/analytics?sort=section');
+        $response = $this->actingAs($this->admin)->get('/admin/analytics?scope=all&sort=section');
+
+        $this->assertSame(['Zoe Young', 'Ana Young'], array_column($response->viewData('topStudents'), 'name'));
+    }
+
+    // Orders the Super Admin leaderboard alphabetically across sections.
+    public function test_admin_sort_by_name_ignores_section_grouping(): void
+    {
+        $this->makeStudent('Zoe', 'Young', '1-3 years old', 95);
+        $this->makeStudent('Ana', 'Young', '4-5 years old', 60);
+
+        $response = $this->actingAs($this->admin)->get('/admin/analytics?scope=all&sort=name');
 
         $this->assertSame(['Ana Young', 'Zoe Young'], array_column($response->viewData('topStudents'), 'name'));
     }
 
-    public function test_admin_sort_by_name_ignores_section_grouping()
-    {
-        $this->makeStudent('Zoe', 'Young', '4-5 years old', 95);
-        $this->makeStudent('Ana', 'Young', '1-3 years old', 60);
-
-        $response = $this->actingAs($this->admin)->get('/admin/analytics?sort=name');
-
-        $this->assertSame(['Ana Young', 'Zoe Young'], array_column($response->viewData('topStudents'), 'name'));
-    }
-
-    public function test_admin_class_breakdown_carries_section_colours()
+    // Keeps the canonical section colors in the Super Admin breakdown.
+    public function test_admin_class_breakdown_carries_section_colours(): void
     {
         $this->makeStudent('Ana', 'Reyes', '1-3 years old', 40);
         $this->makeStudent('Ben', 'Cruz', '4-5 years old', 40);
 
-        $rows = collect($this->actingAs($this->admin)->get('/admin/analytics')->viewData('classDistribution'))
+        $rows = collect($this->actingAs($this->admin)->get('/admin/analytics?scope=all')->viewData('classDistribution'))
             ->keyBy('class_name');
 
         $this->assertSame(Student::colorForSection('1-3 years old'), $rows['1-3 years old']['color']);
@@ -271,7 +279,8 @@ class AnalyticsSectionFilterTest extends TestCase
         $this->assertNotSame($rows['1-3 years old']['color'], $rows['4-5 years old']['color']);
     }
 
-    public function test_admin_never_reveals_a_section_from_another_teacher_as_its_own()
+    // Prevents a CDW from filtering analytics to another CDW's section.
+    public function test_teacher_cannot_filter_analytics_to_another_teachers_section(): void
     {
         $other = User::create([
             'first_name' => 'Other', 'last_name' => 'Teacher',
@@ -282,14 +291,12 @@ class AnalyticsSectionFilterTest extends TestCase
         $this->makeStudent('Ana', 'Reyes', '1-3 years old', 40);
         $this->makeStudent('Ben', 'Cruz', '4-5 years old', 40, $other);
 
-        // The teacher only has one section, so the other one is not selectable.
         $this->assertSame(
             ['1-3 years old'],
             $this->actingAs($this->teacher)->get('/teacher/analytics')->viewData('availableSections')
         );
 
-        // Asking for the section they do not have must not leak those students.
-        $response = $this->actingAs($this->teacher)->get('/teacher/analytics?section=' . urlencode('4-5 years old'));
+        $response = $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all&section=' . urlencode('4-5 years old'));
         $this->assertSame('', $response->viewData('section'));
         $this->assertSame(1, $response->viewData('summary')['students']);
     }
@@ -313,18 +320,22 @@ class AnalyticsSectionFilterTest extends TestCase
         );
     }
 
-    public function test_teacher_analytics_offers_a_student_filter()
+    // Offers individual analytics for the CDW's available child.
+    public function test_teacher_analytics_offers_a_student_filter(): void
     {
-        $this->makeStudent('Ana', 'Reyes', '1-3 years old', 40);
-
-        $this->actingAs($this->teacher)->get('/teacher/analytics')
+        $student = $this->makeStudent('Ana', 'Reyes', '1-3 years old', 40);
+        $response = $this->actingAs($this->teacher)->get('/teacher/analytics')
             ->assertOk()
-            ->assertSee('name="student"', false)
-            ->assertSee('All students')
+            ->assertViewIs('teacher.analytics-select')
+            ->assertSee(__('analytics.scope_individual_title'))
+            ->assertSee('student='.$student->id, false)
             ->assertSee('Ana Reyes');
+
+        $this->assertSame([$student->id], $response->viewData('allStudents')->modelKeys());
     }
 
-    public function test_teacher_student_filter_narrows_every_figure_to_that_child()
+    // Scopes performance and recommendations to the selected child.
+    public function test_teacher_student_filter_narrows_every_figure_to_that_child(): void
     {
         $ana = $this->makeStudent('Ana', 'Reyes', '1-3 years old', 90);
         $this->makeStudent('Ben', 'Cruz', '4-5 years old', 40);
@@ -335,17 +346,16 @@ class AnalyticsSectionFilterTest extends TestCase
         $this->assertSame($ana->id, $response->viewData('selectedStudent')->id);
         $this->assertSame(1, $response->viewData('summary')['students']);
 
-        // Only the chosen child's game accuracy shows up.
         $this->assertSame(90, $response->viewData('summary')['avg_game_pct']);
         $this->assertSame(1, $response->viewData('summary')['games_played']);
 
-        // And the age histogram no longer counts the rest of the class.
-        $this->assertSame(1, array_sum($response->viewData('ageDistribution')));
+        $this->assertSame([], $response->viewData('ageDistribution'));
 
         $this->assertSame(['Ana Reyes'], array_column($response->viewData('recommendations'), 'name'));
     }
 
-    public function test_teacher_individual_view_hides_class_wide_blocks()
+    // Omits class standings and leaderboards from the individual view.
+    public function test_teacher_individual_view_hides_class_wide_blocks(): void
     {
         $ana = $this->makeStudent('Ana', 'Reyes', '1-3 years old', 40);
         $this->makeStudent('Ben', 'Cruz', '4-5 years old', 40);
@@ -354,33 +364,37 @@ class AnalyticsSectionFilterTest extends TestCase
 
         $response->assertOk()
             ->assertSee('Ana Reyes')
-            // Class comparisons have no place on one child's page.
-            ->assertDontSee('Average Score by Section');
+            ->assertDontSee('data-standings>', false);
 
-        $this->assertSame([], $response->viewData('sectionScores'));
+        $this->assertSame([], $response->viewData('topicStandings'));
+        $this->assertSame([], $response->viewData('topicLeaderboards'));
     }
 
-    public function test_attendance_period_can_be_switched_to_a_month_or_another_week()
+    // Switches attendance analytics between seven days and the selected month's weeks.
+    public function test_attendance_period_can_be_switched_to_a_month_or_another_week(): void
     {
         $ana = $this->makeStudent('Ana', 'Reyes', '1-3 years old', 40);
 
-        $week = $this->actingAs($this->teacher)->get('/teacher/analytics?student=' . $ana->id . '&att_view=week&att_date=2026-03-11');
-        $week->assertOk()->assertSee('name="att_view"', false);
-        $this->assertSame('week', $week->viewData('attendance')['view']);
+        $week = $this->actingAs($this->teacher)->get('/teacher/analytics?student=' . $ana->id . '&att_mode=week&att_date=2026-03-11');
+        $week->assertOk()->assertSee('att_mode=month', false);
+        $this->assertSame('week', $week->viewData('attendancePeriod')['mode']);
         $this->assertCount(7, $week->viewData('weeklyBreakdown'));
         $this->assertSame('2026-03-09', $week->viewData('weeklyBreakdown')[0]['date']);
 
-        $month = $this->actingAs($this->teacher)->get('/teacher/analytics?student=' . $ana->id . '&att_view=month&att_date=2026-02-10');
-        $this->assertSame('month', $month->viewData('attendance')['view']);
-        $this->assertCount(28, $month->viewData('weeklyBreakdown'));
+        $month = $this->actingAs($this->teacher)->get('/teacher/analytics?student=' . $ana->id . '&att_mode=month&att_date=2026-02-10');
+        $this->assertSame('month', $month->viewData('attendancePeriod')['mode']);
+        $rows = $month->viewData('weeklyBreakdown');
+        $this->assertCount(5, $rows);
+        $this->assertSame('2026-02-01', $rows[0]['date']);
+        $this->assertSame('2026-02-28', $rows[4]['end']);
 
-        // Garbage falls back to the current week.
-        $bad = $this->actingAs($this->teacher)->get('/teacher/analytics?student=' . $ana->id . '&att_view=year&att_date=nope');
-        $this->assertSame('week', $bad->viewData('attendance')['view']);
+        $bad = $this->actingAs($this->teacher)->get('/teacher/analytics?student=' . $ana->id . '&att_mode=year&att_date=nope');
+        $this->assertSame('week', $bad->viewData('attendancePeriod')['mode']);
         $this->assertCount(7, $bad->viewData('weeklyBreakdown'));
     }
 
-    public function test_teacher_cannot_scope_analytics_to_another_teachers_student()
+    // Keeps the cohort scoped to the CDW when given a foreign student ID.
+    public function test_teacher_cannot_scope_analytics_to_another_teachers_student(): void
     {
         $other = User::create([
             'first_name' => 'Other', 'last_name' => 'Teacher',
@@ -392,10 +406,9 @@ class AnalyticsSectionFilterTest extends TestCase
         $notMine = $this->makeStudent('Ben', 'Cruz', '4-5 years old', 40, $other);
 
         $response = $this->actingAs($this->teacher)
-            ->get('/teacher/analytics?student=' . $notMine->id);
+            ->get('/teacher/analytics?scope=all&student=' . $notMine->id);
 
         $response->assertOk();
-        // The id is ignored rather than honoured, so the cohort view stays.
         $this->assertNull($response->viewData('selectedStudent'));
         $this->assertSame(1, $response->viewData('summary')['students']);
     }
@@ -418,18 +431,23 @@ class AnalyticsSectionFilterTest extends TestCase
         $this->assertSame($ana->id, $match->viewData('selectedStudent')->id);
     }
 
-    public function test_archived_students_cannot_be_selected()
+    // Excludes an archived child from the individual scope.
+    public function test_archived_students_cannot_be_selected(): void
     {
         $archived = $this->makeStudent('Old', 'Row', '1-3 years old', 40);
         $archived->update(['is_active' => false]);
+        $this->makeStudent('Ana', 'Reyes', '1-3 years old', 40);
 
         $response = $this->actingAs($this->teacher)
-            ->get('/teacher/analytics?student=' . $archived->id);
+            ->get('/teacher/analytics?scope=all&student=' . $archived->id);
 
+        $response->assertOk();
+        $this->assertSame(1, $response->viewData('summary')['students']);
         $this->assertNull($response->viewData('selectedStudent'));
     }
 
-    public function test_admin_analytics_scopes_to_a_single_student()
+    // Scopes the Super Admin view to one child and keeps the center-wide class counts.
+    public function test_admin_analytics_scopes_to_a_single_student(): void
     {
         $ana = $this->makeStudent('Ana', 'Reyes', '1-3 years old', 90);
         $this->makeStudent('Ben', 'Cruz', '4-5 years old', 40);
@@ -438,30 +456,28 @@ class AnalyticsSectionFilterTest extends TestCase
 
         $response->assertOk()
             ->assertSee('name="student"', false)
-            ->assertSee('Every figure on this page is for');
+            ->assertSee(__('analytics.scope_viewing_student', ['name' => 'Ana Reyes']));
 
         $this->assertSame($ana->id, $response->viewData('selectedStudent')->id);
         $this->assertSame(1, $response->viewData('summary')['students']);
 
-        // ...but "students per class" stays on every class, so inspecting one
-        // child does not shrink the whole centre's breakdown to a single slice.
         $sections = collect($response->viewData('classDistribution'))->keyBy('class_name');
         $this->assertCount(2, $sections);
         $this->assertSame(1, $sections['1-3 years old']['total']);
         $this->assertSame(1, $sections['4-5 years old']['total']);
     }
 
-    public function test_admin_cannot_scope_analytics_to_an_unknown_or_archived_student()
+    // Returns to the active-student picker for archived and unknown student IDs.
+    public function test_admin_cannot_scope_analytics_to_an_unknown_or_archived_student(): void
     {
         $archived = $this->makeStudent('Old', 'Row', '1-3 years old', 90);
         $archived->update(['is_active' => false]);
+        $active = $this->makeStudent('Ana', 'Reyes', '1-3 years old', 40);
 
         foreach ([$archived->id, 999999] as $id) {
-            $response = $this->actingAs($this->admin)->get('/admin/analytics?student=' . $id);
-
-            $response->assertOk();
-            $this->assertNull($response->viewData('selectedStudent'));
-            $this->assertSame(1, $response->viewData('summary')['students']);
+            $response = $this->actingAs($this->admin)->get('/admin/analytics?student='.$id);
+            $response->assertOk()->assertViewIs('admin.analytics-select');
+            $this->assertSame([$active->id], $response->viewData('allStudents')->modelKeys());
         }
     }
 }

@@ -22,4 +22,18 @@ return [
     'remove' => 'Tanggalin',
     'success' => 'Tagumpay!',
     'oops' => 'Ay!',
+
+    // TODO translate
+    'remove_title' => 'Remove announcement',
+    'read_more' => 'Click to open',
+    'read_less' => 'Click to collapse',
+    'comments' => 'Comments',
+    'comment_singular' => 'comment',
+    'comment_plural' => 'comments',
+    'no_comments' => 'No comments yet. Be the first to reply.',
+    'add_comment_placeholder' => 'Write a comment...',
+    'post_comment' => 'Post comment',
+    'remove_comment' => 'Remove comment',
+    'remove_comment_confirm' => 'Remove this comment?',
+    'remove_comment_title' => 'Remove comment',
 ];

@@ -43,9 +43,12 @@ class MascotTest extends TestCase
         ]);
     }
 
+    // Opens child mode with the assigned games needed by the mascot tests.
     private function enterChildMode(Student $student): void
     {
-        $this->actingAs($this->teacher)->post('/child-mode/enter/'.$student->id);
+        $this->assignCatalogGames($student);
+        $this->actingAs($this->teacher)->post('/child-mode/enter/'.$student->id)
+            ->assertRedirect(route('student.home'));
     }
 
     public function test_every_mascot_expression_asset_exists(): void

@@ -69,6 +69,7 @@ class ParentResultsMilestonesAttendanceTest extends TestCase
             ->assertSee(__('parent_ui.no_game_scores', ['name' => 'Mia']));
     }
 
+    // Shows the late status and its color on the recorded date.
     public function test_attendance_calendar_marks_recorded_days(): void
     {
         $day = now()->startOfMonth();
@@ -80,8 +81,10 @@ class ParentResultsMilestonesAttendanceTest extends TestCase
 
         $html = $this->actingAs($this->parent)->get('/parent/attendance')->assertOk()->getContent();
 
-        $this->assertStringContainsString($day->toDateString() . ' · ' . __('parent_ui.stat_late'), $html);
-        $this->assertStringContainsString('bg-yellow-100', $html);
+        $this->assertStringContainsString(
+            'bg-[#fff0bf] text-[#8a6500]" title="'.$day->toDateString().' · '.__('parent_ui.stat_late').'"',
+            $html,
+        );
     }
 
     public function test_attendance_rate_counts_late_and_ignores_excused(): void

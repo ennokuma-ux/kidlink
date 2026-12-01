@@ -144,16 +144,16 @@ class AnalyticsCategoryScoreTest extends TestCase
         $this->assertSame(Student::colorForSection('1-3 years old'), $rows['1-3 years old']['color']);
     }
 
-    public function test_teacher_page_renders_a_column_per_category()
+    // Displays the score table's game and ECCD category columns.
+    public function test_teacher_page_renders_a_column_per_category(): void
     {
         $student = $this->makeStudent('Ana', '1-3 years old');
         $this->play($student, 'letters', 90);
         $this->play($student, 'shapes', 40);
         $this->assess($student, 'Cognitive', 3, 4);
 
-        $html = $this->actingAs($this->teacher)->get('/teacher/analytics')->getContent();
+        $html = $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all')->getContent();
 
-        // One column for every game type and every ECCD domain.
         foreach (AnalyticsService::GAME_TYPES as $game) {
             $this->assertStringContainsString('>' . ucfirst($game) . '</th>', $html);
         }
@@ -163,37 +163,31 @@ class AnalyticsCategoryScoreTest extends TestCase
         }
 
         $this->assertStringContainsString('Score by Category, Per Student', $html);
-        $this->assertStringContainsString('Average Score by Section', $html);
 
-        // The unplayed game is a dash, the played ones carry their own score.
         $this->assertStringContainsString('Shapes', $html);
         $this->assertStringContainsString('90%', $html);
         $this->assertStringContainsString('40%', $html);
     }
 
-    public function test_teacher_section_filter_narrows_the_category_table()
+    // Limits the paginated score rows to the selected section.
+    public function test_teacher_section_filter_narrows_the_category_table(): void
     {
         $younger = $this->makeStudent('Ana', '1-3 years old');
         $older = $this->makeStudent('Ben', '4-5 years old');
         $this->play($younger, 'letters', 90);
         $this->play($older, 'letters', 30);
 
-        $all = $this->actingAs($this->teacher)->get('/teacher/analytics');
-        $this->assertCount(2, $all->viewData('categoryScores'));
-        $this->assertCount(2, $all->viewData('sectionScores'));
+        $all = $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all')->assertOk();
+        $this->assertCount(2, $all->viewData('scoreRows'));
+        $this->assertSame(2, $all->viewData('scorePager')->total());
 
-        $filtered = $this->actingAs($this->teacher)
-            ->get('/teacher/analytics?section=' . urlencode('1-3 years old'));
-
-        $this->assertCount(1, $filtered->viewData('categoryScores'));
-        $this->assertSame(['Ana Test'], array_column($filtered->viewData('categoryScores'), 'name'));
-
-        // The per-section table compares classes, so the section filter must not
-        // hide the other class from it.
-        $this->assertCount(2, $filtered->viewData('sectionScores'));
+        $filtered = $this->get('/teacher/analytics?section='.urlencode('1-3 years old'))->assertOk();
+        $this->assertSame(['Ana Test'], array_column($filtered->viewData('scoreRows'), 'name'));
+        $this->assertSame(1, $filtered->viewData('scorePager')->total());
     }
 
-    public function test_selecting_one_student_leaves_the_section_rollup_on_the_whole_cohort()
+    // Shows one child's scores alongside the CDW's cohort intervention panel.
+    public function test_teacher_individual_scores_keep_the_cohort_intervention_panel(): void
     {
         $ana = $this->makeStudent('Ana', '1-3 years old');
         $ben = $this->makeStudent('Ben', '1-3 years old');
@@ -205,27 +199,18 @@ class AnalyticsCategoryScoreTest extends TestCase
         $selected = $this->actingAs($this->teacher)
             ->get('/teacher/analytics?student=' . $ana->id);
 
-        // The child-specific figures narrow to Ana...
+        $selected->assertOk();
         $this->assertSame($ana->id, $selected->viewData('selectedStudent')->id);
-        $this->assertCount(1, $selected->viewData('categoryScores'));
-
-        // ...but the per-section rollup still counts every child in the cohort,
-        // so choosing a student to inspect must not shrink another class.
-        $sections = collect($selected->viewData('sectionScores'))->keyBy('label');
-        $this->assertCount(2, $sections);
-
-        $this->assertSame(2, $sections['1-3 years old']['students']);
-        $this->assertSame(1, $sections['4-5 years old']['students']);
-        $this->assertSame(75, $sections['1-3 years old']['game_pct']); // (90 + 60) / 2
-        $this->assertSame(30, $sections['4-5 years old']['game_pct']);
-
-        // The intervention panel is class-wide too: it keeps naming every child
-        // who needs action, while the blurb stays on the child on screen.
-        $this->assertCount(3, $selected->viewData('interventions'));
-        $this->assertCount(1, $selected->viewData('studentInterventions'));
+        $this->assertSame([$ana->id], array_column($selected->viewData('scoreRows'), 'student_id'));
+        $this->assertSame(
+            [$ana->id, $ben->id, $cara->id],
+            array_column($selected->viewData('interventions')->items(), 'student_id'),
+        );
+        $this->assertSame([$ana->id], array_column($selected->viewData('studentInterventions'), 'student_id'));
     }
 
-    public function test_selecting_one_student_leaves_the_admin_rollups_on_the_whole_cohort()
+    // Keeps the Super Admin class rollups global and selects only the child's intervention.
+    public function test_selecting_one_student_leaves_the_admin_rollups_on_the_whole_cohort(): void
     {
         $ana = $this->makeStudent('Ana', '1-3 years old');
         $ben = $this->makeStudent('Ben', '1-3 years old');
@@ -237,54 +222,49 @@ class AnalyticsCategoryScoreTest extends TestCase
         $selected = $this->actingAs($this->admin)
             ->get('/admin/analytics?student=' . $ana->id);
 
-        // The child on screen is narrowed...
         $this->assertSame($ana->id, $selected->viewData('selectedStudent')->id);
 
-        // ...but the centre-wide per-class table still counts every child, so
-        // inspecting one student must not shrink the whole centre to one row.
         $sections = collect($selected->viewData('sectionScores'))->keyBy('label');
         $this->assertCount(2, $sections);
         $this->assertSame(2, $sections['1-3 years old']['students']);
         $this->assertSame(1, $sections['4-5 years old']['students']);
 
-        // ...and the intervention panel keeps naming everyone who needs action,
-        // not just the child being inspected.
-        $this->assertCount(3, $selected->viewData('interventions'));
+        $this->assertSame([$ana->id], array_column($selected->viewData('interventions')->items(), 'student_id'));
     }
 
-    public function test_admin_leaderboards_carry_per_game_scores()
+    // Shows per-game accuracy in both Super Admin ranking tables.
+    public function test_admin_leaderboards_carry_per_game_scores(): void
     {
         $student = $this->makeStudent('Ana', '1-3 years old');
         $this->play($student, 'letters', 95);
         $this->play($student, 'colors', 35);
 
-        $rows = $this->actingAs($this->admin)->get('/admin/analytics')->viewData('topStudents');
+        $rows = $this->actingAs($this->admin)->get('/admin/analytics?scope=all')->viewData('topStudents');
 
         $this->assertCount(1, $rows);
         $this->assertSame(95, $rows[0]['games']['letters']);
         $this->assertSame(35, $rows[0]['games']['colors']);
         $this->assertNull($rows[0]['games']['shapes']);
 
-        $support = $this->actingAs($this->admin)->get('/admin/analytics')->viewData('needsSupport');
+        $support = $this->actingAs($this->admin)->get('/admin/analytics?scope=all')->viewData('needsSupport');
         $this->assertSame(35, $support[0]['games']['colors']);
     }
 
-    public function test_total_points_are_summed_per_student_and_per_game()
+    // Sums individual awards instead of the running balance per game.
+    public function test_total_points_are_summed_per_student_and_per_game(): void
     {
         $student = $this->makeStudent('Ana', '1-3 years old');
 
-        // awardPoints writes a running per-game balance, so the grand total must
-        // come from points_earned rather than a sum of total_points.
-        Point::awardPoints($student->id, 'letters', 1, 120, 'level_complete');
+        Point::awardPoints($student->id, 'letters', 1, 100, 'level_complete');
         Point::awardPoints($student->id, 'letters', 2, 80, 'level_complete');
         Point::awardPoints($student->id, 'shapes', 1, 45, 'level_complete');
 
         $row = app(AnalyticsService::class)->studentCategoryBreakdown([$student->id])[0];
 
-        $this->assertSame(200, $row['points']['letters']);
+        $this->assertSame(180, $row['points']['letters']);
         $this->assertSame(45, $row['points']['shapes']);
         $this->assertNull($row['points']['numbers']);
-        $this->assertSame(245, $row['total_points']);
+        $this->assertSame(225, $row['total_points']);
         $this->assertSame(3, $row['awards']);
     }
 
@@ -299,80 +279,83 @@ class AnalyticsCategoryScoreTest extends TestCase
         $this->assertNull($row['points']['letters']);
     }
 
-    public function test_section_rollup_aggregates_points()
+    // Aggregates capped awards into per-section point totals and averages.
+    public function test_section_rollup_aggregates_points(): void
     {
         $a = $this->makeStudent('Ana', '1-3 years old');
         $b = $this->makeStudent('Ben', '1-3 years old');
         $c = $this->makeStudent('Cara', '4-5 years old');
 
         Point::awardPoints($a->id, 'letters', 1, 100, 'level_complete');
-        Point::awardPoints($b->id, 'letters', 1, 300, 'level_complete');
+        Point::awardPoints($b->id, 'letters', 1, 80, 'level_complete');
         Point::awardPoints($c->id, 'letters', 1, 50, 'level_complete');
 
         $rows = collect(app(AnalyticsService::class)->sectionScoreBreakdown([$a->id, $b->id, $c->id]))
             ->keyBy('label');
 
-        $this->assertSame(400, $rows['1-3 years old']['total_points']);
-        $this->assertSame(200, $rows['1-3 years old']['avg_points']);
+        $this->assertSame(180, $rows['1-3 years old']['total_points']);
+        $this->assertSame(90, $rows['1-3 years old']['avg_points']);
         $this->assertSame(50, $rows['4-5 years old']['total_points']);
     }
 
-    public function test_section_rollup_ignores_students_who_earned_nothing_in_the_average()
+    // Averages points across children with awards in the section.
+    public function test_section_rollup_ignores_students_who_earned_nothing_in_the_average(): void
     {
         $a = $this->makeStudent('Ana', '1-3 years old');
         $b = $this->makeStudent('Ben', '1-3 years old');
         $this->play($a, 'letters', 80);
         $this->play($b, 'letters', 60);
 
-        Point::awardPoints($a->id, 'letters', 1, 400, 'level_complete');
+        Point::awardPoints($a->id, 'letters', 1, 90, 'level_complete');
 
         $rows = collect(app(AnalyticsService::class)->sectionScoreBreakdown([$a->id, $b->id]))
             ->keyBy('label');
 
-        // Ben has no points yet, so the average reflects Ana alone rather than
-        // being dragged down by a zero he never played for.
-        $this->assertSame(400, $rows['1-3 years old']['avg_points']);
-        $this->assertSame(400, $rows['1-3 years old']['total_points']);
+        $this->assertSame(90, $rows['1-3 years old']['avg_points']);
+        $this->assertSame(90, $rows['1-3 years old']['total_points']);
     }
 
-    public function test_teacher_page_shows_individual_total_scores()
+    // Displays each game's points and the formatted sum of all awards.
+    public function test_teacher_page_shows_individual_total_scores(): void
     {
         $student = $this->makeStudent('Ana', '1-3 years old');
         $this->play($student, 'letters', 90);
-        Point::awardPoints($student->id, 'letters', 1, 1250, 'level_complete');
-        Point::awardPoints($student->id, 'colors', 1, 500, 'level_complete');
+        for ($level = 1; $level <= 8; $level++) {
+            Point::awardPoints($student->id, 'letters', $level, 100, 'level_complete');
+            Point::awardPoints($student->id, 'colors', $level, 50, 'level_complete');
+        }
 
-        $html = $this->actingAs($this->teacher)->get('/teacher/analytics')->getContent();
-
-        $this->assertStringContainsString('Points earned', $html);
-        $this->assertStringContainsString('Total pts', $html);
-        $this->assertStringContainsString('Avg points', $html);
-
-        // Per-game points and the formatted grand total.
-        $this->assertStringContainsString('>1,250</span>', $html);
-        $this->assertStringContainsString('>1,750</span>', $html);
+        $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all')
+            ->assertOk()
+            ->assertSee(__('analytics.th_points_earned'))
+            ->assertSee(__('analytics.th_total_pts'))
+            ->assertSee('>800</span>', false)
+            ->assertSee('>400</span>', false)
+            ->assertSee('>1,200</span>', false);
     }
 
-    public function test_admin_leaderboards_show_points()
+    // Shows the awarded points in the Super Admin leaderboard data and table.
+    public function test_admin_leaderboards_show_points(): void
     {
         $student = $this->makeStudent('Ana', '1-3 years old');
         $this->play($student, 'letters', 95);
-        Point::awardPoints($student->id, 'letters', 1, 830, 'level_complete');
+        Point::awardPoints($student->id, 'letters', 1, 83, 'level_complete');
 
-        $rows = $this->actingAs($this->admin)->get('/admin/analytics')->viewData('topStudents');
+        $rows = $this->actingAs($this->admin)->get('/admin/analytics?scope=all')->viewData('topStudents');
 
-        $this->assertSame(830, $rows[0]['total_points']);
+        $this->assertSame(83, $rows[0]['total_points']);
 
-        $html = $this->actingAs($this->admin)->get('/admin/analytics')->getContent();
-        $this->assertStringContainsString('>830</td>', $html);
+        $html = $this->actingAs($this->admin)->get('/admin/analytics?scope=all')->getContent();
+        $this->assertStringContainsString('>83</td>', $html);
     }
 
-    public function test_empty_cohort_produces_no_category_rows()
+    // Shows an empty score paginator when the CDW has no enrolled children.
+    public function test_empty_cohort_produces_no_category_rows(): void
     {
-        $response = $this->actingAs($this->teacher)->get('/teacher/analytics');
+        $response = $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all');
 
         $response->assertOk();
-        $this->assertSame([], $response->viewData('categoryScores'));
-        $this->assertSame([], $response->viewData('sectionScores'));
+        $this->assertSame([], $response->viewData('scoreRows'));
+        $this->assertSame(0, $response->viewData('scorePager')->total());
     }
 }

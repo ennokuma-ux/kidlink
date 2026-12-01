@@ -110,7 +110,8 @@ class AnnouncementTest extends TestCase
             ->assertSessionHasErrors(['title', 'body']);
     }
 
-    public function test_author_can_remove_their_own_announcement()
+    // Moves a CDW's own announcement from the board to the archive.
+    public function test_author_can_archive_their_own_announcement(): void
     {
         $teacher = $this->makeUser('teacher', 'teacher@t.local');
         $announcement = Announcement::create([
@@ -118,37 +119,41 @@ class AnnouncementTest extends TestCase
         ]);
 
         $this->actingAs($teacher)
-            ->delete("/announcements/{$announcement->id}")
+            ->put("/announcements/{$announcement->id}/archive")
             ->assertRedirect('/announcements');
 
-        $this->assertDatabaseCount('announcements', 0);
+        $this->assertNotNull($announcement->fresh()->archived_at);
+        $this->assertSame($teacher->id, (int) $announcement->fresh()->archived_by);
+        $this->get('/announcements')->assertOk()->assertDontSee('Wrong info.');
+        $this->get('/announcements/archived')->assertOk()->assertSee('Wrong info.');
     }
 
-    public function test_another_teacher_cannot_remove_someone_elses_announcement()
+    // Rejects archive requests from a parent and a student.
+    public function test_parents_and_students_cannot_archive_announcements(): void
     {
-        $author = $this->makeUser('teacher', 'author@t.local');
-        $other = $this->makeUser('teacher', 'other@t.local');
-        $announcement = Announcement::create([
-            'author_id' => $author->id, 'title' => 'Not yours', 'body' => 'Leave it alone.',
-        ]);
+        $announcement = $this->postAnnouncement();
+        foreach (['parent', 'student'] as $role) {
+            $this->actingAs($this->makeUser($role, "{$role}@t.local"))
+                ->put("/announcements/{$announcement->id}/archive")
+                ->assertForbidden();
+        }
 
-        $this->actingAs($other)
-            ->delete("/announcements/{$announcement->id}")
-            ->assertForbidden();
-
-        $this->assertDatabaseCount('announcements', 1);
+        $this->assertNull($announcement->fresh()->archived_at);
+        $this->assertNull($announcement->fresh()->archived_by);
     }
 
-    public function test_super_admin_can_remove_any_announcement()
+    // Records the Super Admin as the archiver of another user's announcement.
+    public function test_super_admin_can_archive_any_announcement(): void
     {
         $admin = $this->makeUser('super_admin', 'admin@t.local');
-        $announcement = $this->postAnnouncement('Remove me');
+        $announcement = $this->postAnnouncement('Archive me');
 
         $this->actingAs($admin)
-            ->delete("/announcements/{$announcement->id}")
+            ->put("/announcements/{$announcement->id}/archive")
             ->assertRedirect('/announcements');
 
-        $this->assertDatabaseCount('announcements', 0);
+        $this->assertNotNull($announcement->fresh()->archived_at);
+        $this->assertSame($admin->id, (int) $announcement->fresh()->archived_by);
     }
 
     public function test_announcements_are_listed_newest_first()

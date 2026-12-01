@@ -8,6 +8,7 @@ use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -38,6 +39,7 @@ class LevelCompletionRecordingTest extends TestCase
 
     private Student $student;
 
+    // Creates a student with games assigned before entering child mode.
     protected function setUp(): void
     {
         parent::setUp();
@@ -56,7 +58,9 @@ class LevelCompletionRecordingTest extends TestCase
             'enrolled_date' => now(), 'is_active' => true,
         ]);
 
-        $this->actingAs($this->teacher)->post('/child-mode/enter/'.$this->student->id);
+        $this->assignCatalogGames($this->student);
+        $this->actingAs($this->teacher)->post('/child-mode/enter/'.$this->student->id)
+            ->assertRedirect(route('student.home'));
     }
 
     private function serverTotal(string $game, int $level): int
@@ -90,7 +94,8 @@ class LevelCompletionRecordingTest extends TestCase
         return array_map(fn ($game) => [$game], array_keys(self::GAMES));
     }
 
-    /** @dataProvider games */
+    #[DataProvider('games')]
+    // Records a completed level and its award for each game.
     public function test_a_finished_level_is_recorded(string $game): void
     {
         $total = $this->serverTotal($game, 1);
@@ -109,7 +114,8 @@ class LevelCompletionRecordingTest extends TestCase
         $this->assertSame(1, Point::where('student_id', $this->student->id)->count());
     }
 
-    /** @dataProvider games */
+    #[DataProvider('games')]
+    // Leaves the score and points unchanged for unfinished levels.
     public function test_an_unfinished_level_is_not_recorded(string $game): void
     {
         $total = $this->serverTotal($game, 1);
@@ -126,7 +132,8 @@ class LevelCompletionRecordingTest extends TestCase
         $this->assertSame(0, Point::where('student_id', $this->student->id)->count());
     }
 
-    /** @dataProvider games */
+    #[DataProvider('games')]
+    // Leaves a zero-score attempt unrecorded.
     public function test_a_zero_score_is_not_recorded(string $game): void
     {
         $this->submit($game, 1, ['score' => 0, 'mistakes' => 5])->assertOk();
@@ -137,7 +144,8 @@ class LevelCompletionRecordingTest extends TestCase
         ]);
     }
 
-    /** @dataProvider games */
+    #[DataProvider('games')]
+    // Stores one score and one award for repeated identical completions.
     public function test_posting_the_same_level_twice_records_it_once(string $game): void
     {
         $total = $this->serverTotal($game, 1);
@@ -157,7 +165,8 @@ class LevelCompletionRecordingTest extends TestCase
         ])->count());
     }
 
-    /** @dataProvider games */
+    #[DataProvider('games')]
+    // Credits 100 points for the first flawless completion and zero for its replay.
     public function test_points_are_paid_once_across_repeated_posts(string $game): void
     {
         $total = $this->serverTotal($game, 1);
@@ -165,17 +174,17 @@ class LevelCompletionRecordingTest extends TestCase
         $first = $this->submit($game, 1, ['score' => $total])->assertJson(['recorded' => true]);
         $second = $this->submit($game, 1, ['score' => $total])->assertJson(['recorded' => false]);
 
-        $expected = $total * 10 + 25;
-        $this->assertSame($expected, $first->json('points_earned'));
+        $this->assertSame(100, $first->json('points_earned'));
         $this->assertSame(0, $second->json('points_earned'));
 
         $this->assertSame(
-            $expected,
+            100,
             (int) Point::where('student_id', $this->student->id)->latest('id')->value('total_points')
         );
     }
 
-    /** @dataProvider games */
+    #[DataProvider('games')]
+    // Rejects a score above the number of tasks in the level.
     public function test_a_score_above_the_level_total_is_rejected(string $game): void
     {
         $total = $this->serverTotal($game, 1);
@@ -188,11 +197,10 @@ class LevelCompletionRecordingTest extends TestCase
         ]);
     }
 
-    /** @dataProvider games */
+    #[DataProvider('games')]
+    // Uses the server's level size when deciding whether a level is complete.
     public function test_the_browser_cannot_inflate_the_total_to_fake_completion(string $game): void
     {
-        // Pretending the level was only one question long used to be enough to
-        // store a "complete" row and unlock the next level.
         $this->submit($game, 1, ['score' => 1, 'total' => 1])
             ->assertOk()
             ->assertJson(['completed' => false, 'recorded' => false]);
@@ -203,7 +211,8 @@ class LevelCompletionRecordingTest extends TestCase
         ]);
     }
 
-    /** @dataProvider games */
+    #[DataProvider('games')]
+    // Rejects attempts to submit a level that the game does not have.
     public function test_an_unknown_level_is_rejected(string $game): void
     {
         $this->submit($game, 99, ['score' => 3])->assertStatus(404);
@@ -311,19 +320,23 @@ class LevelCompletionRecordingTest extends TestCase
         ])->assertStatus(422);
     }
 
-    public function test_points_are_not_awarded_for_a_replay_of_a_finished_level(): void
+    // Awards only the improvement in accuracy when a finished level is replayed.
+    public function test_a_replay_only_awards_points_for_improved_accuracy(): void
     {
         $total = $this->serverTotal('shapes', 1);
+        $mistakes = 3;
+        $firstPoints = (int) round(100 * $total / ($total + $mistakes));
+        $attempt = ['score' => $total, 'mistakes' => $mistakes];
 
-        $this->submit('shapes', 1, ['score' => $total])->assertJson(['points_earned' => $total * 10 + 25]);
+        $this->submit('shapes', 1, $attempt)->assertOk()->assertJson(['points_earned' => $firstPoints]);
+        $this->submit('shapes', 1, $attempt)->assertOk()->assertJson(['points_earned' => 0]);
+        $this->submit('shapes', 1, ['score' => $total])->assertOk()
+            ->assertJson(['improved' => true, 'points_earned' => 100 - $firstPoints]);
+        $this->submit('shapes', 1, ['score' => $total])->assertOk()->assertJson(['points_earned' => 0]);
 
-        $before = (int) Point::where('student_id', $this->student->id)->latest('id')->value('total_points');
-
-        $this->submit('shapes', 1, ['score' => $total])->assertJson(['points_earned' => 0]);
-
-        $after = (int) Point::where('student_id', $this->student->id)->latest('id')->value('total_points');
-
-        $this->assertSame($before, $after);
+        $this->assertDatabaseCount('game_scores', 1);
+        $this->assertDatabaseCount('points', 2);
+        $this->assertSame(100, Point::getTotalPoints($this->student->id, 'shapes'));
     }
 
     public function test_a_level_with_mistakes_still_counts_as_finished(): void
@@ -346,16 +359,13 @@ class LevelCompletionRecordingTest extends TestCase
         $this->assertSame((int) round(($total / ($total + 3)) * 100), (int) $row->percentage);
     }
 
+    // Credits one 100-point award per flawless level across the game.
     public function test_recording_a_level_awards_points_once_even_when_every_level_is_played(): void
     {
-        $expected = 0;
-        $rows = 0;
-
         for ($level = 1; $level <= 8; $level++) {
             $total = $this->serverTotal('letters', $level);
-            $this->submit('letters', $level, ['score' => $total])->assertOk();
-            $expected += $total * 10 + 25;
-            $rows++;
+            $this->submit('letters', $level, ['score' => $total])->assertOk()
+                ->assertJson(['points_earned' => 100]);
         }
 
         $this->assertSame(8, GameScore::where([
@@ -364,10 +374,10 @@ class LevelCompletionRecordingTest extends TestCase
         ])->count());
 
         $this->assertSame(
-            $expected,
+            800,
             (int) Point::where('student_id', $this->student->id)->latest('id')->value('total_points')
         );
 
-        $this->assertSame($rows, 8);
+        $this->assertDatabaseCount('points', 8);
     }
 }

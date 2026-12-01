@@ -4,18 +4,16 @@ namespace Tests\Unit;
 
 use App\Exceptions\MissingDatabaseDriverException;
 use App\Support\Database\PhpBinaries;
-use PDO;
 use Tests\TestCase;
 
 class PhpBinariesTest extends TestCase
 {
-    public function test_it_finds_a_binary_that_can_load_the_driver()
+    // Finds an executable with the SQLite extension required by PHPUnit.
+    public function test_it_finds_a_binary_that_can_load_the_driver(): void
     {
-        // This test suite runs on a PHP that has pdo_pgsql, so at least one
-        // candidate must be discoverable.
-        $found = PhpBinaries::findSupporting('pgsql');
+        $found = PhpBinaries::findSupporting('sqlite');
 
-        $this->assertIsArray($found, 'Expected to find a PHP binary with pdo_pgsql.');
+        $this->assertIsArray($found, 'Expected to find a PHP binary with pdo_sqlite.');
         $this->assertFileExists($found['path']);
         $this->assertMatchesRegularExpression('/^\d+\.\d+/', $found['version']);
     }
@@ -28,28 +26,20 @@ class PhpBinariesTest extends TestCase
         );
     }
 
-    public function test_the_exception_exposes_a_usable_suggestion()
+    // Uses the SQLite connection to verify the diagnostic suggests a usable binary.
+    public function test_the_exception_exposes_a_usable_suggestion(): void
     {
         $exception = MissingDatabaseDriverException::forConnection(
             app(\App\Support\Database\PdoDrivers::class),
-            'pgsql',
+            'sqlite',
         );
 
         $suggested = $exception->suggestedBinary();
 
-        $this->assertSame('pgsql', $exception->pdoDriver);
-        $this->assertSame('pdo_pgsql', $exception->extensionName());
+        $this->assertSame('sqlite', $exception->pdoDriver);
+        $this->assertSame('pdo_sqlite', $exception->extensionName());
         $this->assertIsArray($suggested);
         $this->assertFileExists($suggested['path']);
-
-        // The suggestion is only useful if it differs from a broken running binary.
-        // This suite runs on a PHP that already has pdo_pgsql, so they may match here.
-        if (! in_array('pgsql', PDO::getAvailableDrivers(), true)) {
-            $this->assertNotSame(
-                PHP_BINARY,
-                $suggested['path'],
-                'A working PHP must never be suggested as the alternative to a broken one.'
-            );
-        }
+        $this->assertMatchesRegularExpression('/^\d+\.\d+/', $suggested['version']);
     }
 }

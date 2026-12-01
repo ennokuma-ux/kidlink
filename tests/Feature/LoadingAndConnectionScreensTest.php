@@ -29,6 +29,7 @@ class LoadingAndConnectionScreensTest extends TestCase
         ]);
     }
 
+    // Opens child mode for a student who has games assigned.
     private function enterChildMode(): void
     {
         $student = Student::create([
@@ -38,7 +39,9 @@ class LoadingAndConnectionScreensTest extends TestCase
             'enrolled_date' => now(), 'is_active' => true,
         ]);
 
-        $this->actingAs($this->teacher)->post('/child-mode/enter/'.$student->id);
+        $this->assignCatalogGames($student);
+        $this->actingAs($this->teacher)->post('/child-mode/enter/'.$student->id)
+            ->assertRedirect(route('student.home'));
     }
 
     public function test_child_mode_pages_have_loading_connection_and_transition_screens(): void

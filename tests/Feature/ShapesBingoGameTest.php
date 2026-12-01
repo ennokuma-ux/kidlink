@@ -26,6 +26,7 @@ class ShapesBingoGameTest extends TestCase
 
     private Student $student;
 
+    // Creates a student with games assigned before entering child mode.
     protected function setUp(): void
     {
         parent::setUp();
@@ -44,7 +45,9 @@ class ShapesBingoGameTest extends TestCase
             'enrolled_date' => now(), 'is_active' => true,
         ]);
 
-        $this->actingAs($this->teacher)->post('/child-mode/enter/'.$this->student->id);
+        $this->assignCatalogGames($this->student);
+        $this->actingAs($this->teacher)->post('/child-mode/enter/'.$this->student->id)
+            ->assertRedirect(route('student.home'));
     }
 
     /** The card (cells + calls) the play page ships to the browser. */

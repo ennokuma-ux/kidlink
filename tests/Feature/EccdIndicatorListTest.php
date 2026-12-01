@@ -202,11 +202,16 @@ class EccdIndicatorListTest extends TestCase
         $this->assertSame('Social-Emotional', EccdRecord::first()->domain);
     }
 
+    // Builds the complete checklist after the CDW selects a child.
     public function test_opening_the_checklist_builds_the_full_109_row_list(): void
     {
-        $this->makeStudent('Ana');
+        $child = $this->makeStudent('Ana');
 
-        $this->actingAs($this->teacher)->get('/teacher/eccd')->assertRedirect();
+        $this->actingAs($this->teacher)->get('/teacher/eccd')->assertOk();
+        $this->assertDatabaseCount('eccd_records', 0);
+
+        $checklist = route('teacher.eccd.index', ['student_id' => $child->id, 'age_group' => '3-5']);
+        $this->get($checklist)->assertOk();
 
         $this->assertSame(109, EccdRecord::count());
 
@@ -214,9 +219,10 @@ class EccdIndicatorListTest extends TestCase
             $this->assertSame($count, EccdRecord::where('domain', $domain)->count(), $domain);
         }
 
-        $response = $this->actingAs($this->teacher)->get('/teacher/eccd');
+        $response = $this->get($checklist);
 
         $response->assertOk();
+        $this->assertDatabaseCount('eccd_records', 109);
         $response->assertSee('Social-Emotional');
         $response->assertSee('Plays peek-a-boo (bulaga)');
         $response->assertSee('Dances patterns/joins group movement activities');

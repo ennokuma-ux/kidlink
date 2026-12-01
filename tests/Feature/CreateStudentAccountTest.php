@@ -111,12 +111,15 @@ class CreateStudentAccountTest extends TestCase
         $this->assertDatabaseCount('users', 1); // only the admin
     }
 
-    public function test_non_student_roles_still_require_a_password()
+    // Requires a password when the Super Admin creates a CDW account.
+    public function test_teacher_accounts_require_a_password(): void
     {
         $this->actingAs($this->admin())->post('/admin/users', [
             'first_name' => 'Ana', 'last_name' => 'Cruz',
-            'email' => 'ana@test.local', 'role' => 'parent',
+            'email' => 'ana@test.local', 'role' => 'teacher',
         ])->assertSessionHasErrors('password');
+
+        $this->assertDatabaseMissing('users', ['email' => 'ana@test.local']);
     }
 
     public function test_non_student_accounts_do_not_show_generated_credentials()

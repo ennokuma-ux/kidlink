@@ -10,6 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class ActivityPlannerWeekTest extends TestCase
@@ -20,11 +21,13 @@ class ActivityPlannerWeekTest extends TestCase
 
     private User $otherTeacher;
 
+    // Freezes the test week and keeps consecutive requests on the same browser.
     protected function setUp(): void
     {
         parent::setUp();
-        Carbon::setTestNow(Carbon::parse('2026-06-10 09:00:00')); // a Wednesday
+        Carbon::setTestNow(Carbon::parse('2026-06-10 09:00:00'));
         Cache::flush();
+        $this->withCookie('kidlink_device_token', 'activity-planner-browser');
 
         $this->teacher = $this->makeTeacher('week@test.local');
         $this->otherTeacher = $this->makeTeacher('other@test.local');
@@ -175,12 +178,14 @@ class ActivityPlannerWeekTest extends TestCase
         $this->assertDatabaseMissing('activities', ['id' => $activity->id]);
     }
 
+    // Creates a section activity in the week selected by the CDW.
     public function test_an_activity_is_created_into_the_week_being_viewed(): void
     {
         $this->actingAs($this->teacher)
             ->post('/teacher/activities', [
                 'title' => 'Future Craft', 'type' => 'Craft', 'day_of_week' => 'Tuesday',
                 'start_time' => '10:00', 'end_time' => '11:00', 'group_name' => 'Blue',
+                'target_mode' => 'section',
                 'week' => '2026-06-18',
             ])
             ->assertRedirect(route('teacher.activities.index', ['week' => $this->mondayOf('2026-06-17')]));
@@ -198,11 +203,12 @@ class ActivityPlannerWeekTest extends TestCase
         );
     }
 
+    // Uses the current week when the activity form omits the week.
     public function test_an_activity_without_a_week_lands_in_the_current_week(): void
     {
         $this->actingAs($this->teacher)->post('/teacher/activities', [
             'title' => 'No Week Given', 'type' => 'Story', 'day_of_week' => 'Friday',
-            'start_time' => '13:00', 'end_time' => '13:30',
+            'start_time' => '13:00', 'end_time' => '13:30', 'target_mode' => 'section',
         ])->assertRedirect(route('teacher.activities.index', ['week' => $this->mondayOf('2026-06-08')]));
     }
 
@@ -262,11 +268,13 @@ class ActivityPlannerWeekTest extends TestCase
 
     // --- conflict detection -------------------------------------------------
 
-    private function postActivity(array $overrides = [])
+    // Submits a valid section activity except for the fields under test.
+    private function postActivity(array $overrides = []): TestResponse
     {
         return $this->actingAs($this->teacher)->post('/teacher/activities', array_merge([
             'title' => 'Proposed', 'type' => 'Lesson', 'day_of_week' => 'Monday',
             'start_time' => '09:00', 'end_time' => '10:00', 'week' => $this->mondayOf('2026-06-10'),
+            'target_mode' => 'section',
         ], $overrides));
     }
 
@@ -344,6 +352,7 @@ class ActivityPlannerWeekTest extends TestCase
 
     // --- editing ------------------------------------------------------------
 
+    // Saves changes to the section activity in the selected week.
     public function test_an_activity_can_be_edited(): void
     {
         $activity = $this->makeActivity('Typo', $this->mondayOf('2026-06-10'));
@@ -351,6 +360,7 @@ class ActivityPlannerWeekTest extends TestCase
         $this->actingAs($this->teacher)->put('/teacher/activities/'.$activity->id, [
             'title' => 'Corrected', 'type' => 'Craft', 'day_of_week' => 'Tuesday',
             'start_time' => '14:00', 'end_time' => '15:30', 'group_name' => 'Blue',
+            'target_mode' => 'section',
             'week' => $this->mondayOf('2026-06-10'),
         ])->assertRedirect(route('teacher.activities.index', ['week' => $this->mondayOf('2026-06-10')]));
 
@@ -362,6 +372,7 @@ class ActivityPlannerWeekTest extends TestCase
         $this->assertSame('Blue', $activity->group_name);
     }
 
+    // Moves an existing section activity to the selected week.
     public function test_an_edit_can_move_an_activity_to_another_week(): void
     {
         $activity = $this->makeActivity('Movable', $this->mondayOf('2026-06-10'));
@@ -369,6 +380,7 @@ class ActivityPlannerWeekTest extends TestCase
         $this->actingAs($this->teacher)->put('/teacher/activities/'.$activity->id, [
             'title' => 'Movable', 'type' => 'Lesson', 'day_of_week' => 'Monday',
             'start_time' => '08:00', 'end_time' => '09:00', 'week' => $this->mondayOf('2026-06-17'),
+            'target_mode' => 'section',
         ])->assertRedirect(route('teacher.activities.index', ['week' => $this->mondayOf('2026-06-17')]));
 
         $this->assertSame(
@@ -377,6 +389,7 @@ class ActivityPlannerWeekTest extends TestCase
         );
     }
 
+    // Rejects an activity edit whose time overlaps an existing section activity.
     public function test_editing_is_rejected_when_the_new_slot_clashes(): void
     {
         $this->makeActivity('Keeper', $this->mondayOf('2026-06-10'), [
@@ -389,11 +402,13 @@ class ActivityPlannerWeekTest extends TestCase
         $this->actingAs($this->teacher)->put('/teacher/activities/'.$mover->id, [
             'title' => 'Mover', 'type' => 'Lesson', 'day_of_week' => 'Monday',
             'start_time' => '09:30', 'end_time' => '10:30', 'week' => $this->mondayOf('2026-06-10'),
+            'target_mode' => 'section',
         ])->assertSessionHasErrors('start_time');
 
         $this->assertSame('13:00', substr((string) $mover->fresh()->start_time, 0, 5));
     }
 
+    // Allows an edit that leaves the activity in its existing time slot.
     public function test_an_activity_does_not_clash_with_itself_when_saved_unchanged(): void
     {
         $activity = $this->makeActivity('Steady', $this->mondayOf('2026-06-10'), [
@@ -403,6 +418,7 @@ class ActivityPlannerWeekTest extends TestCase
         $this->actingAs($this->teacher)->put('/teacher/activities/'.$activity->id, [
             'title' => 'Steady Renamed', 'type' => 'Lesson', 'day_of_week' => 'Monday',
             'start_time' => '09:00', 'end_time' => '10:00', 'week' => $this->mondayOf('2026-06-10'),
+            'target_mode' => 'section',
         ])->assertSessionHasNoErrors();
 
         $this->assertSame('Steady Renamed', $activity->fresh()->title);

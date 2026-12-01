@@ -342,16 +342,15 @@ class AccountVisibilityTest extends TestCase
         $this->assertStringContainsString('Child Mode', $html, 'Parents should see the Child Mode button too.');
     }
 
-    /**
-     * A child part-way through a game must not be able to leave child mode: the
-     * button sat over the game and a stray tap threw away their progress.
-     */
+    // Keeps the exit controls off the assigned game pages.
     public function test_game_pages_have_no_exit_child_mode_button()
     {
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
         $student = $this->makeStudent($teacher, 'Games');
 
-        $this->actingAs($teacher)->post('/child-mode/enter/'.$student->id);
+        $this->assignCatalogGames($student);
+        $this->actingAs($teacher)->post('/child-mode/enter/'.$student->id)
+            ->assertRedirect(route('student.home'));
 
         foreach (['animals', 'colors', 'letters', 'numbers', 'shapes'] as $game) {
             foreach (["/student/games/{$game}/", "/student/games/{$game}/play/1"] as $path) {

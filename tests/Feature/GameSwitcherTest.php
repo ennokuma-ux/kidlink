@@ -23,6 +23,7 @@ class GameSwitcherTest extends TestCase
 
     private Student $student;
 
+    // Creates a student with games assigned before entering child mode.
     protected function setUp(): void
     {
         parent::setUp();
@@ -41,7 +42,9 @@ class GameSwitcherTest extends TestCase
             'enrolled_date' => now(), 'is_active' => true,
         ]);
 
-        $this->actingAs($this->teacher)->post('/child-mode/enter/'.$this->student->id);
+        $this->assignCatalogGames($this->student);
+        $this->actingAs($this->teacher)->post('/child-mode/enter/'.$this->student->id)
+            ->assertRedirect(route('student.home'));
     }
 
     public function test_every_catalog_game_has_routes_and_its_stage_map_ships_the_switcher()

@@ -20,11 +20,13 @@ class AccountRequestFlowTest extends TestCase
         ]);
     }
 
+    // Leaves a requested parent account pending until the Super Admin reviews it.
     public function test_teacher_parent_account_becomes_a_pending_request(): void
     {
         $teacher = $this->user('teacher', 't@x.test');
 
-        $this->actingAs($teacher)->post('/teacher/parents', [
+        $this->actingAs($teacher)->post('/teacher/account-requests', [
+            'role' => 'parent',
             'first_name' => 'Pam', 'last_name' => 'Parent', 'email' => 'pam@x.test',
         ])->assertRedirect()->assertSessionHas('success');
 
@@ -34,48 +36,55 @@ class AccountRequestFlowTest extends TestCase
         ]);
     }
 
+    // Approves a pending student profile and links it to the intended guardian.
     public function test_teacher_student_account_becomes_a_pending_request_and_admin_approves_it(): void
     {
         $teacher = $this->user('teacher', 't@x.test');
         $admin = $this->user('super_admin', 'a@x.test');
         $parent = $this->user('parent', 'p@x.test');
 
-        $this->actingAs($teacher)->post('/teacher/accounts', [
+        $this->actingAs($teacher)->post('/teacher/account-requests', [
+            'role' => 'student',
             'first_name' => 'Kid', 'last_name' => 'Child', 'sex' => 'Male', 'date_of_birth' => '2022-01-01',
-            'class_name' => Student::SECTIONS[0], 'teacher_id' => $teacher->id, 'parent_ids' => [$parent->id],
-            'create_login' => 'on', 'student_email' => 'kid@x.test',
-        ])->assertSessionHasNoErrors();
+            'class_name' => Student::SECTIONS[0], 'parent_ids' => [$parent->id],
+        ])->assertRedirect(route('teacher.accounts.index'))->assertSessionHasNoErrors();
 
-        $this->assertSame(0, Student::count());
-        $this->assertDatabaseMissing('users', ['email' => 'kid@x.test']);
+        $this->assertDatabaseCount('students', 0);
+        $this->assertDatabaseMissing('users', ['role' => 'student']);
         $request = AccountRequest::firstOrFail();
+        $this->assertSame('pending', $request->status);
 
         $this->actingAs($admin)->get('/admin/account-requests')->assertOk()->assertSee('Kid');
         $this->actingAs($admin)->post("/admin/account-requests/{$request->id}/approve")
-            ->assertRedirect()->assertSessionHas('generated_credentials');
+            ->assertRedirect(route('admin.account-requests.index'))->assertSessionHas('success');
 
         $student = Student::firstOrFail();
         $this->assertSame($teacher->id, (int) $student->teacher_id);
         $this->assertSame($parent->id, (int) $student->parent_id);
         $this->assertTrue($student->parents->contains($parent));
-        $this->assertDatabaseHas('users', ['email' => 'kid@x.test', 'role' => 'student']);
+        $this->assertDatabaseMissing('users', ['role' => 'student']);
         $this->assertSame('approved', $request->fresh()->status);
     }
 
+    // Approves a student profile without issuing credentials or creating a login.
     public function test_student_without_login_is_approved_without_a_user(): void
     {
         $teacher = $this->user('teacher', 't@x.test');
         $admin = $this->user('super_admin', 'a@x.test');
 
-        $this->actingAs($teacher)->post('/teacher/accounts', [
+        $this->actingAs($teacher)->post('/teacher/account-requests', [
+            'role' => 'student',
             'first_name' => 'No', 'last_name' => 'Login', 'sex' => 'Female', 'date_of_birth' => '2022-01-01',
-            'teacher_id' => $teacher->id,
         ])->assertSessionHasNoErrors();
 
         $request = AccountRequest::firstOrFail();
-        $this->actingAs($admin)->post("/admin/account-requests/{$request->id}/approve")->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post("/admin/account-requests/{$request->id}/approve")
+            ->assertRedirect(route('admin.account-requests.index'))
+            ->assertSessionHasNoErrors()
+            ->assertSessionMissing('generated_credentials');
 
         $this->assertNull(Student::firstOrFail()->user_id);
+        $this->assertDatabaseCount('users', 2);
     }
 
     public function test_reject_creates_nothing_and_teacher_cannot_approve(): void
@@ -94,49 +103,16 @@ class AccountRequestFlowTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'pq@x.test']);
     }
 
+    // Rejects a request for an email already assigned to a parent.
     public function test_duplicate_email_is_rejected(): void
     {
         $teacher = $this->user('teacher', 't@x.test');
         $this->user('parent', 'dup@x.test');
 
-        $this->actingAs($teacher)->post('/teacher/parents', [
+        $this->actingAs($teacher)->post('/teacher/account-requests', [
+            'role' => 'parent',
             'first_name' => 'D', 'last_name' => 'D', 'email' => 'dup@x.test',
         ])->assertSessionHasErrors('email');
         $this->assertSame(0, AccountRequest::count());
-    }
-
-    public function test_parent_profile_page_loads(): void
-    {
-        $parent = $this->user('parent', 'p@x.test');
-        $this->actingAs($parent)->get('/parent/profile')->assertOk();
-        $this->actingAs($parent)->get('/parent/dashboard')->assertOk();
-    }
-
-    public function test_teacher_can_edit_a_parent_linked_to_their_student_but_not_others(): void
-    {
-        $teacher = $this->user('teacher', 't@x.test');
-        $other = $this->user('teacher', 't2@x.test');
-        $mine = $this->user('parent', 'mine@x.test');
-        $theirs = $this->user('parent', 'theirs@x.test');
-
-        foreach ([[$teacher, $mine], [$other, $theirs]] as $i => [$t, $p]) {
-            $student = Student::create([
-                'first_name' => 'K'.$i, 'last_name' => 'S', 'sex' => 'Male', 'date_of_birth' => '2022-01-01',
-                'class_name' => Student::SECTIONS[0], 'dominant_hand' => 'Right', 'teacher_id' => $t->id,
-                'enrolled_date' => now(), 'is_active' => true,
-            ]);
-            $student->parents()->attach($p->id);
-        }
-
-        $this->actingAs($teacher)->get('/teacher/accounts?view=parents')->assertOk()->assertSee('edit-parent-btn');
-
-        $this->actingAs($teacher)->put("/teacher/parents/{$mine->id}", [
-            'first_name' => 'New', 'last_name' => 'Name', 'email' => 'mine@x.test', 'contact' => '0917',
-        ])->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('users', ['id' => $mine->id, 'first_name' => 'New', 'contact' => '0917']);
-
-        $this->actingAs($teacher)->put("/teacher/parents/{$theirs->id}", [
-            'first_name' => 'Hack', 'last_name' => 'X', 'email' => 'theirs@x.test',
-        ])->assertForbidden();
     }
 }

@@ -463,10 +463,9 @@ class AnalyticsInterventionFlagTest extends TestCase
         $this->assertSame([], app(AnalyticsService::class)->interventionFlags([]));
     }
 
+    // Shows urgency order within a section and supports alphabetical sorting.
     public function test_the_default_view_keeps_the_most_urgent_first(): void
     {
-        // The urgent child sorts last by name, so name order and urgency order
-        // cannot accidentally agree.
         $urgent = $this->makeStudent('Zoe');
         $partial = $this->makeStudent('Aaron');
 
@@ -485,39 +484,30 @@ class AnalyticsInterventionFlagTest extends TestCase
             $this->assess($partial, $domain);
         }
 
-        $names = fn ($flags) => array_column($flags, 'name');
+        $default = $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all')->assertOk();
+        $this->assertSame(['Zoe Test', 'Aaron Test'], array_column($default->viewData('interventions')->items(), 'name'));
 
-        // Default: urgency wins over the alphabet.
-        $default = $this->actingAs($this->teacher)->get('/teacher/analytics')->assertOk();
-        $this->assertSame(['Zoe Test', 'Aaron Test'], $names($default->viewData('interventions')));
+        $byName = $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all&sort=name')->assertOk();
+        $this->assertSame(['Aaron Test', 'Zoe Test'], array_column($byName->viewData('interventions')->items(), 'name'));
 
-        // Asking for name order is respected instead.
-        $byName = $this->actingAs($this->teacher)->get('/teacher/analytics?sort=name')->assertOk();
-        $this->assertSame(['Aaron Test', 'Zoe Test'], $names($byName->viewData('interventions')));
-
-        // Section sorting must not crash on rows with no average of their own.
-        $bySection = $this->actingAs($this->teacher)->get('/teacher/analytics?sort=section')->assertOk();
+        $bySection = $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all&sort=section')->assertOk();
         $this->assertCount(2, $bySection->viewData('interventions'));
     }
 
     // ----------------------------------------------------------------- pages
 
+    // Shows the intervention panel above the game summary cards.
     public function test_the_teacher_page_leads_with_the_intervention_panel(): void
     {
         $student = $this->makeStudent('Blank');
 
-        // Not child mode here: entering it swaps the session to the child, and
-        // the teacher route would then correctly refuse the request.
-        $response = $this->actingAs($this->teacher)->get('/teacher/analytics')->assertOk();
+        $response = $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all')->assertOk();
 
         $response->assertSee('Intervention Required');
         $response->assertSee('requires intervention');
         $response->assertSee('Blank Test');
         $response->assertSee('No attendance, game scores, ECCD records yet.');
 
-        // It has to lead the page, not sit under the charts. The flag panel
-        // comes before the first stat card, and before the cohort narrative
-        // that used to be the only mention of intervention.
         $content = $response->getContent();
         $this->assertLessThan(
             strpos($content, 'Intervention Required'),
@@ -526,6 +516,7 @@ class AnalyticsInterventionFlagTest extends TestCase
         );
     }
 
+    // Shows the intervention empty state for a child with complete records.
     public function test_the_teacher_page_says_so_when_nothing_is_missing(): void
     {
         $student = $this->makeStudent('Complete');
@@ -538,20 +529,19 @@ class AnalyticsInterventionFlagTest extends TestCase
             $this->assess($student, $domain);
         }
 
-        // Not child mode here: entering it swaps the session to the child, and
-        // the teacher route would then correctly refuse the request.
-        $response = $this->actingAs($this->teacher)->get('/teacher/analytics')->assertOk();
+        $response = $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all')->assertOk();
 
         $response->assertSee('Nothing is missing');
         $response->assertDontSee('requires intervention');
     }
 
+    // Shows the center's intervention panel to the Super Admin.
     public function test_the_admin_page_shows_the_panel_for_the_whole_centre(): void
     {
         $student = $this->makeStudent('Nobody');
 
         $this->actingAs($this->admin)
-            ->get('/admin/analytics')
+            ->get('/admin/analytics?scope=all')
             ->assertOk()
             ->assertSee('Intervention Required')
             ->assertSee('Nobody Test');
@@ -595,14 +585,15 @@ class AnalyticsInterventionFlagTest extends TestCase
         $this->assertSame(33, $attendance['rate']);
     }
 
+    // Excludes archived children from the cohort intervention results.
     public function test_an_archived_student_is_not_flagged(): void
     {
         $student = $this->makeStudent('Archived');
         $student->update(['is_active' => false]);
 
-        $response = $this->actingAs($this->teacher)->get('/teacher/analytics')->assertOk();
+        $response = $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all')->assertOk();
 
         $response->assertDontSee('Archived Test');
-        $this->assertSame([], $response->viewData('interventions'));
+        $this->assertSame([], $response->viewData('interventions')->items());
     }
 }

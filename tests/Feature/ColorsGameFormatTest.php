@@ -22,6 +22,7 @@ class ColorsGameFormatTest extends TestCase
 
     private Student $student;
 
+    // Creates a student with games assigned before entering child mode.
     protected function setUp(): void
     {
         parent::setUp();
@@ -40,7 +41,9 @@ class ColorsGameFormatTest extends TestCase
             'enrolled_date' => now(), 'is_active' => true,
         ]);
 
-        $this->actingAs($this->teacher)->post('/child-mode/enter/'.$this->student->id);
+        $this->assignCatalogGames($this->student);
+        $this->actingAs($this->teacher)->post('/child-mode/enter/'.$this->student->id)
+            ->assertRedirect(route('student.home'));
     }
 
     /**
@@ -159,7 +162,8 @@ class ColorsGameFormatTest extends TestCase
         }
     }
 
-    public function test_the_play_page_no_longer_uses_the_single_tap_tray()
+    // Verifies the Colors board has no elements from the old single-tap layout.
+    public function test_the_play_page_no_longer_uses_the_single_tap_tray(): void
     {
         $html = $this->get('/student/games/colors/play/1')->assertOk()->getContent();
 
@@ -167,8 +171,14 @@ class ColorsGameFormatTest extends TestCase
         $this->assertStringContainsString('id="boardStage"', $html);
         $this->assertStringContainsString('Tap every circle that matches the square!', $html);
 
-        foreach (['trayRow', 'color-swatch', 'target-circle'] as $gone) {
-            $this->assertStringNotContainsString($gone, $html, "Leftover {$gone} from the old layout.");
+        $document = new \DOMDocument();
+        $this->assertTrue($document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING));
+        $this->assertNull($document->getElementById('trayRow'));
+
+        $xpath = new \DOMXPath($document);
+        foreach (['color-swatch', 'target-circle'] as $class) {
+            $nodes = $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " '.$class.' ")]');
+            $this->assertCount(0, $nodes, "Found the old {$class} element on the Colors board.");
         }
     }
 

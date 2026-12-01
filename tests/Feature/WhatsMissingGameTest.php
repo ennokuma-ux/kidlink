@@ -25,6 +25,7 @@ class WhatsMissingGameTest extends TestCase
 
     private Student $student;
 
+    // Creates a student with games assigned before entering child mode.
     protected function setUp(): void
     {
         parent::setUp();
@@ -43,7 +44,9 @@ class WhatsMissingGameTest extends TestCase
             'enrolled_date' => now(), 'is_active' => true,
         ]);
 
-        $this->actingAs($this->teacher)->post('/child-mode/enter/'.$this->student->id);
+        $this->assignCatalogGames($this->student);
+        $this->actingAs($this->teacher)->post('/child-mode/enter/'.$this->student->id)
+            ->assertRedirect(route('student.home'));
     }
 
     /** The rounds (sequences + choices) the play page ships to the browser. */

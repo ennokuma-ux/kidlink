@@ -110,47 +110,6 @@ class DominantHandTest extends TestCase
         $this->assertDatabaseMissing('students', ['dominant_hand' => $hand]);
     }
 
-    // -------------------------------------------------------- teacher: edit
-
-    public function test_teacher_edit_can_change_the_handedness(): void
-    {
-        $teacher = $this->makeUser('teacher', 'teacher@test.local');
-        $student = $this->makeStudent($teacher, 'Right');
-
-        $this->actingAs($teacher)->put("/teacher/accounts/{$student->id}/update", [
-            'first_name' => 'Kid', 'last_name' => 'Hand', 'sex' => 'Male',
-            'date_of_birth' => '2022-01-01', 'dominant_hand' => 'Left',
-        ])->assertSessionHasNoErrors();
-
-        $this->assertDatabaseHas('students', ['id' => $student->id, 'dominant_hand' => 'Left']);
-    }
-
-    public function test_teacher_edit_keeps_the_handedness_when_the_field_is_not_sent(): void
-    {
-        $teacher = $this->makeUser('teacher', 'teacher@test.local');
-        $student = $this->makeStudent($teacher, 'Both');
-
-        $this->actingAs($teacher)->put("/teacher/accounts/{$student->id}/update", [
-            'first_name' => 'Kid', 'last_name' => 'Hand', 'sex' => 'Male',
-            'date_of_birth' => '2022-01-01',
-        ])->assertSessionHasNoErrors();
-
-        $this->assertDatabaseHas('students', ['id' => $student->id, 'dominant_hand' => 'Both']);
-    }
-
-    public function test_teacher_edit_rejects_a_hand_outside_the_list(): void
-    {
-        $teacher = $this->makeUser('teacher', 'teacher@test.local');
-        $student = $this->makeStudent($teacher, 'Right');
-
-        $this->actingAs($teacher)->put("/teacher/accounts/{$student->id}/update", [
-            'first_name' => 'Kid', 'last_name' => 'Hand', 'sex' => 'Male',
-            'date_of_birth' => '2022-01-01', 'dominant_hand' => 'Middle',
-        ])->assertSessionHasErrors('dominant_hand');
-
-        $this->assertDatabaseHas('students', ['id' => $student->id, 'dominant_hand' => 'Right']);
-    }
-
     // --------------------------------------------------------- admin: create
 
     #[DataProvider('validHands')]

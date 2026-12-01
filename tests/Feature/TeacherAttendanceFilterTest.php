@@ -157,22 +157,23 @@ class TeacherAttendanceFilterTest extends TestCase
             ->assertSee('No students match this search or section');
     }
 
-    public function test_saving_keeps_the_active_filters()
+    // Keeps the date, search and section filters after saving attendance.
+    public function test_saving_keeps_the_active_filters(): void
     {
-        $this->makeStudent('Ana', 'Reyes', '1-3 years old');
+        $section = Student::SECTIONS[0];
+        $this->makeStudent('Ana', 'Reyes', $section);
 
         $studentId = Student::where('first_name', 'Ana')->value('id');
+        $date = today()->toDateString();
 
         $response = $this->actingAs($this->teacher)->post('/teacher/attendance', [
-            'date' => today()->toDateString(),
+            'date' => $date,
             'attendance' => [$studentId => 'Present'],
             'search' => 'rey',
-            'section' => '1-3 years old',
+            'section' => $section,
         ]);
 
-        $response->assertRedirect();
-        $this->assertStringContainsString('search=rey', $response->headers->get('Location'));
-        $this->assertStringContainsString('section=2-3', urldecode($response->headers->get('Location')));
+        $response->assertRedirectToRoute('teacher.attendance.index', ['date' => $date, 'search' => 'rey', 'section' => $section]);
         $this->assertDatabaseHas('attendance', [
             'student_id' => $studentId,
             'status' => 'Present',
