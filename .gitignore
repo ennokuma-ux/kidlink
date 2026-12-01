@@ -1,0 +1,51 @@
+# Laravel
+vendor/
+node_modules/
+.env
+.env.backup
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+storage/logs/*.log
+!storage/logs/.gitkeep
+
+# Cache
+bootstrap/cache/*.php
+!bootstrap/cache/.gitkeep
+
+# Public storage
+public/storage
+
+# Test coverage
+coverage/
+
+# Temp
+*.tmp
+*.temp
+
+# KidLink additions
+vendor.zip
+composer.phar
+.env.local
+.env.*.local
+.phpunit.cache/
+storage/app/public/*
+!storage/app/public/.gitignore
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/logs/*

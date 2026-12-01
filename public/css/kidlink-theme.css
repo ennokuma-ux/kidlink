@@ -1,0 +1,180 @@
+/* Shared KidLink orange action palette and accessible interaction states. */
+
+button:disabled,
+button[disabled],
+input[type="submit"]:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+/* KidLink palette. Orange is the action colour: primary buttons (new
+   announcement, apply, request account, save...), the active page in every
+   sidebar and the Child Mode button all use it. Red is only for warnings. */
+:root {
+  --kidlink-red: #ff595e;
+  --kidlink-yellow: #ffca3a;
+  --kidlink-green: #8ac926;
+  --kidlink-blue: #1982c4;
+  --kidlink-purple: #6a4c93;
+  --kidlink-cream: #fff8e7;
+  --kidlink-orange: #ff8555;
+  --kidlink-orange-hover: #f47548;
+  --kidlink-orange-soft: #fff0e9;
+  --kidlink-orange-ring: rgba(255, 133, 85, .35);
+  --kidlink-brand-orange: #ff8555;
+  --kidlink-brand-orange-hover: #f47548;
+}
+
+/* Orange action buttons, links and the active sidebar item. Higher specificity
+   than the utility classes so a stray hover:bg-orange-600 can not change the shade. */
+:where(button, a, input[type="submit"], [role="button"])[class*="bg-[#ff8555]"],
+:where(button, a, input[type="submit"], [role="button"])[class*="bg-[#f47548]"],
+:where(button, a, input[type="submit"], [role="button"])[class~="bg-orange-500"] {
+  background-color: var(--kidlink-orange) !important;
+  border-color: var(--kidlink-orange) !important;
+  color: #182438 !important; /* navy on orange = 6.5:1; white was 2.4:1 */
+}
+:where(button, a, input[type="submit"], [role="button"])[class*="bg-[#ff8555]"]:hover,
+:where(button, a, input[type="submit"], [role="button"])[class*="bg-[#f47548]"]:hover,
+:where(button, a, input[type="submit"], [role="button"])[class~="bg-orange-500"]:hover {
+  background-color: var(--kidlink-orange-hover) !important;
+  border-color: var(--kidlink-orange-hover) !important;
+}
+
+/* Student / child cards inside pop-ups are always plain white. No tint on
+   hover, no coloured avatar, no coloured "current" state. */
+button.kidlink-child-option,
+a.kidlink-student-option,
+.kidlink-student-option,
+.kidlink-child-option {
+  background: #fff !important;
+  color: #182438 !important;
+  border-color: #ff8555 !important;
+  border-width: 2px !important;
+  border-style: solid !important;
+  box-shadow: none !important;
+}
+button.kidlink-child-option:hover,
+a.kidlink-student-option:hover,
+button.kidlink-child-option:focus,
+a.kidlink-student-option:focus,
+.kidlink-student-option:hover,
+.kidlink-child-option:hover,
+.kidlink-student-option:focus,
+.kidlink-child-option:focus,
+.kidlink-student-option:focus-visible,
+.kidlink-child-option:focus-visible {
+  background: #fff !important;
+  border-color: #f26a2e !important;
+}
+.kidlink-student-option[aria-current="true"],
+.kidlink-student-option.is-current {
+  background: #fff !important;
+  border-color: #f26a2e !important;
+}
+.kidlink-student-option .kidlink-avatar,
+.kidlink-child-option .kidlink-avatar {
+  background: #f3f4f6 !important;
+  background-image: none !important;
+  color: #374151 !important;
+}
+.kidlink-student-option .kidlink-chip,
+.kidlink-child-option .kidlink-chip {
+  background: #f3f4f6 !important;
+  color: #4b5563 !important;
+}
+
+/* Keyboard focus. */
+:where(button, a, input[type="submit"], [role="button"]):focus-visible {
+  outline: 3px solid var(--kidlink-orange-ring);
+  outline-offset: 2px;
+}
+.kidlink-brand-orange { color: var(--kidlink-orange) !important; }
+.kidlink-brand-orange-bg { background-color: var(--kidlink-orange) !important; }
+
+
+/* ==========================================================================
+   Mobile / Lighthouse layer
+   ========================================================================== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+img, video { max-width: 100%; height: auto; }
+body { overflow-wrap: anywhere; }
+/* Long unbroken strings (emails, URLs) may break anywhere, but controls and table headings must not:
+   with "anywhere" a flex item can shrink below its longest word and the label splits mid-word. */
+button, [role="button"], select, label { overflow-wrap: normal; }
+/* Table cells keep whole words (they still wrap between words, and break a very long string only
+   when nothing else fits), and round avatars/icon circles never get squeezed into a sliver. */
+td, th { overflow-wrap: break-word; }
+.rounded-full { overflow-wrap: normal; }
+span.rounded-full, a.rounded-full { white-space: nowrap; }
+.rounded-full.flex.items-center.justify-center { flex-shrink: 0; }
+table { max-width: 100%; }
+
+/* Text on the orange brand colour: navy passes 4.5:1, white does not. */
+[class*="bg-[#ff8555]"][class*="text-white"],
+[class*="bg-[#f47548]"][class*="text-white"],
+.kidlink-brand-orange-bg { color: #182438 !important; }
+
+/* Notches and home indicators. */
+@supports (padding: max(0px)) {
+  header { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
+  main { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+}
+
+/* Phones and tablets: finger-sized targets (Lighthouse wants 48x48 CSS px, or
+   enough spacing) and 16px fields so iOS does not zoom in on focus. */
+@media (pointer: coarse), (max-width: 767px) {
+  button, [role="button"], input[type="submit"], input[type="button"], select,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="color"]),
+  textarea {
+    min-height: 44px;
+  }
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px; }
+
+  /* Small text links and buttons (Edit, Delete, Record...) get a bigger hit area. */
+  main a[class*="text-xs"], main a[class*="text-sm"],
+  main button[class*="text-xs"] {
+    display: inline-flex; align-items: center; min-height: 44px; padding-top: .5rem; padding-bottom: .5rem;
+  }
+  main a[class*="text-xs"], main button[class*="text-xs"] { padding-left: .25rem; padding-right: .25rem; }
+
+  /* Small fixed-width buttons (calendar arrows, icon buttons) would otherwise become tall slivers
+     once the 44px minimum height applies: make them finger-sized squares. */
+  button:is([class~="w-5"], [class~="w-6"], [class~="w-7"], [class~="w-8"], [class~="w-9"], [class~="w-10"]) { min-width: 44px; }
+
+  input[type="checkbox"], input[type="radio"] { width: 1.5rem; height: 1.5rem; }
+  label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-height: 44px; }
+
+  /* Sidebar links and pager buttons. */
+  aside nav a { min-height: 44px; }
+}
+
+/* Any table that is wider than a phone scrolls sideways inside its card instead of squeezing every
+   column or being clipped by the card's rounded edge. */
+@media (max-width: 767px) {
+  :has(> table) { overflow-x: auto; max-width: 100%; }
+}
+
+/* Page headers: the language switcher, Child Mode and Logout together are wider than a phone,
+   so let them wrap onto a second row instead of overlapping the menu button. */
+@media (max-width: 767px) {
+  header > .flex.items-center.justify-between { flex-wrap: wrap; row-gap: .5rem; }
+  header > .flex.items-center.justify-between > .shrink-0 { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
+}
+
+/* Modals: scroll inside the viewport and never overflow it. */
+@media (max-width: 639px) {
+  .fixed.inset-0 > div[class*="max-w-"] { max-width: 100%; }
+  .swal2-popup { width: calc(100vw - 2rem) !important; max-width: 32rem; }
+  .swal2-actions { flex-wrap: wrap; gap: .5rem; }
+  h1, h2 { overflow-wrap: anywhere; }
+}
+
+/* Wide content scrolls on its own instead of widening the page. */
+main { min-width: 0; }
+main pre, main code { overflow-x: auto; max-width: 100%; }
+main .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
