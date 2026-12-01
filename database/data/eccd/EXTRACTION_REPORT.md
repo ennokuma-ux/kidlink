@@ -163,4 +163,4 @@ All item text matches.
 ## Pending from the team
 
 - Supply the ECCD Checklist Administration Manual. The Raw Score to Scaled Score table belongs in `scaled_score_table`, the Sum of Scaled Scores to Standard Score table belongs in `standard_score_table`, and the official interpretation cut-offs belong in `interpretation_bands`. All three fields in `scoring.json` are null. The booklets contain plotting charts and scoring instructions. The conversion tables are in the separate manual.
-- Confirm the upper age bound for Record 2. `record-2.json` uses 37-71 months (3 years 1 month through 5 years 11 months). The cover and standard-score chart run to age 5 (pp. 1, 20), and the introduction on p. 3 mentions testing until age 6.
+- Resolved on 2026-12-02: the team confirmed Record 2 runs until age 6, so 37-71 months stands. Original note: confirm the upper age bound for Record 2. `record-2.json` uses 37-71 months (3 years 1 month through 5 years 11 months). The cover and standard-score chart run to age 5 (pp. 1, 20), and the introduction on p. 3 mentions testing until age 6.

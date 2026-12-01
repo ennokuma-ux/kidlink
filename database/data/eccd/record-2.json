@@ -5,7 +5,8 @@
   "edition": "First Printing, January 2004",
   "age_range_months": {
     "min": 37,
-    "max": 71
+    "max": 71,
+    "note": "Confirmed by the team on 2026-12-02: Record 2 is used until the child turns 6 (through 5 years 11 months)."
   },
   "max_evaluations": 3,
   "assessment_windows_months": null,
