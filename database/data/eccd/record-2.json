@@ -1,0 +1,1154 @@
+{
+  "instrument": "record-2",
+  "title": "Early Childhood Care and Development (ECCD) Checklist, Child's Record 2",
+  "source": "ECCD-Checklist-Child-s-Record-2.pdf",
+  "edition": "First Printing, January 2004",
+  "age_range_months": {
+    "min": 37,
+    "max": 71
+  },
+  "max_evaluations": 3,
+  "assessment_windows_months": null,
+  "rules": {
+    "age_computation": "Subtract the date of birth from the test date using 30-day months, with no rounding.",
+    "marking": "Mark present skills with a check and absent skills with a hyphen. Write a comment explaining each hyphen.",
+    "evaluation_schedule": "The booklet recommends administering the Checklist once a year.",
+    "start": "Start at item 1 in each domain and administer all items.",
+    "stop": "Complete the last item in each domain.",
+    "scoring": "Record the number of checks for each domain in its Total Score row as the raw score."
+  },
+  "domains": [
+    {
+      "key": "gross_motor",
+      "name": "Gross Motor",
+      "items": [
+        {
+          "number": 1,
+          "section": null,
+          "text": "Climbs on chair or other elevated piece of furniture like a bed without help",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 4
+        },
+        {
+          "number": 2,
+          "section": null,
+          "text": "Walks backwards",
+          "material": "toy",
+          "procedure": "Ask the child to walk backwards by demonstrating this. Credit if the child is able to walk backwards without falling and holding on to anything.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 4
+        },
+        {
+          "number": 3,
+          "section": null,
+          "text": "Runs without tripping or falling",
+          "material": "ball",
+          "procedure": "Encourage the child to run by rolling a ball across the floor. Credit if the child can run fast and smoothly without tripping or falling.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 4
+        },
+        {
+          "number": 4,
+          "section": null,
+          "text": "Walks down stairs, two feet on each step, with one hand held",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 4
+        },
+        {
+          "number": 5,
+          "section": null,
+          "text": "Walks upstairs holding onto a handrail, two feet on each step",
+          "material": "toy",
+          "procedure": "Place a toy in the middle of the step and ask the child to walk up the stairs to get the toy. Credit if the child walks up the stairs using the handrail or wall for support and places both feet on each step before stepping on the next one.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 4
+        },
+        {
+          "number": 6,
+          "section": null,
+          "text": "Walks upstairs with alternate feet without holding onto a handrail",
+          "material": "toy",
+          "procedure": "Place a toy in the middle of the step and ask the child to walk upstairs to get the toy. Credit if the child walks upstairs, alternating his feet as he steps on each successive step without holding on to the handrail or wall for support.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 4
+        },
+        {
+          "number": 7,
+          "section": null,
+          "text": "Walks downstairs with alternate feet without holding onto a handrail",
+          "material": "toy",
+          "procedure": "Place a toy in the middle of the step and ask the child to walk downstairs to get the toy. Credit if the child walks downstairs, alternating his feet as he steps on each successive step without holding onto the handrail or wall for support. Do not give credit if the child places both feet on the step or uses the handrail or wall for support.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 4
+        },
+        {
+          "number": 8,
+          "section": null,
+          "text": "Moves body part as directed",
+          "material": null,
+          "procedure": "Ask the child to raise both arms.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 4
+        },
+        {
+          "number": 9,
+          "section": null,
+          "text": "Jumps up",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": false,
+          "must_be_elicited": true,
+          "source_page": 4
+        },
+        {
+          "number": 10,
+          "section": null,
+          "text": "Throws ball overhead with direction",
+          "material": "ball",
+          "procedure": "Give the child the ball and stand at least 3 feet away from him. Ask the child to throw the ball to you using an overhand throw. You may show the child how to do it. Credit if the child throws the ball within your arm’s reach between your knees and head using an overhand throw and not sideways or underhand.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 5
+        },
+        {
+          "number": 11,
+          "section": null,
+          "text": "Hops one to three steps on preferred foot",
+          "material": null,
+          "procedure": "Ask the child to lift his foot and hop at least three times on his preferred foot. Credit if the child is able to hop at least three times on his preferred foot without holding on to anything.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 5
+        },
+        {
+          "number": 12,
+          "section": null,
+          "text": "Jumps and turns",
+          "material": null,
+          "procedure": "Ask the child to jump while making a half-turn. Credit if the child is able to do this without tripping or falling.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 5
+        },
+        {
+          "number": 13,
+          "section": null,
+          "text": "Dances patterns/joins group movement activities",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 5
+        }
+      ]
+    },
+    {
+      "key": "fine_motor",
+      "name": "Fine Motor",
+      "items": [
+        {
+          "number": 1,
+          "section": null,
+          "text": "Uses all five fingers to get food/toys placed on a flat surface",
+          "material": "small toy /object",
+          "procedure": "Seat the child on the parent’s lap with his elbows at level with the tabletop and his hands on the table or flat surface. Drop a small toy in front of him and attract his attention by pointing to the toy or tapping the table/flat surface. Credit if the child picks up the toy, using all five fingers as if raking.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 6
+        },
+        {
+          "number": 2,
+          "section": null,
+          "text": "Picks up objects with thumb and index finger",
+          "material": "any small toy or food",
+          "procedure": "Place a toy/food in front of the child and within his reach. Attract his attention by tapping near the toy/food. Credit if the child uses the tips of his thumb and index or forefinger to pick up the toy/food.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 6
+        },
+        {
+          "number": 3,
+          "section": null,
+          "text": "Displays a definite hand preference",
+          "material": "toy",
+          "procedure": "Place the toy directly in front of the child at midline (not to his left or his right) and ask him to reach for this. Credit if he uses the same hand two out of three times.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 6
+        },
+        {
+          "number": 4,
+          "section": null,
+          "text": "Puts small objects in/out of containers",
+          "material": "small objects, container",
+          "procedure": null,
+          "parental_report_allowed": false,
+          "must_be_elicited": true,
+          "source_page": 6
+        },
+        {
+          "number": 5,
+          "section": null,
+          "text": "Holds crayon with all the fingers of his hand making a fist (i.e., palmar grasp)",
+          "material": "crayon",
+          "procedure": "Present the child with a crayon and have him get this. Credit if he holds it by wrapping all five fingers around as if making a fist. Automatically credit this item if he uses the tips of all five fingers or his thumb, index, and middle fingers.",
+          "parental_report_allowed": false,
+          "must_be_elicited": true,
+          "source_page": 6
+        },
+        {
+          "number": 6,
+          "section": null,
+          "text": "Unscrews the lid of a container or unwraps food",
+          "material": "container with screw-on top or wrapped candy.",
+          "procedure": null,
+          "parental_report_allowed": false,
+          "must_be_elicited": true,
+          "source_page": 6
+        },
+        {
+          "number": 7,
+          "section": null,
+          "text": "Scribbles spontaneously",
+          "material": "paper, pencil/crayon",
+          "procedure": "Place a paper and pencil/crayon on the table or flat surface and ask the child to draw anything he wants without showing him what to do. Credit if the child uses the tips of his thumb and any of his other fingertips to grasp the pencil/crayon and makes purposeful marks on the paper (not accidental marks).",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 6
+        },
+        {
+          "number": 8,
+          "section": null,
+          "text": "Scribbles vertical and horizontal lines",
+          "material": "paper, pencil/crayon",
+          "procedure": "Place a piece paper and pencil/crayon on the table or flat surface and ask the child to draw vertical and horizontal lines after you have demonstrated these to him. Credit if the child produces a vertical or horizontal line that is at least 2 inches long and does not deviate or vary from your vertical line by more than 30 degrees. The lines may be wavy but not broken.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 7
+        },
+        {
+          "number": 9,
+          "section": null,
+          "text": "Draws circle purposefully",
+          "material": "paper, pencil/crayon",
+          "procedure": "Place a paper and pencil/crayon on the table or flat surface and ask the child to draw a circle or a ball after you have demonstrated it to him. Credit if the child produces any curve that is closed or nearly closed. Continuous spiral motions are not credited.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 7
+        },
+        {
+          "number": 10,
+          "section": null,
+          "text": "Draws a human figure (head, eyes, trunk, arms, hands/fingers)",
+          "material": "paper, pencil",
+          "procedure": "Give the child a pencil and a paper and ask him to draw a picture of a person. Credit if the child has drawn three or more body parts. A pair is considered one part (eyes, ears, arms, hands, legs, and feet) and must be drawn in pairs to get full credit unless the drawing is in profile.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 7
+        },
+        {
+          "number": 11,
+          "section": null,
+          "text": "Draws a house using geometric forms",
+          "material": "paper, pencil",
+          "procedure": "Give the child a pencil and paper and ask him to draw a picture of a house. Credit if the child has drawn at least the roof, main frame, and a door or window.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 7
+        }
+      ]
+    },
+    {
+      "key": "self_help",
+      "name": "Self-Help",
+      "items": [
+        {
+          "number": 1,
+          "section": null,
+          "text": "Feeds self with finger food (e.g. biscuits, bread) using fingers",
+          "material": "bread, biscuits",
+          "procedure": null,
+          "parental_report_allowed": false,
+          "must_be_elicited": true,
+          "source_page": 8
+        },
+        {
+          "number": 2,
+          "section": null,
+          "text": "Feeds self using fingers to eat rice/viands with spillage",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 8
+        },
+        {
+          "number": 3,
+          "section": null,
+          "text": "Feeds self using spoon with spillage",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 8
+        },
+        {
+          "number": 4,
+          "section": null,
+          "text": "Feeds self using fingers without spillage",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 8
+        },
+        {
+          "number": 5,
+          "section": null,
+          "text": "Feeds self using spoon without spillage",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 8
+        },
+        {
+          "number": 6,
+          "section": null,
+          "text": "Eats without need for spoonfeeding during any meal",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 8
+        },
+        {
+          "number": 7,
+          "section": null,
+          "text": "Helps hold cup for drinking",
+          "material": null,
+          "procedure": "Note: The cup should not have a lid or spout.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 8
+        },
+        {
+          "number": 8,
+          "section": null,
+          "text": "Drinks from cup with spillage",
+          "material": null,
+          "procedure": "Ask the caregiver if the child can drink from a cup/glass with some spillage. The cup should not have a lid or spout.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 8
+        },
+        {
+          "number": 9,
+          "section": null,
+          "text": "Drinks from cup unassisted",
+          "material": "drinking cup, water",
+          "procedure": null,
+          "parental_report_allowed": false,
+          "must_be_elicited": true,
+          "source_page": 8
+        },
+        {
+          "number": 10,
+          "section": null,
+          "text": "Gets drink for self unassisted",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 8
+        },
+        {
+          "number": 11,
+          "section": null,
+          "text": "Pours from pitcher without spillage",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 8
+        },
+        {
+          "number": 12,
+          "section": null,
+          "text": "Prepares own food/snack",
+          "material": null,
+          "procedure": "Ask the caregiver if the child can prepare his own snack without help except for getting items that are hard to reach (e.g., bowl spoon).",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 8
+        },
+        {
+          "number": 13,
+          "section": null,
+          "text": "Prepares meals for younger siblings/family members when no adult is around",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 8
+        },
+        {
+          "number": 14,
+          "section": null,
+          "text": "Participates when being dressed (e.g., raises arms or lifts leg)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 8
+        },
+        {
+          "number": 15,
+          "section": null,
+          "text": "Pulls down gartered short pants",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 8
+        },
+        {
+          "number": 16,
+          "section": null,
+          "text": "Removes sando",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 8
+        },
+        {
+          "number": 17,
+          "section": null,
+          "text": "Dresses without assistance except for buttons and tying",
+          "material": "small shirt w/button and shoestring",
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 9
+        },
+        {
+          "number": 18,
+          "section": null,
+          "text": "Dresses without assistance including buttons and tying",
+          "material": null,
+          "procedure": "Have the child demonstrate how to button and tie to credit this item.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 9
+        },
+        {
+          "number": 19,
+          "section": null,
+          "text": "Informs the adult only after he has already urinated (peed) or moved his bowels (poohed) in his underpants",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 9
+        },
+        {
+          "number": 20,
+          "section": null,
+          "text": "Informs the adult of need to urinate (pee) or move bowels (pooh-pooh) so he can be brought to a designated place (e.g., comfort room)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 9
+        },
+        {
+          "number": 21,
+          "section": null,
+          "text": "Goes to the designated place to urinate (pee) or move bowels (pooh) but sometimes still does this in his underpants",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 9
+        },
+        {
+          "number": 22,
+          "section": null,
+          "text": "Goes to the designated place to urinate (pee) or move bowels (pooh) and never does this in his underpants/wear anymore",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 9
+        },
+        {
+          "number": 23,
+          "section": null,
+          "text": "Wipes/cleans self after a bowel movement (pooh)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 9
+        },
+        {
+          "number": 24,
+          "section": null,
+          "text": "Participates when bathing (e.g., rubbing arms with soap)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 9
+        },
+        {
+          "number": 25,
+          "section": null,
+          "text": "Washes and dries hands without any help",
+          "material": null,
+          "procedure": "Ask the caregiver if the child can wash and dry his hands without any help or supervision except to turn on/off faucets that are out of reach.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 9
+        },
+        {
+          "number": 26,
+          "section": null,
+          "text": "Washes face without any help",
+          "material": null,
+          "procedure": "Ask the caregiver if the child can wash and dry his face without any help or supervision except to turn on/off faucets that are out of reach.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 9
+        },
+        {
+          "number": 27,
+          "section": null,
+          "text": "Bathes without any help",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 9
+        }
+      ]
+    },
+    {
+      "key": "receptive",
+      "name": "Receptive Language",
+      "items": [
+        {
+          "number": 1,
+          "section": null,
+          "text": "Points to a family member when asked to do so",
+          "material": null,
+          "procedure": "Ask the child to point to his mother/caregiver. Credit if he does so.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 10
+        },
+        {
+          "number": 2,
+          "section": null,
+          "text": "Points to five body parts on himself when asked to do so",
+          "material": null,
+          "procedure": "Have the child point to his eyes, nose, mouth, hands and feet or other body part. Credit if he can point to all these.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 10
+        },
+        {
+          "number": 3,
+          "section": null,
+          "text": "Points to five named pictured objects when asked to do so",
+          "material": "picture book 1",
+          "procedure": "Show the child a picture book (one picture per page) and ask him to point to the picture by saying, “Where’s the ______?” Credit if the child can use his finger to point to at least five pictures.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 10
+        },
+        {
+          "number": 4,
+          "section": null,
+          "text": "Follows one-step instructions that include simple prepositions (e.g., in, on, under, etc.)",
+          "material": "block/toy",
+          "procedure": "Ask the child to put a block/toy under the table; on the table; in the bag. Do not point or use gestures when giving the instructions. Credit if the child is able to follow at least one of the instructions.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 10
+        },
+        {
+          "number": 5,
+          "section": null,
+          "text": "Follows two-step instructions that include simple prepositions",
+          "material": "block/toy",
+          "procedure": "Ask the child to get a block/toy from under the table and then place it on the table. Do not point or use gestures when giving the instruction. Credit if the child is able to follow.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 10
+        }
+      ]
+    },
+    {
+      "key": "expressive",
+      "name": "Expressive Language",
+      "items": [
+        {
+          "number": 1,
+          "section": null,
+          "text": "Uses five to 20 recognizable words",
+          "material": null,
+          "procedure": "Ask the caregiver if the child can clearly say five to six words aside from mama and papa. This will be the minimum number.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 11
+        },
+        {
+          "number": 2,
+          "section": null,
+          "text": "Uses pronouns (e.g. I, me, ako, akin)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 11
+        },
+        {
+          "number": 3,
+          "section": null,
+          "text": "Uses two- to three-word verb-noun combinations (e.g., hingi gatas)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 11
+        },
+        {
+          "number": 4,
+          "section": null,
+          "text": "Names objects in pictures",
+          "material": "picture book 2",
+          "procedure": "Show the child a picture book, point to an object in the book, then ask him to name it (e.g., “Ano ‘to?”). Credit if the child can say the correct name of at least four objects.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 11
+        },
+        {
+          "number": 5,
+          "section": null,
+          "text": "Speaks in grammatically correct two- to three-word sentences",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 11
+        },
+        {
+          "number": 6,
+          "section": null,
+          "text": "Asks “what” questions",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 11
+        },
+        {
+          "number": 7,
+          "section": null,
+          "text": "Asks “who” and “why “ questions",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 11
+        },
+        {
+          "number": 8,
+          "section": null,
+          "text": "Gives account of recent experiences (with prompting) in order of occurrence using past tense",
+          "material": null,
+          "procedure": "Ask the caregiver if the child can recount recent experiences in correct sequence and using past tenses correctly. The caregiver can prompt him so he can complete what he is talking about (e.g., Tapos ano pang nangyari?).",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 11
+        }
+      ]
+    },
+    {
+      "key": "cognitive",
+      "name": "Cognitive",
+      "items": [
+        {
+          "number": 1,
+          "section": null,
+          "text": "Looks in the direction of fallen object",
+          "material": "spoon/ball",
+          "procedure": "With the child seated, get his attention and drop a spoon/ball in front of him. Then observe if his eyes look down as it falls. Credit if the child can bring his eyes and head down as the object falls.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 12
+        },
+        {
+          "number": 2,
+          "section": null,
+          "text": "Looks for a partially hidden object",
+          "material": "ball, small towel/cloth",
+          "procedure": "With the child facing you, partially hide a ball behind a small towel and observe if he will look for it and find it. Credit if the child pulls the towel and gets the hidden ball.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 12
+        },
+        {
+          "number": 3,
+          "section": null,
+          "text": "Imitates behavior just seen a few minutes earlier",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 12
+        },
+        {
+          "number": 4,
+          "section": null,
+          "text": "Offers an object but will not release it",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 12
+        },
+        {
+          "number": 5,
+          "section": null,
+          "text": "Looks for a completely hidden object",
+          "material": "ball, small towel/cloth",
+          "procedure": "With the child facing you, hide a ball completely under a small towel and observe if he will look under the towel. Credit if he looks under the towel and gets the hidden ball.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 12
+        },
+        {
+          "number": 6,
+          "section": null,
+          "text": "Exhibits simple “pretend” play (feeds, put doll to sleep)",
+          "material": "doll or toy car/block",
+          "procedure": "If the child is a girl, carry the doll and try to rock it to sleep. If the child is a boy, move the toy car/block back and forth. Credit if the child can imitate this.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 12
+        },
+        {
+          "number": 7,
+          "section": null,
+          "text": "Matches objects",
+          "material": "pairs of spoons, balls, blocks",
+          "procedure": "Place one spoon, one ball, and one block on the table. Give the child the other set of objects arranged in random order. Demonstrate a matching response (e.g., spoon to spoon) then return the objects to the child. Say, “Put each object on the one that is just like it.” Credit if the child can match the objects correctly.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 12
+        },
+        {
+          "number": 8,
+          "section": null,
+          "text": "Matches two to three colors",
+          "material": "Three pairs of crayons (blue, red, yellow)",
+          "procedure": "Place one crayon of each color on the table or flat surface. Give the child the other crayons arranged in random order. Demonstrate a matching response (e.g., red crayon with another red crayon) then return the crayons to the child. Say, “Put each crayon on the one that is just like it.” Credit if the child can match all colors correctly.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 12
+        },
+        {
+          "number": 9,
+          "section": null,
+          "text": "Matches pictures",
+          "material": "Three pairs of picture cards (e.g., pictures of an apple, orange, banana)",
+          "procedure": "Place one copy of each picture on the table or flat surface. Give the child the other pictures arranged in random order. Demonstrate a matching response (e.g., picture of an apple with another apple) then return the pictures to the child. Say, “Put each picture on the one that is just like it.” Credit if the child can match all the pictures correctly.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 13
+        },
+        {
+          "number": 10,
+          "section": null,
+          "text": "Sorts based on shapes",
+          "material": "Four pairs of different shapes that are of the same size and color.",
+          "procedure": "Show the child the shapes. Tell the child, “Put together the ones that are the same.” After the child sorts and groups the shapes, point to the ones with the same shape and ask, “Why did you put these together?” Credit if the child can group the same shapes and say why they are the same (pareho sila, pareho sila ng hugis/shape, puro sila bilog).",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 13
+        },
+        {
+          "number": 11,
+          "section": null,
+          "text": "Sorts objects based on two attributes (e.g., size and color)",
+          "material": "Four pairs of the same shape that differ in size and color.",
+          "procedure": "Show the child the shapes. Tell the child, “Put together the ones that are the same”. Credit if the child can sort all the shapes according to size and color.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 13
+        },
+        {
+          "number": 12,
+          "section": null,
+          "text": "Arranges objects according to size from smallest to biggest",
+          "material": "Four pieces of graduated squares and four pieces of graduated sized circles",
+          "procedure": "Show the child the first set of squares spread out at random on a table or flat surface. Say, “Here are 4 squares. Look, I can begin with the smallest, then the next big one, until the biggest one.” Demonstrate how to arrange the squares. Then disarrange these and tell the child, “Now you start with the smallest, put the next one and the next big one until the last one.” Repeat this procedure using the circles without demonstrating. Credit if the child arranges at least one set of shapes in correct order from smallest to biggest. Allow one trial for each set of shapes.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 13
+        },
+        {
+          "number": 13,
+          "section": null,
+          "text": "Names four to six colors",
+          "material": "Six papers of different colors",
+          "procedure": "Ask the child, “What color is this?” Credit if the child can name four to six colors correctly.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 13
+        },
+        {
+          "number": 14,
+          "section": null,
+          "text": "Copies shapes",
+          "material": "paper and pen/crayon",
+          "procedure": "Let the child copy a circle, triangle, and square after demonstrating how each of this is done.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 13
+        },
+        {
+          "number": 15,
+          "section": null,
+          "text": "Names 3 animals or vegetables when asked",
+          "material": null,
+          "procedure": "Credit if the child can name 3 animals or vegetables",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 14
+        },
+        {
+          "number": 16,
+          "section": null,
+          "text": "States what common household items are used for",
+          "material": null,
+          "procedure": "Credit if he can state the use or function of at least two household items like a bed and a drinking glass.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 14
+        },
+        {
+          "number": 17,
+          "section": null,
+          "text": "Can assemble simple puzzles",
+          "material": "Simple four- to six-piece puzzles",
+          "procedure": "Allow the child to solve the puzzle in 2 minutes. Proceed to the next item after 2 minutes.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 14
+        },
+        {
+          "number": 18,
+          "section": null,
+          "text": "Demonstrates an understanding of opposites by completing a statement (e.g., Ang aso ay malaki, ang daga ay ____.”)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 14
+        },
+        {
+          "number": 19,
+          "section": null,
+          "text": "Points to left and right sides of body",
+          "material": null,
+          "procedure": "Sit across the child and ask “Show me your left hand.” Do the same for the following: Right hand, left foot, right knee, left shoulder, right eye, right knee, left leg. Credit if the child can correctly point out the left and right side on at least five body parts as requested.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 14
+        },
+        {
+          "number": 20,
+          "section": null,
+          "text": "Can state what is silly or wrong with pictures (e.g., Ano ang mali sa larawang ito?)",
+          "material": "Two picture cards depicting activities that have something silly or wrong with them.",
+          "procedure": "Show the pictured scenes to the child one at a time and ask, “What is wrong with this picture?” Credit if the child correctly identifies what made the picture incorrect.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 14
+        },
+        {
+          "number": 21,
+          "section": null,
+          "text": "Matches upper case letters; and matches lower case letters",
+          "material": "2 sets of alphabet cards with upper and lower case letters.",
+          "procedure": "Randomly present 4 pairs of upper case letters. Have the child match these. Do the same with 4 pairs of lower case letters. Credit if the child can match any 4 pairs, regardless of whether these are upper or lower case. Note: The child does not have to know the name of the letters",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 14
+        }
+      ]
+    },
+    {
+      "key": "social_emotional",
+      "name": "Social-Emotional",
+      "items": [
+        {
+          "number": 1,
+          "section": null,
+          "text": "Enjoys watching activities of nearby people or animals",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 2,
+          "section": null,
+          "text": "Friendly with strangers but initially may show slight anxiety or shyness",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 3,
+          "section": null,
+          "text": "Plays alone but likes to be near familiar adults or brothers and sisters",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 4,
+          "section": null,
+          "text": "Laughs or squeals aloud in play",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 5,
+          "section": null,
+          "text": "Plays peek-a-boo (bulaga)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 6,
+          "section": null,
+          "text": "Rolls ball interactively with caregiver/examiner",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 7,
+          "section": null,
+          "text": "Hugs or cuddles toys",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 8,
+          "section": null,
+          "text": "Demonstrates respect for elders using terms like “po” and “opo”",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 9,
+          "section": null,
+          "text": "Shares toys with others",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 10,
+          "section": null,
+          "text": "Imitates adult activities (e.g., cooking, washing)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 11,
+          "section": null,
+          "text": "Identifies feelings in others",
+          "material": null,
+          "procedure": "Credit if the child can tell when the caregiver is feeling happy, sad, worried, etc.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 12,
+          "section": null,
+          "text": "Appropriately uses cultural gestures of greeting without much prompting (e.g., mano, bless, kiss, etc.)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 13,
+          "section": null,
+          "text": "Comforts playmates/siblings in distress",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 14,
+          "section": null,
+          "text": "Persists when faced with a problem or obstacle to his wants",
+          "material": null,
+          "procedure": "Credit if the child tries to solve the problem instead of crying when something stands in the way of what he wants (e.g., fastening a box of his treasures with a string if the lid no longer closes)",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 15,
+          "section": null,
+          "text": "Helps with family chores (e.g., wiping tables, watering plants, etc.)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 16
+        },
+        {
+          "number": 16,
+          "section": null,
+          "text": "Curious about environment but knows when to stop asking questions of adults",
+          "material": null,
+          "procedure": "Credit if the child asks questions about things around him but knows when he is being “makulit” about the topic.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 16
+        },
+        {
+          "number": 17,
+          "section": null,
+          "text": "Waits for his turn",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 16
+        },
+        {
+          "number": 18,
+          "section": null,
+          "text": "Asks permission to play with toy being used by another",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 16
+        },
+        {
+          "number": 19,
+          "section": null,
+          "text": "Defends possessions with determination",
+          "material": null,
+          "procedure": "Credit if the child tries to hold on to what is his when someone tries to grab this from him.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 16
+        },
+        {
+          "number": 20,
+          "section": null,
+          "text": "Plays organized group games fairly (e.g., does not cheat to win)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 16
+        },
+        {
+          "number": 21,
+          "section": null,
+          "text": "Can talk about complex feelings (e.g., anger, sadness, worry) he experiences",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 16
+        },
+        {
+          "number": 22,
+          "section": null,
+          "text": "Honors a simple bargain with caregiver (e.g., plays outside only after cleaning/fixing his/her room)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 16
+        },
+        {
+          "number": 23,
+          "section": null,
+          "text": "Watches responsibly over younger siblings/family members",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 16
+        },
+        {
+          "number": 24,
+          "section": null,
+          "text": "Cooperates with adults and peers in group situations to minimize quarrels and conflicts",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 16
+        }
+      ]
+    }
+  ]
+}

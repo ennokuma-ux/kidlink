@@ -1,0 +1,158 @@
+{
+  "title": "Sociodemographic Profile",
+  "source_pages": {
+    "record-1": 1,
+    "record-2": 1
+  },
+  "instruction": "Indicate the complete sociodemographic profile of the child.",
+  "field_groups": {
+    "address": {
+      "label": "Address:"
+    }
+  },
+  "fields": [
+    {
+      "key": "child_name",
+      "label": "Child’s Name:",
+      "type": "text",
+      "belongs_to": "child"
+    },
+    {
+      "key": "sex",
+      "label": "Sex:",
+      "type": "text",
+      "belongs_to": "child"
+    },
+    {
+      "key": "date_of_birth",
+      "label": "Date of Birth:",
+      "type": "date",
+      "belongs_to": "child",
+      "printed_parts": [
+        "month",
+        "day",
+        "year"
+      ]
+    },
+    {
+      "key": "barangay",
+      "label": "Barangay",
+      "type": "text",
+      "belongs_to": "child",
+      "group": "address"
+    },
+    {
+      "key": "municipality_or_city",
+      "label": "Municipality/City",
+      "type": "text",
+      "belongs_to": "child",
+      "group": "address"
+    },
+    {
+      "key": "province",
+      "label": "Province",
+      "type": "text",
+      "belongs_to": "child",
+      "group": "address"
+    },
+    {
+      "key": "region",
+      "label": "Region",
+      "type": "text",
+      "belongs_to": "child",
+      "group": "address"
+    },
+    {
+      "key": "handedness",
+      "label": "Child’s Handedness (Check appropriate Box)",
+      "type": "choice",
+      "belongs_to": "child",
+      "choices": [
+        "right",
+        "left",
+        "both",
+        "not yet established"
+      ]
+    },
+    {
+      "key": "presently_studying",
+      "label": "Is the child presently studying? (Check appropriate Box)",
+      "type": "choice",
+      "belongs_to": "assessment_snapshot",
+      "choices": [
+        "Yes",
+        "No"
+      ]
+    },
+    {
+      "key": "school_name",
+      "label": "If Yes, write name of child’s school / learning center / day care:",
+      "type": "text",
+      "belongs_to": "assessment_snapshot",
+      "show_when": {
+        "key": "presently_studying",
+        "equals": "Yes"
+      }
+    },
+    {
+      "key": "father_name",
+      "label": "Father’s Name:",
+      "type": "text",
+      "belongs_to": "father"
+    },
+    {
+      "key": "father_age",
+      "label": "Fathers Age:",
+      "type": "integer",
+      "belongs_to": "father"
+    },
+    {
+      "key": "father_occupation",
+      "label": "Father’s Occupation:",
+      "type": "text",
+      "belongs_to": "father"
+    },
+    {
+      "key": "father_educational_attainment",
+      "label": "Father’s Educational Attainment:",
+      "type": "text",
+      "belongs_to": "father"
+    },
+    {
+      "key": "mother_name",
+      "label": "Mother’s Name:",
+      "type": "text",
+      "belongs_to": "mother"
+    },
+    {
+      "key": "mother_age",
+      "label": "Mother’s Age:",
+      "type": "integer",
+      "belongs_to": "mother"
+    },
+    {
+      "key": "mother_occupation",
+      "label": "Mother’s Occupation:",
+      "type": "text",
+      "belongs_to": "mother"
+    },
+    {
+      "key": "mother_educational_attainment",
+      "label": "Mother’s Educational Attainment:",
+      "type": "text",
+      "belongs_to": "mother"
+    },
+    {
+      "key": "number_of_siblings",
+      "label": "Child’s Number of Siblings (Brother/s and Sister/s):",
+      "type": "integer",
+      "belongs_to": "assessment_snapshot"
+    },
+    {
+      "key": "birth_order",
+      "label": "Child’s Birth Order (1st, 2nd, 3rd, etc.):",
+      "type": "integer",
+      "belongs_to": "assessment_snapshot"
+    }
+  ]
+}

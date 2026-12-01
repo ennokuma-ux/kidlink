@@ -1,0 +1,55 @@
+{
+  "title": "Examiner's Notes",
+  "source_pages": {
+    "record-1": 20,
+    "record-2": 17
+  },
+  "instruction": "Please fill out the spaces below for additional information. Thank you very much. Write down your notes, descriptions and observations on the following points:",
+  "fields": [
+    {
+      "key": "examiner_name",
+      "label": "Name of examiner :",
+      "type": "text"
+    },
+    {
+      "key": "date_administered",
+      "label": "Date administered :",
+      "type": "date"
+    },
+    {
+      "key": "place_administered",
+      "label": "Place where test is administered :",
+      "type": "text"
+    },
+    {
+      "key": "child_background",
+      "label": "Child’s background (ex. behavior/health/etc.)",
+      "type": "text",
+      "multiline": true
+    },
+    {
+      "key": "family_environment",
+      "label": "Family environment (ex. Health of family members/family problems/economic conditions/etc.)",
+      "type": "text",
+      "multiline": true
+    },
+    {
+      "key": "parents_stimulating_activities",
+      "label": "Parents’ stimulating activities for the child (What are the activities/things that the parents do to help stimulate the child’s development?)",
+      "type": "text",
+      "multiline": true
+    },
+    {
+      "key": "home_environment",
+      "label": "Home environment (ex. Facilities/type of house/ household items/ interaction/etc.)",
+      "type": "text",
+      "multiline": true
+    },
+    {
+      "key": "others",
+      "label": "Others",
+      "type": "text",
+      "multiline": true
+    }
+  ]
+}

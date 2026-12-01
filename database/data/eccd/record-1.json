@@ -1,0 +1,1238 @@
+{
+  "instrument": "record-1",
+  "title": "Early Childhood Care and Development (ECCD) Checklist, Child's Record 1",
+  "source": "ECCD-Checklist-Child-s-Record-1.pdf",
+  "edition": "First Printing, January 2004",
+  "age_range_months": {
+    "min": 0,
+    "max": 36
+  },
+  "max_evaluations": 6,
+  "assessment_windows_months": [
+    [
+      0,
+      4
+    ],
+    [
+      5,
+      8
+    ],
+    [
+      9,
+      12
+    ],
+    [
+      13,
+      18
+    ],
+    [
+      19,
+      24
+    ],
+    [
+      25,
+      36
+    ]
+  ],
+  "rules": {
+    "age_computation": "Subtract the date of birth from the test date using 30-day months, with no rounding.",
+    "marking": "Mark present skills with a check and absent skills with a hyphen. Write a comment explaining each hyphen.",
+    "start": "For children aged 0-12 months, administer all Infants Section items, then continue into the optional section. For children aged 13 months or older, the examiner may start at the optional section after observing that the child can do all the infant items. Otherwise start at item 1 in each domain.",
+    "stop": "Stop after five consecutive items in a domain are marked with a hyphen.",
+    "scoring": "Record the number of checks for each domain in its Total Score row as the raw score. If the Infants Section was skipped, mark those items with checks and include them in the raw score."
+  },
+  "domains": [
+    {
+      "key": "gross_motor",
+      "name": "Gross Motor",
+      "items": [
+        {
+          "number": 1,
+          "section": "infant",
+          "text": "Infant lifts head when held standing",
+          "material": null,
+          "procedure": "Hold the child in an upright position and carefully remove your hand from the child’s neck according to his ability to lift his head and keep it erect. Credit if the child occasionally lifts his head free of support.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 4
+        },
+        {
+          "number": 2,
+          "section": "infant",
+          "text": "Infant tries to lift head when lying on stomach",
+          "material": null,
+          "procedure": "Place the child on his stomach on a flat surface. Credit if the child at least momentarily lifts his head so that the chin is off the surface.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 4
+        },
+        {
+          "number": 3,
+          "section": "infant",
+          "text": "Infant holds head upright on his own when lying on stomach",
+          "material": null,
+          "procedure": "Place the child on his stomach on a flat surface. Credit if the child lifts his head and chest up so that his face makes a 90° angle w/ the surface for at least several seconds.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 4
+        },
+        {
+          "number": 4,
+          "section": "infant",
+          "text": "Infant holds head steadily",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 4
+        },
+        {
+          "number": 5,
+          "section": "infant",
+          "text": "Infant rolls over from his back to his stomach with assistance",
+          "material": null,
+          "procedure": "Place the child on his back on a flat surface. Encourage him to roll over to his stomach, providing some assistance to do so. Credit if he eventually rolls over.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 4
+        },
+        {
+          "number": 6,
+          "section": "infant",
+          "text": "Infant turns from his side to his back without assistance",
+          "material": null,
+          "procedure": "Roll the child from his back to his side. Make sure he is not restricted by his clothes and his arm is not caught under his torso. Credit if the child actively turns from his side to his back.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 4
+        },
+        {
+          "number": 7,
+          "section": "infant",
+          "text": "Infant sits well with support, leaning on hands if placed on hard surface",
+          "material": null,
+          "procedure": "Hold the child in a sitting position on the table and slowly remove your hand from the child making sure that he does not fall. Credit if the child sits alone and puts his hands on his legs or on the table for support.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 4
+        },
+        {
+          "number": 8,
+          "section": "infant",
+          "text": "Infant bounces when held standing, briefly bearing weight on legs",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 5
+        },
+        {
+          "number": 9,
+          "section": "infant",
+          "text": "Infant sits alone steadily",
+          "material": null,
+          "procedure": "Hold the child in a sitting position on the table and slowly remove your hand from him making sure that he does not fall. Credit if the child sits alone steadily without support, keeping his back fairly straight.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 5
+        },
+        {
+          "number": 10,
+          "section": "infant",
+          "text": "Infant moves from sitting to creeping/crawling position",
+          "material": "any toy",
+          "procedure": "Seat the child on the floor. Place a toy on the floor, in front of the child, but not within his reach. Observe how the child moves from sitting to creeping position and the type of movement he makes to reach for the toy. Credit if the child moves forward about 9 inches or more, using either of the following: hands and knees, stomach and arms, hands and feet.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 5
+        },
+        {
+          "number": 11,
+          "section": "infant",
+          "text": "Infant pulls self from sitting to standing position with minimal assistance",
+          "material": null,
+          "procedure": "With the child in a sitting position, hold both his hands and have him pull himself up with only minimal assistance from the adult. Credit if the child can stand up.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 5
+        },
+        {
+          "number": 12,
+          "section": "infant",
+          "text": "Stands with minimum support",
+          "material": "elevated piece of furniture",
+          "procedure": "Credit if the child holds on to a piece of furniture with both hands and bears weight on both feet.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 5
+        },
+        {
+          "number": 13,
+          "section": "optional_start",
+          "text": "Holds furniture with both hands and walks sideways",
+          "material": "toy",
+          "procedure": "While the child is standing, observe if he moves from one point to another by walking sideways. He may support himself by holding on to furniture. He can be encouraged to walk by placing a toy on the furniture near the child but just outside his reach so he must walk to reach the toy. Credit if the child walks sideways while holding on to furniture for support and balance.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 6
+        },
+        {
+          "number": 14,
+          "section": "optional_start",
+          "text": "Walks with both hands held",
+          "material": null,
+          "procedure": "Observe the child if he walks when both hands are held by an adult. Credit if the child takes coordinated walking steps with only slight support from the adult.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 6
+        },
+        {
+          "number": 15,
+          "section": "optional_start",
+          "text": "Climbs on chair or another elevated piece of furniture like a bed without help",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 6
+        },
+        {
+          "number": 16,
+          "section": "optional_start",
+          "text": "Walks alone, rarely falls",
+          "material": null,
+          "procedure": "Observe the child if he walks alone across the room. Credit if the child walks alone with good balance without tripping and rarely falling.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 6
+        },
+        {
+          "number": 17,
+          "section": "optional_start",
+          "text": "Walks backwards",
+          "material": null,
+          "procedure": "Ask the child to walk backwards by demonstrating it. Credit if the child is able to walk backwards without falling and holding on to anything.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 6
+        },
+        {
+          "number": 18,
+          "section": "optional_start",
+          "text": "Runs without tripping or falling",
+          "material": "ball",
+          "procedure": "Encourage the child to run by rolling a ball across the floor. Credit if the child can run fast and smoothly without tripping or falling.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 6
+        },
+        {
+          "number": 19,
+          "section": "optional_start",
+          "text": "Walks down stairs, 2 feet on each step, with one hand held",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 6
+        },
+        {
+          "number": 20,
+          "section": "optional_start",
+          "text": "Walks up stairs holding handrail, 2 feet on each step",
+          "material": "toy",
+          "procedure": "Place a toy in the middle of the step and ask the child to walk up the stairs to get the toy. Credit if the child walks up the stairs using the handrail or wall for support and places both feet on each step before stepping on the next one.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 7
+        },
+        {
+          "number": 21,
+          "section": "optional_start",
+          "text": "Walks upstairs with alternate feet without holding on to the handrail",
+          "material": "toy",
+          "procedure": "Place a toy in the middle of the step and ask the child to walk upstairs to get the toy. Credit if the child walks upstairs, alternating his feet as he steps on each successive step without holding on to the handrail or wall for support.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 7
+        },
+        {
+          "number": 22,
+          "section": "optional_start",
+          "text": "Walks downstairs with alternate feet without holding onto a handrail",
+          "material": "toy",
+          "procedure": "Place a toy at the bottom of the stairs and ask the child to walk downstairs to get the toy. Credit if the child walks downstairs, alternating his feet as he steps on each successive step without holding on to the handrail or wall for support. Do not give credit if the child places both feet on the step or uses the handrail or wall for support.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 7
+        }
+      ]
+    },
+    {
+      "key": "fine_motor",
+      "name": "Fine Motor",
+      "items": [
+        {
+          "number": 1,
+          "section": "infant",
+          "text": "Hands of infant are kept open most of the time",
+          "material": null,
+          "procedure": "Observe the infant’s hands. Credit if his hands are open most of the time.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 8
+        },
+        {
+          "number": 2,
+          "section": "infant",
+          "text": "Infant waves arms, moves body at the sight of a dangling object/toy",
+          "material": "dangling object/toy",
+          "procedure": "Dangle the toy in front of the child",
+          "parental_report_allowed": false,
+          "must_be_elicited": true,
+          "source_page": 8
+        },
+        {
+          "number": 3,
+          "section": "infant",
+          "text": "Infant brings both hands together toward dangling object/toy",
+          "material": "dangling object/toy",
+          "procedure": null,
+          "parental_report_allowed": false,
+          "must_be_elicited": true,
+          "source_page": 8
+        },
+        {
+          "number": 4,
+          "section": "infant",
+          "text": "Infant reaches for and holds small toy/spoon",
+          "material": "small toy/spoon",
+          "procedure": "Hold a small toy/spoon in your hand and urge the infant to get it.",
+          "parental_report_allowed": false,
+          "must_be_elicited": true,
+          "source_page": 8
+        },
+        {
+          "number": 5,
+          "section": "optional_start",
+          "text": "Uses all five fingers to get food/toys placed on flat surface",
+          "material": "any small toy /object",
+          "procedure": "Seat the child on the parent’s lap with his elbows at level with the tabletop and his hands on the table or flat surface. Drop a small toy in front of him and attract his attention by pointing to the toy or tapping the table/flat surface. Credit if the child picks up the toy, using all five fingers as if raking.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 8
+        },
+        {
+          "number": 6,
+          "section": "optional_start",
+          "text": "Picks up objects with thumb and index finger",
+          "material": "any small toy or food",
+          "procedure": "Place a toy/food in front of the child and within his reach. Attract his attention by tapping near the toy/food. Credit if the child uses the pads of his thumb and index or forefinger to pick up the toy/food.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 8
+        },
+        {
+          "number": 7,
+          "section": "optional_start",
+          "text": "Pulls toy with string",
+          "material": "toy with string",
+          "procedure": null,
+          "parental_report_allowed": false,
+          "must_be_elicited": true,
+          "source_page": 8
+        },
+        {
+          "number": 8,
+          "section": "optional_start",
+          "text": "Displays a definite hand preference",
+          "material": "toy",
+          "procedure": "Place the toy directly in front of the child at midline (not to his left or his right) and ask him to reach for this. Credit if he uses the same hand two out of three times.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 9
+        },
+        {
+          "number": 9,
+          "section": "optional_start",
+          "text": "Grasps and transfers objects from hand to hand",
+          "material": "2 small toys",
+          "procedure": "Observe if the child transfers a small toy from one hand to the other. Encourage this by giving the child a toy and then presenting another toy to the same hand. Credit if the child transfers a toy from one hand to the other without using his mouth or body.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 9
+        },
+        {
+          "number": 10,
+          "section": "optional_start",
+          "text": "Pushes or pulls a large object",
+          "material": "Interviewer’s kit or some large object",
+          "procedure": "Demonstrate pushing or pulling a large object.",
+          "parental_report_allowed": false,
+          "must_be_elicited": true,
+          "source_page": 9
+        },
+        {
+          "number": 11,
+          "section": "optional_start",
+          "text": "Puts small objects in/out of container",
+          "material": "small objects and container",
+          "procedure": null,
+          "parental_report_allowed": false,
+          "must_be_elicited": true,
+          "source_page": 9
+        },
+        {
+          "number": 12,
+          "section": "optional_start",
+          "text": "Holds crayon with all the fingers of his hand making a fist (i.e., palmar grasp)",
+          "material": "crayon",
+          "procedure": "Present child with a crayon and have him get this. Credit if he holds it by wrapping all five fingers around as if making a fist. Automatically Credit this item if he uses the tips of all five fingers or the tips of his thumb, index, and middle fingers.",
+          "parental_report_allowed": false,
+          "must_be_elicited": true,
+          "source_page": 9
+        },
+        {
+          "number": 13,
+          "section": "optional_start",
+          "text": "Unscrews lid of container or unwraps food",
+          "material": "Container with screw-on top or wrapped candy.",
+          "procedure": null,
+          "parental_report_allowed": false,
+          "must_be_elicited": true,
+          "source_page": 9
+        },
+        {
+          "number": 14,
+          "section": "optional_start",
+          "text": "Scribbles spontaneously",
+          "material": "paper, pencil/crayon",
+          "procedure": "Place a paper and pencil/crayon on the table and ask the child to draw anything he wants without showing him what to do. Credit if the child uses the tips of his thumb and any of his other fingertips to grasp the pencil/crayon and makes purposeful scribbling marks on the paper (not accidental marks).",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 9
+        }
+      ]
+    },
+    {
+      "key": "self_help",
+      "name": "Self-Help",
+      "items": [
+        {
+          "number": 1,
+          "section": "infant",
+          "text": "Infant sucks and swallows milk from breast or bottle",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 10
+        },
+        {
+          "number": 2,
+          "section": "infant",
+          "text": "Infant begins to take solid foods",
+          "material": null,
+          "procedure": "Ask the caregiver if the child can take semi-solid or mashed foods. Credit if the caregiver reports that the child tolerates these. Write “No opportunity” in the comment section if the child has not been introduced to solid foods.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 10
+        },
+        {
+          "number": 3,
+          "section": "infant",
+          "text": "Chews solid food well",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 10
+        },
+        {
+          "number": 4,
+          "section": "optional_start",
+          "text": "Holds bottle all by himself",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 10
+        },
+        {
+          "number": 5,
+          "section": "optional_start",
+          "text": "Feeds self with finger food (e.g., biscuits, bread) using fingers",
+          "material": "bread, biscuits",
+          "procedure": null,
+          "parental_report_allowed": false,
+          "must_be_elicited": true,
+          "source_page": 10
+        },
+        {
+          "number": 6,
+          "section": "optional_start",
+          "text": "Helps hold a cup for drinking",
+          "material": null,
+          "procedure": "Note: The cup should not have a lid or spout.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 10
+        },
+        {
+          "number": 7,
+          "section": "optional_start",
+          "text": "Feeds self using fingers to eat rice/viands with spillage",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 10
+        },
+        {
+          "number": 8,
+          "section": "optional_start",
+          "text": "Drinks from a cup without help",
+          "material": "drinking cup, water",
+          "procedure": null,
+          "parental_report_allowed": false,
+          "must_be_elicited": true,
+          "source_page": 10
+        },
+        {
+          "number": 9,
+          "section": "optional_start",
+          "text": "Feeds self using a spoon with spillage",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 10
+        },
+        {
+          "number": 10,
+          "section": "optional_start",
+          "text": "Gets a drink for himself without any help",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 10
+        }
+      ]
+    },
+    {
+      "key": "receptive",
+      "name": "Receptive Language",
+      "items": [
+        {
+          "number": 1,
+          "section": "infant",
+          "text": "Infant startles to loud sounds",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 11
+        },
+        {
+          "number": 2,
+          "section": "infant",
+          "text": "Infant turns eyes/head toward sound",
+          "material": "rattle",
+          "procedure": "Carry the child on his back with one hand and with the other shake a rattle out of his range of vision 6 inches from his ear. Do this continuously for 3 seconds and observe whether he can turn towards the sound. Credit if the child widens or moves his eyes from side to side in search of the sound.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 11
+        },
+        {
+          "number": 3,
+          "section": "infant",
+          "text": "Infant watches mother intently as she speaks to him",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 11
+        },
+        {
+          "number": 4,
+          "section": "infant",
+          "text": "Infant smiles at a familiar voice, like when his mother talks to him.",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 11
+        },
+        {
+          "number": 5,
+          "section": "infant",
+          "text": "Infant stops crying when sung to",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 11
+        },
+        {
+          "number": 6,
+          "section": "infant",
+          "text": "Turns head when called by name, makes eye contact",
+          "material": null,
+          "procedure": "Go behind the child a few feet away and call out his name. Observe if the child can look for you and smile.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 11
+        },
+        {
+          "number": 7,
+          "section": "infant",
+          "text": "Understands “no”",
+          "material": null,
+          "procedure": "Shake your head and finger and say “No-no”. Then see whether the child understands this. Credit if the child stops what he is doing.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 11
+        },
+        {
+          "number": 8,
+          "section": "infant",
+          "text": "Imitates adults’ playful sounds like coughing, lip smacking",
+          "material": null,
+          "procedure": "Place the child on the caregiver’s lap with you facing the child. Then make the following sounds: cough, smack lips. Credit if the child makes the same sound or even just the lip movements.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 11
+        },
+        {
+          "number": 9,
+          "section": "infant",
+          "text": "Follows one step-command (e.g. give) when gestures are used",
+          "material": "spoon or any object",
+          "procedure": "With the child seated in front of you, give him a spoon then ask for the spoon back by saying “GIVE ME THE _(object)__.” with your hand (palm up) toward him. Credit if the child looks at the object and hands it over to you even if he does not release this immediately.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 11
+        },
+        {
+          "number": 10,
+          "section": "infant",
+          "text": "Follows one step-command without need for gestures",
+          "material": "toy",
+          "procedure": "Place the toy on the floor and ask the child to pick this up without pointing to the toy or using any other gesture. Credit if the child picks up the toy.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 12
+        },
+        {
+          "number": 11,
+          "section": "infant",
+          "text": "Points to a family member when asked to do so",
+          "material": null,
+          "procedure": "Ask the child to point to his mother/caregiver. Credit if he does so.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 12
+        },
+        {
+          "number": 12,
+          "section": "optional_start",
+          "text": "Points to five body parts on himself when asked to do so",
+          "material": null,
+          "procedure": "Have the child point to his eyes, nose, mouth, hands and feet. Credit if he can point to all these.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 12
+        },
+        {
+          "number": 13,
+          "section": "optional_start",
+          "text": "Points to five named pictured objects when asked to do so",
+          "material": "picture book 1",
+          "procedure": "Show the child a picture book (two pictures per page) and ask him to point to the picture by saying “Where’s the ______?” Credit if the child can use his finger to point to at least five pictures.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 12
+        },
+        {
+          "number": 14,
+          "section": "optional_start",
+          "text": "Follows one-step instructions that include simple prepositions (e.g., in, on, under, etc.)",
+          "material": "block/toy",
+          "procedure": "Ask the child to put a block/toy under the table; on the table; in the bag. Do not point or use gestures when giving the instruction. Credit if the child is able to follow at least one of the instructions.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 12
+        },
+        {
+          "number": 15,
+          "section": "optional_start",
+          "text": "Follows two-step instructions that include simple prepositions",
+          "material": "block/toy",
+          "procedure": "Ask the child to get a block/toy from under the table and then place it on the table. Do not point or use gestures when giving the instruction. Credit if the child is able to follow.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 12
+        }
+      ]
+    },
+    {
+      "key": "expressive",
+      "name": "Expressive Language",
+      "items": [
+        {
+          "number": 1,
+          "section": "infant",
+          "text": "Infant vocalizes (e.g., gurgles, coos, grunts)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 13
+        },
+        {
+          "number": 2,
+          "section": "infant",
+          "text": "Infant vocalizes to express pleasure or displeasure",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 13
+        },
+        {
+          "number": 3,
+          "section": "infant",
+          "text": "Infant shouts to attract the attention of the caregiver",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 13
+        },
+        {
+          "number": 4,
+          "section": "infant",
+          "text": "Infant laughs out loud and squeals",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 13
+        },
+        {
+          "number": 5,
+          "section": "infant",
+          "text": "Infant vocalizes different vowel sounds (e.g., ahh, oooh)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 13
+        },
+        {
+          "number": 6,
+          "section": "infant",
+          "text": "Infant vocalizes other sounds that do not mean anything",
+          "material": null,
+          "procedure": "Ask caregiver if the child can make two different sounds apart from crying like“goo”and “er”. Take note of the sounds.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 13
+        },
+        {
+          "number": 7,
+          "section": "infant",
+          "text": "Infant babbles continuously to amuse self or attract attention",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 13
+        },
+        {
+          "number": 8,
+          "section": "infant",
+          "text": "Infant tries to imitate the caregiver’s vocalizations",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 13
+        },
+        {
+          "number": 9,
+          "section": "infant",
+          "text": "Infant uses body movements/gestures to make wants known (e.g., stretches arms to indicate what he wants)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 13
+        },
+        {
+          "number": 10,
+          "section": "optional_start",
+          "text": "Repeats vowel-consonant combinations without referring to anything or anyone (e.g., baba, mama, dada)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 13
+        },
+        {
+          "number": 11,
+          "section": "optional_start",
+          "text": "Uses sounds meaningfully to refer to specific objects/persons (e.g. “Mama” for his mother; “mamam” for water)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 13
+        },
+        {
+          "number": 12,
+          "section": "optional_start",
+          "text": "Chatters in a conversational tone without using real words.",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 14
+        },
+        {
+          "number": 13,
+          "section": "optional_start",
+          "text": "Tries to imitate real words of adult",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 14
+        },
+        {
+          "number": 14,
+          "section": "optional_start",
+          "text": "Combines single words and gestures to make wants known (e.g., “out” while pointing to the door)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 14
+        },
+        {
+          "number": 15,
+          "section": "optional_start",
+          "text": "Uses 5 to 20 recognizable words",
+          "material": null,
+          "procedure": "Ask the caregiver if the child can clearly say five to six words aside from mama and papa. This will be the minimum number.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 14
+        },
+        {
+          "number": 16,
+          "section": "optional_start",
+          "text": "Uses pronouns (e.g. I, me, ako, akin)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 14
+        },
+        {
+          "number": 17,
+          "section": "optional_start",
+          "text": "Uses two- to three-word verb-noun combinations (e.g., hingi gatas)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 14
+        },
+        {
+          "number": 18,
+          "section": "optional_start",
+          "text": "Names objects in pictures",
+          "material": "picture book",
+          "procedure": "Show the child a picture book, point to an object in the book, then ask him to name this (e.g., Ano ito?). Credit if the child can say the correct name of at least four objects.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 14
+        },
+        {
+          "number": 19,
+          "section": "optional_start",
+          "text": "Speaks in grammatically correct two- to three-word sentences",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 14
+        },
+        {
+          "number": 20,
+          "section": "optional_start",
+          "text": "Asks “what” questions",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 14
+        },
+        {
+          "number": 21,
+          "section": "optional_start",
+          "text": "Asks “who” and “why “ questions",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 14
+        },
+        {
+          "number": 22,
+          "section": "optional_start",
+          "text": "Gives account of recent experiences (with prompting) in order of occurrence using past tense",
+          "material": null,
+          "procedure": "Ask the caregiver if the child can recount recent experiences in correct sequence and using past tenses correctly. The caregiver can prompt him so he can complete what he is talking about (e.g., Tapos ano pang nangyari?).",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 14
+        }
+      ]
+    },
+    {
+      "key": "cognitive",
+      "name": "Cognitive",
+      "items": [
+        {
+          "number": 1,
+          "section": "infant",
+          "text": "Infant inspects surroundings",
+          "material": null,
+          "procedure": "Credit if the infant looks around the room.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 2,
+          "section": "infant",
+          "text": "Infant gazes slowly at moving objects/people",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 3,
+          "section": "infant",
+          "text": "Infant turns head to bright colored objects",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 4,
+          "section": "infant",
+          "text": "Infant changes face when he does not like the taste of his food",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 5,
+          "section": "infant",
+          "text": "Infant explores and manipulates objects by biting, holding, and looking at them",
+          "material": "clean toy/object",
+          "procedure": "Give the child a clean toy or object and observe if he brings it to his mouth to bite or chew.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 6,
+          "section": "infant",
+          "text": "Infant shakes toy deliberately to make this sound",
+          "material": "rattle",
+          "procedure": "Give the child a rattle and observe if he can make it sound. Credit if the child can hold a rattle and shake it for a few seconds, hit it on the mat or wave it.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 7,
+          "section": "infant",
+          "text": "Infant eventually gets used to irritating or bothersome environmental sounds (e.g., tricycle, crowing of cock)",
+          "material": null,
+          "procedure": "Ask the caregiver if the child eventually gets used to environmental sounds like that of a tricycle/other vehicles, sound of animals (chicken, dogs) that may have woken, bothered or irritated him earlier.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 8,
+          "section": "infant",
+          "text": "Infant reacts to cloth placed over his face",
+          "material": "cloth (handkerchief or face towel)",
+          "procedure": "With the child lying on his back, gently cover his face with a paper/cloth and observe if he tries to remove this or pull it away.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 15
+        },
+        {
+          "number": 9,
+          "section": "optional_start",
+          "text": "Looks in the direction of a fallen object",
+          "material": "spoon/ball",
+          "procedure": "With the child seated, get his attention and drop a spoon/ball in front of him. Then observe if his eyes look down as the object falls. Credit if the child can bring his eyes and head down as the object falls.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 16
+        },
+        {
+          "number": 10,
+          "section": "optional_start",
+          "text": "Displays a preference for certain objects by reaching for these more readily than others",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 16
+        },
+        {
+          "number": 11,
+          "section": "optional_start",
+          "text": "Pushes the ball to make it roll",
+          "material": "ball",
+          "procedure": null,
+          "parental_report_allowed": false,
+          "must_be_elicited": true,
+          "source_page": 16
+        },
+        {
+          "number": 12,
+          "section": "optional_start",
+          "text": "Repeatedly drops or throws objects",
+          "material": "toy",
+          "procedure": "While carrying the child, hand him the toy and see if he drops or throws this as if fascinated with the act of doing so.",
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 16
+        },
+        {
+          "number": 13,
+          "section": "optional_start",
+          "text": "Looks for a partially hidden object",
+          "material": "ball, small towel/cloth",
+          "procedure": "With the child facing you, partially hide a ball behind a small towel and observe if he will look for it and find it. Credit if the child pulls the towel and gets the hidden ball.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 16
+        },
+        {
+          "number": 14,
+          "section": "optional_start",
+          "text": "Imitates behavior seen just a few minutes earlier",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 16
+        },
+        {
+          "number": 15,
+          "section": "optional_start",
+          "text": "Offers object but will not release it",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 16
+        },
+        {
+          "number": 16,
+          "section": "optional_start",
+          "text": "Looks for completely hidden object",
+          "material": "ball, small towel/cloth",
+          "procedure": "With the child facing you, hide a ball completely under a small towel and observe if he will look under the towel. Credit if he looks under the towel and gets the hidden ball.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 16
+        },
+        {
+          "number": 17,
+          "section": "optional_start",
+          "text": "Exhibits simple pretend play (feeds, puts doll to sleep)",
+          "material": "doll or toy car/block",
+          "procedure": "If the child is a girl, carry the doll and try to rock it to sleep. If the child is a boy, move the toy car/block back and forth. Credit if the child can imitate this.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 17
+        },
+        {
+          "number": 18,
+          "section": "optional_start",
+          "text": "Matches objects",
+          "material": "pairs of spoons, balls, blocks",
+          "procedure": "Place one spoon, one ball, and one block on the table. Give the child the other set of objects arranged in random order. Demonstrate a matching response (e.g., spoon to spoon) then return the objects to the child. Say, “Put each object on the one that is just like it.” Credit if the child can match the objects correctly.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 17
+        }
+      ]
+    },
+    {
+      "key": "social_emotional",
+      "name": "Social-Emotional",
+      "items": [
+        {
+          "number": 1,
+          "section": "infant",
+          "text": "Infant stops crying when mother picks him",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 18
+        },
+        {
+          "number": 2,
+          "section": "infant",
+          "text": "Infant smiles in response to the caregiver",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 18
+        },
+        {
+          "number": 3,
+          "section": "infant",
+          "text": "Infant reacts to familiar situations like bathing or feeding (e.g., thrashes about, sucks vigorously at the sight of bottle)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 18
+        },
+        {
+          "number": 4,
+          "section": "infant",
+          "text": "Infant lifts arms to greet familiar people",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 18
+        },
+        {
+          "number": 5,
+          "section": "optional_start",
+          "text": "Cries when caregiver leaves",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 18
+        },
+        {
+          "number": 6,
+          "section": "optional_start",
+          "text": "Enjoys watching activities of nearby people or animals",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 18
+        },
+        {
+          "number": 7,
+          "section": "optional_start",
+          "text": "Smiles playfully at mirror image",
+          "material": "mirror",
+          "procedure": "With the child in a sitting position, place a mirror in front of him and observe if he stares at or tries to get the mirror or pats it. Credit if the child can look or smile at the mirror, kiss or pat it with his hand or just turn it around.",
+          "parental_report_allowed": false,
+          "must_be_elicited": false,
+          "source_page": 18
+        },
+        {
+          "number": 8,
+          "section": "optional_start",
+          "text": "Friendly with strangers but initially may show slight anxiety or shyness",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 18
+        },
+        {
+          "number": 9,
+          "section": "optional_start",
+          "text": "Plays alone but likes to be near familiar adults or brothers and sisters",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 18
+        },
+        {
+          "number": 10,
+          "section": "optional_start",
+          "text": "Laughs or squeals aloud in play",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 18
+        },
+        {
+          "number": 11,
+          "section": "optional_start",
+          "text": "Plays peek-a-boo (bulaga)",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 19
+        },
+        {
+          "number": 12,
+          "section": "optional_start",
+          "text": "Rolls ball interactively with caregiver/examiner",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 19
+        },
+        {
+          "number": 13,
+          "section": "optional_start",
+          "text": "Hugs or cuddles toys",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 19
+        },
+        {
+          "number": 14,
+          "section": "optional_start",
+          "text": "Responds with pleasure to friendly people",
+          "material": null,
+          "procedure": null,
+          "parental_report_allowed": true,
+          "must_be_elicited": false,
+          "source_page": 19
+        }
+      ]
+    }
+  ]
+}
