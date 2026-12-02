@@ -99,6 +99,12 @@
             requestNumber: 0,
             loading: false,
             failed: false,
+            accountsUrl: '',
+
+            // Reads the list address from the component root, because $el is the clicked element inside methods.
+            init() {
+                this.accountsUrl = this.$el.dataset.accountsUrl;
+            },
 
             // Opens the modal and starts with a fresh list of children.
             openPicker() {
@@ -115,7 +121,7 @@
 
                 const request = ++this.requestNumber;
                 const query = this.search.trim();
-                const url = new URL(this.$el.dataset.accountsUrl);
+                const url = new URL(this.accountsUrl, window.location.origin);
                 url.searchParams.set('page', page);
                 if (query) url.searchParams.set('q', query);
 
