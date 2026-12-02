@@ -32,6 +32,11 @@
     @if(auth()->check() && auth()->user()->role === 'student')
     <x-child-transition />
     @endif
+    @auth
+        <div class="flex justify-end border-b border-kl-border/40 bg-kl-surface px-4 py-1.5">
+            <x-school-year.badge :year="$activeSchoolYear" />
+        </div>
+    @endauth
     @yield('content')
 
     <x-page-loader />

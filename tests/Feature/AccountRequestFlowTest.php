@@ -23,6 +23,7 @@ class AccountRequestFlowTest extends TestCase
     // Leaves a requested parent account pending until the Super Admin reviews it.
     public function test_teacher_parent_account_becomes_a_pending_request(): void
     {
+        $this->createActiveSchoolYear();
         $teacher = $this->user('teacher', 't@x.test');
 
         $this->actingAs($teacher)->post('/teacher/account-requests', [
@@ -39,6 +40,7 @@ class AccountRequestFlowTest extends TestCase
     // Approves a pending student profile and links it to the intended guardian.
     public function test_teacher_student_account_becomes_a_pending_request_and_admin_approves_it(): void
     {
+        $this->createActiveSchoolYear();
         $teacher = $this->user('teacher', 't@x.test');
         $admin = $this->user('super_admin', 'a@x.test');
         $parent = $this->user('parent', 'p@x.test');
@@ -69,6 +71,7 @@ class AccountRequestFlowTest extends TestCase
     // Approves a student profile without issuing credentials or creating a login.
     public function test_student_without_login_is_approved_without_a_user(): void
     {
+        $this->createActiveSchoolYear();
         $teacher = $this->user('teacher', 't@x.test');
         $admin = $this->user('super_admin', 'a@x.test');
 
@@ -106,6 +109,7 @@ class AccountRequestFlowTest extends TestCase
     // Rejects a request for an email already assigned to a parent.
     public function test_duplicate_email_is_rejected(): void
     {
+        $this->createActiveSchoolYear();
         $teacher = $this->user('teacher', 't@x.test');
         $this->user('parent', 'dup@x.test');
 

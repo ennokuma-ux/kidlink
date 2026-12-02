@@ -39,7 +39,8 @@ class StudentSectionTest extends TestCase
     }
 
     #[DataProvider('invalidSections')]
-    public function test_admin_cannot_save_a_section_outside_the_list(string $section)
+    // Refuses an unrecognized explicit section on a complete child profile.
+    public function test_admin_cannot_save_a_section_outside_the_list(string $section): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
 
@@ -47,12 +48,14 @@ class StudentSectionTest extends TestCase
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
             'class_name' => $section,
+            'sex' => 'Female', 'date_of_birth' => '2022-04-15',
         ])->assertSessionHasErrors('class_name');
 
         $this->assertDatabaseMissing('students', ['class_name' => $section]);
     }
 
-    public function test_admin_can_save_either_valid_section()
+    // Accepts either supported explicit section for a child with a recorded birth date.
+    public function test_admin_can_save_either_valid_section(): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
 
@@ -61,6 +64,7 @@ class StudentSectionTest extends TestCase
                 'first_name' => 'Mia', 'last_name' => 'Reyes' . $index,
                 'email' => "mia{$index}@test.local", 'role' => 'student',
                 'class_name' => $section,
+                'sex' => 'Female', 'date_of_birth' => '2022-04-15',
             ])->assertSessionHasNoErrors();
         }
 
@@ -69,7 +73,8 @@ class StudentSectionTest extends TestCase
         }
     }
 
-    public function test_admin_edit_rejects_a_section_outside_the_list()
+    // Refuses an invalid section when editing a child with a complete profile.
+    public function test_admin_edit_rejects_a_section_outside_the_list(): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
 
@@ -77,6 +82,7 @@ class StudentSectionTest extends TestCase
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
             'class_name' => '4-5 years old',
+            'sex' => 'Female', 'date_of_birth' => '2022-04-15',
         ])->assertSessionHasNoErrors();
 
         $student = Student::whereHas('user', fn ($q) => $q->where('email', 'mia@test.local'))->first();
@@ -88,8 +94,10 @@ class StudentSectionTest extends TestCase
         ])->assertSessionHasErrors('class_name');
     }
 
-    public function test_teacher_can_only_pick_from_the_section_list()
+    // Rejects unrecognized sections on the CDW's active-year creation route.
+    public function test_teacher_can_only_pick_from_the_section_list(): void
     {
+        $this->createActiveSchoolYear();
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
 
         $this->actingAs($teacher)->post('/teacher/accounts', [

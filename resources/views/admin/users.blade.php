@@ -6,6 +6,8 @@
 @section('content')
 @php
     $accountView = request('view') === 'archived' ? 'archived' : 'active';
+    $submittedAccount = old();
+    $accountFields = array_diff_key($submittedAccount, array_filter($submittedAccount, 'is_array'));
 @endphp
 <style>
     input.password-entry::-ms-reveal,
@@ -139,7 +141,7 @@
                             {{ str_replace('_', ' ', $user->role) }}
                         </span>
                     </td>
-                    <td class="px-6 py-4 text-[#5f6873]">{{ $user->contact ?? '—' }}</td>
+                    <td class="px-6 py-4 text-[#5f6873]">{{ $user->contact ?? __('design.not_available') }}</td>
                     <td class="px-6 py-4 text-center">
                         <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $user->is_active ? 'bg-[#e6f4c8] text-[#4f7a0f]' : 'bg-[#f1e7cc] text-[#5f6873]' }}">
                             {{ $user->is_active ? __('admin_ui.active') : __('admin_ui.inactive') }}
@@ -161,7 +163,7 @@
                                 </button>
                             </form>
                             @else
-                            <span class="text-xs text-[#6b7280]">—</span>
+                            <span class="text-xs text-[#6b7280]">{{ __('design.not_available') }}</span>
                             @endif
                         </div>
                     </td>
@@ -211,7 +213,7 @@
                                 {{ str_replace('_', ' ', $user->role) }}
                             </span>
                         </td>
-                        <td class="px-6 py-4 text-[#5f6873]">{{ $user->contact ?? '—' }}</td>
+                        <td class="px-6 py-4 text-[#5f6873]">{{ $user->contact ?? __('design.not_available') }}</td>
                         <td class="px-6 py-4 text-center">
                             <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#f1e7cc] text-[#5f6873]">{{ __('admin_ui.archived') }}</span>
                         </td>
@@ -237,7 +239,7 @@
     <div class="mt-3">{{ $archivedUsers->links() }}</div>
 </div>
 
-<div id="addUserModal" class="fixed inset-0 bg-black/50 flex items-start sm:items-center justify-center z-50 hidden p-4 overflow-y-auto">
+<div id="addUserModal" class="fixed inset-0 bg-black/50 flex items-start sm:items-center justify-center z-50 p-4 overflow-y-auto {{ $errors->any() && old('role') ? '' : 'hidden' }}">
     <div class="bg-white rounded-2xl p-5 sm:p-8 w-full max-w-md max-h-[90vh] flex flex-col">
         <div class="flex justify-between items-center mb-6 shrink-0">
             <h3 class="text-xl font-bold text-[#182438]">{{ __('admin_ui.create_account_title') }}</h3>
@@ -248,30 +250,30 @@
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.first_name') }}</label>
-                    <input type="text" name="first_name" required class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
+                    <input type="text" name="first_name" value="{{ $accountFields['first_name'] ?? '' }}" required class="kl-control">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.last_name') }}</label>
-                    <input type="text" name="last_name" required class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
+                    <input type="text" name="last_name" value="{{ $accountFields['last_name'] ?? '' }}" required class="kl-control">
                 </div>
             </div>
             <div>
                 <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.email') }}</label>
-                <input type="email" name="email" required class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
+                <input type="email" name="email" value="{{ $accountFields['email'] ?? '' }}" required class="kl-control">
             </div>
             <div class="grid grid-cols-2 gap-4">
                 <div id="addPasswordField">
                     <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.password') }}</label>
-                    <input type="password" name="password" id="addPassword" required minlength="8" autocomplete="off" class="password-entry w-full px-4 py-3 border-2 border-[#e7dcc5] rounded-xl focus:border-[#ff8555] focus:ring-2 focus:ring-[#ff8555] outline-none">
+                    <input type="password" name="password" id="addPassword" required minlength="{{ config('kidlink.ui.password_min_length') }}" autocomplete="off" class="password-entry kl-control">
                     <p id="addPasswordHelp" class="text-xs text-[#6b7280] mt-1 hidden">Optional for parents. Leave blank to use password123; they will be asked to change it on first login.</p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.role') }}</label>
                     <select name="role" required class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
-                        <option value="super_admin">{{ __('admin_ui.super_admin') }}</option>
-                        <option value="teacher">{{ __('admin_ui.teacher') }}</option>
-                        <option value="parent">{{ __('admin_ui.parent') }}</option>
-                        <option value="student">{{ __('admin_ui.student') }}</option>
+                        <option value="super_admin" @selected(old('role') === 'super_admin')>{{ __('admin_ui.super_admin') }}</option>
+                        <option value="teacher" @selected(old('role') === 'teacher')>{{ __('admin_ui.teacher') }}</option>
+                        <option value="parent" @selected(old('role') === 'parent')>{{ __('admin_ui.parent') }}</option>
+                        <option value="student" @selected(old('role') === 'student')>{{ __('admin_ui.student') }}</option>
                     </select>
                 </div>
             </div>
@@ -279,20 +281,30 @@
                 <label class="block text-sm font-medium text-[#182438] mb-2">Contact (optional)</label>
                 <input type="text" name="contact" class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
             </div>
-            <div id="addStudentClassSection" class="hidden">
-                <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.section_class') }}</label>
-                <select name="class_name" id="addStudentClassName" required
-                    class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
-                    <option value="" selected disabled>{{ __('admin_ui.select_a_section') }}</option>
-                    @foreach(\App\Models\Student::SECTIONS as $section)
-                        <option value="{{ $section }}">{{ $section }}</option>
-                    @endforeach
-                </select>
-                <p class="text-xs text-[#6b7280] mt-1">{{ __('admin_ui.section_class_help') }}</p>
-            </div>
+            <fieldset id="addStudentProfile" class="hidden space-y-4" disabled>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <x-ui.field as="select" name="sex" :label="__('school_year.child_form.sex')" required>
+                        <option value="">{{ __('school_year.child_form.sex_placeholder') }}</option>
+                        @foreach(\App\Modules\Profiling\Enums\StudentSex::cases() as $sex)
+                            <option value="{{ $sex->value }}" @selected(old('sex') === $sex->value)>{{ $sex->label() }}</option>
+                        @endforeach
+                    </x-ui.field>
+                    <x-ui.field name="date_of_birth" type="date" :label="__('teacher.date_of_birth')" :value="old('date_of_birth')"
+                        :max="today()->toDateString()" required />
+                </div>
+                <div id="addStudentClassSection">
+                    <x-ui.field as="select" name="class_name" id="addStudentClassName" :label="__('admin_ui.section_class')" :help="__('school_year.child_form.section_help')">
+                        <option value="">{{ __('school_year.child_form.automatic_section') }}</option>
+                        @foreach(\App\Models\Student::SECTIONS as $section)
+                            <option value="{{ $section }}"@if(old('class_name') === $section) selected @endif>{{ $section }}</option>
+                        @endforeach
+                    </x-ui.field>
+                </div>
+            </fieldset>
             <div id="addStudentYearSection" class="hidden">
                 <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('Academic year') }}</label>
-                <x-academic-year-input name="academic_year" id="addAcademicYear" :value="\App\Models\Student::currentAcademicYear()" class="px-4 py-3" />
+                <x-academic-year-input name="academic_year" id="addAcademicYear"
+                    :value="$accountFields['academic_year'] ?? app(\App\Modules\SchoolYear\ActiveSchoolYear::class)->get()?->label ?? \App\Models\Student::currentAcademicYear()" class="px-4 py-3" />
             </div>
             <div id="addStudentHandSection" class="hidden">
                 <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('student.hand_label') }}</label>
@@ -592,17 +604,15 @@ if (parentConnSearch) {
 const addUserRole = document.querySelector('#addUserModal select[name="role"]');
 const addStudentParentsSection = document.getElementById('addStudentParentsSection');
 const addStudentTeacherSection = document.getElementById('addStudentTeacherSection');
-const addStudentClassSection = document.getElementById('addStudentClassSection');
+const addStudentProfile = document.getElementById('addStudentProfile');
 const addStudentHandSection = document.getElementById('addStudentHandSection');
 const addStudentYearSection = document.getElementById('addStudentYearSection');
 const addPasswordField = document.getElementById('addPasswordField');
 const addPasswordInput = document.getElementById('addPassword');
 const addPasswordHelp = document.getElementById('addPasswordHelp');
-const addStudentClassInput = document.getElementById('addStudentClassName');
 
 if (addUserRole) {
-    // Students get a Section / Class instead of a hand-typed password, so the
-    // password field is swapped out and the generated password is not requested.
+    // Shows the required child profile fields in place of the password entry.
     const applyRoleFields = function () {
         const isStudent = this.value === 'student';
         const isParent = this.value === 'parent';
@@ -613,8 +623,9 @@ if (addUserRole) {
         if (addStudentTeacherSection) {
             addStudentTeacherSection.classList.toggle('hidden', !isStudent);
         }
-        if (addStudentClassSection) {
-            addStudentClassSection.classList.toggle('hidden', !isStudent);
+        if (addStudentProfile) {
+            addStudentProfile.classList.toggle('hidden', !isStudent);
+            addStudentProfile.disabled = !isStudent;
         }
         if (addStudentHandSection) {
             addStudentHandSection.classList.toggle('hidden', !isStudent);
@@ -631,9 +642,6 @@ if (addUserRole) {
         }
         if (addPasswordHelp) {
             addPasswordHelp.classList.toggle('hidden', !isParent);
-        }
-        if (addStudentClassInput) {
-            addStudentClassInput.required = isStudent;
         }
     };
 

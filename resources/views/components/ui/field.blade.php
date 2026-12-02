@@ -12,6 +12,9 @@
 @php
     $id ??= 'field-'.\Illuminate\Support\Str::slug($name);
     $error = isset($errors) ? $errors->getBag($errorBag)->first($name) : '';
+    if (is_array($attributes->get('value'))) {
+        $attributes = $attributes->except('value');
+    }
     $describedBy = trim(implode(' ', array_filter([
         $attributes->get('aria-describedby'),
         $help ? $id.'-help' : null,

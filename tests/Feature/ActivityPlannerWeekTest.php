@@ -21,10 +21,11 @@ class ActivityPlannerWeekTest extends TestCase
 
     private User $otherTeacher;
 
-    // Freezes the test week and keeps consecutive requests on the same browser.
+    // Opens a school year, freezes the test week and uses one browser.
     protected function setUp(): void
     {
         parent::setUp();
+        $this->createActiveSchoolYear();
         Carbon::setTestNow(Carbon::parse('2026-06-10 09:00:00'));
         Cache::flush();
         $this->withCookie('kidlink_device_token', 'activity-planner-browser');

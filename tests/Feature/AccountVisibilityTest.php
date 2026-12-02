@@ -203,7 +203,8 @@ class AccountVisibilityTest extends TestCase
         $response->assertDontSee('BelongsToB');
     }
 
-    public function test_admin_can_assign_a_teacher_when_creating_a_student_account()
+    // Assigns a CDW while creating a child account with a complete profile.
+    public function test_admin_can_assign_a_teacher_when_creating_a_student_account(): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
@@ -213,6 +214,7 @@ class AccountVisibilityTest extends TestCase
             'email' => 'newkid@test.local', 'password' => 'password123',
             'role' => 'student', 'teacher_id' => $teacher->id,
             'class_name' => '4-5 years old',
+            'sex' => 'Male', 'date_of_birth' => '2022-04-15',
         ])->assertRedirect('/admin/users');
 
         $this->assertDatabaseHas('students', [
@@ -221,7 +223,8 @@ class AccountVisibilityTest extends TestCase
         ]);
     }
 
-    public function test_teacher_id_must_reference_a_real_teacher()
+    // Refuses a non-CDW assignment for a child with a complete profile.
+    public function test_teacher_id_must_reference_a_real_teacher(): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
         $parent = $this->makeUser('parent', 'parent@test.local');
@@ -230,6 +233,7 @@ class AccountVisibilityTest extends TestCase
             'first_name' => 'Bad', 'last_name' => 'Kid',
             'email' => 'badkid@test.local', 'password' => 'password123',
             'role' => 'student', 'teacher_id' => $parent->id,
+            'sex' => 'Male', 'date_of_birth' => '2022-04-15',
         ])->assertSessionHasErrors('teacher_id');
     }
 

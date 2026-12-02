@@ -1,0 +1,17 @@
+<?php
+
+namespace App\Modules\Audit\Enums;
+
+enum AuditAction: string
+{
+    case SchoolYearCreated = 'school_year.created';
+    case SchoolYearActivated = 'school_year.activated';
+    case SchoolYearClosed = 'school_year.closed';
+    case SectionCreated = 'section.created';
+    case SectionUpdated = 'section.updated';
+    case SectionDeleted = 'section.deleted';
+    case CalendarDayCreated = 'calendar_day.created';
+    case CalendarDayUpdated = 'calendar_day.updated';
+    case CalendarDayDeleted = 'calendar_day.deleted';
+    case CenterSettingsUpdated = 'center_settings.updated';
+}

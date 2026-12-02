@@ -19,6 +19,7 @@
             <h1 class="min-w-0 break-words text-lg font-bold sm:text-2xl">{{ $slot }}</h1>
         </div>
         <div class="flex max-w-full flex-wrap items-center gap-2">
+            {{ $schoolYearBadge ?? '' }}
             @if($canOpenBoard)
                 <x-ui.bell :count="\App\Models\Announcement::unseenCountFor($user)" :href="route('announcements.index')" />
             @endif

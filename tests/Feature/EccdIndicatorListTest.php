@@ -205,6 +205,7 @@ class EccdIndicatorListTest extends TestCase
     // Builds the complete checklist after the CDW selects a child.
     public function test_opening_the_checklist_builds_the_full_109_row_list(): void
     {
+        $this->createActiveSchoolYear();
         $child = $this->makeStudent('Ana');
 
         $this->actingAs($this->teacher)->get('/teacher/eccd')->assertOk();

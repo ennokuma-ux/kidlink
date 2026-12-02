@@ -21,51 +21,50 @@ class CreateStudentAccountTest extends TestCase
         ]);
     }
 
-    public function test_student_is_saved_with_the_chosen_section()
+    // Stores the chosen section and the sex and birth date supplied by the Super Admin.
+    public function test_student_is_saved_with_the_chosen_section(): void
     {
         $response = $this->actingAs($this->admin())->post('/admin/users', [
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
             'class_name' => '4-5 years old',
+            'sex' => 'Male', 'date_of_birth' => '2022-04-15',
         ]);
 
         $response->assertRedirect('/admin/users')->assertSessionHasNoErrors();
 
-        $student = Student::whereHas('user', fn ($q) => $q->where('email', 'mia@test.local'))->first();
+        $student = Student::query()->sole();
 
-        $this->assertNotNull($student);
         $this->assertSame('4-5 years old', $student->class_name);
+        $this->assertSame('Male', $student->sex);
+        $this->assertSame('2022-04-15', $student->date_of_birth->toDateString());
     }
 
-    public function test_student_date_of_birth_matches_the_chosen_section()
+    // Uses the recorded birth date to place the child if the section is blank.
+    public function test_student_is_placed_by_birth_date_when_section_is_blank(): void
     {
-        $admin = $this->admin();
+        $year = $this->createActiveSchoolYear();
+        $birthday = today()->subYears(4)->toDateString();
+        $this->actingAs($this->admin())->post('/admin/users', [
+            'first_name' => 'Kid', 'last_name' => 'Test',
+            'email' => 'kid@test.local', 'role' => 'student',
+            'sex' => 'Female', 'date_of_birth' => $birthday,
+        ])->assertSessionHasNoErrors();
 
-        foreach (Student::SECTIONS as $section) {
-            $email = explode(' ', $section)[0] . '@test.local';
-
-            $this->actingAs($admin)->post('/admin/users', [
-                'first_name' => 'Kid', 'last_name' => 'Test',
-                'email' => $email, 'role' => 'student',
-                'class_name' => $section,
-            ])->assertSessionHasNoErrors();
-
-            $student = Student::whereHas('user', fn ($q) => $q->where('email', $email))->first();
-
-            preg_match('/(\d+)\s*-\s*(\d+)/', $section, $range);
-            $age = $student->date_of_birth->age;
-
-            $this->assertGreaterThanOrEqual((int) $range[1], $age, "{$section} child is too young");
-            $this->assertLessThanOrEqual((int) $range[2], $age, "{$section} child is too old");
-        }
+        $student = Student::query()->sole();
+        $this->assertSame('4-5 years old', $student->class_name);
+        $this->assertSame($birthday, $student->date_of_birth->toDateString());
+        $this->assertSame($year->label, $student->academic_year);
     }
 
-    public function test_student_needs_no_password_but_one_is_generated()
+    // Generates a login password when the admin submits the required child details.
+    public function test_student_needs_no_password_but_one_is_generated(): void
     {
         $this->actingAs($this->admin())->post('/admin/users', [
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
             'class_name' => '1-3 years old',
+            'sex' => 'Female', 'date_of_birth' => '2023-04-15',
         ])->assertSessionHasNoErrors();
 
         $user = User::where('email', 'mia@test.local')->first();
@@ -78,7 +77,8 @@ class CreateStudentAccountTest extends TestCase
         $this->assertTrue(Hash::check(session('generated_credentials')['password'], $user->password));
     }
 
-    public function test_generated_password_is_returned_once()
+    // Shows the generated password once after saving a complete child profile.
+    public function test_generated_password_is_returned_once(): void
     {
         $admin = $this->admin();
 
@@ -86,6 +86,7 @@ class CreateStudentAccountTest extends TestCase
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
             'class_name' => '1-3 years old',
+            'sex' => 'Female', 'date_of_birth' => '2023-04-15',
         ]);
 
         $shown = session('generated_credentials')['password'];
@@ -95,20 +96,33 @@ class CreateStudentAccountTest extends TestCase
             ->assertSee('mia@test.local')
             ->assertSee($shown);
 
-        // Reloading the page (the flash is consumed) must not leak the password.
         $this->actingAs($admin)->get('/admin/users')
             ->assertOk()
             ->assertDontSee($shown);
     }
 
-    public function test_student_section_is_required()
+    // Requires the recorded sex and birth date before creating a child login.
+    public function test_student_sex_and_date_of_birth_are_required(): void
     {
         $this->actingAs($this->admin())->post('/admin/users', [
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
-        ])->assertSessionHasErrors('class_name');
+        ])->assertSessionHasErrors(['sex', 'date_of_birth']);
 
-        $this->assertDatabaseCount('users', 1); // only the admin
+        $this->assertDatabaseCount('users', 1);
+    }
+
+    // Refuses invalid sex and future birth dates without creating a child or login.
+    public function test_student_sex_and_date_of_birth_must_be_valid(): void
+    {
+        $this->actingAs($this->admin())->post('/admin/users', [
+            'first_name' => 'Mia', 'last_name' => 'Reyes',
+            'email' => 'mia@test.local', 'role' => 'student',
+            'sex' => 'Unknown', 'date_of_birth' => today()->addDay()->toDateString(),
+        ])->assertSessionHasErrors(['sex', 'date_of_birth']);
+
+        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount('students', 0);
     }
 
     // Requires a password when the Super Admin creates a CDW account.
@@ -133,7 +147,8 @@ class CreateStudentAccountTest extends TestCase
         $this->assertNull(session('generated_credentials'));
     }
 
-    public function test_create_form_swaps_password_for_section_when_student_is_selected()
+    // Renders the child profile fields and the automatic section option.
+    public function test_create_form_offers_the_child_profile_fields(): void
     {
         $response = $this->actingAs($this->admin())->get('/admin/users');
 
@@ -141,5 +156,8 @@ class CreateStudentAccountTest extends TestCase
         $response->assertSee('addStudentClassSection', false);
         $response->assertSee('Section / Class');
         $response->assertSee('addPasswordField', false);
+        $response->assertSee('name="sex"', false);
+        $response->assertSee('name="date_of_birth"', false);
+        $response->assertSee(__('school_year.child_form.automatic_section'));
     }
 }

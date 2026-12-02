@@ -1,0 +1,117 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AccountRequest;
+use App\Models\Activity;
+use App\Models\EccdRecord;
+use App\Models\Student;
+use App\Models\User;
+use App\Modules\SchoolYear\Enums\SchoolYearStatus;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+class ActiveSchoolYearTest extends TestCase
+{
+    use RefreshDatabase;
+
+    // Checks every recording route before activation, after activation and after closure.
+    public function test_cdw_recording_requires_an_active_year_and_legacy_reads_still_work(): void
+    {
+        $cdw = User::create([
+            'first_name' => 'Active', 'last_name' => 'CDW', 'email' => 'cdw@test.local',
+            'password' => bcrypt('password123'), 'role' => 'teacher', 'is_active' => true,
+        ]);
+        $child = Student::create([
+            'first_name' => 'Legacy', 'last_name' => 'Child', 'sex' => 'Male',
+            'date_of_birth' => '2022-01-01', 'teacher_id' => $cdw->id, 'academic_year' => '2025-2026',
+        ]);
+        $day = '2026-06-01';
+        $activityData = [
+            'title' => 'Sing together', 'type' => 'Music', 'day_of_week' => 'Monday',
+            'start_time' => '09:00', 'end_time' => '10:00', 'target_mode' => 'section', 'week' => $day,
+        ];
+        $activity = Activity::create(['teacher_id' => $cdw->id, 'week_start' => $day] + $activityData);
+        $pending = AccountRequest::create([
+            'requested_by' => $cdw->id, 'first_name' => 'Old', 'last_name' => 'Request',
+            'email' => 'withdraw@test.local', 'role' => 'parent', 'status' => 'pending',
+        ]);
+        $record = EccdRecord::create([
+            'student_id' => $child->id, 'assessed_by' => $cdw->id, 'domain' => 'Gross Motor',
+            'indicator' => 'Walks', 'age_group' => '3-5', 'status' => 'Not Yet', 'assessed_at' => $day,
+        ]);
+        $gated = [
+            ['POST', '/teacher/attendance', ['date' => $day, 'attendance' => [$child->id => 'Present']]],
+            ['GET', '/teacher/eccd', []],
+            ['POST', '/teacher/eccd/update', ['student_id' => $child->id, 'record_id' => $record->id, 'status' => 'In Progress', 'age_group' => '3-5']],
+            ['POST', '/teacher/eccd/save', ['student_id' => $child->id, 'statuses' => [$record->id => 'Achieved'], 'age_group' => '3-5']],
+            ['POST', '/teacher/activities', ['title' => 'Draw', 'day_of_week' => 'Tuesday'] + $activityData],
+            ['PUT', "/teacher/activities/$activity->id", ['title' => 'Sing again'] + $activityData],
+            ['PUT', "/teacher/activities/$activity->id/toggle", []],
+            ['GET', "/teacher/activities/$activity->id/participation", []],
+            ['PUT', "/teacher/activities/$activity->id/participation", ['participating' => [$child->id]]],
+            ['POST', '/teacher/account-requests', ['first_name' => 'New', 'last_name' => 'Guardian', 'email' => 'new@test.local', 'role' => 'parent']],
+            ['DELETE', "/teacher/account-requests/$pending->id", []],
+            ['POST', '/teacher/accounts', ['first_name' => 'New', 'last_name' => 'Child', 'sex' => 'Female', 'date_of_birth' => '2022-02-03']],
+        ];
+
+        $this->actingAs($cdw)->withCookie('kidlink_device_token', 'school-year-test-browser');
+        foreach ($gated as [$method, $url, $input]) {
+            $this->call($method, $url, $input, $this->prepareCookiesForRequest())->assertRedirectToRoute('teacher.dashboard')
+                ->assertSessionHas('active_school_year_notice', __('school_year.gate_notice'));
+        }
+        $this->get('/teacher/dashboard')->assertOk()->assertSee(__('school_year.gate_notice'))->assertSee(__('school_year.no_active'));
+        $this->get('/teacher/attendance?date='.$day)->assertOk();
+        $this->get('/teacher/activities?week='.$day)->assertOk()->assertSee('Sing together');
+        $this->get('/teacher/accounts')->assertOk()->assertSee('Legacy');
+        $this->assertDatabaseCount('attendance', 0);
+        $this->assertDatabaseCount('activities', 1);
+        $this->assertDatabaseCount('account_requests', 1);
+        $this->assertDatabaseCount('students', 1);
+
+        $year = $this->createActiveSchoolYear();
+        foreach ($gated as [$method, $url, $input]) {
+            $response = $this->call($method, $url, $input, $this->prepareCookiesForRequest())->assertSessionHasNoErrors();
+            if ($method === 'GET') {
+                $response->assertOk()->assertSee('SY 2026-2027');
+            } else {
+                $response->assertRedirect();
+                $this->assertNotSame(route('teacher.dashboard'), $response->headers->get('Location'));
+            }
+        }
+
+        $this->assertDatabaseHas('attendance', ['student_id' => $child->id, 'status' => 'Present']);
+        $this->assertSame('Achieved', $record->refresh()->status);
+        $this->assertSame('Sing again', $activity->refresh()->title);
+        $this->assertTrue($activity->is_completed);
+        $this->assertDatabaseHas('activity_attendance', ['activity_id' => $activity->id, 'student_id' => $child->id]);
+        $this->assertDatabaseHas('account_requests', ['email' => 'new@test.local', 'status' => 'pending']);
+        $this->assertModelMissing($pending);
+        $this->assertDatabaseHas('students', ['first_name' => 'New', 'date_of_birth' => '2022-02-03 00:00:00']);
+
+        $year->update(['status' => SchoolYearStatus::Closed]);
+        $this->get('/teacher/eccd')->assertRedirectToRoute('teacher.dashboard');
+        $this->get('/teacher/attendance?date='.$day)->assertOk();
+    }
+
+    // Shares one active-year query between recording middleware and the rendered layout.
+    public function test_active_year_is_queried_once_per_request(): void
+    {
+        $cdw = User::create([
+            'first_name' => 'Test', 'last_name' => 'CDW', 'email' => 'cdw@test.local',
+            'password' => bcrypt('password123'), 'role' => 'teacher', 'is_active' => true,
+        ]);
+        $year = $this->createActiveSchoolYear();
+        DB::enableQueryLog();
+
+        $this->actingAs($cdw)->get('/teacher/eccd')->assertOk()->assertSee('SY 2026-2027');
+        $this->assertCount(1, collect(DB::getQueryLog())->where('query', 'select * from "school_years" where "status" = ? limit 1'));
+
+        DB::flushQueryLog();
+        $year->update(['status' => SchoolYearStatus::Closed]);
+        $this->get('/teacher/eccd')->assertRedirectToRoute('teacher.dashboard');
+        $this->assertCount(1, collect(DB::getQueryLog())->where('query', 'select * from "school_years" where "status" = ? limit 1'));
+        DB::disableQueryLog();
+    }
+}

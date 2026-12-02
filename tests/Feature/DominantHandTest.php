@@ -67,8 +67,10 @@ class DominantHandTest extends TestCase
     // ------------------------------------------------------- teacher: create
 
     #[DataProvider('validHands')]
+    // Accepts each supported handedness on an active-year CDW route.
     public function test_teacher_can_save_each_handedness(string $hand): void
     {
+        $this->createActiveSchoolYear();
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
 
         $this->actingAs($teacher)->post('/teacher/accounts', [
@@ -82,8 +84,10 @@ class DominantHandTest extends TestCase
         ]);
     }
 
+    // Applies the handedness default when a CDW omits it during an active year.
     public function test_teacher_store_defaults_to_not_yet_established_when_the_field_is_omitted(): void
     {
+        $this->createActiveSchoolYear();
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
 
         $this->actingAs($teacher)->post('/teacher/accounts', [
@@ -97,8 +101,10 @@ class DominantHandTest extends TestCase
     }
 
     #[DataProvider('invalidHands')]
+    // Rejects unsupported handedness when the active-year gate is satisfied.
     public function test_teacher_store_rejects_a_hand_outside_the_list(string $hand): void
     {
+        $this->createActiveSchoolYear();
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
 
         $this->actingAs($teacher)->post('/teacher/accounts', [
@@ -113,6 +119,7 @@ class DominantHandTest extends TestCase
     // --------------------------------------------------------- admin: create
 
     #[DataProvider('validHands')]
+    // Accepts each supported handedness on a complete admin child form.
     public function test_admin_can_save_each_handedness(string $hand): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
@@ -121,12 +128,14 @@ class DominantHandTest extends TestCase
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
             'class_name' => '4-5 years old',
+            'sex' => 'Female', 'date_of_birth' => '2022-04-15',
             'dominant_hand' => $hand,
         ])->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('students', ['dominant_hand' => $hand]);
     }
 
+    // Applies the handedness default on a complete admin child form.
     public function test_admin_store_defaults_to_not_yet_established_when_the_field_is_omitted(): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
@@ -135,12 +144,14 @@ class DominantHandTest extends TestCase
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
             'class_name' => '4-5 years old',
+            'sex' => 'Female', 'date_of_birth' => '2022-04-15',
         ])->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('students', ['dominant_hand' => 'Not yet established']);
     }
 
     #[DataProvider('invalidHands')]
+    // Rejects unsupported handedness on an otherwise complete admin child form.
     public function test_admin_store_rejects_a_hand_outside_the_list(string $hand): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
@@ -149,6 +160,7 @@ class DominantHandTest extends TestCase
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
             'class_name' => '4-5 years old',
+            'sex' => 'Female', 'date_of_birth' => '2022-04-15',
             'dominant_hand' => $hand,
         ])->assertSessionHasErrors('dominant_hand');
 
@@ -157,6 +169,7 @@ class DominantHandTest extends TestCase
 
     // ---------------------------------------------------------- admin: edit
 
+    // Changes handedness after creating a child with a recorded sex and birth date.
     public function test_admin_edit_can_change_the_handedness(): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
@@ -165,6 +178,7 @@ class DominantHandTest extends TestCase
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
             'class_name' => '4-5 years old',
+            'sex' => 'Female', 'date_of_birth' => '2022-04-15',
             'dominant_hand' => 'Right',
         ])->assertSessionHasNoErrors();
 
@@ -179,6 +193,7 @@ class DominantHandTest extends TestCase
         $this->assertDatabaseHas('students', ['id' => $student->id, 'dominant_hand' => 'Both']);
     }
 
+    // Rejects an invalid handedness edit on a child with a complete profile.
     public function test_admin_edit_rejects_a_hand_outside_the_list(): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
@@ -187,6 +202,7 @@ class DominantHandTest extends TestCase
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
             'class_name' => '4-5 years old',
+            'sex' => 'Female', 'date_of_birth' => '2022-04-15',
             'dominant_hand' => 'Right',
         ])->assertSessionHasNoErrors();
 

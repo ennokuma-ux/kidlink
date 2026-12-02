@@ -160,6 +160,7 @@ class TeacherAttendanceFilterTest extends TestCase
     // Keeps the date, search and section filters after saving attendance.
     public function test_saving_keeps_the_active_filters(): void
     {
+        $this->createActiveSchoolYear();
         $section = Student::SECTIONS[0];
         $this->makeStudent('Ana', 'Reyes', $section);
 

@@ -58,7 +58,8 @@ class AccountMakerExcludesArchivedTest extends TestCase
         $this->assertFalse($students->contains('id', $archivedStudent->id));
     }
 
-    public function test_archived_teacher_cannot_be_assigned_to_a_new_student()
+    // Rejects archived CDW assignments when the child profile is otherwise valid.
+    public function test_archived_teacher_cannot_be_assigned_to_a_new_student(): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
         $archivedTeacher = $this->makeUser('teacher', 'archived.teacher@test.local', false);
@@ -67,12 +68,14 @@ class AccountMakerExcludesArchivedTest extends TestCase
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
             'class_name' => '4-5 years old', 'teacher_id' => $archivedTeacher->id,
+            'sex' => 'Female', 'date_of_birth' => '2022-04-15',
         ])->assertSessionHasErrors('teacher_id');
 
         $this->assertDatabaseMissing('students', ['teacher_id' => $archivedTeacher->id]);
     }
 
-    public function test_archived_parent_cannot_be_connected_to_a_new_student()
+    // Rejects archived parent links when the child profile is otherwise valid.
+    public function test_archived_parent_cannot_be_connected_to_a_new_student(): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
         $archivedParent = $this->makeUser('parent', 'archived.parent@test.local', false);
@@ -81,12 +84,14 @@ class AccountMakerExcludesArchivedTest extends TestCase
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
             'class_name' => '4-5 years old', 'parent_ids' => [$archivedParent->id],
+            'sex' => 'Female', 'date_of_birth' => '2022-04-15',
         ])->assertSessionHasErrors('parent_ids.0');
 
         $this->assertDatabaseMissing('parent_student', ['parent_id' => $archivedParent->id]);
     }
 
-    public function test_active_teacher_and_parents_still_work()
+    // Allows active CDW and parent links on a complete child profile.
+    public function test_active_teacher_and_parents_still_work(): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
@@ -96,6 +101,7 @@ class AccountMakerExcludesArchivedTest extends TestCase
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
             'class_name' => '4-5 years old',
+            'sex' => 'Female', 'date_of_birth' => '2022-04-15',
             'teacher_id' => $teacher->id,
             'parent_ids' => [$parent->id],
         ])->assertSessionHasNoErrors();

@@ -1,0 +1,45 @@
+<?php
+
+return [
+    'title' => 'Audit log',
+    'filter' => 'Filter',
+    'clear' => 'Clear filters',
+    'all_actions' => 'All actions',
+    'action' => 'Action',
+    'actor' => 'User',
+    'user_id' => 'User ID',
+    'user_id_help' => 'Select a name in the log to filter by that user.',
+    'created_at' => 'Recorded at',
+    'subject_id' => 'Record ID',
+    'details' => 'Change details',
+    'before' => 'Before',
+    'after' => 'After',
+    'no_snapshot' => 'None',
+    'ip' => 'IP address',
+    'user_agent' => 'User agent',
+    'unknown_user' => 'Unavailable',
+    'empty' => 'No audit entries match these filters.',
+    'validation' => [
+        'action.enum' => 'Select a valid audit action.',
+        'user_id.integer' => 'Enter a whole number for the user ID.',
+        'user_id.min' => 'Enter a positive user ID.',
+    ],
+    'actions' => [
+        'school_year' => [
+            'created' => 'Created school year',
+            'activated' => 'Activated school year',
+            'closed' => 'Closed school year',
+        ],
+        'section' => [
+            'created' => 'Created section',
+            'updated' => 'Updated section',
+            'deleted' => 'Removed section',
+        ],
+        'calendar_day' => [
+            'created' => 'Created calendar exception',
+            'updated' => 'Updated calendar exception',
+            'deleted' => 'Removed calendar exception',
+        ],
+        'center_settings' => ['updated' => 'Updated center settings'],
+    ],
+];

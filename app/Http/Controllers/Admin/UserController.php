@@ -3,13 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreAdminUserRequest;
 use App\Models\Student;
 use App\Models\User;
+use App\Modules\Profiling\Actions\CreateAdminAccount;
 use App\Rules\AcademicYear;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class UserController extends Controller
@@ -90,99 +92,14 @@ class UserController extends Controller
         return view('admin.users', compact('users', 'archivedUsers', 'stats', 'editData', 'allStudents', 'allParents', 'allTeachers', 'academicYears'));
     }
 
-    public function store(Request $request)
+    // Creates an account and flashes any generated login credentials once.
+    public function store(StoreAdminUserRequest $request, CreateAdminAccount $action): RedirectResponse
     {
-        $isStudent = $request->input('role') === 'student';
-        $isParent = $request->input('role') === 'parent';
-
-        // Parent accounts may use a chosen password or the shared temporary
-        // default. Other non-student accounts must provide a password.
-        $request->validate([
-            'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
-            'password' => (($isStudent || $isParent) ? 'nullable' : 'required') . '|string|min:8',
-            'role' => 'required|in:super_admin,teacher,parent,student',
-            'contact' => 'nullable|string|max:255',
-            'class_name' => $isStudent
-                ? ['required', 'string', 'max:255', Rule::in(Student::SECTIONS)]
-                : 'nullable|string|max:255',
-            'dominant_hand' => $isStudent
-                ? ['nullable', 'string', 'max:255', Rule::in(Student::HANDS)]
-                : 'nullable|string|max:255',
-            'academic_year' => ['nullable', 'string', new AcademicYear],
-            'teacher_id' => [
-                'nullable',
-                Rule::exists('users', 'id')
-                    ->where(fn ($query) => $query->where('role', 'teacher')->whereRaw('is_active = true')),
-            ],
-            'parent_ids' => 'nullable|array',
-            'parent_ids.*' => [
-                Rule::exists('users', 'id')
-                    ->where(fn ($query) => $query->where('role', 'parent')->whereRaw('is_active = true')),
-            ],
-        ]);
-
-        $teacherId = $request->filled('teacher_id')
-            ? User::where('id', $request->teacher_id)
-                ->where('role', 'teacher')
-                ->whereRaw('is_active = true')
-                ->value('id')
-            : null;
-
-        // Letters and digits only: a preschool parent has to read this out and
-        // type it in, and it keeps the value safe to render and copy.
-        $generatedPassword = $isStudent
-            ? Str::password(10, symbols: false, spaces: false)
-            : ($isParent && ! $request->filled('password') ? 'password123' : null);
-
-        $user = User::create([
-            'first_name' => $request->first_name,
-            'last_name' => $request->last_name,
-            'email' => $request->email,
-            'password' => Hash::make($generatedPassword ?? $request->password),
-            'must_change_password' => $isParent,
-            'role' => $request->role,
-            'contact' => $request->contact,
-        ]);
-
-        if ($request->role === 'student') {
-            $student = \App\Models\Student::create([
-                'first_name' => $request->first_name,
-                'last_name' => $request->last_name,
-                'sex' => 'Female',
-                'date_of_birth' => Student::dateOfBirthForSection($request->class_name),
-                'address' => '',
-                'class_name' => $request->class_name,
-                'academic_year' => \App\Support\AcademicYear::store($request->academic_year) ?: Student::currentAcademicYear(),
-                'dominant_hand' => $request->dominant_hand ?? 'Not yet established',
-                'parent_id' => $request->parent_ids[0] ?? null,
-                'teacher_id' => $teacherId,
-                'user_id' => $user->id,
-                'enrolled_date' => now(),
-                'is_active' => true,
-                'father_name' => '',
-                'father_contact' => '',
-                'mother_name' => '',
-                'mother_contact' => '',
-                'siblings_count' => 0,
-            ]);
-
-            $parentIds = collect($request->input('parent_ids', []))
-                ->filter(fn($id) => User::where('id', $id)->where('role', 'parent')->whereRaw('is_active = true')->exists())
-                ->values()
-                ->all();
-            $student->parents()->attach($parentIds);
-            $student->update(['parent_id' => $parentIds[0] ?? null]);
-        }
+        $credentials = $action->execute($request->validated());
 
         return redirect()->route('admin.users.index')
-            ->with('success', 'Account created successfully!')
-            ->with('generated_credentials', $generatedPassword ? [
-                'email' => $user->email,
-                'password' => $generatedPassword,
-                'role' => $user->role,
-            ] : null);
+            ->with('success', __('school_year.child_form.account_created'))
+            ->with('generated_credentials', $credentials);
     }
 
     public function update(Request $request, User $user)

@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class RedirectIfAuthenticated
 {
+    // Sends signed-in accounts away from guest pages to their role home.
     public function handle(Request $request, Closure $next, string ...$guards): Response
     {
         $guards = empty($guards) ? [null] : $guards;
@@ -17,7 +18,7 @@ class RedirectIfAuthenticated
             if (Auth::guard($guard)->check()) {
                 $user = Auth::user();
                 return match ($user->role) {
-                    'super_admin' => redirect()->route('admin.users.index'),
+                    'super_admin' => redirect()->route('admin.dashboard'),
                     'teacher' => redirect()->route('teacher.dashboard'),
                     'parent' => redirect()->route('parent.dashboard'),
                     'student' => redirect()->route('student.home'),

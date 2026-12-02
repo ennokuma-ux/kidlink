@@ -38,6 +38,15 @@ use App\Http\Controllers\Student\HomeController as StudentHomeController;
 use App\Http\Controllers\Student\GameController as StudentGameController;
 use App\Http\Controllers\Student\ScoreController as StudentScoreController;
 use App\Http\Controllers\ChildModeController;
+use App\Modules\Audit\Http\Controllers\AuditLogController;
+use App\Modules\Audit\Models\AuditLog;
+use App\Modules\SchoolYear\Http\Controllers\CalendarDayController;
+use App\Modules\SchoolYear\Http\Controllers\CenterSettingsController;
+use App\Modules\SchoolYear\Http\Controllers\DashboardController as AdminDashboardController;
+use App\Modules\SchoolYear\Http\Controllers\SchoolYearController;
+use App\Modules\SchoolYear\Http\Controllers\SectionController;
+use App\Modules\SchoolYear\Models\CenterSetting;
+use App\Modules\SchoolYear\Models\SchoolYear;
 
 Route::get('/', function () {
     return view('landing');
@@ -89,11 +98,13 @@ Route::get('/session/keep-alive', function (Illuminate\Http\Request $request) {
     ]);
 })->name('session.keep-alive');
 
-Route::middleware(['auth', 'active'])->group(function () {
+// Registers the signed-in home and role shortcuts.
+Route::middleware(['auth', 'active'])->group(function (): void {
+    // Opens the home page for the authenticated role.
     Route::get('/dashboard', function () {
         $user = auth()->user();
         return match ($user->role) {
-            'super_admin' => redirect()->route('admin.analytics.index'),
+            'super_admin' => redirect()->route('admin.dashboard'),
             'teacher' => redirect()->route('teacher.dashboard'),
             'parent' => redirect()->route('parent.dashboard'),
             'student' => redirect()->route('student.home'),
@@ -101,67 +112,92 @@ Route::middleware(['auth', 'active'])->group(function () {
         };
     })->name('dashboard');
 
-    // Bare role prefixes are shortcuts to that role's first page, so a stale
-    // link or hand-typed URL lands on the home screen instead of an error page.
-    Route::middleware('role:super_admin')->get('/admin', fn () => redirect()->route('admin.users.index'));
     Route::middleware('role:teacher')->get('/teacher', fn () => redirect()->route('teacher.dashboard'));
     Route::middleware('role:parent')->get('/parent', fn () => redirect()->route('parent.dashboard'));
     Route::middleware('role:student')->get('/student', fn () => redirect()->route('student.home'));
 });
 
-Route::middleware(['auth', 'active', 'role:super_admin', PreventDuplicateSubmission::class])->prefix('admin')->name('admin.')->group(function () {
+// Registers the Super Admin's home, account management and school configuration.
+Route::middleware(['auth', 'active', 'role:super_admin', PreventDuplicateSubmission::class])->prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/', AdminDashboardController::class)->can('manage', SchoolYear::class)->name('dashboard');
     Route::get('/analytics', [AdminAnalyticsController::class, 'index'])->name('analytics.index');
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
     Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
     Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
     Route::put('/users/{user}/archive', [AdminUserController::class, 'archive'])->name('users.archive');
 
-    // Accounts waiting for a super admin to approve or reject them.
     Route::get('/account-requests', [AdminAccountRequestController::class, 'index'])->name('account-requests.index');
     Route::post('/account-requests/{accountRequest}/approve', [AdminAccountRequestController::class, 'approve'])->name('account-requests.approve');
     Route::post('/account-requests/{accountRequest}/reject', [AdminAccountRequestController::class, 'reject'])->name('account-requests.reject');
+
+    // Registers the school-year lifecycle and year-scoped section and calendar routes.
+    Route::middleware('can:manage,'.SchoolYear::class)->prefix('school-years')->name('school-years.')->scopeBindings()->group(function (): void {
+        Route::get('/', [SchoolYearController::class, 'index'])->name('index');
+        Route::post('/', [SchoolYearController::class, 'store'])->name('store');
+        Route::get('/{schoolYear}', [SchoolYearController::class, 'show'])->name('show');
+        Route::post('/{schoolYear}/activate', [SchoolYearController::class, 'activate'])->name('activate');
+        Route::post('/{schoolYear}/close', [SchoolYearController::class, 'close'])->name('close');
+
+        Route::get('/{schoolYear}/sections/create', [SectionController::class, 'form'])->name('sections.create');
+        Route::get('/{schoolYear}/sections/{section}/edit', [SectionController::class, 'form'])->name('sections.edit');
+        Route::get('/{schoolYear}/cdws', [SectionController::class, 'cdws'])->name('cdws.index');
+        Route::post('/{schoolYear}/sections', [SectionController::class, 'save'])->name('sections.store');
+        Route::put('/{schoolYear}/sections/{section}', [SectionController::class, 'save'])->name('sections.update');
+        Route::delete('/{schoolYear}/sections/{section}', [SectionController::class, 'destroy'])->name('sections.destroy');
+
+        Route::get('/{schoolYear}/calendar/create', [CalendarDayController::class, 'form'])->name('calendar.create');
+        Route::get('/{schoolYear}/calendar/{calendarDay}/edit', [CalendarDayController::class, 'form'])->name('calendar.edit');
+        Route::post('/{schoolYear}/calendar', [CalendarDayController::class, 'save'])->name('calendar.store');
+        Route::put('/{schoolYear}/calendar/{calendarDay}', [CalendarDayController::class, 'save'])->name('calendar.update');
+        Route::delete('/{schoolYear}/calendar/{calendarDay}', [CalendarDayController::class, 'destroy'])->name('calendar.destroy');
+    });
+
+    Route::get('/center-settings', [CenterSettingsController::class, 'edit'])->can('manage', CenterSetting::class)->name('center-settings.edit');
+    Route::put('/center-settings', [CenterSettingsController::class, 'update'])->can('manage', CenterSetting::class)->name('center-settings.update');
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])->can('viewAny', AuditLog::class)->name('audit-logs.index');
 });
 
-Route::middleware(['auth', 'active', 'role:teacher', PreventDuplicateSubmission::class, PreventConcurrentActivityAccess::class])->prefix('teacher')->name('teacher.')->group(function () {
+// Registers CDW pages and operations that can be used before a school year is active.
+Route::middleware(['auth', 'active', 'role:teacher', PreventDuplicateSubmission::class, PreventConcurrentActivityAccess::class])->prefix('teacher')->name('teacher.')->group(function (): void {
     Route::get('/dashboard', [TeacherDashboardController::class, 'index'])->name('dashboard');
-    // Small fragments of the dashboard (score table pages, level progression) so a
-    // filter reloads only its own card instead of the whole page.
     Route::get('/dashboard/partials/{name}', [TeacherDashboardController::class, 'partial'])
         ->whereIn('name', TeacherDashboardController::PARTIALS)
         ->name('dashboard.partial');
     Route::get('/accounts', [TeacherStudentController::class, 'index'])->name('accounts.index');
-    Route::post('/accounts', [TeacherStudentController::class, 'store'])->name('accounts.store');
     Route::put('/accounts/{student}', [TeacherStudentController::class, 'toggleActive'])->name('accounts.toggle');
     Route::put('/accounts/parent/{user}', [TeacherStudentController::class, 'toggleParentActive'])->name('accounts.parent.toggle');
     Route::post('/parents', [TeacherStudentController::class, 'storeParent'])->name('parents.store');
-    Route::post('/account-requests', [TeacherStudentController::class, 'storeAccountRequest'])->name('account-requests.store');
-    Route::delete('/account-requests/{accountRequest}', [TeacherStudentController::class, 'cancelAccountRequest'])->name('account-requests.cancel');
     Route::get('/attendance', [TeacherAttendanceController::class, 'index'])->name('attendance.index');
-    Route::post('/attendance', [TeacherAttendanceController::class, 'store'])->name('attendance.store');
+    // Keeps the activity page lock alive while the planner is open.
     Route::post('/activities/lock/heartbeat', fn () => response()->json(['ok' => true]))->name('activities.lock.heartbeat');
+    // Releases the activity page lock when the planner is closed.
     Route::post('/activities/lock/release', fn () => response()->json(['ok' => true]))->name('activities.lock.release');
     Route::get('/activities', [TeacherActivityController::class, 'index'])->name('activities.index');
-    Route::post('/activities', [TeacherActivityController::class, 'store'])->name('activities.store');
-    Route::get('/activities/{activity}/participation', [TeacherActivityController::class, 'participation'])->name('activities.participation');
-    Route::put('/activities/{activity}/participation', [TeacherActivityController::class, 'saveParticipation'])->name('activities.participation.save');
-    Route::put('/activities/{activity}', [TeacherActivityController::class, 'update'])->name('activities.update');
-    Route::put('/activities/{activity}/toggle', [TeacherActivityController::class, 'toggleComplete'])->name('activities.toggle');
     Route::delete('/activities/{activity}', [TeacherActivityController::class, 'destroy'])->name('activities.destroy');
-    Route::get('/eccd', [TeacherEccdController::class, 'index'])->name('eccd.index');
-    Route::post('/eccd/update', [TeacherEccdController::class, 'update'])->name('eccd.update');
-    // Saves every changed indicator for one child in a single request.
-    Route::post('/eccd/save', [TeacherEccdController::class, 'save'])->name('eccd.save');
-    // Which games each class or student is allowed to play.
     Route::get('/game-assignments', [TeacherGameAssignmentController::class, 'index'])->name('game-assignments.index');
     Route::put('/game-assignments/class', [TeacherGameAssignmentController::class, 'updateClass'])->name('game-assignments.class.update');
     Route::put('/game-assignments/students/{student}', [TeacherGameAssignmentController::class, 'updateStudent'])->name('game-assignments.student.update');
-    // Analytics is folded into the dashboard; the old URL still serves it so
-    // existing bookmarks and filtered links keep working.
     Route::get('/analytics', [TeacherDashboardController::class, 'index'])
         ->name('analytics.index');
     Route::get('/settings', [TeacherSettingsController::class, 'index'])->name('settings.index');
     Route::put('/settings/profile', [TeacherSettingsController::class, 'updateProfile'])->name('settings.profile');
     Route::put('/settings/password', [TeacherSettingsController::class, 'updatePassword'])->name('settings.password');
+});
+
+// Checks activation before CDW recording, duplicate detection and activity locks.
+Route::middleware(['auth', 'active', 'role:teacher', 'active-school-year', PreventDuplicateSubmission::class, PreventConcurrentActivityAccess::class])->prefix('teacher')->name('teacher.')->group(function (): void {
+    Route::post('/attendance', [TeacherAttendanceController::class, 'store'])->name('attendance.store');
+    Route::get('/eccd', [TeacherEccdController::class, 'index'])->name('eccd.index');
+    Route::post('/eccd/update', [TeacherEccdController::class, 'update'])->name('eccd.update');
+    Route::post('/eccd/save', [TeacherEccdController::class, 'save'])->name('eccd.save');
+    Route::post('/activities', [TeacherActivityController::class, 'store'])->name('activities.store');
+    Route::put('/activities/{activity}', [TeacherActivityController::class, 'update'])->name('activities.update');
+    Route::put('/activities/{activity}/toggle', [TeacherActivityController::class, 'toggleComplete'])->name('activities.toggle');
+    Route::get('/activities/{activity}/participation', [TeacherActivityController::class, 'participation'])->name('activities.participation');
+    Route::put('/activities/{activity}/participation', [TeacherActivityController::class, 'saveParticipation'])->name('activities.participation.save');
+    Route::post('/account-requests', [TeacherStudentController::class, 'storeAccountRequest'])->name('account-requests.store');
+    Route::delete('/account-requests/{accountRequest}', [TeacherStudentController::class, 'cancelAccountRequest'])->name('account-requests.cancel');
+    Route::post('/accounts', [TeacherStudentController::class, 'store'])->name('accounts.store');
 });
 
 // Legacy path kept so existing bookmarks and links still land on Accounts.

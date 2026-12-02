@@ -70,6 +70,13 @@ class RouteSmokeTest extends TestCase
 
         $gameSlugs = array_column(GameCatalog::all(), 'slug');
         $this->assignCatalogGames($child);
+        $schoolYear = $this->createActiveSchoolYear();
+        $schoolSection = $schoolYear->sections()->create([
+            'name' => 'Smoke Section', 'age_min_months' => 24, 'age_max_months' => 59,
+        ]);
+        $calendarDay = $schoolYear->calendarDays()->create([
+            'date' => '2026-06-01', 'title' => 'Opening day', 'type' => 'event',
+        ]);
 
         $this->actingAs($users[$role])->withCookie('kidlink_device_token', 'route-smoke-browser');
         $fixtures = [
@@ -77,6 +84,9 @@ class RouteSmokeTest extends TestCase
             'level' => 1,
             'student' => $child,
             'user' => $users[$role],
+            'schoolYear' => $schoolYear,
+            'section' => $schoolSection,
+            'calendarDay' => $calendarDay,
         ];
         $checked = 0;
         $failures = [];

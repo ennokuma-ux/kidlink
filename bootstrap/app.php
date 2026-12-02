@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\MissingDatabaseDriverException;
+use App\Modules\SchoolYear\Http\Middleware\RequireActiveSchoolYear;
 use App\Support\Database\PdoDrivers;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,7 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware) {
+    // Registers application middleware and orders role checks before model binding.
+    ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
 
         $middleware->alias([
@@ -24,10 +26,14 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'active' => \App\Http\Middleware\EnsureAccountIsActive::class,
             'locale' => \App\Http\Middleware\SetLocale::class,
+            'active-school-year' => RequireActiveSchoolYear::class,
         ]);
 
-        // Appended to the web group so the chosen language is applied to every
-        // page, including the login screen. Must run after StartSession.
+        $middleware->prependToPriorityList(
+            \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            \App\Http\Middleware\RoleMiddleware::class
+        );
+
         $middleware->web([
             \App\Http\Middleware\SetLocale::class,
         ]);

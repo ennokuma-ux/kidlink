@@ -47,6 +47,7 @@
         <div x-show="navOpen" x-cloak style="display:none;" @click="navOpen = false" class="fixed inset-0 bg-black/50 z-30 md:hidden" aria-hidden="true"></div>
         <div class="flex-1 flex flex-col overflow-hidden md:ml-64 min-w-0">
             <x-ui.app-header :user="auth()->user()" :sidebar="true">
+                <x-slot:schoolYearBadge><x-school-year.badge :year="$activeSchoolYear" /></x-slot:schoolYearBadge>
                 @yield('page-title', __('page.dashboard'))
             </x-ui.app-header>
             <main class="flex-1 overflow-y-auto p-4 md:p-6">

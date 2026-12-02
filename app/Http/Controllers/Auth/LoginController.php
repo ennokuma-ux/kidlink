@@ -14,7 +14,8 @@ class LoginController extends Controller
         return view('auth.login');
     }
 
-    public function login(Request $request)
+    // Signs in an active account and opens its role home or intended page.
+    public function login(Request $request): \Illuminate\Http\RedirectResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
@@ -53,7 +54,7 @@ class LoginController extends Controller
             }
 
             return match ($user->role) {
-                'super_admin' => redirect()->intended(route('admin.users.index')),
+                'super_admin' => redirect()->intended(route('admin.dashboard')),
                 'teacher' => redirect()->intended(route('teacher.dashboard')),
                 'parent' => redirect()->intended(route('parent.dashboard')),
                 'student' => redirect()->intended(route('student.home')),

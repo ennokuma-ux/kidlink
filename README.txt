@@ -1,5 +1,20 @@
 KidLink targeted fixes
 
+First Super Admin
+
+After the schema is deployed, run this from the project root on the intended server:
+
+  php artisan kidlink:create-super-admin admin@example.com --first=First --last=Last
+
+The command asks for the password twice without displaying it. It uses the minimum
+length in config/kidlink/ui.php and refuses an email already in use. If omitted,
+the name options default to Super and Admin. The seeder remains available for local
+development.
+
+Sign in and open the Super Admin dashboard. Review the dates of any imported draft,
+then activate the school year before CDWs start recording. The same dashboard links
+to section assignments, the school calendar and center settings.
+
 Build the CSS
 
 With Node.js installed, run .\scripts\build-css.ps1 from the project root.

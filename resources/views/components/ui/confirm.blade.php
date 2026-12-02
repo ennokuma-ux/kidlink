@@ -8,6 +8,7 @@
     'typedVerb' => null,
     'action' => null,
     'method' => 'POST',
+    'open' => false,
 ])
 
 @php
@@ -20,6 +21,7 @@
         {{ $trigger ?? $verb }}
     </x-ui.button>
     <dialog id="{{ $dialogId }}" x-ref="confirmDialog" @close="$refs.confirmTrigger.focus()"
+            @if($open) x-init="$el.showModal()" @endif
             aria-labelledby="{{ $dialogId }}-title" aria-describedby="{{ $dialogId }}-consequence"
             class="kl-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-kl-border bg-kl-surface p-5 text-kl-ink shadow-xl sm:p-6">
         <h2 id="{{ $dialogId }}-title" class="text-lg font-bold">{{ $title }}</h2>
