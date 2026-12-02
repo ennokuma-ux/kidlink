@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\MissingDatabaseDriverException;
+use App\Games\Console\WriteGameDifficultyDoc;
 use App\Http\Middleware\EnsureParentHasSetPassword;
 use App\Modules\Eccd\Console\SyncEccdReference;
 use App\Modules\Expert\Console\RunExpertRules;
@@ -23,7 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withCommands([SyncEccdReference::class, RunExpertRules::class, SyncExpertRules::class, WriteExpertRulesDoc::class, NotifyEccdDue::class, PruneNotifications::class])
+    ->withCommands([SyncEccdReference::class, RunExpertRules::class, SyncExpertRules::class, WriteExpertRulesDoc::class, WriteGameDifficultyDoc::class, NotifyEccdDue::class, PruneNotifications::class])
     // Registers application middleware and orders role checks before model binding.
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');

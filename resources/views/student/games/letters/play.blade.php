@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', __('game.letters_play_title', ['level' => $level]))
+@section('title', $practice ? __('games_progress.practice') : __('game.letters_play_title', ['level' => $level]))
 
 @push('styles')
 <style>
@@ -132,8 +132,8 @@
     /* Floating letter options */
     .letter-option {
         position: absolute;
-        width: 25%;
-        height: 25%;
+        width: var(--letter-chip-size, 23%);
+        height: var(--letter-chip-size, 23%);
         transform: translate(-50%, -50%);
         cursor: pointer;
         transition: transform 0.2s ease;
@@ -258,17 +258,18 @@
 @section('content')
 {{-- In-game mascot buddy: reacts to correct/wrong/next-stage feedback --}}
 <x-mascot buddy side state="start" :size="200" />
-{{-- Level 1 is the tutorial stage --}}
-<x-tutorial-stage game="letters" :level="$level" />
-<x-game-kit game="letters" :level="$level" accent="#ff595e" />
+<x-tutorial-stage :settings="$settings" game="letters" />
+<x-game-kit game="letters" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#ff595e" />
+@if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
 <div class="game-bg p-4 md:p-8">
     <div class="mx-auto max-w-4xl">
         <!-- Header -->
         <div class="mb-5 flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-[#182438]" style="font-family: 'Fredoka One', cursive;">{{ __('game.letters_heading') }}</h1>
-                <p class="text-sm text-[#5f6873] mt-1">{{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} · {{ $levelData['description'] }}</p>
+                <h1 class="text-2xl font-bold text-[#182438]" style="font-family: 'Fredoka One', cursive;">{{ $levelData['title'] }}</h1>
+                <p class="text-sm text-[#5f6873] mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
+                @unless($practice)<x-game-stage-help game="letters" />@endunless
             </div>
             <a href="{{ route('student.games.letters.stage-select') }}" class="btn-secondary">
                 <svg class="w-5 h-5 inline -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
@@ -279,6 +280,7 @@
         <!-- Stats strip -->
         <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
             <span class="round-badge">{{ __('game.round') }} <span id="roundNum">1</span> / <span id="roundTotal">{{ $totalRounds }}</span></span>
+            @unless($practice)
             <div class="bg-white rounded-xl shadow-sm px-5 py-2 border border-[#f1e7cc] flex items-center gap-2">
                 <span class="text-[#5f6873] font-semibold text-sm">{{ __('game.score_label') }}</span>
                 <span class="score-display" id="scoreDisplay">{{ $score ?? 0 }}</span>
@@ -289,6 +291,7 @@
                 <span class="text-[#5f6873] font-semibold text-sm">{{ __('game.mistakes_label') }}</span>
                 <span class="font-bold text-[#182438] text-sm" id="mistakesDisplay">{{ $mistakes ?? 0 }}</span>
             </span>
+            @endunless
         </div>
 
         <!-- Arena -->
@@ -344,8 +347,9 @@
     const feedbackText = document.getElementById('feedbackText');
 
     // 8 positions around the ring (angles 45deg apart, top = -90deg)
-    function ringPosition(index) {
-        const angle = (index * 45 - 90) * Math.PI / 180;
+    // Distributes any configured number of choices around the target.
+    function ringPosition(index, count) {
+        const angle = (index * 360 / count - 90) * Math.PI / 180;
         const radius = 38;
         return {
             left: 50 + radius * Math.cos(angle),
@@ -368,6 +372,7 @@
         document.getElementById('roundNum').textContent = (currentRound + 1);
     }
 
+    // Draws the current choices with nonoverlapping spacing around the target.
     function loadRound(roundIndex) {
         const round = rounds[roundIndex];
         foundThisRound = 0;
@@ -379,10 +384,10 @@
         document.getElementById('targetLabel').textContent = L.find_small_x.replace(':letter', round.targetLower);
         document.getElementById('targetLabel').style.color = round.targetColor;
 
-        // Rebuild options in a ring
         letterOptions.innerHTML = '';
+        letterOptions.style.setProperty('--letter-chip-size', round.options.length > 8 ? '17%' : '23%');
         round.options.forEach((opt, i) => {
-            const pos = ringPosition(i);
+            const pos = ringPosition(i, round.options.length);
             const el = document.createElement('div');
             el.className = 'letter-option';
             el.style.left = pos.left + '%';
@@ -399,13 +404,13 @@
         setFeedback(L.tap_all_small, '#5f6873');
     }
 
+    // Records a letter choice and advances after the configured matches.
     function handleClick(el, opt) {
         if (!playing) return;
 
         if (el.classList.contains('matched')) return;
 
         if (opt.isMatch) {
-            // Correct: color the letter
             el.style.setProperty('--match-color', opt.color);
             el.classList.add('matched');
             score++;
@@ -413,14 +418,13 @@
             setFeedback(L.nice_match.replace(':letter', opt.char.toLowerCase()), '#8ac926');
             showCelebration('star');
 
-            if (foundThisRound >= 3) {
+            if (foundThisRound >= rounds[currentRound].matchesNeeded) {
                 playing = false;
                 setTimeout(() => {
                     nextRound();
                 }, currentRound + 1 >= totalRounds ? 350 : 900);
             }
         } else {
-            // Wrong: record once per option
             if (!el.classList.contains('mistaken')) {
                 el.classList.add('mistaken');
                 mistakes++;
@@ -453,7 +457,7 @@
         KidLinkGame.finish({ score: score, total: totalQuestions, mistakes: mistakes });
     }
 
-    // Idle hint: after 15 quiet seconds the matching letters shake and the mascot gives a clue.
+    // Identifies the current targets for the shared hint controls.
     KidLinkGame.hints(function () {
         const round = rounds[currentRound];
         if (!round || !playing) return null;

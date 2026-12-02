@@ -3,25 +3,53 @@
 namespace App\Http\Controllers\Teacher;
 
 use App\Games\GameCatalog;
+use App\Games\GameProgress;
 use App\Http\Controllers\Controller;
 use App\Models\Student;
 use App\Models\StudentGameAssignment;
 use App\Games\Actions\AssignGames;
 use App\Games\Http\Requests\SaveGameAssignmentsRequest;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class GameAssignmentController extends Controller
 {
-    public function index()
+    // Lists one page of the CDW's children and their current game levels.
+    public function index(Request $request, GameProgress $progress): View
     {
-        $teacherId = auth()->id();
-        $students = Student::where('teacher_id', $teacherId)->whereRaw('is_active = true')
-            ->orderBy('class_name')->orderBy('first_name')->orderBy('last_name')->get();
-        $games = GameCatalog::all();
-        $assignments = StudentGameAssignment::where('teacher_id', $teacherId)->get();
-        $classNames = $students->pluck('class_name')->filter()->unique()->sort()->values();
+        $teacherId = $request->user()->id;
+        $children = Student::where('teacher_id', $teacherId)->where('is_active', true);
+        $classNames = (clone $children)->whereNotNull('class_name')->where('class_name', '<>', '')
+            ->distinct()->orderBy('class_name')->pluck('class_name');
+        $search = trim($request->string('search')->toString());
+        $section = $request->string('section')->toString();
 
-        return view('teacher.game-assignments', compact('students', 'games', 'assignments', 'classNames'));
+        if ($search !== '') {
+            $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($search)).'%';
+            $children->whereRaw("LOWER(COALESCE(first_name, '') || ' ' || COALESCE(last_name, '') || ' ' || COALESCE(class_name, '')) LIKE ? ESCAPE '!'", [$pattern]);
+        }
+
+        if ($section === '__unassigned') {
+            $children->whereNull('class_name');
+        } elseif ($classNames->contains($section)) {
+            $children->where('class_name', $section);
+        }
+
+        $students = $children->orderBy('class_name')->orderBy('first_name')->orderBy('last_name')->orderBy('id')
+            ->paginate(config('kidlink.games.assignment_page_size'))->withQueryString();
+        $studentIds = $students->pluck('id')->all();
+        $games = GameCatalog::all();
+        $gameProgress = $progress->forStudents($studentIds, array_column($games, 'slug'));
+        $directAssignments = StudentGameAssignment::where('teacher_id', $teacherId)->whereIn('student_id', $studentIds)
+            ->get(['student_id', 'game_slug'])->groupBy('student_id');
+        $classAssignments = StudentGameAssignment::where('teacher_id', $teacherId)->whereNull('student_id')
+            ->whereIn('class_name', $students->pluck('class_name')->filter()->unique())
+            ->get(['class_name', 'game_slug'])->groupBy('class_name');
+
+        return view('teacher.game-assignments', compact(
+            'students', 'games', 'classNames', 'directAssignments', 'classAssignments', 'gameProgress', 'search', 'section',
+        ));
     }
 
     // Changes the games assigned directly to a child.

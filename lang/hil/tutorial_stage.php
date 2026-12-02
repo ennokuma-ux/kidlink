@@ -2,10 +2,6 @@
 
 // TODO translate
 
-/**
- * Level 1 of every game is the tutorial stage: a coach (the child's mascot)
- * explains the game, points at what to do, and steps back as the child learns.
- */
 return [
     'badge' => 'Tutorial',
     'tag' => 'Tutorial',
@@ -13,7 +9,7 @@ return [
     'how_to' => 'How to play',
     'show_me' => 'Show me',
     'welcome_title' => 'Welcome to the tutorial!',
-    'welcome_sub' => 'Level 1 teaches you how to play. Take your time. I will help!',
+    'welcome_sub' => 'Take your time. I will help you practice!', // TODO translate
     'oops' => "Oops, that's okay! Try the glowing one.",
     'idle' => 'Need help? Tap "Show me".',
 

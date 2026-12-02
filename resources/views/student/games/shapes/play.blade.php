@@ -1,26 +1,28 @@
 @extends('layouts.app')
 
-@section('title', __('game.shapes_play_title', ['level' => $level]))
+@section('title', $practice ? __('games_progress.practice') : __('game.shapes_play_title', ['level' => $level]))
 
 @section('content')
 {{-- In-game mascot buddy: reacts to correct/wrong/next-stage feedback --}}
 <x-mascot buddy side state="start" :size="200" />
-{{-- Level 1 is the tutorial stage --}}
-<x-tutorial-stage game="shapes" :level="$level" />
-<x-game-kit game="shapes" :level="$level" accent="#ff595e" />
+<x-tutorial-stage :settings="$settings" game="shapes" />
+<x-game-kit game="shapes" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#ff595e" />
+@if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
 <div class="min-h-screen p-4 md:p-8" style="background: linear-gradient(135deg, #f4fae6 0%, #e0f2fe 25%, #fefce8 50%, #ffedd5 75%, #f4fae6 100%);">
     <div class="mx-auto max-w-4xl">
         <div class="mb-5 flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-gray-800" style="font-family: 'Fredoka One', cursive;">{{ __('game.shapes_heading') }}</h1>
-                <p class="text-sm text-gray-500 mt-1">{{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} · {{ $levelData['description'] }}</p>
+                <h1 class="text-2xl font-bold text-gray-800" style="font-family: 'Fredoka One', cursive;">{{ $levelData['title'] }}</h1>
+                <p class="text-sm text-gray-500 mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
+                @unless($practice)<x-game-stage-help game="shapes" />@endunless
             </div>
             <a href="{{ route('student.games.shapes.stage-select') }}" class="bg-white text-gray-500 px-4 py-2 rounded-lg font-bold border border-gray-200 hover:border-orange-400 hover:text-orange-400 transition">{{ __('game.back') }}</a>
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
             <span class="bg-[#fff1f1] text-[#e8454a] border-2 border-[#ffc9cb] px-3 py-1 rounded-full text-xs font-extrabold">{{ __('game.round') }} <span id="roundNum">1</span> / <span id="roundTotal">{{ $totalRounds }}</span></span>
+            @unless($practice)
             <div class="bg-white rounded-xl shadow-sm px-5 py-2 border border-gray-200 flex items-center gap-2">
                 <span class="text-gray-500 font-semibold text-sm">{{ __('game.score_label') }}</span>
                 <span class="text-2xl font-bold text-gray-800" id="scoreDisplay">{{ $score ?? 0 }}</span>
@@ -31,6 +33,7 @@
                 <span class="text-gray-500 font-semibold text-sm">{{ __('game.mistakes_label') }}</span>
                 <span class="font-bold text-gray-800 text-sm" id="mistakesDisplay">{{ $mistakes ?? 0 }}</span>
             </span>
+            @endunless
         </div>
 
         <div id="arena" class="mx-auto" style="width: min(92vw, 560px);">
@@ -160,9 +163,6 @@
     const totalRounds = {{ $totalRounds }};
     const totalQuestions = {{ $levelData['questions'] }};
     const assetBase = @json(asset(''));
-    const routeStageSelect = @json(route('student.games.shapes.stage-select'));
-    const routeNextLevel = @json(route('student.games.shapes.play', ['level' => $level + 1]));
-    const submitUrl = @json(route('student.games.shapes.submit', $level));
     const levelNum = {{ $level }};
 
     const L = {
@@ -214,6 +214,7 @@
         document.getElementById('roundNum').textContent = currentRound + 1;
     }
 
+    // Draws the configured shape profiles on a tray and matching board.
     function loadRound(roundIndex) {
         var round = rounds[roundIndex];
         filledThisRound = 0;
@@ -233,6 +234,7 @@
             img.className = 'shape-img';
             img.src = assetBase + hole.image;
             img.alt = hole.name;
+            img.style.scale = '1 ' + hole.scale;
             el.appendChild(img);
             holesRow.appendChild(el);
         });
@@ -249,6 +251,7 @@
             img.className = 'shape-img';
             img.src = assetBase + item.image;
             img.alt = item.name;
+            img.style.scale = '1 ' + item.scale;
             el.appendChild(img);
             el.addEventListener('pointerdown', function(e) { startDrag(e, el, item); });
             trayRow.appendChild(el);
@@ -258,6 +261,7 @@
         setFeedback(L.drag_into_hole, '#6b7280');
     }
 
+    // Moves the selected piece using a ghost that matches its shape profile.
     function startDrag(e, itemEl, item) {
         if (!playing || itemEl.classList.contains('used')) return;
         e.preventDefault();
@@ -272,6 +276,7 @@
         gImg.style.filter = 'none';
         gImg.src = assetBase + item.image;
         gImg.alt = item.name;
+        gImg.style.scale = '1 ' + item.scale;
         ghost.appendChild(gImg);
         document.body.appendChild(ghost);
 
@@ -341,7 +346,7 @@
         KidLinkGame.finish({ score: score, total: totalQuestions, mistakes: mistakes });
     }
 
-    // Idle hint: after 15 quiet seconds a piece and its hole shake and the mascot gives a clue.
+    // Identifies the current targets for the shared hint controls.
     KidLinkGame.hints(function () {
         if (!playing) return null;
         const item = trayRow.querySelector('.tray-item:not(.used)');

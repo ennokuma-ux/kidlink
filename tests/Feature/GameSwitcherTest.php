@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Games\GameCatalog;
+use App\Games\GameProgress;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -47,6 +48,7 @@ class GameSwitcherTest extends TestCase
             ->assertRedirect(route('student.home'));
     }
 
+    // Verifies that the map has a switcher and a scored stage hides it.
     public function test_every_catalog_game_has_routes_and_its_stage_map_ships_the_switcher()
     {
         foreach (GameCatalog::all() as $game) {
@@ -66,6 +68,7 @@ class GameSwitcherTest extends TestCase
             $stage->assertSee('Choose a game:', $gameName.' stage-select does not render the switcher label.');
             $stage->assertSee($stageUrl, $gameName.' stage-select is missing its own link.');
 
+            app(GameProgress::class)->completePractice($this->student, $game['slug']);
             $playUrl = route('student.games.'.$game['slug'].'.play', ['level' => 1]);
             $this->get($playUrl)->assertOk()
                 ->assertDontSee('Choose a game:', $gameName.' play page should hide the game switcher.');

@@ -7,7 +7,7 @@ return [
     'how_to' => 'Paano maglaro',
     'show_me' => 'Ipakita',
     'welcome_title' => 'Maligayang pagdating sa tutorial!',
-    'welcome_sub' => 'Ituturo ng Level 1 kung paano maglaro. Dahan-dahan lang. Tutulungan kita!',
+    'welcome_sub' => 'Take your time. I will help you practice!', // TODO translate
     'oops' => 'Okay lang! Subukan ang kumikinang.',
     'idle' => 'Kailangan ng tulong? Pindutin ang "Ipakita".',
 

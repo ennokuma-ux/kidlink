@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Database\RetryingPostgresConnection;
+use App\Games\GameLevels;
 use App\Modules\Attendance\Events\AttendanceSubmitted;
 use App\Modules\Eccd\Events\EccdEvaluationFinalized;
 use App\Modules\Expert\Listeners\RunAfterAttendance;
@@ -27,9 +28,11 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
+    // Registers shared services and the game definition cache.
     public function register(): void
     {
         $this->app->singleton(PdoDrivers::class);
+        $this->app->singleton(GameLevels::class);
     }
 
     // Registers domain event listeners, access policies, the database resolver and layout data.

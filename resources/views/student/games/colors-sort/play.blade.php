@@ -1,26 +1,28 @@
 @extends('layouts.app')
 
-@section('title', __('game.color_sort_stage_title', ['level' => $level]))
+@section('title', $practice ? __('games_progress.practice') : __('game.color_sort_stage_title', ['level' => $level]))
 
 @section('content')
 {{-- In-game mascot buddy: reacts to correct/wrong/next-stage feedback --}}
 <x-mascot buddy side state="start" :size="200" />
-{{-- Level 1 is the tutorial stage --}}
-<x-tutorial-stage game="colors-sort" :level="$level" />
-<x-game-kit game="colors-sort" :level="$level" accent="#e8454a" />
+<x-tutorial-stage :settings="$settings" game="colors-sort" />
+<x-game-kit game="colors-sort" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#e8454a" />
+@if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
 <div class="min-h-screen p-4 md:p-8" style="background: linear-gradient(135deg, #fff1f1 0%, #ffe9ea 25%, #f5d0fe 50%, #ffc9cb 75%, #fff1f1 100%);">
     <div class="mx-auto max-w-4xl">
         <div class="mb-5 flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-gray-800" style="font-family: 'Fredoka One', cursive;">{{ __('game.color_sort_name') }}</h1>
-                <p class="text-sm text-gray-500 mt-1">{{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} · {{ $levelData['description'] }}</p>
+                <h1 class="text-2xl font-bold text-gray-800" style="font-family: 'Fredoka One', cursive;">{{ $levelData['title'] }}</h1>
+                <p class="text-sm text-gray-500 mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
+                @unless($practice)<x-game-stage-help game="colors-sort" />@endunless
             </div>
             <a href="{{ route('student.games.colors-sort.stage-select') }}" class="bg-white text-gray-500 px-4 py-2 rounded-lg font-bold border border-gray-200 hover:border-[#ff595e] hover:text-[#ff595e] transition">{{ __('game.back') }}</a>
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
             <span class="bg-[#fff1f1] text-[#e8454a] border-2 border-[#ffc9cb] px-3 py-1 rounded-full text-xs font-extrabold">{{ __('game.round') }} <span id="roundNum">1</span> / <span id="roundTotal">{{ $totalRounds }}</span></span>
+            @unless($practice)
             <div class="bg-white rounded-xl shadow-sm px-5 py-2 border border-gray-200 flex items-center gap-2">
                 <span class="text-gray-500 font-semibold text-sm">{{ __('game.score_label') }}</span>
                 <span class="text-2xl font-bold text-gray-800" id="scoreDisplay">{{ $score ?? 0 }}</span>
@@ -31,6 +33,7 @@
                 <span class="text-gray-500 font-semibold text-sm">{{ __('game.mistakes_label') }}</span>
                 <span class="font-bold text-gray-800 text-sm" id="mistakesDisplay">{{ $mistakes ?? 0 }}</span>
             </span>
+            @endunless
             <button type="button" class="aid-toggle" id="aidToggle" aria-pressed="false" title="{{ __('colour_aid.title') }}">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/></svg>
                 {{ __('colour_aid.button') }}
@@ -193,9 +196,6 @@ body:not(.aid-on) .drag-ghost .drop-marker { display: none; }
     const rounds = @json($rounds);
     const totalRounds = {{ $totalRounds }};
     const totalQuestions = {{ $levelData['questions'] }};
-    const routeStageSelect = @json(route('student.games.colors-sort.stage-select'));
-    const routeNextLevel = @json(route('student.games.colors-sort.play', ['level' => $level + 1]));
-    const submitUrl = @json(route('student.games.colors-sort.submit', $level));
     const levelNum = {{ $level }};
 
     const L = {
@@ -403,7 +403,7 @@ body:not(.aid-on) .drag-ghost .drop-marker { display: none; }
         KidLinkGame.finish({ score: score, total: totalQuestions, mistakes: mistakes });
     }
 
-    // Idle hint: after 15 quiet seconds a paint drop and its bucket shake and the mascot gives a clue.
+    // Identifies the current targets for the shared hint controls.
     KidLinkGame.hints(function () {
         if (!playing) return null;
         const item = trayRow.querySelector('.tray-item:not(.used)');

@@ -1,15 +1,4 @@
-/**
- * KidLink game kit, shared by every game's play screen.
- *
- *  - KidLinkGame.elapsed()      seconds actually spent playing (tab hidden = paused),
- *                               sent as time_taken so game records show a real time.
- *  - KidLinkGame.hints(fn)      15 quiet seconds -> the right answer(s) shake and the
- *                               mascot gives a clue. See "Hints" below.
- *  - KidLinkGame.finish(opts)   shows the level-complete card straight away and saves
- *                               the score in the background.
- *
- * The page configures it through window.KidLinkGameConfig (see <x-game-kit>).
- */
+// Runs the play clock, hints, and completion card shared by the games.
 (function () {
     'use strict';
 
@@ -19,7 +8,7 @@
 
     var cfg = window.KidLinkGameConfig || {};
     var text = cfg.text || {};
-    var HINT_DELAY = 15000;
+    var hintDelay = cfg.hint_after_seconds * 1000;
 
     function fill(template, vars) {
         var out = String(template == null ? '' : template);
@@ -76,7 +65,7 @@
     var probe = null;
     var lastActivity = Date.now();
     var pointerIsDown = false;
-var pointerDownAt = 0;
+    var pointerDownAt = 0;
     var hintLevel = 0;
     var hintSignature = null;
     var shaken = [];
@@ -173,30 +162,33 @@ var pointerDownAt = 0;
         return !!(intro && intro.classList.contains('is-open')) || !!$('.swal2-container');
     }
 
+    // Checks for enough inactive time to offer the level's automatic hint.
     function checkIdle() {
-        // A finger still down means a drag is in progress. A missed pointerup
-        // (released outside the window) must not silence hints for good, so the
-        // flag is only trusted for a few seconds.
         var holding = pointerIsDown && Date.now() - pointerDownAt < 10000;
-        if (finished || document.hidden || holding || typeof probe !== 'function') {
+        if (finished || cfg.practice || document.hidden || holding || typeof probe !== 'function') {
             return;
         }
         if (somethingIsOpen()) {
             lastActivity = Date.now();
             return;
         }
-        if (Date.now() - lastActivity < HINT_DELAY) {
+        if (Date.now() - lastActivity >= hintDelay) {
+            showHint(false);
+        }
+    }
+
+    // Highlights the current hint and optionally speaks its clue.
+    function showHint(manual) {
+        lastActivity = Date.now();
+        if (finished || typeof probe !== 'function') {
             return;
         }
 
-        // Whatever happens next, the following hint is another 15 quiet seconds away.
-        lastActivity = Date.now();
-
-        var hint = null;
+        var hint;
         try {
             hint = probe();
         } catch (error) {
-            hint = null; // the round is not set up yet
+            return;
         }
         if (!hint || !hint.els || !hint.els.length) {
             return;
@@ -208,21 +200,28 @@ var pointerDownAt = 0;
             hintLevel = 0;
         }
 
-        var clues = hint.clues && hint.clues.length ? hint.clues : [text.buddy_hint || ''];
-        var clue = clues[Math.min(hintLevel, clues.length - 1)];
-        hintLevel++;
-
         shake((hint.cues || []).concat(hint.els));
 
-        if (clue) {
-            mascotSay(clue);
-            // The mascot's speech bubble is hidden on phones, so say it in the
-            // feedback line under the game as well.
-            if (typeof window.setFeedback === 'function') {
-                window.setFeedback(clue, '#6a4c93');
+        if (manual || cfg.mascot_clue) {
+            var clues = hint.clues && hint.clues.length ? hint.clues : [text.buddy_hint || ''];
+            var clue = clues[Math.min(hintLevel++, clues.length - 1)];
+            if (clue) {
+                mascotSay(clue);
+                if (typeof window.setFeedback === 'function') {
+                    window.setFeedback(clue, '#6a4c93');
+                }
             }
         }
     }
+
+    // Connects the scored stage's help button after the page has rendered.
+    document.addEventListener('DOMContentLoaded', function () {
+        var button = document.getElementById('kl-show-me');
+        if (button) {
+            // Offers the hint immediately when the child asks for it.
+            button.addEventListener('click', function () { showHint(true); });
+        }
+    });
 
     setInterval(checkIdle, 500);
 
@@ -322,6 +321,7 @@ var pointerDownAt = 0;
         return attempts > 0 ? Math.round((score / attempts) * 100) : 0;
     }
 
+    // Shows the completion card and waits for the server before offering advancement.
     function finish(options) {
         if (finished) {
             return;
@@ -338,11 +338,6 @@ var pointerDownAt = 0;
         var urls = cfg.urls || {};
         var fin = text.finish || {};
 
-        var saving = true;
-        var wantsNext = false;
-        var queuedUrl = null;
-        var saveErrorMessage = '';
-
         var overlay = el('div', 'kl-finish');
         overlay.setAttribute('role', 'dialog');
         overlay.setAttribute('aria-modal', 'true');
@@ -350,140 +345,79 @@ var pointerDownAt = 0;
         overlay.appendChild(card);
 
         var icon = el('div', 'kl-finish__icon');
-        var iconGlyph = el('i', 'ico ico-' + (options.icon || 'trophy'));
+        var iconGlyph = el('i', 'ico ico-' + (cfg.practice ? 'graduation-cap' : (options.icon || 'trophy')));
         iconGlyph.setAttribute('aria-hidden', 'true');
         icon.appendChild(iconGlyph);
         card.appendChild(icon);
 
         var levelTitle = fill(text.level_num_complete, { level: cfg.level });
-        card.appendChild(el('h2', 'kl-finish__title', options.heading || levelTitle));
-        if (options.heading) {
+        card.appendChild(el('h2', 'kl-finish__title', cfg.practice ? text.practice_complete : (options.heading || levelTitle)));
+        if (!cfg.practice && options.heading) {
             card.appendChild(el('p', 'kl-finish__sub', levelTitle));
         }
 
-        var stats = el('div', 'kl-finish__stats');
-        stats.appendChild(richLine(fill(text.score_line, { score: score, total: total })));
-        if (mistakes > 0) {
-            stats.appendChild(richLine(fill(text.mistakes_line, { count: mistakes })));
-        } else {
-            stats.appendChild(el('p', 'kl-finish__perfect', fin.perfect));
+        var points = el('p', 'kl-finish__points');
+        if (!cfg.practice) {
+            var stats = el('div', 'kl-finish__stats');
+            var finalScore = Math.min(100, Math.max(0, accuracy(score, total, mistakes)));
+            stats.appendChild(richLine(fill(text.score_line, { score: score, total: total })));
+            if (mistakes > 0) {
+                stats.appendChild(richLine(fill(text.mistakes_line, { count: mistakes })));
+            } else {
+                stats.appendChild(el('p', 'kl-finish__perfect', fin.perfect));
+            }
+            stats.appendChild(richLine(fill(text.final_score, { score: finalScore })));
+            stats.appendChild(richLine(fill(fin.accuracy_line, { percent: finalScore })));
+            stats.appendChild(richLine(fill(fin.time_line, { time: formatTime(seconds) })));
+            card.appendChild(stats);
+            card.appendChild(points);
         }
-        var finalScore = Math.min(100, Math.max(0, accuracy(score, total, mistakes)));
-        stats.appendChild(richLine('Final score: ' + finalScore + '/100'));
-        stats.appendChild(richLine(fill(fin.accuracy_line, { percent: finalScore })));
-        stats.appendChild(richLine(fill(fin.time_line, { time: formatTime(seconds) })));
-        card.appendChild(stats);
-
-        var points = el('p', 'kl-finish__points', fill(text.points_earned, { count: '...' }));
-        card.appendChild(points);
 
         var status = el('p', 'kl-finish__status');
+        status.setAttribute('role', 'status');
         card.appendChild(status);
 
         var buttons = el('div', 'kl-finish__buttons');
-        var mapBtn = el('button', 'kl-finish__btn', text.back_to_map);
-        var homeBtn = el('button', 'kl-finish__btn', text.home);
-        var nextBtn = urls.next ? el('button', 'kl-finish__btn kl-finish__btn--primary', text.next_level) : null;
-        var retryBtn = el('button', 'kl-finish__btn kl-finish__btn--primary', fin.retry);
-        retryBtn.hidden = true;
-        [mapBtn, homeBtn, nextBtn, retryBtn].forEach(function (btn) {
-            if (btn) {
-                btn.type = 'button';
-                buttons.appendChild(btn);
-            }
-        });
+        var mapBtn = button(text.back_to_map, urls.stage);
+        var homeBtn = button(text.home, urls.home);
+        var nextBtn = button(text.next_level, urls.next, true);
+        var replayBtn = button(text.play_again, window.location.href, true);
+        var retryBtn = button(fin.retry, null, true);
+        buttons.append(mapBtn, homeBtn, nextBtn, replayBtn, retryBtn);
+
+        nextBtn.hidden = replayBtn.hidden = retryBtn.hidden = true;
         card.appendChild(buttons);
         document.body.appendChild(overlay);
 
-        function setStatus(kind) {
-            status.className = 'kl-finish__status' + (kind ? ' is-' + kind : '');
-            status.textContent = '';
-            if (kind === 'saving') {
-                status.className = 'kl-finish__status';
-                status.appendChild(el('span', 'kl-finish__spinner'));
-                status.appendChild(document.createTextNode(fin.saving));
-            } else if (kind === 'ok') {
-                status.textContent = fin.saved;
-            } else if (kind === 'bad') {
-                status.textContent = saveErrorMessage || fin.save_failed;
-            }
-        }
-
-        // Navigating while the save is still in flight would hit a locked level
-        // (or lose the result), so a click made now is carried out once it lands.
-        function go(url, isNext) {
-            if (!url) {
-                return;
-            }
-            if (saving) {
-                queuedUrl = url;
-                wantsNext = !!isNext;
-                [mapBtn, homeBtn, nextBtn].forEach(function (btn) {
-                    if (btn) {
-                        btn.disabled = true;
-                    }
-                });
-                return;
-            }
-            window.location.href = url;
-        }
-
-        mapBtn.addEventListener('click', function () { go(urls.stage, false); });
-        homeBtn.addEventListener('click', function () { go(urls.home, false); });
-        if (nextBtn) {
-            nextBtn.addEventListener('click', function () { go(urls.next, true); });
-        }
-
+        // Updates visible actions after the result has been saved or rejected.
         function settle(data, errorMessage) {
-            saving = false;
-            saveErrorMessage = errorMessage || '';
+            mapBtn.disabled = homeBtn.disabled = false;
             retryBtn.hidden = !!data;
-            [mapBtn, homeBtn, nextBtn].forEach(function (btn) {
-                if (btn) {
-                    btn.disabled = false;
-                }
-            });
+            var unlocked = !!(data && data.unlocked);
+            nextBtn.hidden = !(urls.next && unlocked);
+            replayBtn.hidden = !(data && (cfg.practice || (urls.next && !unlocked)));
 
-            if (data) {
-                setStatus('ok');
+            status.className = 'kl-finish__status' + (data ? ' is-ok' : ' is-bad');
+            status.textContent = data
+                ? ((!cfg.practice && urls.next && !unlocked) ? text.retry_to_unlock : (cfg.practice ? '' : fin.saved))
+                : (errorMessage || fin.save_failed);
+            if (!cfg.practice && data) {
                 var earned = Number(data.points_earned) || 0;
-                // A replay that adds nothing says so, rather than a bare "+0 points".
-                points.textContent = earned > 0
-                    ? fill(text.points_earned, { count: earned })
-                    : (fin.no_new_points || '');
-                if (nextBtn && !data.next_level_unlocked) {
-                    nextBtn.hidden = true;
-                }
-            } else {
-                setStatus('bad');
-                points.textContent = '';
-                // The save failed, so the next level is not unlocked: do not offer it.
-                if (nextBtn) {
-                    nextBtn.hidden = true;
-                }
-            }
-
-            var queued = queuedUrl;
-            queuedUrl = null;
-            if (queued && (!wantsNext || (data && data.next_level_unlocked))) {
-                window.location.href = queued;
+                points.textContent = earned > 0 ? fill(text.points_earned, { count: earned }) : (fin.no_new_points || '');
             }
         }
 
+        // Posts this stage to its own Practice or scored endpoint.
         function save() {
-            saving = true;
+            mapBtn.disabled = homeBtn.disabled = true;
             retryBtn.hidden = true;
-            setStatus('saving');
+            status.className = 'kl-finish__status';
+            status.replaceChildren(el('span', 'kl-finish__spinner'), document.createTextNode(cfg.practice ? text.saving_practice : fin.saving));
 
             var token = $('meta[name="csrf-token"]');
-            var body = {
-                score: score,
-                total: total,
-                mistakes: mistakes,
-                time_taken: seconds,
-            };
+            var body = cfg.practice ? { score: score } : { score: score, mistakes: mistakes, time_taken: seconds };
 
-            fetch(cfg.urls.submit, {
+            fetch(urls.submit, {
                 method: 'POST',
                 keepalive: true,
                 headers: {
@@ -493,21 +427,32 @@ var pointerDownAt = 0;
                 },
                 body: JSON.stringify(body),
             })
+                // Reads the response before updating the completion actions.
                 .then(function (response) {
+                    // Uses server-confirmed unlock and award fields.
                     return response.json().then(function (data) {
-                        return { ok: response.ok, data: data, status: response.status };
+                        settle(response.ok ? data : null, data.message);
                     });
                 })
-                .then(function (result) {
-                    settle(result.ok ? result.data : null, result.data.message || result.data.error || ('Unable to save your score (HTTP ' + result.status + '). Please try again.'));
-                })
+                // Keeps the card open with a save retry on network errors.
                 .catch(function () {
-                    settle(null, 'Could not reach the server. Check your internet connection and retry saving your score.');
+                    settle(null, text.save_unavailable);
                 });
         }
 
         retryBtn.addEventListener('click', save);
         save();
+    }
+
+    // Builds a completion action with the optional destination URL.
+    function button(label, url, primary) {
+        var btn = el('button', 'kl-finish__btn' + (primary ? ' kl-finish__btn--primary' : ''), label);
+        btn.type = 'button';
+        if (url) {
+            // Opens the destination selected by the child.
+            btn.addEventListener('click', function () { window.location.href = url; });
+        }
+        return btn;
     }
 
     window.KidLinkGame = {

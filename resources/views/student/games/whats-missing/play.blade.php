@@ -1,26 +1,28 @@
 @extends('layouts.app')
 
-@section('title', __('game.whats_missing_play_title', ['level' => $level]))
+@section('title', $practice ? __('games_progress.practice') : __('game.whats_missing_play_title', ['level' => $level]))
 
 @section('content')
 {{-- In-game mascot buddy: reacts to correct/wrong/next-stage feedback --}}
 <x-mascot buddy side state="start" :size="200" />
-{{-- Level 1 is the tutorial stage --}}
-<x-tutorial-stage game="whats-missing" :level="$level" />
-<x-game-kit game="whats-missing" :level="$level" accent="#1982c4" />
+<x-tutorial-stage :settings="$settings" game="whats-missing" />
+<x-game-kit game="whats-missing" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#1982c4" />
+@if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
 <div class="min-h-screen p-4 md:p-8" style="background: linear-gradient(135deg, #eaf4fb 0%, #d6eaf7 25%, #b3d6ee 50%, #fefce8 75%, #eaf4fb 100%);">
     <div class="mx-auto max-w-4xl">
         <div class="mb-5 flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-gray-800" style="font-family: 'Fredoka One', cursive;">{{ __('game.whats_missing_name') }}</h1>
-                <p class="text-sm text-gray-500 mt-1">{{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} · {{ $levelData['description'] }}</p>
+                <h1 class="text-2xl font-bold text-gray-800" style="font-family: 'Fredoka One', cursive;">{{ $levelData['title'] }}</h1>
+                <p class="text-sm text-gray-500 mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
+                @unless($practice)<x-game-stage-help game="whats-missing" />@endunless
             </div>
             <a href="{{ route('student.games.whats-missing.stage-select') }}" class="bg-white text-gray-500 px-4 py-2 rounded-lg font-bold border border-gray-200 hover:border-[#1982c4] hover:text-[#1982c4] transition">{{ __('game.back') }}</a>
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
             <span class="bg-[#eaf4fb] text-[#146aa3] border-2 border-[#a9d2ec] px-3 py-1 rounded-full text-xs font-extrabold">{{ __('game.round') }} <span id="roundNum">1</span> / <span id="roundTotal">{{ $totalRounds }}</span></span>
+            @unless($practice)
             <div class="bg-white rounded-xl shadow-sm px-5 py-2 border border-gray-200 flex items-center gap-2">
                 <span class="text-gray-500 font-semibold text-sm">{{ __('game.score_label') }}</span>
                 <span class="text-2xl font-bold text-gray-800" id="scoreDisplay">{{ $score ?? 0 }}</span>
@@ -31,6 +33,7 @@
                 <span class="text-gray-500 font-semibold text-sm">{{ __('game.mistakes_label') }}</span>
                 <span class="font-bold text-gray-800 text-sm" id="mistakesDisplay">{{ $mistakes ?? 0 }}</span>
             </span>
+            @endunless
         </div>
 
         <div id="arena" class="mx-auto" style="width: min(92vw, 640px);">
@@ -152,9 +155,6 @@
     const rounds = @json($rounds);
     const totalRounds = {{ $totalRounds }};
     const totalQuestions = {{ $levelData['questions'] }};
-    const routeStageSelect = @json(route('student.games.whats-missing.stage-select'));
-    const routeNextLevel = @json(route('student.games.whats-missing.play', ['level' => $level + 1]));
-    const submitUrl = @json(route('student.games.whats-missing.submit', $level));
     const levelNum = {{ $level }};
 
     const L = {
@@ -290,7 +290,7 @@
         KidLinkGame.finish({ score: score, total: totalQuestions, mistakes: mistakes });
     }
 
-    // Idle hint: after 15 quiet seconds the missing number and its empty box shake and the mascot gives a clue.
+    // Identifies the current targets for the shared hint controls.
     KidLinkGame.hints(function () {
         const round = rounds[currentRound];
         if (!round || !playing) return null;

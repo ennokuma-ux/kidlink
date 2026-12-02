@@ -51,42 +51,45 @@
         @endif
     </section>
 
-    <section id="individualAssignmentSection" data-assignment-section="individual" class="hidden space-y-4">
+    <section id="individualAssignmentSection" data-assignment-section="individual" class="{{ request()->has('individual') ? '' : 'hidden' }} space-y-4">
         <div><h2 class="text-xl font-bold text-[#182438]">Assign to individual students</h2><p class="mt-1 text-sm text-gray-500">Individual assignments are added alongside class assignments. A student can play a game if it is assigned to them directly or to their class.</p></div>
-        @if($students->count() > 0)
-            <div class="grid max-w-3xl gap-3 sm:grid-cols-[minmax(0,1fr)_16rem]">
+        @if($students->total() > 0 || $search !== '' || $section !== '')
+            <form method="GET" action="{{ route('teacher.game-assignments.index') }}" id="gameAssignmentFilters" class="grid max-w-3xl gap-3 sm:grid-cols-[minmax(0,1fr)_16rem]">
+                <input type="hidden" name="individual" value="1">
                 <div class="relative">
                     <label for="gameAssignmentStudentSearch" class="mb-1 block text-sm font-semibold text-gray-700">Search students</label>
                     <span class="pointer-events-none absolute bottom-0 inset-y-auto flex h-[46px] items-center pl-4 text-gray-500"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>
-                    <input id="gameAssignmentStudentSearch" type="search" placeholder="Search by student name..." autocomplete="off" class="w-full rounded-xl border border-gray-300 bg-white py-3 pl-11 pr-4 text-sm text-gray-800 shadow-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100">
+                    <input id="gameAssignmentStudentSearch" name="search" value="{{ $search }}" type="search" placeholder="Search by student name..." autocomplete="off" class="w-full rounded-xl border border-gray-300 bg-white py-3 pl-11 pr-4 text-sm text-gray-800 shadow-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100">
                 </div>
                 <div>
                     <label for="gameAssignmentSectionFilter" class="mb-1 block text-sm font-semibold text-gray-700">Filter by section</label>
-                    <select id="gameAssignmentSectionFilter" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm text-gray-800 shadow-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100">
+                    <select id="gameAssignmentSectionFilter" name="section" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm text-gray-800 shadow-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100">
                         <option value="">All sections</option>
                         @foreach($classNames as $className)
-                            <option value="{{ strtolower($className) }}">{{ $className }}</option>
+                            <option value="{{ $className }}" @selected($section === $className)>{{ $className }}</option>
                         @endforeach
-                        <option value="__unassigned">Unassigned section</option>
+                        <option value="__unassigned" @selected($section === '__unassigned')>Unassigned section</option>
                     </select>
                 </div>
-                <p id="gameAssignmentStudentSearchCount" class="text-xs text-gray-500 sm:col-span-2">Showing {{ $students->count() }} students</p>
-            </div>
-            <p id="gameAssignmentStudentNoResults" class="hidden rounded-xl border border-dashed border-gray-300 bg-white p-5 text-sm text-gray-500">No students match your search.</p>
+                <button type="submit" class="sr-only">{{ __('games_progress.search_students') }}</button>
+                <p class="text-xs text-gray-500 sm:col-span-2">{{ __('games_progress.showing_students', ['count' => $students->count(), 'total' => $students->total()]) }}</p>
+            </form>
         @endif
         <div id="gameAssignmentStudentList" class="space-y-3">
         @forelse($students as $student)
             @php
-                $directSlugs = $assignments->where('student_id', $student->id)->pluck('game_slug')->all();
-                $classSlugs = $assignments->whereNull('student_id')->where('class_name', $student->class_name)->pluck('game_slug')->all();
+                $directSlugs = ($directAssignments[$student->id] ?? collect())->pluck('game_slug')->all();
+                $classSlugs = ($classAssignments[$student->class_name] ?? collect())->pluck('game_slug')->all();
             @endphp
-            <details data-assignment-student data-student-name="{{ strtolower($student->name) }}" data-student-class="{{ strtolower($student->class_name ?? '') }}" class="group rounded-2xl border border-gray-200 bg-white shadow-sm" {{ $loop->first ? 'open' : '' }}>
+            <details class="group rounded-2xl border border-gray-200 bg-white shadow-sm" {{ $loop->first ? 'open' : '' }}>
                 <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-4 sm:p-5"><span><span class="block font-bold text-[#182438]">{{ $student->name }}</span><span class="mt-1 block text-xs text-gray-500">{{ $student->class_name ?: 'No class' }} · {{ count(array_unique(array_merge($directSlugs, $classSlugs))) }} game(s) available including class assignments</span></span><span class="rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-orange-700 group-open:hidden">Edit games</span><span class="hidden rounded-full bg-gray-100 px-3 py-1 text-xs font-bold text-gray-600 group-open:inline">Close</span></summary>
                 <div class="border-t border-gray-100 p-4 sm:p-5">
                     <form method="POST" action="{{ route('teacher.game-assignments.student.update', $student) }}" class="space-y-4">
                         @csrf @method('PUT')
                         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">@foreach($games as $game)
-                            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3 transition hover:border-orange-300 hover:bg-orange-50/40"><input type="checkbox" name="games[]" value="{{ $game['slug'] }}" @checked(in_array($game['slug'], $directSlugs, true)) class="mt-1 rounded border-gray-300 text-orange-500 focus:ring-orange-300"><span><span class="block font-bold text-gray-800">{{ $game['name'] }}</span><span class="mt-0.5 block text-xs text-gray-500">{{ in_array($game['slug'], $classSlugs, true) ? 'Also assigned to class' : $game['desc'] }}</span></span></label>
+                            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3 transition hover:border-orange-300 hover:bg-orange-50/40"><input type="checkbox" name="games[]" value="{{ $game['slug'] }}" @checked(in_array($game['slug'], $directSlugs, true)) class="mt-1 rounded border-gray-300 text-orange-500 focus:ring-orange-300"><span><span class="block font-bold text-gray-800">{{ $game['name'] }}</span><span class="mt-0.5 block text-xs text-gray-500">{{ in_array($game['slug'], $classSlugs, true) ? 'Also assigned to class' : $game['desc'] }}</span>
+                                <x-game-current-level :game="$game['slug']" :level="$gameProgress[$student->id][$game['slug']]['level'] ?? 0" />
+                            </span></label>
                         @endforeach</div>
                         <button class="rounded-xl bg-[#ff8555] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#f47548]">Save student assignments</button>
                         <p class="text-xs text-gray-500">This saves direct assignments only. Class assignments remain in effect. Leave all unchecked to remove this student's direct assignments.</p>
@@ -94,15 +97,18 @@
                 </div>
             </details>
         @empty
-            <div class="rounded-xl border border-dashed border-gray-300 bg-white p-6 text-sm text-gray-500">No active students are currently assigned to your teacher account.</div>
+            <div class="rounded-xl border border-dashed border-gray-300 bg-white p-6 text-sm text-gray-500">{{ $search !== '' || $section !== '' ? __('games_progress.no_students') : 'No active students are currently assigned to your teacher account.' }}</div>
         @endforelse
         </div>
+        {{ $students->appends(['individual' => 1])->links() }}
     </section>
 </div>
 <script>
+// Toggles assignment forms and submits the section filter.
 document.addEventListener('DOMContentLoaded', () => {
     const modeButtons = [...document.querySelectorAll('[data-assignment-mode]')];
     const assignmentSections = [...document.querySelectorAll('[data-assignment-section]')];
+    // Opens the chosen assignment form and updates the controls.
     const setAssignmentMode = mode => {
         assignmentSections.forEach(section => section.classList.toggle('hidden', section.dataset.assignmentSection !== mode));
         modeButtons.forEach(button => {
@@ -116,31 +122,11 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     modeButtons.forEach(button => button.addEventListener('click', () => setAssignmentMode(button.dataset.assignmentMode)));
 
-    const search = document.getElementById('gameAssignmentStudentSearch');
-    const list = document.getElementById('gameAssignmentStudentList');
-    if (!search || !list) return;
-    const cards = [...list.querySelectorAll('[data-assignment-student]')];
-    const sectionFilter = document.getElementById('gameAssignmentSectionFilter');
-    const count = document.getElementById('gameAssignmentStudentSearchCount');
-    const empty = document.getElementById('gameAssignmentStudentNoResults');
-    const filter = () => {
-        const term = search.value.trim().toLocaleLowerCase();
-        const selectedSection = sectionFilter ? sectionFilter.value : '';
-        let visible = 0;
-        cards.forEach(card => {
-            const studentClass = (card.dataset.studentClass || '').trim().toLocaleLowerCase();
-            const matchesSearch = `${card.dataset.studentName} ${studentClass}`.includes(term);
-            const matchesSection = !selectedSection
-                || (selectedSection === '__unassigned' ? !studentClass : studentClass === selectedSection);
-            const match = matchesSearch && matchesSection;
-            card.classList.toggle('hidden', !match);
-            if (match) visible++;
-        });
-        count.textContent = `Showing ${visible} of ${cards.length} students`;
-        empty.classList.toggle('hidden', visible !== 0);
-    };
-    search.addEventListener('input', filter);
-    if (sectionFilter) sectionFilter.addEventListener('change', filter);
+    if (new URLSearchParams(window.location.search).has('individual')) setAssignmentMode('individual');
+
+    const filters = document.getElementById('gameAssignmentFilters');
+    const section = document.getElementById('gameAssignmentSectionFilter');
+    if (filters && section) section.addEventListener('change', () => filters.requestSubmit());
 });
 </script>
 @endsection

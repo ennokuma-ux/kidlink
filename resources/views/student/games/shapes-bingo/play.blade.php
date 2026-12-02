@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', __('game.shapes_bingo_play_title', ['level' => $level]))
+@section('title', $practice ? __('games_progress.practice') : __('game.shapes_bingo_play_title', ['level' => $level]))
 
 @push('styles')
 <style>
@@ -107,6 +107,7 @@
     }
 
     .caller-shape {
+        scale: 1 var(--shape-scale, 1);
         display: block;
         width: 64px;
         height: 64px;
@@ -165,6 +166,7 @@
     }
 
     .bingo-cell .cell-shape {
+        scale: 1 var(--shape-scale, 1);
         width: 54%;
         aspect-ratio: 1 / 1;
         background-color: var(--shape-color, #6a4c93);
@@ -279,16 +281,17 @@
 @section('content')
 {{-- In-game mascot buddy: reacts to correct/wrong/next-stage feedback --}}
 <x-mascot buddy side state="start" :size="200" />
-{{-- Level 1 is the tutorial stage --}}
-<x-tutorial-stage game="shapes-bingo" :level="$level" />
-<x-game-kit game="shapes-bingo" :level="$level" accent="#523a75" />
+<x-tutorial-stage :settings="$settings" game="shapes-bingo" />
+<x-game-kit game="shapes-bingo" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#523a75" />
+@if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
 <div class="game-bg p-4 md:p-8">
     <div class="mx-auto max-w-3xl">
         <div class="mb-5 flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-[#182438]" style="font-family: 'Fredoka One', cursive;">{{ $levelData['title'] }}</h1>
-                <p class="text-sm text-[#5f6873] mt-1">{{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} · {{ $levelData['description'] }}</p>
+                <p class="text-sm text-[#5f6873] mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
+                @unless($practice)<x-game-stage-help game="shapes-bingo" />@endunless
             </div>
             <a href="{{ route('student.games.shapes-bingo.stage-select') }}" class="btn-secondary">
                 <svg class="w-5 h-5 inline -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
@@ -298,6 +301,7 @@
 
         <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
             <span class="round-badge">{{ __('game.shapes_bingo_cards') }} <span id="coveredNum">0</span> / <span id="coveredTotal">{{ $totalCells }}</span></span>
+            @unless($practice)
             <div class="bg-white rounded-xl shadow-sm px-5 py-2 border border-[#d4c8e4] flex items-center gap-2">
                 <span class="text-[#5f6873] font-semibold text-sm">{{ __('game.score_label') }}</span>
                 <span class="score-display" id="scoreDisplay">{{ $score ?? 0 }}</span>
@@ -307,6 +311,7 @@
                 <span class="text-[#5f6873] font-semibold text-sm">{{ __('game.mistakes_label') }}</span>
                 <span class="font-bold text-[#182438] text-sm" id="mistakesDisplay">{{ $mistakes ?? 0 }}</span>
             </span>
+            @endunless
         </div>
 
         <div class="bingo-board">
@@ -314,7 +319,7 @@
                 <p class="zone-label">{{ __('game.shapes_bingo_caller') }}</p>
                 <div class="caller-row">
                     <div class="caller-shape-wrap">
-                        <span id="callerShape" class="caller-shape" role="img" aria-label="{{ $calls[0]['name'] ?? '' }}" style="--caller-img: url('{{ $calls[0]['image'] ?? '' }}'); --caller-color: {{ $calls[0]['color'] ?? '#6a4c93' }};"></span>
+                        <span id="callerShape" class="caller-shape" role="img" aria-label="{{ $calls[0]['name'] ?? '' }}" style="--caller-img: url('{{ $calls[0]['image'] ?? '' }}'); --caller-color: {{ $calls[0]['color'] }}; --shape-scale: {{ $calls[0]['scale'] }};"></span>
                     </div>
                     <div class="caller-text">
                         <div class="caller-name" id="callerName">{{ $calls[0]['name'] ?? '' }}</div>
@@ -392,6 +397,7 @@
         mistakesDisplay.textContent = mistakes;
     }
 
+    // Shows the next called shape with its configured profile.
     function renderCaller() {
         if (callIndex >= calls.length) {
             callerName.textContent = L.bingo;
@@ -401,12 +407,14 @@
         const call = calls[callIndex];
         callerShape.style.setProperty('--caller-img', `url("${call.image}")`);
         callerShape.style.setProperty('--caller-color', call.color);
+        callerShape.style.setProperty('--shape-scale', call.scale);
         callerShape.setAttribute('aria-label', call.name);
         callerName.textContent = call.name;
         callerFind.textContent = L.find.replace(':name', call.name);
         setFeedback(L.find.replace(':name', call.name), '#6a4c93');
     }
 
+    // Draws the board's shape cells at their configured profiles.
     function spawnBoard() {
         cells.forEach((cell) => {
             const el = document.createElement('button');
@@ -415,6 +423,7 @@
             el.dataset.type = cell.type;
             el.dataset.name = cell.name;
             el.style.setProperty('--shape-color', cell.color);
+            el.style.setProperty('--shape-scale', cell.scale);
             el.style.setProperty('--shape-img', `url("${cell.image}")`);
             el.innerHTML = `
                 <span class="cell-shape" role="img" aria-label="${cell.name}"></span>
@@ -461,7 +470,7 @@
         KidLinkGame.finish({ score: covered, total: totalCells, mistakes: mistakes, heading: L.bingo, icon: 'sparkles' });
     }
 
-    // Idle hint: after 15 quiet seconds the called shape shakes on the card and the mascot gives a clue.
+    // Identifies the current targets for the shared hint controls.
     KidLinkGame.hints(function () {
         const call = calls[callIndex];
         if (!call) return null;

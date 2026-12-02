@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Games\GameProgress;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -29,7 +30,7 @@ class LoadingAndConnectionScreensTest extends TestCase
         ]);
     }
 
-    // Opens child mode for a student who has games assigned.
+    // Opens child mode for a student with Colors Level 1 available.
     private function enterChildMode(): void
     {
         $student = Student::create([
@@ -40,6 +41,7 @@ class LoadingAndConnectionScreensTest extends TestCase
         ]);
 
         $this->assignCatalogGames($student);
+        app(GameProgress::class)->completePractice($student, 'colors');
         $this->actingAs($this->teacher)->post('/child-mode/enter/'.$student->id)
             ->assertRedirect(route('student.home'));
     }

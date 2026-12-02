@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Games\GameProgress;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -345,7 +346,7 @@ class AccountVisibilityTest extends TestCase
         $this->assertStringContainsString('Child Mode', $html, 'Parents should see the Child Mode button too.');
     }
 
-    // Keeps the exit controls off the assigned game pages.
+    // Keeps child-mode exit controls off the map, Practice, and scored play pages.
     public function test_game_pages_have_no_exit_child_mode_button()
     {
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
@@ -356,7 +357,8 @@ class AccountVisibilityTest extends TestCase
             ->assertRedirect(route('student.home'));
 
         foreach (['animals', 'colors', 'letters', 'numbers', 'shapes'] as $game) {
-            foreach (["/student/games/{$game}/", "/student/games/{$game}/play/1"] as $path) {
+            app(GameProgress::class)->completePractice($student, $game);
+            foreach (["/student/games/{$game}/", "/student/games/{$game}/practice", "/student/games/{$game}/play/1"] as $path) {
                 $html = $this->get($path)->assertOk()->getContent();
 
                 $this->assertStringNotContainsString(

@@ -18,9 +18,7 @@ use InvalidArgumentException;
  */
 class LevelCompletionRecorder
 {
-    /**
-     * @return array{recorded: bool, completed: bool, improved: bool, score: int, total: int, mistakes: int, percentage: int, final_score: int, points_earned: int}
-     */
+    // Records a finished stage and awards any points the child has yet to earn.
     public function record(
         Student $student,
         string $gameType,
@@ -44,9 +42,6 @@ class LevelCompletionRecorder
             );
         }
 
-        // Every question in a stage has to be answered before the stage counts as
-        // finished, so an abandoned attempt is not recorded, does not unlock the
-        // next level and never reaches the reports.
         if ($score !== $expectedTotal) {
             return [
                 'recorded' => false,
@@ -61,113 +56,110 @@ class LevelCompletionRecorder
             ];
         }
 
-        return DB::transaction(function () use ($student, $gameType, $level, $expectedTotal, $score, $mistakes, $timeTaken) {
-            $existing = GameScore::where('student_id', $student->id)
-                ->where('game_type', $gameType)
-                ->where('level', $level)
-                ->lockForUpdate()
-                ->first();
+        return DB::transaction(
+            // Saves the best accuracy and caps replay awards at this level's maximum.
+            function () use ($student, $gameType, $level, $expectedTotal, $score, $mistakes, $timeTaken): array {
+                $existing = GameScore::where('student_id', $student->id)
+                    ->where('game_type', $gameType)
+                    ->where('level', $level)
+                    ->lockForUpdate()
+                    ->first();
 
-            $percentage = $this->percentage($score, $expectedTotal, $mistakes);
+                $percentage = $this->percentage($score, $expectedTotal, $mistakes);
 
-            if ($existing) {
-                // Replaying a level is allowed and keeps the best result.
-                $improved = $score > $existing->score
-                    || $percentage > (int) $existing->percentage;
+                if ($existing) {
+                    $previousAccuracy = $this->percentage((int) $existing->score, (int) $existing->total, (int) $existing->mistakes);
+                    $improved = $percentage > $previousAccuracy || ($percentage === $previousAccuracy && $score > $existing->score);
 
-                if ($improved) {
-                    $existing->update([
+                    if ($improved) {
+                        $existing->update([
+                            'score' => $score,
+                            'total' => $expectedTotal,
+                            'mistakes' => $mistakes,
+                            'percentage' => $percentage,
+                            'time_taken' => $timeTaken,
+                        ]);
+                    }
+
+                    $topUp = 0;
+                    $attemptPoints = $this->pointsFor($expectedTotal, $mistakes);
+                    $alreadyPaid = (int) Point::where('student_id', $student->id)
+                        ->where('game_type', $gameType)
+                        ->where('level', $level)
+                        ->sum('points_earned');
+
+                    if ($attemptPoints > $alreadyPaid) {
+                        $topUp = $attemptPoints - $alreadyPaid;
+
+                        Point::awardPoints(
+                            studentId: $student->id,
+                            gameType: $gameType,
+                            level: $level,
+                            points: $topUp,
+                            source: 'level_improved',
+                            metadata: [
+                                'score' => $score,
+                                'total' => $expectedTotal,
+                                'percentage' => $percentage,
+                                'mistakes' => $mistakes,
+                                'time_taken' => $timeTaken,
+                            ]
+                        );
+                    }
+
+                    return [
+                        'recorded' => $topUp > 0,
+                        'completed' => true,
+                        'improved' => $improved,
                         'score' => $score,
                         'total' => $expectedTotal,
                         'mistakes' => $mistakes,
+                        'percentage' => min(100, max(0, $percentage)),
+                        'final_score' => min(100, max(0, $percentage)),
+                        'points_earned' => $topUp,
+                    ];
+                }
+
+                GameScore::create([
+                    'student_id' => $student->id,
+                    'game_type' => $gameType,
+                    'level' => $level,
+                    'score' => $score,
+                    'total' => $expectedTotal,
+                    'mistakes' => $mistakes,
+                    'percentage' => $percentage,
+                    'time_taken' => $timeTaken,
+                ]);
+
+                $pointsEarned = $this->pointsFor($expectedTotal, $mistakes);
+
+                Point::awardPoints(
+                    studentId: $student->id,
+                    gameType: $gameType,
+                    level: $level,
+                    points: $pointsEarned,
+                    source: 'level_complete',
+                    metadata: [
+                        'score' => $score,
+                        'total' => $expectedTotal,
                         'percentage' => $percentage,
+                        'mistakes' => $mistakes,
                         'time_taken' => $timeTaken,
-                    ]);
-                }
-
-                // Points are capped at what a flawless-as-possible run of this level is
-                // worth: a replay only pays the part not already paid for it, so a level
-                // finished before points existed (or one improved on) is credited once,
-                // and replaying the same result can never farm more.
-                $topUp = 0;
-                $attemptPoints = $this->pointsFor($expectedTotal, $mistakes);
-                $alreadyPaid = (int) Point::where('student_id', $student->id)
-                    ->where('game_type', $gameType)
-                    ->where('level', $level)
-                    ->sum('points_earned');
-
-                if ($attemptPoints > $alreadyPaid) {
-                    $topUp = $attemptPoints - $alreadyPaid;
-
-                    Point::awardPoints(
-                        studentId: $student->id,
-                        gameType: $gameType,
-                        level: $level,
-                        points: $topUp,
-                        source: 'level_improved',
-                        metadata: [
-                            'score' => $score,
-                            'total' => $expectedTotal,
-                            'percentage' => $percentage,
-                            'mistakes' => $mistakes,
-                            'time_taken' => $timeTaken,
-                        ]
-                    );
-                }
+                    ]
+                );
 
                 return [
-                    'recorded' => $topUp > 0,
+                    'recorded' => true,
                     'completed' => true,
-                    'improved' => $improved,
+                    'improved' => false,
                     'score' => $score,
                     'total' => $expectedTotal,
                     'mistakes' => $mistakes,
                     'percentage' => min(100, max(0, $percentage)),
                     'final_score' => min(100, max(0, $percentage)),
-                    'points_earned' => $topUp,
+                    'points_earned' => $pointsEarned,
                 ];
-            }
-
-            GameScore::create([
-                'student_id' => $student->id,
-                'game_type' => $gameType,
-                'level' => $level,
-                'score' => $score,
-                'total' => $expectedTotal,
-                'mistakes' => $mistakes,
-                'percentage' => $percentage,
-                'time_taken' => $timeTaken,
-            ]);
-
-            $pointsEarned = $this->pointsFor($expectedTotal, $mistakes);
-
-            Point::awardPoints(
-                studentId: $student->id,
-                gameType: $gameType,
-                level: $level,
-                points: $pointsEarned,
-                source: 'level_complete',
-                metadata: [
-                    'score' => $score,
-                    'total' => $expectedTotal,
-                    'percentage' => $percentage,
-                    'mistakes' => $mistakes,
-                    'time_taken' => $timeTaken,
-                ]
-            );
-
-            return [
-                'recorded' => true,
-                'completed' => true,
-                'improved' => false,
-                'score' => $score,
-                'total' => $expectedTotal,
-                'mistakes' => $mistakes,
-                'percentage' => min(100, max(0, $percentage)),
-                'final_score' => min(100, max(0, $percentage)),
-                'points_earned' => $pointsEarned,
-            ];
-        });
+            });
     }
 
     /**

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', __('game.animals_play_title', ['level' => $level]))
+@section('title', $practice ? __('games_progress.practice') : __('game.animals_play_title', ['level' => $level]))
 
 @push('styles')
 <style>
@@ -279,16 +279,17 @@
 @section('content')
 {{-- In-game mascot buddy: reacts to correct/wrong/next-stage feedback --}}
 <x-mascot buddy side state="start" :size="200" />
-{{-- Level 1 is the tutorial stage --}}
-<x-tutorial-stage game="animals" :level="$level" />
-<x-game-kit game="animals" :level="$level" accent="#b8942e" />
+<x-tutorial-stage :settings="$settings" game="animals" />
+<x-game-kit game="animals" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#b8942e" />
+@if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
 <div class="game-bg p-4 md:p-8">
     <div class="mx-auto max-w-4xl">
         <div class="mb-5 flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-[#182438]" style="font-family: 'Fredoka One', cursive;">{{ $levelData['title'] }}</h1>
-                <p class="text-sm text-[#5f6873] mt-1">{{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} · {{ $levelData['description'] }}</p>
+                <p class="text-sm text-[#5f6873] mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
+                @unless($practice)<x-game-stage-help game="animals" />@endunless
             </div>
             <a href="{{ route('student.games.animals.stage-select') }}" class="btn-secondary">
                 <svg class="w-5 h-5 inline -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
@@ -298,6 +299,7 @@
 
         <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
             <span class="round-badge">{{ __('game.round') }} <span id="roundNum">1</span> / <span id="roundTotal">{{ $totalRounds }}</span></span>
+            @unless($practice)
             <div class="bg-white rounded-xl shadow-sm px-5 py-2 border border-[#e8e0f0] flex items-center gap-2">
                 <span class="text-[#5f6873] font-semibold text-sm">{{ __('game.score_label') }}</span>
                 <span class="score-display" id="scoreDisplay">{{ $score ?? 0 }}</span>
@@ -307,6 +309,7 @@
                 <span class="text-[#5f6873] font-semibold text-sm">{{ __('game.mistakes_label') }}</span>
                 <span class="font-bold text-[#182438] text-sm" id="mistakesDisplay">{{ $mistakes ?? 0 }}</span>
             </span>
+            @endunless
         </div>
 
         <div class="arena" id="arena">
@@ -452,7 +455,7 @@
         KidLinkGame.finish({ score: score, total: totalRounds, mistakes: mistakes });
     }
 
-    // Idle hint: after 15 quiet seconds the right animal shakes and the mascot gives a clue.
+    // Identifies the current targets for the shared hint controls.
     KidLinkGame.hints(function () {
         const round = rounds[currentRound];
         if (!round || !playing) return null;

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Games\GameLevels;
+use App\Games\GameProgress;
 use App\Models\GameScore;
 use App\Models\Point;
 use App\Models\Student;
@@ -16,7 +18,7 @@ use Tests\TestCase;
  * and it must reach it exactly once no matter how many times the browser posts.
  *
  * Every game is covered here because the scoring path is duplicated across the
- * five controllers, and a fix that only reaches one of them leaves the others
+ * game controllers, and a fix that only reaches one of them leaves the others
  * still awarding points for a stage the child walked away from.
  */
 class LevelCompletionRecordingTest extends TestCase
@@ -27,6 +29,7 @@ class LevelCompletionRecordingTest extends TestCase
         'animals'       => 'animals',
         'animals-match' => 'animals-match',
         'colors'        => 'colors',
+        'color-vision'  => 'color-vision',
         'colors-sort'   => 'colors-sort',
         'whats-missing' => 'whats-missing',
         'letters'       => 'letters',
@@ -39,7 +42,7 @@ class LevelCompletionRecordingTest extends TestCase
 
     private Student $student;
 
-    // Creates a student with games assigned before entering child mode.
+    // Creates an assigned child who has completed Practice for every tested game.
     protected function setUp(): void
     {
         parent::setUp();
@@ -59,25 +62,17 @@ class LevelCompletionRecordingTest extends TestCase
         ]);
 
         $this->assignCatalogGames($this->student);
+        foreach (self::GAMES as $slug) {
+            app(GameProgress::class)->completePractice($this->student, $slug);
+        }
         $this->actingAs($this->teacher)->post('/child-mode/enter/'.$this->student->id)
             ->assertRedirect(route('student.home'));
     }
 
+    // Reads the authoritative scoring denominator for a test level.
     private function serverTotal(string $game, int $level): int
     {
-        $classes = [
-            'animals'       => \App\Http\Controllers\Student\Games\AnimalsGameController::class,
-            'animals-match' => \App\Http\Controllers\Student\Games\AnimalsMatchGameController::class,
-            'colors'        => \App\Http\Controllers\Student\Games\ColorsGameController::class,
-            'colors-sort'   => \App\Http\Controllers\Student\Games\ColorsSortGameController::class,
-            'whats-missing' => \App\Http\Controllers\Student\Games\WhatsMissingGameController::class,
-            'letters'       => \App\Http\Controllers\Student\Games\LettersGameController::class,
-            'numbers'       => \App\Http\Controllers\Student\Games\NumbersGameController::class,
-            'shapes'        => \App\Http\Controllers\Student\Games\ShapesGameController::class,
-            'shapes-bingo'  => \App\Http\Controllers\Student\Games\ShapesBingoGameController::class,
-        ];
-
-        return app($classes[$game])->totalForLevel($level);
+        return app(GameLevels::class)->level($game, $level)->totalAnswers();
     }
 
     private function submit(string $game, int $level, array $payload = [])

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Games\GameProgress;
 use App\Models\Student;
 use App\Models\User;
 use App\Support\Mascot;
@@ -43,10 +44,13 @@ class MascotTest extends TestCase
         ]);
     }
 
-    // Opens child mode with the assigned games needed by the mascot tests.
+    // Opens child mode with the assigned scored stages available for mascot checks.
     private function enterChildMode(Student $student): void
     {
         $this->assignCatalogGames($student);
+        foreach (self::GAMES as $slug) {
+            app(GameProgress::class)->completePractice($student, $slug);
+        }
         $this->actingAs($this->teacher)->post('/child-mode/enter/'.$student->id)
             ->assertRedirect(route('student.home'));
     }

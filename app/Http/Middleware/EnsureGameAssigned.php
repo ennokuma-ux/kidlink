@@ -31,6 +31,7 @@ class EnsureGameAssigned
             return redirect()->route('student.home')->with('error', 'Your teacher has not assigned this game to you yet.');
         }
 
+        $request->attributes->set('gameStudent', $student);
         $response = $next($request);
         if ($request->isMethod('GET') && $response->getStatusCode() < 400) {
             app(NotificationInbox::class)->readGame($request->user(), $gameSlug);

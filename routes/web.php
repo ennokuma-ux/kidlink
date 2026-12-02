@@ -411,79 +411,35 @@ Route::middleware(['auth', 'role:student'])->prefix('child-mode')->name('child-m
 Route::middleware(['auth', 'active', 'role:parent,teacher,admin,super_admin'])
     ->post('/child-mode/set', [ChildModeController::class, 'set'])->name('child-mode.set');
 
+// Applies the student role and account checks to every game entry point.
 Route::middleware(['auth', 'active', 'role:student'])->prefix('student')->name('student.')->group(function () {
     Route::get('/home', [StudentHomeController::class, 'index'])->name('home');
     Route::get('/stats', [StudentHomeController::class, 'stats'])->name('stats');
     Route::get('/game/{type}', [StudentGameController::class, 'show'])->middleware(EnsureGameAssigned::class)->name('game.show');
     Route::post('/save-score', [StudentScoreController::class, 'save'])->middleware(EnsureGameAssigned::class)->name('score.save');
 
-    // Shapes Game
-    Route::prefix('games/shapes')->middleware(EnsureGameAssigned::class.':shapes')->name('games.shapes.')->group(function () {
-        Route::get('/', [ShapesGameController::class, 'stageSelect'])->name('stage-select');
-        Route::get('/play/{level}', [ShapesGameController::class, 'play'])->name('play');
-        Route::post('/submit/{level}', [ShapesGameController::class, 'submit'])->name('submit');
-    });
+    $games = [
+        'letters' => LettersGameController::class,
+        'numbers' => NumbersGameController::class,
+        'whats-missing' => WhatsMissingGameController::class,
+        'colors' => ColorsGameController::class,
+        'colors-sort' => ColorsSortGameController::class,
+        'color-vision' => ColorVisionGameController::class,
+        'shapes' => ShapesGameController::class,
+        'shapes-bingo' => ShapesBingoGameController::class,
+        'animals' => AnimalsGameController::class,
+        'animals-match' => AnimalsMatchGameController::class,
+    ];
 
-    // Colors Game
-    Route::prefix('games/colors')->middleware(EnsureGameAssigned::class.':colors')->name('games.colors.')->group(function () {
-        Route::get('/', [ColorsGameController::class, 'stageSelect'])->name('stage-select');
-        Route::get('/play/{level}', [ColorsGameController::class, 'play'])->name('play');
-        Route::post('/submit/{level}', [ColorsGameController::class, 'submit'])->name('submit');
-    });
-
-    // Color Sort Game
-    Route::prefix('games/colors-sort')->middleware(EnsureGameAssigned::class.':colors-sort')->name('games.colors-sort.')->group(function () {
-        Route::get('/', [ColorsSortGameController::class, 'stageSelect'])->name('stage-select');
-        Route::get('/play/{level}', [ColorsSortGameController::class, 'play'])->name('play');
-        Route::post('/submit/{level}', [ColorsSortGameController::class, 'submit'])->name('submit');
-    });
-
-    // Color Check (color vision screening, same mechanics as Colors)
-    Route::prefix('games/color-vision')->middleware(EnsureGameAssigned::class.':color-vision')->name('games.color-vision.')->group(function () {
-        Route::get('/', [ColorVisionGameController::class, 'stageSelect'])->name('stage-select');
-        Route::get('/play/{level}', [ColorVisionGameController::class, 'play'])->name('play');
-        Route::post('/submit/{level}', [ColorVisionGameController::class, 'submit'])->name('submit');
-    });
-
-    // Letters Game
-    Route::prefix('games/letters')->middleware(EnsureGameAssigned::class.':letters')->name('games.letters.')->group(function () {
-        Route::get('/', [LettersGameController::class, 'stageSelect'])->name('stage-select');
-        Route::get('/play/{level}', [LettersGameController::class, 'play'])->name('play');
-        Route::post('/submit/{level}', [LettersGameController::class, 'submit'])->name('submit');
-    });
-
-    // Animals Game
-    Route::prefix('games/animals')->middleware(EnsureGameAssigned::class.':animals')->name('games.animals.')->group(function () {
-        Route::get('/', [AnimalsGameController::class, 'stageSelect'])->name('stage-select');
-        Route::get('/play/{level}', [AnimalsGameController::class, 'play'])->name('play');
-        Route::post('/submit/{level}', [AnimalsGameController::class, 'submit'])->name('submit');
-    });
-
-    // Animals Match Game
-    Route::prefix('games/animals-match')->middleware(EnsureGameAssigned::class.':animals-match')->name('games.animals-match.')->group(function () {
-        Route::get('/', [AnimalsMatchGameController::class, 'stageSelect'])->name('stage-select');
-        Route::get('/play/{level}', [AnimalsMatchGameController::class, 'play'])->name('play');
-        Route::post('/submit/{level}', [AnimalsMatchGameController::class, 'submit'])->name('submit');
-    });
-
-    // Shape Bingo Game
-    Route::prefix('games/shapes-bingo')->middleware(EnsureGameAssigned::class.':shapes-bingo')->name('games.shapes-bingo.')->group(function () {
-        Route::get('/', [ShapesBingoGameController::class, 'stageSelect'])->name('stage-select');
-        Route::get('/play/{level}', [ShapesBingoGameController::class, 'play'])->name('play');
-        Route::post('/submit/{level}', [ShapesBingoGameController::class, 'submit'])->name('submit');
-    });
-
-    // Numbers Game
-    Route::prefix('games/numbers')->middleware(EnsureGameAssigned::class.':numbers')->name('games.numbers.')->group(function () {
-        Route::get('/', [NumbersGameController::class, 'stageSelect'])->name('stage-select');
-        Route::get('/play/{level}', [NumbersGameController::class, 'play'])->name('play');
-        Route::post('/submit/{level}', [NumbersGameController::class, 'submit'])->name('submit');
-    });
-
-    // What's Missing? Game
-    Route::prefix('games/whats-missing')->middleware(EnsureGameAssigned::class.':whats-missing')->name('games.whats-missing.')->group(function () {
-        Route::get('/', [WhatsMissingGameController::class, 'stageSelect'])->name('stage-select');
-        Route::get('/play/{level}', [WhatsMissingGameController::class, 'play'])->name('play');
-        Route::post('/submit/{level}', [WhatsMissingGameController::class, 'submit'])->name('submit');
-    });
+    foreach ($games as $slug => $controller) {
+        Route::prefix('games/'.$slug)->middleware(EnsureGameAssigned::class.':'.$slug)->name('games.'.$slug.'.')
+            // Exposes the map, Practice and scored play under identical assignment checks.
+            ->group(function () use ($controller): void {
+                Route::get('/', [$controller, 'stageSelect'])->name('stage-select');
+                Route::get('/practice', [$controller, 'practice'])->name('practice');
+                Route::post('/practice', [$controller, 'completePractice'])->name('practice.complete');
+                Route::get('/play/{level}', [$controller, 'play'])->whereNumber('level')->name('play');
+                Route::post('/submit/{level}', [$controller, 'submit'])->whereNumber('level')->name('submit');
+            });
+    }
 });

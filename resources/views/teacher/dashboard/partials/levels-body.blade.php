@@ -7,12 +7,18 @@
     @endif
 </p>
 @if($levelStudent)
+@php
+    $totalLevels = 0;
+    foreach (array_keys($levelProgress) as $game) {
+        $totalLevels = max($totalLevels, count(app(\App\Games\GameLevels::class)->game($game)->levels));
+    }
+@endphp
 <div class="overflow-x-auto">
     <table class="w-full min-w-[720px]">
         <thead class="bg-[#fffbf0]">
             <tr>
                 <th class="px-4 py-3 text-left text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_game') }}</th>
-                @for($l = 1; $l <= 8; $l++)
+                @for($l = 1; $l <= $totalLevels; $l++)
                     <th class="px-3 py-3 text-center text-xs font-semibold text-[#182438] uppercase">L{{ $l }}</th>
                 @endfor
             </tr>
@@ -20,8 +26,11 @@
         <tbody class="divide-y divide-[#f1e7cc]">
             @foreach($levelProgress as $game => $levels)
             <tr class="hover:bg-[#fffbf0] transition">
-                <td class="px-4 py-3 font-medium text-[#182438] capitalize">{{ $game }}</td>
-                @for($l = 1; $l <= 8; $l++)
+                <td class="px-4 py-3 font-medium text-[#182438] capitalize">
+                    {{ $game }}
+                    <x-game-current-level :game="$game" :level="$currentGameLevels[$game]['level'] ?? 0" />
+                </td>
+                @for($l = 1; $l <= $totalLevels; $l++)
                     <td class="px-3 py-3 text-center">
                         @php $count = $levels[$l] ?? 0; @endphp
                         <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-xs font-bold

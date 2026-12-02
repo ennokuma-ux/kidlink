@@ -4,7 +4,6 @@
     'lang',            // lang key prefix in lang/*/game.php, e.g. 'whats_missing'
     'bg',              // folder in public/assets/images/game that holds background.png
     'levels' => [],
-    'currentLevel' => 1,
     'totalScore' => 0,
     'tagline' => null, // override for games whose tagline lives outside lang/game.php
 ])
@@ -92,17 +91,19 @@
     .ss-node.is-locked .ss-btn {
         background: #cfd4da; border-color: #eef0f3; color: #8a929b; box-shadow: 0 4px 10px rgba(0,0,0,0.12);
     }
-    .ss-node.is-locked .ico { font-size: clamp(1rem, 1.8vw, 1.5rem); }
+    .ss-node.is-locked .ss-btn .ico { font-size: clamp(1rem, 1.8vw, 1.5rem); }
     @keyframes ssPulse {
         0%, 100% { box-shadow: 0 6px 14px rgba(0,0,0,0.25), 0 0 0 0 color-mix(in srgb, var(--ss-accent) 55%, transparent); }
         50%      { box-shadow: 0 6px 14px rgba(0,0,0,0.25), 0 0 0 12px color-mix(in srgb, var(--ss-accent) 0%, transparent); }
     }
     .ss-label {
-        margin-top: 6px; background: #fff; padding: 1px 9px; border-radius: 12px;
+        position: absolute; top: calc(100% + 3px); background: #fff; padding: 1px 6px; border-radius: 12px;
         font-size: 0.65rem; font-weight: 800; white-space: nowrap; color: var(--ss-dark);
         box-shadow: 0 2px 4px rgba(0,0,0,0.12);
     }
-    .ss-node.is-locked .ss-label { color: #8a929b; font-weight: 700; }
+    .ss-label.is-easy { background: #e7f6e6; color: #1f562b; }
+    .ss-label.is-medium { background: #fff0ce; color: #784509; }
+    .ss-label.is-hard { background: #eee6f8; color: #5c357b; }
 
     /* "You are here" marker over the current level. */
     .ss-here {
@@ -123,7 +124,14 @@
         font-size: clamp(1.4rem, 2.4vw, 2rem); color: var(--ss-dark);
         filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25)); pointer-events: none;
     }
-    @media (max-width: 768px) { .ss-map { aspect-ratio: 4/3; } }
+    @media (max-width: 768px) {
+        .ss-map { aspect-ratio: 4/3; }
+        .ss-label { font-size: .56rem; }
+        .ss-header .flex { flex-wrap: wrap; gap: .6rem; }
+    }
+    @media (max-width: 380px) {
+        .ss-node[data-stage="4"] .ss-label { transform: translateX(-20%); }
+    }
 </style>
 @endpush
 
@@ -156,7 +164,7 @@
         <div class="ss-map">
             <img src="{{ asset('assets/images/game/'.$bg.'/background.webp') }}" alt="{{ __('game.'.$lang.'_map_alt') }}" class="ss-map-image" decoding="async">
 
-            {{-- The road: it starts at level 1 and ends at the last level. --}}
+            {{-- The road connects Practice and the scored stages. --}}
             <svg class="ss-road" viewBox="0 0 1200 700" preserveAspectRatio="none" aria-hidden="true">
                 <path d="{{ \App\Support\StageMap::PATH }}" fill="none" stroke="{{ $theme['edge'] }}" stroke-width="48" stroke-linecap="round"/>
                 <path d="{{ \App\Support\StageMap::PATH }}" fill="none" stroke="{{ $theme['road'] }}" stroke-width="38" stroke-linecap="round"/>
@@ -165,22 +173,34 @@
 
             @foreach($levels as $level)
                 @php
+                    $tier = $level['tier'];
                     $state = $level['current'] ? 'is-current' : ($level['completed'] ? 'is-done' : '');
-                    $label = $level['number'] === 1
-                        ? null
-                        : __('game.level_number', ['number' => $level['number']]);
+                    $label = $tier ? __('games_progress.'.$tier->value) : __('games_progress.practice');
+                    $title = ! $tier ? $label : ($level['unlocked']
+                        ? __('games_progress.level_with_tier', ['level' => $level['number'], 'tier' => $label])
+                        : __('game.level_locked_title', ['number' => $level['number']]).' ('.$label.')');
+                    $tag = $level['unlocked'] ? 'a' : 'div';
                 @endphp
-                @if($level['unlocked'])
-                    <a href="{{ $level['route'] }}" class="ss-node is-open {{ $state }}" style="left: {{ $level['left'] }}; top: {{ $level['top'] }};" title="{{ __('game.level_number', ['number' => $level['number']]) }}">
-                        <span class="ss-btn">{{ $level['number'] }}@if($level['completed'])<span class="ss-check"><i class="ico ico-checkmark" aria-hidden="true"></i></span>@endif</span>
-                        <span class="ss-label">@if($level['number'] === 1)<i class="ico ico-graduation-cap" aria-hidden="true"></i> {{ __('tutorial_stage.badge') }}@else{{ $label }}@endif</span>
-                    </a>
-                @else
-                    <div class="ss-node is-locked" style="left: {{ $level['left'] }}; top: {{ $level['top'] }};" title="{{ __('game.level_locked_title', ['number' => $level['number']]) }}">
-                        <span class="ss-btn"><i class="ico ico-lock-closed" aria-hidden="true"></i></span>
-                        <span class="ss-label">{{ __('game.locked') }}</span>
-                    </div>
-                @endif
+                <{{ $tag }} @if($level['unlocked']) href="{{ $level['route'] }}" @endif
+                    class="ss-node {{ $level['unlocked'] ? 'is-open' : 'is-locked' }} {{ $state }}"
+                    style="left: {{ $level['left'] }}; top: {{ $level['top'] }};"
+                    title="{{ $title }}" aria-label="{{ $title }}" data-stage="{{ $level['number'] }}"
+                    @if($level['current']) aria-current="step" @endif>
+                    <span class="ss-btn">
+                        @if(!$tier)
+                            <i class="ico ico-game-controller" aria-hidden="true"></i>
+                        @elseif(!$level['unlocked'])
+                            <i class="ico ico-lock-closed" aria-hidden="true"></i>
+                        @else
+                            {{ $level['number'] }}
+                        @endif
+                        @if($level['completed'])<span class="ss-check"><i class="ico ico-checkmark" aria-hidden="true"></i></span>@endif
+                    </span>
+                    <span class="ss-label {{ $tier ? 'is-'.$tier->value : '' }}">
+                        <i class="ico ico-{{ $tier?->icon() ?? 'graduation-cap' }}" aria-hidden="true"></i>
+                        {{ $label }}
+                    </span>
+                </{{ $tag }}>
             @endforeach
 
             @php

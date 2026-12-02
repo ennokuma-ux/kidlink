@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Games\GameCatalog;
 use App\Http\Controllers\Student\Games\AnimalsMatchGameController;
+use App\Games\GameLevels;
+use App\Games\GameProgress;
 use App\Models\GameScore;
 use App\Models\Point;
 use App\Models\Student;
@@ -26,7 +28,7 @@ class AnimalsMatchGameTest extends TestCase
 
     private Student $student;
 
-    // Creates a student with games assigned before entering child mode.
+    // Creates an assigned child who has completed the game\'s Practice stage.
     protected function setUp(): void
     {
         parent::setUp();
@@ -46,27 +48,21 @@ class AnimalsMatchGameTest extends TestCase
         ]);
 
         $this->assignCatalogGames($this->student);
+        app(GameProgress::class)->completePractice($this->student, 'animals-match');
         $this->actingAs($this->teacher)->post('/child-mode/enter/'.$this->student->id)
             ->assertRedirect(route('student.home'));
     }
 
-    /** The board (targets + tray) the play page ships to the browser. */
-    private function boardForLevel(int $level): array
+    // Reads the playable boards from the same payload the browser receives.
+    private function boardsForLevel(int $level): array
     {
         $this->unlockThrough($level);
 
         $html = $this->get("/student/games/animals-match/play/{$level}")->assertOk()->getContent();
+        preg_match('/const rounds = (\[.*?\]);/s', $html, $boards);
+        $this->assertNotEmpty($boards[1] ?? null, 'The play page did not ship any boards.');
 
-        preg_match('/const targets = (\[.*?\]);/s', $html, $targets);
-        preg_match('/const tray = (\[.*?\]);/s', $html, $tray);
-
-        $this->assertNotEmpty($targets[1] ?? null, 'The play page did not ship any targets.');
-        $this->assertNotEmpty($tray[1] ?? null, 'The play page did not ship any tray animals.');
-
-        return [
-            'targets' => json_decode($targets[1], true),
-            'tray' => json_decode($tray[1], true),
-        ];
+        return json_decode($boards[1], true, 512, JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -87,22 +83,19 @@ class AnimalsMatchGameTest extends TestCase
         }
     }
 
-    public function test_every_tray_animal_has_exactly_one_twin_on_the_board()
+    // Checks that every round has one tray animal for each target on the board.
+    public function test_every_tray_animal_has_exactly_one_twin_on_the_board(): void
     {
         foreach ([1, 3, 5, 6, 8] as $level) {
-            $board = $this->boardForLevel($level);
-            $expectedPairs = app(AnimalsMatchGameController::class)->totalForLevel($level);
+            $boards = $this->boardsForLevel($level);
+            $settings = app(GameLevels::class)->level('animals-match', $level);
+            $this->assertCount($settings->rounds, $boards);
 
-            $this->assertCount($expectedPairs, $board['targets'], "Level {$level} has the wrong target count.");
-            $this->assertCount($expectedPairs, $board['tray'], "Level {$level} has the wrong tray count.");
-
-            $targetPairs = array_map(fn ($t) => $t['pair'], $board['targets']);
-            $trayPairs = array_map(fn ($t) => $t['pair'], $board['tray']);
-
-            sort($targetPairs);
-            sort($trayPairs);
-
-            $this->assertSame($targetPairs, $trayPairs, "Level {$level} tray animals have no matching twins on the board.");
+            foreach ($boards as $board) {
+                $this->assertCount($settings->choices, $board['targets']);
+                $this->assertCount($settings->choices, $board['tray']);
+                $this->assertEqualsCanonicalizing($board['targets'], $board['tray']);
+            }
         }
     }
 

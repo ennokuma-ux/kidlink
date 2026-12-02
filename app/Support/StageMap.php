@@ -5,18 +5,17 @@ namespace App\Support;
 /**
  * Shared layout and colours for every game's level map.
  *
- * The path is one curve; the eight level buttons sit at equal distances along
- * it, so every button is exactly on the road, the first one is where the road
- * starts and the last one is where it ends. Positions are percentages of the
+ * The Practice and level buttons sit along the road. Positions are percentages of the
  * 1200x700 map, matching the SVG viewBox.
  */
 class StageMap
 {
-    /** Road geometry in the 1200x700 viewBox (starts at level 1, ends at level 8). */
-    public const PATH = 'M 110.3 314.2 C 120.9 245.3, 111 179.6, 210 140 C 350 80, 420 160, 450 280 C 490 370, 390 440, 500 460 C 620 480, 680 410, 630 260 C 590 130, 720 120, 830 140';
+    /** Road geometry in the 1200x700 viewBox (starts at Practice, ends at level 8). */
+    public const PATH = 'M 290 475 C 210 496, 107 437, 110.3 314.2 C 120.9 245.3, 111 179.6, 210 140 C 350 80, 420 160, 450 280 C 490 370, 390 440, 500 460 C 620 480, 680 410, 630 260 C 590 130, 720 120, 830 140';
 
     /** Level button centres, as [left %, top %]. */
     public const POSITIONS = [
+        0 => [24.17, 67.86],
         1 => [9.19, 44.89],
         2 => [16.02, 21.14],
         3 => [31.41, 20.97],
@@ -44,29 +43,39 @@ class StageMap
         'animals-match' => ['accent' => '#0d9488', 'dark' => '#0a7a70', 'edge' => '#8a5a2b', 'road' => '#fff3d6', 'page' => '#f0fdfa', 'frame' => '#8fd3e0'],
     ];
 
+    // Returns the map palette for the game.
     public static function theme(string $game): array
     {
         return self::THEMES[$game] ?? self::THEMES['letters'];
     }
 
-    /**
-     * The level list the map view draws.
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    public static function levels(string $game, int $currentLevel, int $totalLevels = 8): array
+    // Places Practice and scored levels on the shared road.
+    public static function levels(string $game, int $currentLevel, array $settings): array
     {
-        $levels = [];
-        for ($i = 1; $i <= $totalLevels; $i++) {
-            [$left, $top] = self::POSITIONS[$i] ?? [50.0, 50.0];
+        $prefix = 'student.games.'.$game.'.';
+        $levels = [[
+            'number' => 0,
+            'tier' => null,
+            'unlocked' => true,
+            'completed' => $currentLevel > 0,
+            'current' => $currentLevel === 0,
+            'left' => self::POSITIONS[0][0].'%',
+            'top' => self::POSITIONS[0][1].'%',
+            'route' => route($prefix.'practice'),
+        ]];
+
+        foreach ($settings as $level) {
+            $number = $level->level;
+            [$left, $top] = self::POSITIONS[$number];
             $levels[] = [
-                'number' => $i,
-                'unlocked' => $i <= $currentLevel,
-                'completed' => $i < $currentLevel,
-                'current' => $i === $currentLevel,
+                'number' => $number,
+                'tier' => $level->tier,
+                'unlocked' => $number <= $currentLevel,
+                'completed' => $number < $currentLevel,
+                'current' => $number === $currentLevel,
                 'left' => $left.'%',
                 'top' => $top.'%',
-                'route' => route('student.games.'.$game.'.play', ['level' => $i]),
+                'route' => route($prefix.'play', ['level' => $number]),
             ];
         }
 

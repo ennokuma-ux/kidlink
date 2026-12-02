@@ -1,39 +1,17 @@
-{{--
-    Tutorial stage: level 1 of every game.
-
-    Place it once in a game's play view:  <x-tutorial-stage game="numbers" :level="$level" />
-    It renders nothing on any level other than 1.
-
-    What the child gets
-    - A welcome card the first time they open the game (and any time from the
-      "How to play" button): the goal in one sentence plus three picture-free
-      steps, with their own mascot in a white outlined circle.
-    - A coach bar at the bottom with one short instruction for what to do now.
-    - A pulsing ring and a pointing hand on the right answer. For the first
-      correct answers the hand is always there ("I do, we do"); after that it
-      steps back and only returns after a mistake, after a few quiet seconds,
-      or when the child taps "Show me" ("you do").
-    - Drag games show the hand travelling from the piece to where it belongs.
-
-    The coach only reads the game's page; it never changes scores, answers or
-    what is sent to the server, so level 1 is scored and unlocked like any other.
---}}
-@props(['game', 'level' => 1])
+@props(['game', 'settings'])
 
 @php
-    $content = trans('tutorial_stage.games.'.$game);
-    $valid = (int) $level === 1 && is_array($content) && isset($content['steps']);
-
+    $valid = $settings instanceof \App\Games\PracticeSettings;
     if ($valid) {
+        $content = trans($settings->contentKey);
         $mascotKey = \App\Support\Mascot::forCurrentStudent();
-        $guided = ['numbers' => 1, 'letters' => 2, 'colors' => 2, 'color-vision' => 2, 'colors-sort' => 2, 'shapes' => 2, 'animals' => 1, 'animals-match' => 1, 'whats-missing' => 1, 'shapes-bingo' => 2][$game] ?? 1;
 
         $config = [
             'game' => $game,
-            'guided' => $guided,
+            'guided' => $settings->guidedAnswers,
+            'idleMs' => $settings->hintAfterSeconds * 1000,
             'text' => [
                 'oops' => __('tutorial_stage.oops'),
-                'idle' => __('tutorial_stage.idle'),
                 'solo' => $content['solo'] ?? '',
                 'count' => $content['count'] ?? '',
                 'answer' => $content['answer'] ?? '',
@@ -126,6 +104,7 @@
 
 <script type="application/json" id="kl-tut-config">@json($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)</script>
 <script>
+// Starts the Practice coach once the arena is ready.
 window.addEventListener('load', function () {
     'use strict';
     if (window.__klTutorialStage) return;
@@ -141,7 +120,6 @@ window.addEventListener('load', function () {
     var goBtn = document.getElementById('kl-tut-go');
     var ring = document.getElementById('kl-tut-ring');
     var hand = document.getElementById('kl-tut-hand');
-    var SEEN_KEY = 'kidlink_tutorial_stage_seen_' + cfg.game;
 
     function $(sel) { return document.querySelector(sel); }
     function $$(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
@@ -243,11 +221,11 @@ window.addEventListener('load', function () {
         intro.classList.add('is-open');
         try { goBtn.focus({ preventScroll: true }); } catch (e) {}
     }
+    // Closes the Practice welcome card and resets the idle wait.
     function closeIntro() {
         if (!introOpen) return;
         introOpen = false;
         intro.classList.remove('is-open');
-        try { localStorage.setItem(SEEN_KEY, '1'); } catch (e) {}
         lastAction = Date.now();
     }
 
@@ -260,9 +238,7 @@ window.addEventListener('load', function () {
         document.addEventListener(name, function () { lastAction = Date.now(); }, true);
     });
 
-    var seen = false;
-    try { seen = localStorage.getItem(SEEN_KEY) === '1'; } catch (e) {}
-    if (!seen) openIntro();
+    openIntro();
 
     // ---- drawing ----------------------------------------------------------
     function hidePointer() { ring.classList.remove('is-on'); hand.classList.remove('is-on'); }
@@ -289,11 +265,10 @@ window.addEventListener('load', function () {
         say.classList.toggle('is-oops', !!oops);
     }
 
-    // ---- the loop ---------------------------------------------------------
+    // Updates the coach from the child's latest Practice interaction.
     function tick() {
         if (finished) return;
 
-        // Level finished: the game's own result card takes over.
         if ($('.overlay-card, .kl-finish')) {
             finished = true;
             hidePointer();
@@ -317,16 +292,14 @@ window.addEventListener('load', function () {
         var found = introOpen ? null : probe();
         var guided = correct < cfg.guided;
         var wrong = now < wrongUntil;
-        var idle = now - lastAction > 7000;
+        var idle = now - lastAction > cfg.idleMs;
         var hinting = !!found && (guided || wrong || idle || forced);
 
-        // Words
         if (wrong) setSay(T.oops, true);
         else if (hinting) setSay(T[found.key] || T.solo, false);
         else setSay(found ? T.solo : (T.solo || ''), false);
-        showBtn.hidden = hinting;
+        showBtn.hidden = !found;
 
-        // Pointer
         if (!hinting) { hidePointer(); cycleFor = null; return; }
         if (cycleFor !== found.els[0]) { cycleFor = found.els[0]; cycleStart = now; }
         var step = found.els.length > 1 ? Math.floor((now - cycleStart) / 1500) % found.els.length : 0;

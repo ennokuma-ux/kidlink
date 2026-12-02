@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', __('game.animals_match_play_title', ['level' => $level]))
+@section('title', $practice ? __('games_progress.practice') : __('game.animals_match_play_title', ['level' => $level]))
 
 @push('styles')
 <style>
@@ -242,16 +242,17 @@
 @section('content')
 {{-- In-game mascot buddy: reacts to correct/wrong/next-stage feedback --}}
 <x-mascot buddy side state="start" :size="200" />
-{{-- Level 1 is the tutorial stage --}}
-<x-tutorial-stage game="animals-match" :level="$level" />
-<x-game-kit game="animals-match" :level="$level" accent="#0d9488" />
+<x-tutorial-stage :settings="$settings" game="animals-match" />
+<x-game-kit game="animals-match" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#0d9488" />
+@if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
 <div class="game-bg p-4 md:p-8">
     <div class="mx-auto max-w-4xl">
         <div class="mb-5 flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-[#182438]" style="font-family: 'Fredoka One', cursive;">{{ $levelData['title'] }}</h1>
-                <p class="text-sm text-[#5f6873] mt-1">{{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} · {{ $levelData['description'] }}</p>
+                <p class="text-sm text-[#5f6873] mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
+                @unless($practice)<x-game-stage-help game="animals-match" />@endunless
             </div>
             <a href="{{ route('student.games.animals-match.stage-select') }}" class="btn-secondary">
                 <svg class="w-5 h-5 inline -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
@@ -261,6 +262,7 @@
 
         <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
             <span class="round-badge">{{ __('game.animals_match_pairs') }} <span id="pairsNum">0</span> / <span id="pairsTotal">{{ $totalPairs }}</span></span>
+            @unless($practice)
             <div class="bg-white rounded-xl shadow-sm px-5 py-2 border border-[#99f6e4] flex items-center gap-2">
                 <span class="text-[#5f6873] font-semibold text-sm">{{ __('game.score_label') }}</span>
                 <span class="score-display" id="scoreDisplay">{{ $score ?? 0 }}</span>
@@ -270,6 +272,7 @@
                 <span class="text-[#5f6873] font-semibold text-sm">{{ __('game.mistakes_label') }}</span>
                 <span class="font-bold text-[#182438] text-sm" id="mistakesDisplay">{{ $mistakes ?? 0 }}</span>
             </span>
+            @endunless
         </div>
 
         <div class="match-board">
@@ -294,8 +297,7 @@
 
 @push('scripts')
 <script>
-    const targets = @json($targets);
-    const tray = @json($tray);
+    const rounds = @json($rounds);
     const totalPairs = {{ $totalPairs }};
     const level = {{ $level }};
 
@@ -315,6 +317,7 @@
     };
 
     let matched = 0;
+    let currentRound = 0;
     let mistakes = 0;
     let grabbed = null;
     let grabOffsetX = 0;
@@ -350,7 +353,11 @@
             <span class="c-name">${animal.name}</span>`;
     }
 
+    // Draws the next tray and target board while keeping the stage tally.
     function spawnBoard() {
+        targetsRow.replaceChildren();
+        trayRow.replaceChildren();
+        const { targets, tray } = rounds[currentRound];
         targets.forEach((target) => {
             const el = document.createElement('div');
             el.className = 'match-target';
@@ -393,6 +400,7 @@
         grabbed.style.top = (e.clientY - grabOffsetY) + 'px';
     });
 
+    // Checks a dropped chip and advances after the last pair on each board.
     window.addEventListener('pointerup', (e) => {
         if (!grabbed) return;
 
@@ -417,6 +425,9 @@
 
             if (matched === totalPairs) {
                 finishLevel();
+            } else if (matched % rounds[currentRound].targets.length === 0) {
+                currentRound++;
+                spawnBoard();
             }
             return;
         }
@@ -446,7 +457,7 @@
         KidLinkGame.finish({ score: matched, total: totalPairs, mistakes: mistakes });
     }
 
-    // Idle hint: after 15 quiet seconds an animal and its twin shake and the mascot gives a clue.
+    // Identifies the current targets for the shared hint controls.
     KidLinkGame.hints(function () {
         if (grabbed) return null;
         const chip = trayRow.querySelector('.tray-chip:not(.matched)');

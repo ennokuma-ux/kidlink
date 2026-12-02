@@ -1,0 +1,197 @@
+{
+  "tiers": {
+    "easy": [1, 3],
+    "medium": [4, 6],
+    "hard": [7, 8]
+  },
+  "unlock": {
+    "min_accuracy": null
+  },
+  "eccd_items": [
+    {
+      "domain": "cognitive",
+      "item": 7
+    },
+    {
+      "domain": "cognitive",
+      "item": 10
+    },
+    {
+      "domain": "cognitive",
+      "item": 17
+    }
+  ],
+  "items": {
+    "circle": {
+      "file": "Circle.png",
+      "hex": "#ec4899",
+      "hue": 330
+    },
+    "square": {
+      "file": "Square.png",
+      "hex": "#6366f1",
+      "hue": 230
+    },
+    "triangle": {
+      "file": "Triangle.png",
+      "hex": "#10b981",
+      "hue": 160
+    },
+    "star": {
+      "file": "Star.png",
+      "hex": "#f59e0b",
+      "hue": 40
+    },
+    "heart": {
+      "file": "Heart.png",
+      "hex": "#ef4444",
+      "hue": 0
+    },
+    "rectangle": {
+      "file": "Square.png",
+      "hex": "#6366f1",
+      "hue": 230,
+      "scale_percent": 65
+    },
+    "oval": {
+      "file": "Circle.png",
+      "hex": "#ec4899",
+      "hue": 330,
+      "scale_percent": 65
+    }
+  },
+  "similar_items": [
+    ["square", "rectangle"],
+    ["circle", "oval"],
+    ["star", "heart"]
+  ],
+  "practice": {
+    "rounds": 2,
+    "choices": 2,
+    "correct_per_round": 2,
+    "distractors": 1,
+    "item_pool": ["circle", "square"],
+    "focus_items": [],
+    "look_alike_distractors": false,
+    "hint_after_seconds": 7,
+    "mascot_clue": true,
+    "title_key": "games_progress.practice",
+    "description_key": "tutorial_stage.games.shapes.goal",
+    "content_key": "tutorial_stage.games.shapes",
+    "guided_answers": 2
+  },
+  "levels": [
+    {
+      "level": 1,
+      "rounds": 3,
+      "choices": 2,
+      "correct_per_round": 2,
+      "distractors": 1,
+      "item_pool": ["circle", "square"],
+      "focus_items": [],
+      "look_alike_distractors": false,
+      "hint_after_seconds": 8,
+      "mascot_clue": true,
+      "title_key": "games_levels.shapes.1.title",
+      "description_key": "games_levels.shapes.1.description"
+    },
+    {
+      "level": 2,
+      "rounds": 4,
+      "choices": 2,
+      "correct_per_round": 2,
+      "distractors": 1,
+      "item_pool": ["circle", "square", "triangle"],
+      "focus_items": [],
+      "look_alike_distractors": false,
+      "hint_after_seconds": 9,
+      "mascot_clue": true,
+      "title_key": "games_levels.shapes.2.title",
+      "description_key": "games_levels.shapes.2.description"
+    },
+    {
+      "level": 3,
+      "rounds": 4,
+      "choices": 3,
+      "correct_per_round": 3,
+      "distractors": 2,
+      "item_pool": ["circle", "square", "triangle"],
+      "focus_items": [],
+      "look_alike_distractors": false,
+      "hint_after_seconds": 10,
+      "mascot_clue": true,
+      "title_key": "games_levels.shapes.3.title",
+      "description_key": "games_levels.shapes.3.description"
+    },
+    {
+      "level": 4,
+      "rounds": 5,
+      "choices": 4,
+      "correct_per_round": 4,
+      "distractors": 3,
+      "item_pool": ["circle", "square", "triangle", "rectangle"],
+      "focus_items": [],
+      "look_alike_distractors": true,
+      "hint_after_seconds": 15,
+      "mascot_clue": true,
+      "title_key": "games_levels.shapes.4.title",
+      "description_key": "games_levels.shapes.4.description"
+    },
+    {
+      "level": 5,
+      "rounds": 5,
+      "choices": 4,
+      "correct_per_round": 4,
+      "distractors": 3,
+      "item_pool": ["circle", "square", "triangle", "rectangle", "oval"],
+      "focus_items": [],
+      "look_alike_distractors": true,
+      "hint_after_seconds": 17,
+      "mascot_clue": true,
+      "title_key": "games_levels.shapes.5.title",
+      "description_key": "games_levels.shapes.5.description"
+    },
+    {
+      "level": 6,
+      "rounds": 6,
+      "choices": 5,
+      "correct_per_round": 5,
+      "distractors": 4,
+      "item_pool": ["circle", "square", "triangle", "rectangle", "oval", "star"],
+      "focus_items": [],
+      "look_alike_distractors": true,
+      "hint_after_seconds": 19,
+      "mascot_clue": true,
+      "title_key": "games_levels.shapes.6.title",
+      "description_key": "games_levels.shapes.6.description"
+    },
+    {
+      "level": 7,
+      "rounds": 7,
+      "choices": 6,
+      "correct_per_round": 6,
+      "distractors": 5,
+      "item_pool": ["circle", "square", "triangle", "rectangle", "oval", "star", "heart"],
+      "focus_items": [],
+      "look_alike_distractors": true,
+      "hint_after_seconds": 25,
+      "mascot_clue": false,
+      "title_key": "games_levels.shapes.7.title",
+      "description_key": "games_levels.shapes.7.description"
+    },
+    {
+      "level": 8,
+      "rounds": 8,
+      "choices": 7,
+      "correct_per_round": 7,
+      "distractors": 6,
+      "item_pool": ["circle", "square", "triangle", "rectangle", "oval", "star", "heart"],
+      "focus_items": [],
+      "look_alike_distractors": true,
+      "hint_after_seconds": 28,
+      "mascot_clue": false,
+      "title_key": "games_levels.shapes.8.title",
+      "description_key": "games_levels.shapes.8.description"
+    }
+  ]
+}

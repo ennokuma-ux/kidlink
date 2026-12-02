@@ -32,7 +32,9 @@ class AnalyticsService
      * by total attempts, where each recorded mistake counts against the
      * result. Equal to score/total when no mistakes have been recorded.
      */
-    public const ACCURACY_SQL = 'AVG(100.0 * game_scores.score / NULLIF(game_scores.total + COALESCE(game_scores.mistakes, 0), 0))';
+    public const ATTEMPT_ACCURACY_SQL = '100.0 * game_scores.score / NULLIF(CAST(game_scores.total AS BIGINT) + COALESCE(game_scores.mistakes, 0), 0)';
+
+    public const ACCURACY_SQL = 'AVG('.self::ATTEMPT_ACCURACY_SQL.')';
 
     // Receives the official evaluation data used by existing analytics views.
     public function __construct(private EccdAnalytics $eccd) {}

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Activity;
 use App\Models\ActivityAttendance;
 use App\Models\Attendance;
+use App\Games\GameProgress;
 use App\Models\GameScore;
 use App\Models\Student;
 use App\Services\AnalyticsService;
@@ -32,8 +33,8 @@ class DashboardController extends Controller
 
     public function __construct(private AnalyticsService $analytics) {}
 
-    // Shows analytics for the selected child, section, or cohort.
-    public function index(Request $request, RecommendationQueries $expert, ChildAccess $access)
+    // Shows analytics and current game tiers for the selected CDW scope.
+    public function index(Request $request, RecommendationQueries $expert, ChildAccess $access, GameProgress $gameProgress)
     {
         $teacherId = auth()->id();
         $today = Carbon::today();
@@ -98,7 +99,7 @@ class DashboardController extends Controller
 
         $sectionStudentIds = $students->pluck('id')->all();
 
-        $studentOptions = $students; // section-scoped, drives the dropdown
+        $studentOptions = $students;
         $selectedStudent = null;
         $studentId = $request->query('student');
         if ($studentId !== null && $studentId !== '') {
@@ -129,7 +130,6 @@ class DashboardController extends Controller
         }
         $attendancePeriod = $this->analytics->attendancePeriod($studentIds, (string) $request->query('att_mode', 'week'), $request->query('att_date'));
         $weeklyBreakdown = $attendancePeriod['rows'];
-        // Keeps the remaining filters when changing the chart period.
         $attendanceKeep = collect($request->query())->except(['att_mode', 'att_date'])->filter(fn ($value) => is_scalar($value))->all();
         $gamePerformance = $this->analytics->gamePerformance($studentIds);
         $gamePlayTrend = $this->analytics->gamePlayTrend($studentIds, 8);
@@ -139,6 +139,7 @@ class DashboardController extends Controller
         $levelStudentId = $request->query('level_student', $selectedStudent?->id);
         $levelStudent = $allStudents->firstWhere('id', (int) $levelStudentId);
         $levelProgress = $this->levelProgress($levelStudent ? [$levelStudent->id] : []);
+        $currentGameLevels = $levelStudent ? ($gameProgress->forStudents([$levelStudent->id], AnalyticsService::GAME_TYPES)[$levelStudent->id] ?? []) : [];
         $recommendations = $expert->top($request->user(), $studentIds);
         $missingRecords = $expert->missing($request->user(), $studentIds);
         $topicStandings = [];
@@ -174,6 +175,7 @@ class DashboardController extends Controller
             'gamePlayTrend',
             'attendanceStudents',
             'levelProgress',
+            'currentGameLevels',
             'levelStudent',
             'levelStudentOptions',
             'topicType',
@@ -292,8 +294,8 @@ class DashboardController extends Controller
         return $progress;
     }
 
-    // Reloads the requested score table or level fragment for assigned children.
-    public function partial(Request $request, string $name, ChildAccess $access)
+    // Reloads the CDW's score or level fragment, with current tiers in the level fragment.
+    public function partial(Request $request, string $name, ChildAccess $access, GameProgress $gameProgress)
     {
         abort_unless(in_array($name, self::PARTIALS, true), 404);
 
@@ -309,6 +311,7 @@ class DashboardController extends Controller
             return view('teacher.dashboard.partials.levels-body', [
                 'levelStudent' => $levelStudent,
                 'levelProgress' => $this->levelProgress($levelStudent ? [$levelStudent->id] : []),
+                'currentGameLevels' => $levelStudent ? ($gameProgress->forStudents([$levelStudent->id], AnalyticsService::GAME_TYPES)[$levelStudent->id] ?? []) : [],
             ]);
         }
 

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Games\GameCatalog;
 use App\Http\Controllers\Student\Games\WhatsMissingGameController;
+use App\Games\GameProgress;
 use App\Models\GameScore;
 use App\Models\Point;
 use App\Models\Student;
@@ -25,7 +26,7 @@ class WhatsMissingGameTest extends TestCase
 
     private Student $student;
 
-    // Creates a student with games assigned before entering child mode.
+    // Creates an assigned child who has completed the game\'s Practice stage.
     protected function setUp(): void
     {
         parent::setUp();
@@ -45,6 +46,7 @@ class WhatsMissingGameTest extends TestCase
         ]);
 
         $this->assignCatalogGames($this->student);
+        app(GameProgress::class)->completePractice($this->student, 'whats-missing');
         $this->actingAs($this->teacher)->post('/child-mode/enter/'.$this->student->id)
             ->assertRedirect(route('student.home'));
     }
