@@ -7,7 +7,7 @@
 Run Codex from this folder with the task prompt in a file passed on stdin:
 
 ```bash
-codex exec -m gpt-6.2-sol -c model_reasoning_effort='"max"' -s <read-only|workspace-write> --skip-git-repo-check -C <this folder> -o <result.md> - < task.md
+codex exec -m gpt-6.2-sol -c model_reasoning_effort='"xhigh"' -s <read-only|workspace-write> --skip-git-repo-check -C <this folder> -o <result.md> - < task.md
 ```
 
 - Use `-s read-only` for analysis and `-s workspace-write` for code.
@@ -16,7 +16,7 @@ codex exec -m gpt-6.2-sol -c model_reasoning_effort='"max"' -s <read-only|worksp
 
 ### Work split (to save Claude usage)
 
-| Codex (`gpt-6.2-sol`, `max`) | Claude |
+| Codex (`gpt-6.2-sol`, `xhigh`) | Claude |
 |---|---|
 | Bulk reading and summarizing of the codebase | Plans and task specs |
 | All code, scripts, migrations, and tests | Reviews Codex output and spot-checks its claims against the source |
