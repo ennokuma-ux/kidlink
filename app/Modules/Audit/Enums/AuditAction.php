@@ -14,4 +14,5 @@ enum AuditAction: string
     case CalendarDayUpdated = 'calendar_day.updated';
     case CalendarDayDeleted = 'calendar_day.deleted';
     case CenterSettingsUpdated = 'center_settings.updated';
+    case EnrollmentStatusChanged = 'enrollment.status_changed';
 }

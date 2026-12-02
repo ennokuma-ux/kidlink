@@ -24,6 +24,16 @@
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"/></svg>
             {{ __('nav.dashboard') }}
         </a>
+        <a href="{{ route('parent.children.index') }}" @if(request()->routeIs('parent.children.*')) aria-current="page" @endif
+            class="kl-focus flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold {{ request()->routeIs('parent.children.*') ? 'bg-kl-surface-muted text-kl-primary' : 'text-kl-ink-muted hover:bg-kl-surface-muted' }}">
+            <x-icon name="person" class="size-5" />
+            {{ __('profiling.my_child') }}
+        </a>
+        <a href="{{ route('parent.details.edit') }}" @if(request()->routeIs('parent.details.*')) aria-current="page" @endif
+            class="kl-focus flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold {{ request()->routeIs('parent.details.*') ? 'bg-kl-surface-muted text-kl-primary' : 'text-kl-ink-muted hover:bg-kl-surface-muted' }}">
+            <x-icon name="person-circle" class="size-5" />
+            {{ __('profiling.my_details') }}
+        </a>
         <a href="{{ route('parent.results.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold transition {{ request()->routeIs('parent.results.*') ? 'bg-orange-50 text-orange-600' : 'text-gray-500 hover:bg-gray-50' }}">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
             {{ __('nav.results') }}

@@ -52,12 +52,12 @@ class User extends Authenticatable
             ->withTimestamps();
     }
 
-    /** Active children, loaded once per request and shared by the page and the header. */
     private ?\Illuminate\Support\Collection $activeChildrenCache = null;
 
+    // Loads the parent's active children once for the page and shared header.
     public function activeChildren(): \Illuminate\Support\Collection
     {
-        return $this->activeChildrenCache ??= $this->children()->whereRaw('is_active = true')->get();
+        return $this->activeChildrenCache ??= Student::forGuardianLogin($this->id)->where('students.is_active', true)->get();
     }
 
     public function teacherStudents(): \Illuminate\Database\Eloquent\Relations\HasMany

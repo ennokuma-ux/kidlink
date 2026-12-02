@@ -117,6 +117,7 @@
 <tr class="hover:bg-[#fffbf0] transition">
                     <td class="px-6 py-4">
                         <div class="flex items-center gap-3">
+                            <x-ui.avatar :student="$student" />
                             <span class="font-medium text-[#182438]">{{ $student->name }}</span>
                         </div>
                     </td>
@@ -125,7 +126,7 @@
                             @if($student->class_name)
                                 <span class="px-2.5 py-1 bg-[#fdf3d6] rounded-full text-xs font-medium text-[#5f6873]">{{ $student->class_name }}</span>
                             @else
-                                <span class="text-xs text-[#6b7280]">&mdash;</span>
+                                <span class="text-xs text-[#6b7280]">{{ __('profiling.unspecified') }}</span>
                             @endif
                         </td>
                     @endif

@@ -7,10 +7,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Feature\Concerns\CreatesPhaseThreeFixtures;
 use Tests\TestCase;
 
 class StudentSectionTest extends TestCase
 {
+    use CreatesPhaseThreeFixtures;
     use RefreshDatabase;
 
     public function test_only_two_sections_are_defined()
@@ -94,19 +96,17 @@ class StudentSectionTest extends TestCase
         ])->assertSessionHasErrors('class_name');
     }
 
-    // Rejects unrecognized sections on the CDW's active-year creation route.
+    // Rejects section IDs outside the active year's choices on the CDW intake route.
     public function test_teacher_can_only_pick_from_the_section_list(): void
     {
         $this->createActiveSchoolYear();
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
 
-        $this->actingAs($teacher)->post('/teacher/accounts', [
-            'first_name' => 'Mia', 'last_name' => 'Reyes',
-            'sex' => 'Female', 'date_of_birth' => '2021-01-01',
-            'class_name' => '5-6 years old',
-        ])->assertSessionHasErrors('class_name');
+        $this->actingAs($teacher)->post('/teacher/accounts', $this->intake(enrollment: ['section_id' => 99999]))
+            ->assertSessionHasErrors('enrollment.section_id');
 
-        $this->assertDatabaseMissing('students', ['class_name' => '5-6 years old']);
+        $this->assertDatabaseCount('account_requests', 0);
+        $this->assertDatabaseCount('students', 0);
     }
 
     public function test_both_sections_are_offered_in_the_forms()

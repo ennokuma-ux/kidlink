@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -44,7 +45,7 @@ class LoginController extends Controller
             ]);
 
             if ($user->role === 'parent') {
-                $child = $user->children()->whereRaw('is_active = true')->first();
+                $child = Student::forGuardianLogin($user->id)->where('is_active', true)->orderBy('id')->first();
                 if ($child) {
                     session([
                         'child_id' => $child->id,

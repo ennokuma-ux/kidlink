@@ -2,9 +2,15 @@
 
 namespace App\Models;
 
+use App\Modules\Enrollment\Models\Enrollment;
+use App\Modules\Profiling\Enums\Handedness;
+use App\Modules\Profiling\Models\Guardian;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Student extends Model
 {
@@ -51,17 +57,10 @@ class Student extends Model
         'Not yet established',
     ];
 
-    /**
-     * The translated label for each stored handedness value.
-     */
+    // Lists localized labels for the stored handedness options.
     public static function handLabels(): array
     {
-        return [
-            'Right' => __('student.hand_right'),
-            'Left' => __('student.hand_left'),
-            'Both' => __('student.hand_both'),
-            'Not yet established' => __('student.hand_not_established'),
-        ];
+        return collect(Handedness::cases())->mapWithKeys(fn (Handedness $hand) => [$hand->value => $hand->label()])->all();
     }
 
     /**
@@ -190,13 +189,64 @@ class Student extends Model
         'siblings_count',
         'class_name',
         'academic_year',
+        'middle_name',
+        'name_extension',
+        'nickname',
+        'birthplace',
+        'birth_registered',
+        'religion',
+        'ethnicity',
+        'address_street',
+        'address_barangay',
+        'address_city',
+        'address_province',
+        'address_region',
+        'photo_path',
+        'photo_consent_at',
+        'photo_consent_by',
     ];
+
+    protected $hidden = ['photo_path', 'photo_consent_at', 'photo_consent_by'];
 
     protected $casts = [
         'date_of_birth' => 'date',
         'enrolled_date' => 'date',
         'is_active' => 'boolean',
+        'birth_registered' => 'boolean',
+        'photo_consent_at' => 'datetime',
     ];
+
+    // Includes current and previous guardian links for this child.
+    public function guardianLinks(): BelongsToMany
+    {
+        return $this->belongsToMany(Guardian::class, 'guardian_student')
+            ->withPivot('relationship', 'is_primary', 'unlinked_at')->withTimestamps();
+    }
+
+    // Lists the child's current guardians.
+    public function guardians(): BelongsToMany
+    {
+        return $this->guardianLinks()->wherePivotNull('unlinked_at');
+    }
+
+    // Lists the child's intake records across school years.
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class);
+    }
+
+    // Includes children linked to this login through a current guardian or a legacy parent association.
+    public function scopeForGuardianLogin(Builder $query, int $userId): Builder
+    {
+        return $query->where(function (Builder $children) use ($userId): void {
+            $children->whereHas('guardians', fn (Builder $guardians) => $guardians->where('guardians.user_id', $userId))
+                ->orWhere(function (Builder $legacy) use ($userId): void {
+                    $legacy->whereDoesntHave('guardianLinks', fn (Builder $links) => $links->withTrashed()->where('guardians.user_id', $userId))
+                        ->where(fn (Builder $linked) => $linked->where('students.parent_id', $userId)
+                            ->orWhereHas('parents', fn (Builder $parents) => $parents->where('users.id', $userId)));
+                });
+        });
+    }
 
     public function parent(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {

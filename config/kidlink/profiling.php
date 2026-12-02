@@ -1,0 +1,10 @@
+<?php
+
+return [
+    'page_size' => 15,
+    'name_limit' => 255,
+    'text_limit' => 255,
+    'guardian_limit' => 10,
+    'account_age_filter_limit' => 150,
+    'request_password_length' => 12,
+];

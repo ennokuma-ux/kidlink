@@ -38,8 +38,21 @@ use App\Http\Controllers\Student\HomeController as StudentHomeController;
 use App\Http\Controllers\Student\GameController as StudentGameController;
 use App\Http\Controllers\Student\ScoreController as StudentScoreController;
 use App\Http\Controllers\ChildModeController;
+use App\Models\AccountRequest;
+use App\Models\Student;
 use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Audit\Models\AuditLog;
+use App\Modules\Enrollment\Http\Controllers\AdminEnrollmentController;
+use App\Modules\Enrollment\Http\Controllers\EnrollmentController;
+use App\Modules\Enrollment\Http\Controllers\EnrollmentCsvController;
+use App\Modules\Enrollment\Models\Enrollment;
+use App\Modules\Enrollment\Models\EnrollmentImport;
+use App\Modules\Profiling\Http\Controllers\AccountIntakeController;
+use App\Modules\Profiling\Http\Controllers\ChildHistoryController;
+use App\Modules\Profiling\Http\Controllers\ChildPhotoController;
+use App\Modules\Profiling\Http\Controllers\ChildProfileController;
+use App\Modules\Profiling\Http\Controllers\GuardianController;
+use App\Modules\Profiling\Http\Controllers\ParentProfileController;
 use App\Modules\SchoolYear\Http\Controllers\CalendarDayController;
 use App\Modules\SchoolYear\Http\Controllers\CenterSettingsController;
 use App\Modules\SchoolYear\Http\Controllers\DashboardController as AdminDashboardController;
@@ -65,6 +78,35 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/logout', [LogoutController::class, 'logout'])->name('logout');
+
+Route::get('/children/{student}/photo', [ChildPhotoController::class, 'show'])->can('viewPhoto', 'student')->name('children.photo');
+
+// Registers staff profiles, private photo management, guardians and intake history.
+Route::middleware(['auth', 'active', 'role:teacher,super_admin'])->prefix('children/{student}')->name('children.')->group(function (): void {
+    Route::get('/', [ChildProfileController::class, 'show'])->can('view', 'student')->name('show');
+    Route::get('/edit', [ChildProfileController::class, 'edit'])->can('update', 'student')->name('edit');
+    Route::put('/', [ChildProfileController::class, 'update'])->name('update');
+    Route::post('/photo', [ChildPhotoController::class, 'store'])->name('photo.store');
+    Route::delete('/photo', [ChildPhotoController::class, 'destroy'])->can('update', 'student')->name('photo.destroy');
+    Route::get('/attendance', [ChildHistoryController::class, 'attendance'])->can('view', 'student')->name('attendance');
+    Route::get('/eccd', [ChildHistoryController::class, 'eccd'])->can('view', 'student')->name('eccd');
+
+    Route::get('/guardians', [GuardianController::class, 'index'])->can('view', 'student')->name('guardians.index');
+    Route::get('/guardians/create', [GuardianController::class, 'create'])->can('update', 'student')->name('guardians.create');
+    Route::post('/guardians', [GuardianController::class, 'store'])->name('guardians.store');
+    Route::get('/guardians/{guardian}/edit', [GuardianController::class, 'edit'])->can('update', ['guardian', 'student'])->name('guardians.edit');
+    Route::put('/guardians/{guardian}', [GuardianController::class, 'update'])->name('guardians.update');
+    Route::post('/guardians/{guardian}/link', [GuardianController::class, 'link'])->name('guardians.link');
+    Route::delete('/guardians/{guardian}/link', [GuardianController::class, 'unlink'])->can('manageLink', ['guardian', 'student'])->name('guardians.unlink');
+    Route::delete('/guardians/{guardian}', [GuardianController::class, 'destroy'])->can('update', ['guardian', 'student'])->name('guardians.destroy');
+
+    Route::get('/enrollments', [EnrollmentController::class, 'index'])->can('view', 'student')->name('enrollments.index');
+    Route::get('/enrollments/create', [EnrollmentController::class, 'create'])->can('create', [Enrollment::class, 'student'])->name('enrollments.create');
+    Route::post('/enrollments', [EnrollmentController::class, 'store'])->name('enrollments.store');
+    Route::get('/enrollments/{enrollment}', [EnrollmentController::class, 'show'])->can('view', ['enrollment', 'student'])->name('enrollments.show');
+    Route::get('/enrollments/{enrollment}/edit', [EnrollmentController::class, 'edit'])->can('update', ['enrollment', 'student'])->name('enrollments.edit');
+    Route::put('/enrollments/{enrollment}', [EnrollmentController::class, 'update'])->name('enrollments.update');
+});
 
 // Language preference. POST, because it writes session state, and it is open to
 // guests so the landing and login screens can be switched too. Anything not in
@@ -127,14 +169,23 @@ Route::middleware(['auth', 'active', 'role:super_admin', PreventDuplicateSubmiss
     Route::put('/users/{user}/archive', [AdminUserController::class, 'archive'])->name('users.archive');
 
     Route::get('/account-requests', [AdminAccountRequestController::class, 'index'])->name('account-requests.index');
-    Route::post('/account-requests/{accountRequest}/approve', [AdminAccountRequestController::class, 'approve'])->name('account-requests.approve');
-    Route::post('/account-requests/{accountRequest}/reject', [AdminAccountRequestController::class, 'reject'])->name('account-requests.reject');
+    Route::post('/account-requests/{accountRequest}/approve', [AdminAccountRequestController::class, 'approve'])->can('review', AccountRequest::class)->name('account-requests.approve');
+    Route::post('/account-requests/{accountRequest}/reject', [AdminAccountRequestController::class, 'reject'])->can('review', AccountRequest::class)->name('account-requests.reject');
+
+    Route::get('/children', [ChildProfileController::class, 'index'])->can('viewAny', Student::class)->name('children.index');
+    Route::get('/enrollments/needs-review', [AdminEnrollmentController::class, 'needsReview'])->can('viewAny', Enrollment::class)->name('enrollments.needs-review');
+    Route::get('/enrollments/import', [EnrollmentCsvController::class, 'create'])->can('create', EnrollmentImport::class)->name('enrollment-imports.create');
+    Route::get('/enrollments/import/template', [EnrollmentCsvController::class, 'template'])->can('create', EnrollmentImport::class)->name('enrollment-imports.template');
+    Route::post('/enrollments/import', [EnrollmentCsvController::class, 'store'])->name('enrollment-imports.store');
+    Route::get('/enrollments/import/{batch}', [EnrollmentCsvController::class, 'show'])->whereUuid('batch')->can('view', 'batch')->name('enrollment-imports.show');
+    Route::post('/enrollments/import/{batch}/confirm', [EnrollmentCsvController::class, 'confirm'])->whereUuid('batch')->can('view', 'batch')->name('enrollment-imports.confirm');
 
     // Registers the school-year lifecycle and year-scoped section and calendar routes.
     Route::middleware('can:manage,'.SchoolYear::class)->prefix('school-years')->name('school-years.')->scopeBindings()->group(function (): void {
         Route::get('/', [SchoolYearController::class, 'index'])->name('index');
         Route::post('/', [SchoolYearController::class, 'store'])->name('store');
         Route::get('/{schoolYear}', [SchoolYearController::class, 'show'])->name('show');
+        Route::get('/{schoolYear}/enrollments', [AdminEnrollmentController::class, 'index'])->name('enrollments.index');
         Route::post('/{schoolYear}/activate', [SchoolYearController::class, 'activate'])->name('activate');
         Route::post('/{schoolYear}/close', [SchoolYearController::class, 'close'])->name('close');
 
@@ -164,6 +215,7 @@ Route::middleware(['auth', 'active', 'role:teacher', PreventDuplicateSubmission:
         ->whereIn('name', TeacherDashboardController::PARTIALS)
         ->name('dashboard.partial');
     Route::get('/accounts', [TeacherStudentController::class, 'index'])->name('accounts.index');
+    Route::get('/account-requests/create', [AccountIntakeController::class, 'create'])->can('create', AccountRequest::class)->name('account-requests.create');
     Route::put('/accounts/{student}', [TeacherStudentController::class, 'toggleActive'])->name('accounts.toggle');
     Route::put('/accounts/parent/{user}', [TeacherStudentController::class, 'toggleParentActive'])->name('accounts.parent.toggle');
     Route::post('/parents', [TeacherStudentController::class, 'storeParent'])->name('parents.store');
@@ -195,9 +247,9 @@ Route::middleware(['auth', 'active', 'role:teacher', 'active-school-year', Preve
     Route::put('/activities/{activity}/toggle', [TeacherActivityController::class, 'toggleComplete'])->name('activities.toggle');
     Route::get('/activities/{activity}/participation', [TeacherActivityController::class, 'participation'])->name('activities.participation');
     Route::put('/activities/{activity}/participation', [TeacherActivityController::class, 'saveParticipation'])->name('activities.participation.save');
-    Route::post('/account-requests', [TeacherStudentController::class, 'storeAccountRequest'])->name('account-requests.store');
-    Route::delete('/account-requests/{accountRequest}', [TeacherStudentController::class, 'cancelAccountRequest'])->name('account-requests.cancel');
-    Route::post('/accounts', [TeacherStudentController::class, 'store'])->name('accounts.store');
+    Route::post('/account-requests', [AccountIntakeController::class, 'store'])->name('account-requests.store');
+    Route::delete('/account-requests/{accountRequest}', [AccountIntakeController::class, 'destroy'])->name('account-requests.cancel');
+    Route::post('/accounts', [AccountIntakeController::class, 'store'])->name('accounts.store');
 });
 
 // Legacy path kept so existing bookmarks and links still land on Accounts.
@@ -225,6 +277,7 @@ Route::middleware(['auth', 'role:teacher'])
     Route::put('/{announcement}/pin', [AnnouncementController::class, 'pin'])->name('pin');
   });
 
+// Registers the parent's dashboards and their scoped child and guardian profiles.
 Route::middleware(['auth', 'active', 'role:parent', PreventConcurrentActivityAccess::class])->prefix('parent')->name('parent.')->group(function () {
     Route::post('/page-lock/heartbeat', fn () => response()->json(['ok' => true]))->name('page-lock.heartbeat');
     Route::post('/page-lock/release', fn () => response()->json(['ok' => true]))->name('page-lock.release');
@@ -234,6 +287,10 @@ Route::middleware(['auth', 'active', 'role:parent', PreventConcurrentActivityAcc
     Route::get('/results', [ParentResultsController::class, 'index'])->name('results.index');
     Route::get('/milestones', [ParentMilestonesController::class, 'index'])->name('milestones.index');
     Route::get('/attendance', [ParentAttendanceController::class, 'index'])->name('attendance.index');
+    Route::get('/children', [ParentProfileController::class, 'children'])->name('children.index');
+    Route::get('/children/{student}', [ParentProfileController::class, 'child'])->can('viewAsParent', 'student')->name('children.show');
+    Route::get('/details', [ParentProfileController::class, 'edit'])->name('details.edit');
+    Route::put('/details', [ParentProfileController::class, 'update'])->name('details.update');
 });
 
 Route::middleware(['auth', 'active', 'role:parent,teacher,admin,super_admin'])->prefix('child-mode')->name('child-mode.')->group(function () {

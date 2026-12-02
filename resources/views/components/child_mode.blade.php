@@ -46,7 +46,7 @@
                     <form method="POST" :action="account.url" @submit="rememberEntry()">
                         @csrf
                         <button type="submit" class="kl-touch kl-focus flex w-full items-center gap-3 rounded-xl border border-kl-border bg-kl-surface px-3 text-left hover:bg-kl-surface-muted">
-                            <span aria-hidden="true" class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-kl-primary font-bold text-kl-on-primary" x-text="account.initial"></span>
+                            <x-ui.avatar x-bind:src="account.photo_url" x-bind:alt="account.photo_alt" />
                             <span class="min-w-0 flex-1 py-2">
                                 <span class="block break-words font-semibold" x-text="account.name"></span>
                                 <span class="block text-sm text-kl-ink-muted" x-text="account.class_name || @js(__('child.no_section'))"></span>

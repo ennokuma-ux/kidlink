@@ -1,5 +1,5 @@
 {{-- The teacher's own account requests and where each one stands --}}
-<div id="requestsView" class="hidden">
+<div id="requestsView" @if($tab->value !== 'requests') hidden @endif>
     <div class="flex flex-wrap items-center gap-2 mb-4">
         <span class="px-3 py-1 rounded-full bg-[#fdf3d7] text-[#8a6d10] text-sm font-semibold">{{ __('teacher.request_count_pending', ['count' => $requestCounts['pending']]) }}</span>
         <span class="px-3 py-1 rounded-full bg-[#ecf7d6] text-[#2f7a1a] text-sm font-semibold">{{ __('teacher.request_count_approved', ['count' => $requestCounts['approved']]) }}</span>
@@ -32,25 +32,6 @@
                                     'rejected' => 'bg-[#ffe9ea] text-[#c0392b]',
                                     default => 'bg-[#fdf3d7] text-[#8a6d10]',
                                 };
-                                $resubmit = [
-                                    'role' => $accountRequest->role,
-                                    'first_name' => $accountRequest->first_name,
-                                    'last_name' => $accountRequest->last_name,
-                                    'email' => $accountRequest->email,
-                                    'contact' => $accountRequest->contact,
-                                    'sex' => $accountRequest->sex,
-                                    'date_of_birth' => $accountRequest->date_of_birth ? \Illuminate\Support\Carbon::parse($accountRequest->date_of_birth)->toDateString() : null,
-                                    'address' => $accountRequest->address,
-                                    'class_name' => $accountRequest->class_name,
-                                    'academic_year' => $accountRequest->academic_year,
-                                    'dominant_hand' => $accountRequest->dominant_hand,
-                                    'father_name' => $accountRequest->father_name,
-                                    'father_contact' => $accountRequest->father_contact,
-                                    'mother_name' => $accountRequest->mother_name,
-                                    'mother_contact' => $accountRequest->mother_contact,
-                                    'siblings_count' => $accountRequest->siblings_count,
-                                    'parent_ids' => $accountRequest->parent_ids ?? [],
-                                ];
                             @endphp
                             <tr class="hover:bg-[#fffbf0] transition">
                                 <td class="px-4 py-3">
@@ -99,9 +80,13 @@
                                             <button type="submit" class="px-3 py-1.5 rounded-lg text-sm font-semibold text-[#ff595e] hover:bg-[#ffe9ea] transition">{{ __('teacher.request_withdraw') }}</button>
                                         </form>
                                     @elseif($accountRequest->status === 'rejected')
-                                        <button type="button" data-resubmit='@json($resubmit)'
-                                                onclick="window.dispatchEvent(new CustomEvent('open-account-request', { detail: JSON.parse(this.dataset.resubmit) }))"
-                                                class="px-3 py-1.5 rounded-lg text-sm font-semibold text-[#1982c4] hover:bg-[#e1f0f8] transition">{{ __('teacher.request_resubmit') }}</button>
+                                        <x-ui.button size="sm" variant="secondary" :href="route('teacher.account-requests.create', ['retry' => $accountRequest->id])">
+                                            {{ __('teacher.request_resubmit') }}
+                                        </x-ui.button>
+                                    @elseif($accountRequest->student && auth()->user()->can('view', $accountRequest->student))
+                                        <x-ui.button size="sm" variant="secondary" :href="route('children.show', $accountRequest->student)">
+                                            {{ __('profiling.view_profile') }}
+                                        </x-ui.button>
                                     @endif
                                 </td>
                             </tr>
@@ -111,4 +96,5 @@
             </div>
         @endif
     </div>
+    <x-school-year.pagination :paginator="$accountRequests" />
 </div>

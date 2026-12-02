@@ -19,19 +19,19 @@
 @include('components.child_selector', ['children' => $children, 'child' => $child])
 
 {{-- Child profile card --}}
-<div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+<x-ui.card class="mb-6">
     <div class="flex items-center gap-6">
-        <div class="w-20 h-20 bg-gradient-to-br from-[#4a9fd2] to-[#6a4c93] rounded-full flex items-center justify-center text-white font-bold text-3xl">
-            {{ strtoupper(substr($child->first_name, 0, 1)) }}{{ strtoupper(substr($child->last_name, 0, 1)) }}
-        </div>
+        <x-ui.avatar :student="$child" size="md" />
         <div>
-            <h2 class="text-2xl font-bold text-gray-800">{{ $child->name }}</h2>
+            <h2 class="text-2xl font-bold text-kl-ink">
+                <a class="kl-focus underline decoration-kl-accent underline-offset-4" href="{{ route('parent.children.show', $child) }}">{{ $child->name }}</a>
+            </h2>
             <p class="text-gray-500">{{ __('dashboard.age') }} {{ $child->age }} | {{ __('dashboard.class_label') }} {{ $child->class_name ?? 'N/A' }} | {{ __('student.hand_label') }} {{ $child->handLabel() }}</p>
             @if($child->teacher)<p class="text-gray-500 text-sm">{{ __('dashboard.teacher_label') }} {{ $child->teacher->full_name ?? 'N/A' }}</p>@endif
             <p class="text-gray-500 text-sm">{{ __('dashboard.enrolled') }} {{ $child->enrolled_date?->format('M d, Y') ?? 'N/A' }}</p>
         </div>
     </div>
-</div>
+</x-ui.card>
 
 <div class="flex items-center justify-between mb-6">
     <div>

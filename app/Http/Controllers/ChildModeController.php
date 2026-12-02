@@ -127,6 +127,7 @@ class ChildModeController extends Controller
         ]);
     }
 
+    // Limits Child Mode to the adult's assigned or linked children.
     private function canPlayAs(User $user, Student $student): bool
     {
         if (!$student->is_active) {
@@ -135,7 +136,7 @@ class ChildModeController extends Controller
 
         return match ($user->role) {
             'teacher' => (int) $student->teacher_id === (int) $user->id,
-            'parent' => $student->parents()->where('users.id', $user->id)->exists(),
+            'parent' => Student::forGuardianLogin($user->id)->whereKey($student->id)->exists(),
             'super_admin', 'admin' => true,
             default => false,
         };

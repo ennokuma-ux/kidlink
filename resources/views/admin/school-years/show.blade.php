@@ -15,7 +15,10 @@
 @endphp
 
 <div class="mx-auto max-w-6xl space-y-5">
-    <x-ui.button variant="secondary" size="sm" :href="route('admin.school-years.index')">{{ __('school_year.back_to_years') }}</x-ui.button>
+    <div class="flex flex-wrap gap-2">
+        <x-ui.button variant="secondary" size="sm" :href="route('admin.school-years.index')">{{ __('school_year.back_to_years') }}</x-ui.button>
+        <x-ui.button variant="secondary" size="sm" :href="route('admin.school-years.enrollments.index', $year)">{{ __('enrollment.enrollments') }}</x-ui.button>
+    </div>
     <x-school-year.feedback />
     <x-ui.card class="flex flex-wrap items-center gap-3">
         <x-school-year.status :status="$year->status" />

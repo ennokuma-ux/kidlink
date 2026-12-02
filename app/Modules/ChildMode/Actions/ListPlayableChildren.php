@@ -4,6 +4,7 @@ namespace App\Modules\ChildMode\Actions;
 
 use App\Models\Student;
 use App\Models\User;
+use App\Support\Mascot;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
@@ -14,7 +15,7 @@ class ListPlayableChildren
     {
         $students = match ($user->role) {
             'teacher' => $user->teacherStudents(),
-            'parent' => $user->children(),
+            'parent' => Student::forGuardianLogin($user->id),
             'super_admin', 'admin' => Student::query(),
             default => Student::query()->whereRaw('1 = 0'),
         };
@@ -32,13 +33,13 @@ class ListPlayableChildren
             ->orderBy('students.first_name')
             ->orderBy('students.id')
             ->paginate(config('kidlink.ui.child_picker_page_size'), [
-                'students.id', 'students.first_name', 'students.last_name', 'students.full_name', 'students.class_name',
+                'students.id', 'students.first_name', 'students.last_name', 'students.full_name', 'students.class_name', 'students.sex',
             ], page: $page)
-            ->through($this->pickerAccount(...));
+            ->through(fn (Student $student) => $this->pickerAccount($student, $user->role !== 'admin'));
     }
 
     // Provides the visible label and the existing Child Mode action for a child.
-    private function pickerAccount(Student $student): array
+    private function pickerAccount(Student $student, bool $mayViewPhoto): array
     {
         return [
             'id' => $student->id,
@@ -47,6 +48,8 @@ class ListPlayableChildren
             'class_name' => $student->class_name,
             'initial' => mb_strtoupper(mb_substr($student->first_name ?: '?', 0, 1)),
             'url' => route('child-mode.enter', $student),
+            'photo_url' => $mayViewPhoto ? route('children.photo', $student) : asset(Mascot::path(Mascot::forSex($student->sex), 'main')),
+            'photo_alt' => __('profiling.avatar_alt', ['name' => $student->name]),
         ];
     }
 }

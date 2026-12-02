@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Modules\Profiling\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Models\Student;
+use App\Modules\Profiling\Actions\BrowseProfiles;
+use App\Modules\Profiling\Actions\SaveChildProfile;
+use App\Modules\Profiling\Http\Requests\ProfileSearchRequest;
+use App\Modules\Profiling\Http\Requests\UpdateChildRequest;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+
+class ChildProfileController extends Controller
+{
+    // Lists the center's child profiles for the Super Admin.
+    public function index(ProfileSearchRequest $request, BrowseProfiles $profiles): View
+    {
+        $search = trim((string) $request->validated('q'));
+
+        return view('profiling.children.index', ['students' => $profiles->children($search), 'search' => $search]);
+    }
+
+    // Shows only the child's photo and identifying information.
+    public function show(Student $student): View
+    {
+        return view('profiling.children.show', ['student' => $student]);
+    }
+
+    // Opens the basic profile and consent-based photo forms.
+    public function edit(Student $student): View
+    {
+        return view('profiling.children.edit', ['student' => $student]);
+    }
+
+    // Saves the submitted profile fields for this child.
+    public function update(UpdateChildRequest $request, Student $student, SaveChildProfile $save): RedirectResponse
+    {
+        $save->update($student, $request->validated());
+
+        return to_route('children.show', $student)->with('success', __('profiling.saved'));
+    }
+}

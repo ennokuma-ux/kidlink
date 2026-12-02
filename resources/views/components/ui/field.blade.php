@@ -7,11 +7,12 @@
     'tooltip' => null,
     'required' => false,
     'errorBag' => 'default',
+    'errorKey' => null,
 ])
 
 @php
     $id ??= 'field-'.\Illuminate\Support\Str::slug($name);
-    $error = isset($errors) ? $errors->getBag($errorBag)->first($name) : '';
+    $error = isset($errors) ? $errors->getBag($errorBag)->first($errorKey ?? $name) : '';
     if (is_array($attributes->get('value'))) {
         $attributes = $attributes->except('value');
     }

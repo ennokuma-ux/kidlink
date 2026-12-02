@@ -14,8 +14,8 @@ use Illuminate\Validation\ValidationException;
 
 class CreateAdminAccount
 {
-    // Receives the active year for new child accounts with no explicit label.
-    public function __construct(private ActiveSchoolYear $activeSchoolYear) {}
+    // Receives the active year and shared writer used when an account includes a child profile.
+    public function __construct(private ActiveSchoolYear $activeSchoolYear, private SaveChildProfile $profiles) {}
 
     // Creates a login and any linked child record, returning generated credentials when needed.
     public function execute(array $data): ?array
@@ -79,7 +79,7 @@ class CreateAdminAccount
     // Records the submitted child details and derives placement only when left blank.
     private function createStudent(User $user, array $data, int|string|null $teacherId, array $parents): void
     {
-        $student = Student::create([
+        $student = $this->profiles->create([
             'first_name' => $user->first_name,
             'last_name' => $user->last_name,
             'sex' => $data['sex'],

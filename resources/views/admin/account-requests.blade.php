@@ -102,6 +102,9 @@
                                 <summary class="kl-touch kl-focus cursor-pointer rounded-lg py-3 text-sm font-semibold text-kl-info">
                                     {{ __('account_review.details') }}
                                 </summary>
+                                @if($accountRequest->payload !== null)
+                                    @include('profiling.request-summary', ['payload' => $accountRequest->payload])
+                                @else
                                 <dl class="mt-2 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
                                     @php
                                         $details = [
@@ -130,6 +133,7 @@
                                         </div>
                                     @endforeach
                                 </dl>
+                                @endif
                             </details>
                         </td>
                     </tr>

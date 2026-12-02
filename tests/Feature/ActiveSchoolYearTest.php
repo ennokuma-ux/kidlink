@@ -10,13 +10,15 @@ use App\Models\User;
 use App\Modules\SchoolYear\Enums\SchoolYearStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Tests\Feature\Concerns\CreatesPhaseThreeFixtures;
 use Tests\TestCase;
 
 class ActiveSchoolYearTest extends TestCase
 {
+    use CreatesPhaseThreeFixtures;
     use RefreshDatabase;
 
-    // Checks every recording route before activation, after activation and after closure.
+    // Checks recording and CDW intake staging before activation, during the year and after closure.
     public function test_cdw_recording_requires_an_active_year_and_legacy_reads_still_work(): void
     {
         $cdw = User::create([
@@ -53,7 +55,7 @@ class ActiveSchoolYearTest extends TestCase
             ['PUT', "/teacher/activities/$activity->id/participation", ['participating' => [$child->id]]],
             ['POST', '/teacher/account-requests', ['first_name' => 'New', 'last_name' => 'Guardian', 'email' => 'new@test.local', 'role' => 'parent']],
             ['DELETE', "/teacher/account-requests/$pending->id", []],
-            ['POST', '/teacher/accounts', ['first_name' => 'New', 'last_name' => 'Child', 'sex' => 'Female', 'date_of_birth' => '2022-02-03']],
+            ['POST', '/teacher/accounts', $this->intake(['first_name' => 'New', 'last_name' => 'Child', 'date_of_birth' => '2022-02-03'])],
         ];
 
         $this->actingAs($cdw)->withCookie('kidlink_device_token', 'school-year-test-browser');
@@ -88,7 +90,8 @@ class ActiveSchoolYearTest extends TestCase
         $this->assertDatabaseHas('activity_attendance', ['activity_id' => $activity->id, 'student_id' => $child->id]);
         $this->assertDatabaseHas('account_requests', ['email' => 'new@test.local', 'status' => 'pending']);
         $this->assertModelMissing($pending);
-        $this->assertDatabaseHas('students', ['first_name' => 'New', 'date_of_birth' => '2022-02-03 00:00:00']);
+        $this->assertDatabaseHas('account_requests', ['first_name' => 'New', 'last_name' => 'Child', 'role' => 'student', 'status' => 'pending']);
+        $this->assertDatabaseMissing('students', ['first_name' => 'New']);
 
         $year->update(['status' => SchoolYearStatus::Closed]);
         $this->get('/teacher/eccd')->assertRedirectToRoute('teacher.dashboard');

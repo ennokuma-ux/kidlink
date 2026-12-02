@@ -1,0 +1,85 @@
+@extends('profiling.layout')
+
+@section('title', __('profiling.guardians'))
+@section('page-title', __('profiling.guardians'))
+
+@section('content')
+<div class="space-y-4">
+    <x-school-year.feedback />
+    <x-profiling.child-nav :student="$student" />
+    <x-ui.page-header :title="$student->name">
+        <x-slot:actions>
+            <x-ui.button :href="route('children.guardians.create', $student)">{{ __('profiling.add_guardian') }}</x-ui.button>
+        </x-slot:actions>
+    </x-ui.page-header>
+
+    @forelse($guardians as $guardian)
+        <x-ui.card class="space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-semibold">{{ $guardian->name ?: __('profiling.unspecified') }}</h2>
+                    <p class="text-sm text-kl-ink-muted">
+                        {{ \App\Modules\Profiling\Enums\GuardianRelationship::from($guardian->pivot->relationship)->label() }}
+                        @if($guardian->age !== null) &middot; {{ trans_choice('profiling.age_years', $guardian->age) }} @endif
+                    </p>
+                </div>
+                @if($guardian->pivot->is_primary)
+                    <x-ui.badge>{{ __('profiling.primary_guardian') }}</x-ui.badge>
+                @endif
+            </div>
+            <x-profiling.facts :facts="[
+                'date_of_birth' => $guardian->date_of_birth?->toDateString(),
+                'occupation' => $guardian->occupation, 'occupational_status' => $guardian->occupational_status?->label(),
+                'educational_attainment' => $guardian->educational_attainment?->label(), 'contact' => $guardian->contact,
+                'login_email' => $guardian->user?->email,
+            ] + array_filter($guardian->only(array_keys(\App\Modules\Profiling\ChildProfileRules::address())))" />
+            <div class="flex flex-wrap gap-2">
+                @can('update', [$guardian, $student])
+                    <x-ui.button size="sm" variant="secondary" :href="route('children.guardians.edit', [$student, $guardian])">{{ __('profiling.edit') }}</x-ui.button>
+                    <x-ui.confirm :action="route('children.guardians.destroy', [$student, $guardian])" method="DELETE"
+                        :title="__('profiling.archive_guardian')" :trigger="__('profiling.archive_guardian')"
+                        :verb="__('profiling.archive_guardian')" :consequence="__('profiling.archive_confirm')" />
+                @endcan
+                <x-ui.confirm :action="route('children.guardians.unlink', [$student, $guardian])" method="DELETE"
+                    :title="__('profiling.unlink_guardian')" :trigger="__('profiling.unlink_guardian')"
+                    :verb="__('profiling.unlink_guardian')" :consequence="__('profiling.unlink_confirm')" />
+            </div>
+        </x-ui.card>
+    @empty
+        <x-ui.empty-state :message="__('profiling.guardian_empty')" />
+    @endforelse
+    <x-school-year.pagination :paginator="$guardians" />
+
+    <x-ui.card class="space-y-4">
+        <x-ui.page-header :title="__('profiling.link_guardian')" />
+        <form action="{{ route('children.guardians.index', $student) }}" method="GET" class="flex flex-wrap items-end gap-3">
+            <x-ui.field name="q" :label="__('profiling.search_guardians')" type="search" :value="$search" />
+            <x-ui.button type="submit" variant="secondary">{{ __('profiling.search') }}</x-ui.button>
+        </form>
+        @if($matches !== null)
+            @forelse($matches as $guardian)
+                <details class="rounded-xl border border-kl-border/40 p-3">
+                    <summary class="kl-focus cursor-pointer font-semibold">{{ $guardian->name }}</summary>
+                    <form method="POST" action="{{ route('children.guardians.link', [$student, $guardian]) }}" class="mt-3 flex flex-wrap items-end gap-3">
+                        @csrf
+                        <x-ui.field as="select" name="relationship" :id="'match-relationship-'.$guardian->id" :label="__('profiling.fields.relationship')" required>
+                            <option value="">{{ __('profiling.placeholder') }}</option>
+                            @foreach(\App\Modules\Profiling\Enums\GuardianRelationship::cases() as $relationship)
+                                <option value="{{ $relationship->value }}">{{ $relationship->label() }}</option>
+                            @endforeach
+                        </x-ui.field>
+                        <label class="flex items-center gap-2 text-sm font-semibold text-kl-ink">
+                            <input class="kl-focus size-4 accent-kl-accent" type="checkbox" name="is_primary" value="1">
+                            {{ __('profiling.primary_guardian') }}
+                        </label>
+                        <x-ui.button type="submit" size="sm">{{ __('profiling.link_guardian') }}</x-ui.button>
+                    </form>
+                </details>
+            @empty
+                <x-ui.empty-state :message="__('profiling.no_guardian_matches')" />
+            @endforelse
+            <x-school-year.pagination :paginator="$matches" />
+        @endif
+    </x-ui.card>
+</div>
+@endsection

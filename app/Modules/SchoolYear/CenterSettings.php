@@ -23,4 +23,16 @@ class CenterSettings
     {
         return CenterSetting::query()->whereNotNull('updated_by')->exists();
     }
+
+    // Returns the enrollment age range from the values maintained in Center Settings.
+    public function enrollmentAgeRangeMonths(?array $settings = null): array
+    {
+        $settings ??= $this->values();
+        $range = $settings['enrollment_age_range_months'] ?? null;
+
+        return [
+            (int) ($range['min'] ?? $range[0] ?? $settings['enrollment_age_min_months']),
+            (int) ($range['max'] ?? $range[1] ?? $settings['enrollment_age_max_months']),
+        ];
+    }
 }
