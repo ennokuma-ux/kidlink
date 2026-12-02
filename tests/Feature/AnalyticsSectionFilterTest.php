@@ -147,16 +147,10 @@ class AnalyticsSectionFilterTest extends TestCase
         $byName = $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all&sort=name');
         $byPerformance = $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all&sort=performance');
 
-        $this->assertSame(
-            ['Ana Young', 'Cara Young', 'Bea Young'],
-            array_column($bySection->viewData('recommendations'), 'name'),
-        );
-        $this->assertSame(
-            ['Ana Young', 'Bea Young', 'Cara Young'],
-            array_column($byName->viewData('recommendations'), 'name'),
-        );
+        $this->assertSame(['Ana Young', 'Cara Young', 'Bea Young'], array_column($bySection->viewData('scoreRows'), 'name'));
+        $this->assertSame(['Ana Young', 'Bea Young', 'Cara Young'], array_column($byName->viewData('scoreRows'), 'name'));
         $this->assertSame('performance', $byPerformance->viewData('sort'));
-        $this->assertNotEmpty($byPerformance->viewData('recommendations'));
+        $this->assertCount(3, $byPerformance->viewData('scoreRows'));
     }
 
     public function test_legend_counts_every_section_even_while_filtering()
@@ -197,7 +191,7 @@ class AnalyticsSectionFilterTest extends TestCase
         $this->assertTrue($legend->has(Student::UNASSIGNED_SECTION));
         $this->assertSame(Student::UNASSIGNED_COLOR, $legend[Student::UNASSIGNED_SECTION]['color']);
 
-        $names = array_column($response->viewData('recommendations'), 'name');
+        $names = array_column($response->viewData('scoreRows'), 'name');
         $this->assertSame('Old Row', end($names));
     }
 
@@ -343,7 +337,8 @@ class AnalyticsSectionFilterTest extends TestCase
 
         $this->assertSame([], $response->viewData('ageDistribution'));
 
-        $this->assertSame(['Ana Reyes'], array_column($response->viewData('recommendations'), 'name'));
+        $this->assertCount(0, $response->viewData('recommendations'));
+        $this->assertSame([$ana->id], $response->viewData('missingRecords')->getCollection()->pluck('id')->all());
     }
 
     // Omits class standings and leaderboards from the individual view.

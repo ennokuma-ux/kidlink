@@ -19,7 +19,7 @@ class HardeningSchoolRecordsTest extends TestCase
     use CreatesEccdFixtures;
     use RefreshDatabase;
 
-    // Suggests by both age and CDW, places selected or matching children, and keeps unplaced legacy marks in reports.
+    // Checks bulk placement, the unplaced archive, and exclusion of legacy marks from official section reports.
     public function test_unplaced_enrollments_have_bulk_placement_and_historical_attendance_reports(): void
     {
         $this->startAttendanceDay();
@@ -55,7 +55,7 @@ class HardeningSchoolRecordsTest extends TestCase
             ->assertOk()->assertSee($child->name)->assertDontSee($placed->name);
         $this->assertEquals(1, $monthly->viewData('totals')->absent);
         $this->get(route('admin.attendance.reports.daily', ['section' => $this->section->id, 'date' => '2026-06-10']))
-            ->assertOk()->assertSee($placed->name)->assertDontSee($child->name);
+            ->assertOk()->assertSee(__('attendance.empty_report'))->assertDontSee($placed->name)->assertDontSee($child->name);
 
         $this->post($place, ['enrollment_ids' => [$pending->id]])->assertRedirect($screen)->assertSessionHasNoErrors();
         $this->assertSame($this->section->id, $pending->fresh()->section_id);

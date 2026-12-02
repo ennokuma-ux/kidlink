@@ -3,60 +3,86 @@
 namespace App\Modules\Eccd\Services;
 
 use App\Modules\Eccd\Enums\EvaluationStatus;
-use App\Modules\Eccd\Enums\Mark;
+use App\Modules\Eccd\Enums\ScoreType;
+use App\Modules\Eccd\Models\EccdInterpretationBand;
+use App\Modules\SchoolYear\ActiveSchoolYear;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
 
 class EccdAnalytics
 {
-    public const PERCENTAGE_SQL = 'SUM(scores.raw) * 100.0 / NULLIF(SUM(domains.item_count), 0)';
+    // Uses the same active school year as the official ECCD workflow.
+    public function __construct(private ActiveSchoolYear $years) {}
 
-    // Supplies normalized domain scores from published ECCD assessments.
+    // Selects each child's latest finalized result for the active year.
+    public function latest(?array $studentIds = null): Builder
+    {
+        $ranked = $this->finalized($studentIds)->where('school_year_id', $this->years->get()?->id)
+            ->selectRaw('evaluations.*, ROW_NUMBER() OVER (PARTITION BY student_id ORDER BY tested_on DESC, id DESC) AS position');
+
+        return DB::query()->fromSub($ranked, 'evaluations')->where('evaluations.position', 1);
+    }
+
+    // Joins published domain scores to the latest evaluation per child.
     public function scores(?array $studentIds = null): Builder
     {
-        return $this->finalized($studentIds)
+        return $this->latest($studentIds)
             ->join('eccd_domain_scores as scores', 'scores.evaluation_id', '=', 'evaluations.id')
             ->join('eccd_domains as domains', 'domains.id', '=', 'scores.domain_id');
     }
 
-    // Aggregates checked items and the official item counts for each domain.
-    public function totals(?array $studentIds, bool $perStudent = false): Builder
+    // Counts children in each official scaled band by domain and in each standard band overall.
+    public function distributions(?array $studentIds = null): array
     {
-        $query = $this->scores($studentIds)->groupBy('domains.name')
-            ->selectRaw('domains.name as domain, SUM(domains.item_count) as total, SUM(scores.raw) as achieved');
-
-        if ($perStudent) {
-            $query->addSelect('evaluations.student_id')->groupBy('evaluations.student_id');
+        $bands = EccdInterpretationBand::query()->orderBy('id')->get()->groupBy('type.value');
+        $scaled = $this->joinBands($this->scores($studentIds), ScoreType::Scaled, 'scores.scaled')
+            ->selectRaw('domains.name AS domain, bands.id AS band_id, COUNT(*) AS children')
+            ->groupBy('domains.name', 'bands.id')->orderBy('domains.name')->orderBy('bands.id')->get()->groupBy('domain');
+        $standard = $this->joinBands($this->latest($studentIds), ScoreType::Standard, 'evaluations.standard_score')
+            ->selectRaw('bands.id AS band_id, COUNT(*) AS children')->groupBy('bands.id')->pluck('children', 'band_id');
+        $domains = DB::table('eccd_domains')->select('name')->selectRaw('MIN(position) AS domain_order')
+            ->groupBy('name')->orderBy('domain_order')->orderBy('name')->pluck('name');
+        $scaledSeries = [];
+        foreach ($bands->get(ScoreType::Scaled->value, collect()) as $band) {
+            $data = [];
+            foreach ($domains as $domain) {
+                $data[] = (int) ($scaled->get($domain)?->firstWhere('band_id', $band->id)?->children ?? 0);
+            }
+            $scaledSeries[] = ['label' => $band->range_label, 'data' => $data];
         }
 
-        return $query;
+        $standardSeries = [];
+        foreach ($bands->get(ScoreType::Standard->value, collect()) as $band) {
+            $standardSeries[$band->range_label] = (int) ($standard[$band->id] ?? 0);
+        }
+
+        return ['domains' => $domains->all(), 'scaled' => $scaledSeries, 'standard' => $standardSeries];
     }
 
-    // Counts published assessments or limits the count to an analytics cohort.
+    // Matches non-null scores to the official inclusive band limits.
+    private function joinBands(Builder $query, ScoreType $type, string $score): Builder
+    {
+        return $query->join('eccd_interpretation_bands as bands',
+            // Handles the lowest and highest bands with an open endpoint.
+            function (JoinClause $join) use ($type, $score): void {
+                $join->where('bands.type', $type->value)
+                    ->whereRaw("$score >= COALESCE(bands.min_score, $score)")
+                    ->whereRaw("$score <= COALESCE(bands.max_score, $score)");
+            });
+    }
+
+    // Counts finalized evaluations without counting legacy observations.
     public function count(?array $studentIds = null): int
     {
         return $this->finalized($studentIds)->count();
     }
 
-    // Supplies the existing analytics chart keys from official checks and hyphens.
-    public function statuses(?array $studentIds): array
-    {
-        $marks = $this->finalized($studentIds)
-            ->join('eccd_evaluation_items as marks', 'marks.evaluation_id', '=', 'evaluations.id')
-            ->selectRaw('marks.mark, COUNT(*) as total')->groupBy('marks.mark')->pluck('total', 'mark');
-
-        return [
-            'Achieved' => (int) ($marks[Mark::Present->value] ?? 0) + (int) ($marks[Mark::CreditedSkip->value] ?? 0),
-            'In Progress' => 0,
-            'Not Yet' => (int) ($marks[Mark::Absent->value] ?? 0),
-        ];
-    }
-
-    // Selects only finalized assessments and restricts the query to a supplied cohort.
+    // Restricts the finalized history query to a supplied cohort.
     private function finalized(?array $studentIds): Builder
     {
         $query = DB::table('eccd_evaluations as evaluations')->where('evaluations.status', EvaluationStatus::Finalized->value);
 
-        return $studentIds === null ? $query : $query->whereIn('evaluations.student_id', $studentIds);
+        return $studentIds === null ? $query : $query->whereIntegerInRaw('evaluations.student_id', $studentIds);
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Student;
 use App\Modules\Eccd\Http\Requests\BrowseEccdRequest;
 use App\Modules\Eccd\Services\EccdHistory;
+use App\Modules\Expert\Services\RecommendationQueries;
 use App\Modules\Profiling\Actions\BrowseProfiles;
 use App\Modules\SchoolYear\ActiveSchoolYear;
 use Illuminate\Contracts\View\View;
@@ -30,13 +31,14 @@ class ChildEccdController extends Controller
     }
 
     // Shows official assessments and legacy observations without creating any rows.
-    public function show(Student $student, EccdHistory $history, ActiveSchoolYear $years): View
+    public function show(Student $student, EccdHistory $history, ActiveSchoolYear $years, RecommendationQueries $expert): View
     {
         return view('eccd.child', [
             'student' => $student,
             'evaluations' => $history->evaluations($student),
             'legacy' => $history->legacy($student),
             'year' => $years->get(),
+            'recommendations' => $expert->browse(auth()->user(), ['student' => $student->id]),
         ]);
     }
 }

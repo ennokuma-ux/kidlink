@@ -11,7 +11,15 @@ use App\Models\User;
 use App\Modules\Attendance\Enums\CorrectionStatus;
 use App\Modules\Attendance\Enums\SheetStatus;
 use App\Modules\Attendance\Models\AttendanceSheet;
+use App\Modules\Eccd\Actions\FinalizeEccdEvaluation;
+use App\Modules\Eccd\Actions\SaveEccdDetails;
+use App\Modules\Eccd\Enums\Mark;
+use App\Modules\Eccd\Models\EccdEvaluation;
+use App\Modules\Eccd\Models\EccdItem;
+use App\Modules\Eccd\Services\EccdChecklist;
 use App\Modules\Enrollment\Enums\EnrollmentStatus;
+use App\Modules\Expert\Actions\RunExpertSystem;
+use App\Modules\Expert\Enums\Trigger;
 use App\Modules\Profiling\Models\Guardian;
 use App\Modules\Profiling\ParentChildLinks;
 use App\Modules\SchoolYear\Enums\CalendarDayType;
@@ -90,10 +98,12 @@ class DemoSeeder extends Seeder
         }
 
         $this->linkParent($parent, [$children['Sunflowers'][0], $children['Sunflowers'][1]]);
-        $this->attendanceHistory($year, $sections['Sunflowers'], $children['Sunflowers'], $maria, $admin);
+        $this->attendanceHistory($year, $sections['Sunflowers'], $children['Sunflowers'], $maria, $admin, true);
         $this->attendanceHistory($year, $sections['Rainbows'], $children['Rainbows'], $maria, $admin);
         $this->assignGames($maria, array_merge($children['Sunflowers'], $children['Rainbows']));
         $this->announcements($admin, $maria);
+        $this->expertDemo($year, $maria, $children['Sunflowers'][0], $children['Sunflowers'][1]);
+        app(RunExpertSystem::class)->execute(Trigger::Manual);
     }
 
     // Gives a seeded account a realistic name so screens read naturally.
@@ -219,13 +229,14 @@ class DemoSeeder extends Seeder
     }
 
     // Submits sheets for the last ten school days, with one approved and one pending correction.
-    private function attendanceHistory(SchoolYear $year, Section $section, array $children, User $cdw, User $admin): void
+    private function attendanceHistory(SchoolYear $year, Section $section, array $children, User $cdw, User $admin, bool $withStreak = false): void
     {
         $exceptions = $year->calendarDays()->whereIn('type', [CalendarDayType::Holiday, CalendarDayType::NoClass])->pluck('date')
+            // Normalizes database dates for the calendar walk.
             ->map(fn ($date) => CarbonImmutable::parse($date)->toDateString())->all();
-        $day = CarbonImmutable::today()->subDay();
+        $day = CarbonImmutable::today()->min(CarbonImmutable::parse($year->ends_on));
         $schoolDays = [];
-        while (count($schoolDays) < 10) {
+        while (count($schoolDays) < 10 && $day->toDateString() >= $year->starts_on) {
             if ($day->isWeekday() && ! in_array($day->toDateString(), $exceptions, true)) {
                 $schoolDays[] = $day;
             }
@@ -238,7 +249,8 @@ class DemoSeeder extends Seeder
                 'submitted_at' => $date->setTime(9, 15), 'submitted_by' => $cdw->id,
             ]);
             foreach ($children as $childIndex => $child) {
-                [$status, $arrival, $reason] = $this->mark($dayIndex, $childIndex);
+                [$status, $arrival, $reason] = $withStreak && $childIndex === 0 && $dayIndex >= count($schoolDays) - 3
+                    ? ['Absent', null, null] : $this->mark($dayIndex, $childIndex);
                 Attendance::firstOrCreate(['student_id' => $child->id, 'date' => $date->toDateString()], [
                     'status' => $status, 'arrival_time' => $arrival, 'reason' => $reason,
                     'marked_by' => $cdw->id, 'attendance_sheet_id' => $sheet->id,
@@ -246,7 +258,55 @@ class DemoSeeder extends Seeder
             }
         }
 
-        $this->corrections($children, $schoolDays, $cdw, $admin);
+        if (count($schoolDays) >= 6) {
+            $this->corrections($children, $schoolDays, $cdw, $admin);
+        }
+    }
+
+    // Records one monitoring case, an average result, and a low follow-up three months later.
+    private function expertDemo(SchoolYear $year, User $cdw, Student $low, Student $average): void
+    {
+        $first = CarbonImmutable::parse($year->starts_on)->addWeek();
+        foreach ([[$low, $first, true], [$average, $first, false], [$low, $first->addMonthsNoOverflow(3), true]] as [$child, $date, $lowScore]) {
+            if ($date->lte(CarbonImmutable::today())) {
+                $this->demoAssessment($year, $cdw, $child, $date, $lowScore);
+            }
+        }
+    }
+
+    // Creates a real checklist draft and lets the official finalization action convert its marks.
+    private function demoAssessment(SchoolYear $year, User $cdw, Student $child, CarbonImmutable $date, bool $low): void
+    {
+        $draft = EccdEvaluation::query()->where('student_id', $child->id)->where('school_year_id', $year->id)
+            ->whereDate('tested_on', $date->toDateString())->orderBy('id')->first();
+        if ($draft?->finalized_at !== null) {
+            return;
+        }
+
+        $draft ??= app(SaveEccdDetails::class)->start($cdw, $child, [
+            'tested_on' => $date->toDateString(), 'place' => 'Igmaya-an Child Development Center',
+            'siblings_count' => 1, 'birth_order' => 1, 'presently_studying' => true,
+            'school_name' => 'Igmaya-an Child Development Center',
+        ]);
+        $targets = DB::table('eccd_scaled_scores')->where('instrument', $draft->instrument->value)
+            ->where('age_min_months', '<=', $draft->age_total_months)->where('age_max_months', '>=', $draft->age_total_months)
+            ->whereBetween('scaled', [1, 13])->orderBy('raw_min')->get()->groupBy('domain_id');
+        $items = EccdItem::query()->where('instrument', $draft->instrument->value)->with('domain')
+            ->orderBy('number')->orderBy('id')->get()->groupBy('domain_id');
+        $marks = [];
+        foreach ($items as $domainId => $domainItems) {
+            $target = $low && $domainItems->first()->domain->key === 'gross_motor' ? 1 : 9;
+            $raw = $targets[$domainId]->firstWhere('scaled', '>=', $target)->raw_min;
+            foreach ($domainItems->values() as $index => $item) {
+                $present = $index < $raw;
+                $marks[] = ['evaluation_id' => $draft->id, 'item_id' => $item->id,
+                    'mark' => $present ? Mark::Present->value : Mark::Absent->value,
+                    'comment' => $present ? null : 'Skill was not yet demonstrated during the demo observation.'];
+            }
+        }
+
+        DB::table('eccd_evaluation_items')->upsert($marks, ['evaluation_id', 'item_id'], ['mark', 'comment']);
+        app(FinalizeEccdEvaluation::class)->execute($cdw, $draft, app(EccdChecklist::class)->token($draft->refresh()));
     }
 
     // Picks a believable status pattern: mostly present, some late, a few absent or excused.

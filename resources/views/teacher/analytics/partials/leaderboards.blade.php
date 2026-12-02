@@ -25,8 +25,8 @@
         'sections' => $lbSections,
         'colors' => $lbColors,
         'selectedId' => $selectedStudent?->id,
-        'exceeding' => \App\Services\AnalyticsService::EXCEEDING_PCT,
-        'struggling' => \App\Services\AnalyticsService::STRUGGLING_PCT,
+        'exceeding' => config('kidlink.analytics.game_accuracy.exceeding'),
+        'struggling' => config('kidlink.analytics.game_accuracy.struggling'),
         'text' => [
             'ranked' => __('ranked'),
             'avg' => __('avg'),
@@ -98,7 +98,7 @@
                             <h4 class="font-semibold capitalize text-[#182438]" x-text="b.topic.replace(/-/g, ' ')"></h4>
                             <p class="text-xs text-[#6b7280]"><span x-text="b.basisLabel"></span> · <span x-text="b.total + ' ' + text.ranked"></span></p>
                         </div>
-                        <span class="rounded-full bg-[#fffbf0] px-2 py-0.5 text-xs font-semibold text-[#5f6873] whitespace-nowrap" x-text="text.avg + ' ' + b.avg + '%'"></span>
+                        <span class="rounded-full bg-[#fffbf0] px-2 py-0.5 text-xs font-semibold text-[#5f6873] whitespace-nowrap" x-text="text.avg + ' ' + b.avg + (b.basis === 'Domain' ? '' : '%')"></span>
                     </header>
                     <ol class="space-y-1.5">
                         <template x-for="r in b.rows" :key="r.id">
@@ -110,9 +110,9 @@
                                     </span>
                                     <span class="h-2 w-2 shrink-0 rounded-full" :style="'background-color:' + (colors[r.section || '__none'] || '#8b949d')"></span>
                                     <span class="min-w-0 flex-1 truncate text-sm font-medium text-[#182438]" x-text="r.name"></span>
-                                    <span class="text-sm font-bold" :style="'color:' + tone(r.pct)" x-text="r.pct + '%'"></span>
+                                    <span class="text-sm font-bold" :style="'color:' + (b.basis === 'Domain' ? '#182438' : tone(r.pct))" x-text="r.pct + (b.basis === 'Domain' ? '' : '%')"></span>
                                 </div>
-                                <div class="ml-8 mt-1 h-1.5 rounded-full bg-[#f1e7cc]">
+                                <div x-show="b.basis !== 'Domain'" class="ml-8 mt-1 h-1.5 rounded-full bg-[#f1e7cc]">
                                     <div class="h-1.5 rounded-full" :style="'width:' + Math.min(r.pct, 100) + '%;background-color:' + tone(r.pct)"></div>
                                 </div>
                             </li>
@@ -160,8 +160,7 @@ window.klLeaderboards = function (data) {
             return pct >= data.exceeding ? '#8ac926' : (pct < data.struggling ? '#ff595e' : '#ffca3a');
         },
 
-        // Rank inside the section filter (ties share a rank), then apply the
-        // name search and the Top N, always keeping the chosen child on screen.
+        // Ranks the selected section before applying name and count filters.
         refresh: function () {
             var f = this.f, q = f.q.trim().toLowerCase(), selectedId = this.selectedId, out = [];
             var limit = Number(f.limit) || 0;
@@ -191,7 +190,7 @@ window.klLeaderboards = function (data) {
                 }
 
                 out.push({
-                    key: b.key, topic: b.topic, basisLabel: BASIS[b.basis] || b.basis,
+                    key: b.key, topic: b.topic, basis: b.basis, basisLabel: BASIS[b.basis] || b.basis,
                     total: ranked.length, avg: Math.round(sum / ranked.length),
                     rows: shown, more: Math.max(0, matched.length - shown.length),
                 });

@@ -26,22 +26,23 @@ class EccdSchedule
             ->orderBy('id')->paginate(config('kidlink.eccd.page_size'));
         $assessments = EccdEvaluation::query()->finalized()
             ->whereIn('student_id', $roster->getCollection()->pluck('student_id'))
-            ->where('tested_on', '<=', $today->toDateString())
+            ->where('tested_on', '<', $today->addDay()->toDateString())
             ->orderByDesc('tested_on')->orderByDesc('id')->get()->groupBy('student_id');
 
-        // Attaches the due date and any active-year referral without querying individual children.
-        return $roster->through(function (Enrollment $enrollment) use ($assessments, $section, $today): array {
-            $evaluations = $assessments->get($enrollment->student_id, collect());
+        return $roster->through(
+            // Attaches the due date and any active-year referral without querying individual children.
+            function (Enrollment $enrollment) use ($assessments, $section, $today): array {
+                $evaluations = $assessments->get($enrollment->student_id, collect());
 
-            return $this->schedule($enrollment, $evaluations, $today) + [
-                'student' => $enrollment->student,
-                'referral' => $evaluations->where('school_year_id', $section->school_year_id)->firstWhere('needs_referral', true),
-            ];
-        });
+                return $this->schedule($enrollment, $evaluations, $today) + [
+                    'student' => $enrollment->student,
+                    'referral' => $evaluations->where('school_year_id', $section->school_year_id)->firstWhere('needs_referral', true),
+                ];
+            });
     }
 
     // Determines the current checklist obligation using age and finalized evaluations.
-    private function schedule(Enrollment $enrollment, Collection $evaluations, CarbonImmutable $today): array
+    public function schedule(Enrollment $enrollment, Collection $evaluations, CarbonImmutable $today): array
     {
         $born = $enrollment->student->date_of_birth;
         if ($born === null || $today->lt($born)) {
@@ -67,14 +68,14 @@ class EccdSchedule
     private function recordOne(EccdInstrument $booklet, EccdWindow $window, Collection $assessments, CarbonImmutable $born, CarbonImmutable $enrolled): array
     {
         $completed = $assessments->keyBy('sequence');
-        $missedWindow = false;
+        $overdueSince = null;
         foreach ($booklet->assessment_windows as $index => [$min, $max]) {
             if ($index + 1 >= $window->sequence) {
                 break;
             }
 
             if (! $completed->has($index + 1) && $enrolled->lt(AssessmentAge::reachesMonths($born, $max + 1))) {
-                $missedWindow = true;
+                $overdueSince = AssessmentAge::reachesMonths($born, $max + 1)->subDay();
 
                 break;
             }
@@ -83,12 +84,12 @@ class EccdSchedule
         $checked = $completed->has($window->sequence);
         $status = match (true) {
             $checked => DueStatus::Current,
-            $missedWindow => DueStatus::Overdue,
+            $overdueSince !== null => DueStatus::Overdue,
             default => DueStatus::Due,
         };
         $dueBy = $checked ? null : AssessmentAge::reachesMonths($born, $window->maxMonths + 1)->subDay();
 
-        return $this->entry($status, $booklet->code, $dueBy, $missedWindow);
+        return $this->entry($status, $booklet->code, $dueBy, $overdueSince !== null, $overdueSince);
     }
 
     // Schedules the first Record 2 assessment and renews it at the guide's routine interval.
@@ -124,8 +125,8 @@ class EccdSchedule
     }
 
     // Supplies consistent due information to the roster.
-    private function entry(DueStatus $status, ?Instrument $instrument = null, ?CarbonImmutable $dueBy = null, bool $missedWindow = false): array
+    private function entry(DueStatus $status, ?Instrument $instrument = null, ?CarbonImmutable $dueBy = null, bool $missedWindow = false, ?CarbonImmutable $overdueSince = null): array
     {
-        return compact('status', 'instrument', 'dueBy', 'missedWindow');
+        return compact('status', 'instrument', 'dueBy', 'missedWindow', 'overdueSince');
     }
 }

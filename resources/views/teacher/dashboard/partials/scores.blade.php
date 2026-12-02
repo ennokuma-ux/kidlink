@@ -46,7 +46,7 @@
                 <th rowspan="2" class="px-3 py-2 text-left text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_student') }}</th>
                 <th rowspan="2" class="px-3 py-2 text-left text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_section') }}</th>
                 <th colspan="{{ count($gameTypes) }}" class="px-3 py-2 text-center text-xs font-semibold text-[#1982c4] uppercase">{{ __('analytics.th_game_accuracy') }}</th>
-                <th colspan="{{ count($eccdDomains) }}" class="px-3 py-2 text-center text-xs font-semibold text-[#7c5cbf] uppercase">{{ __('analytics.th_eccd_mastery') }}</th>
+                <th colspan="{{ count($eccdDomains) }}" class="px-3 py-2 text-center text-xs font-semibold text-[#7c5cbf] uppercase">{{ __('expert.scaled_score') }}</th>
                 <th rowspan="2" class="px-3 py-2 text-center text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_game_avg') }}</th>
                 <th rowspan="2" class="px-3 py-2 text-center text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_eccd_avg') }}</th>
                 <th colspan="{{ count($gameTypes) }}" class="px-3 py-2 text-center text-xs font-semibold text-[#b8860b] uppercase">{{ __('analytics.th_points_earned') }}</th>
@@ -78,10 +78,10 @@
                         <td class="px-2 py-2.5 text-center text-sm"><x-score-cell :value="$row['games'][$game] ?? null" /></td>
                     @endforeach
                     @foreach($eccdDomains as $domain)
-                        <td class="px-2 py-2.5 text-center text-sm"><x-score-cell :value="$row['domains'][$domain] ?? null" /></td>
+                        <td class="px-2 py-2.5 text-center text-sm">{{ $row['domains'][$domain] ?? null ?? __('analytics.not_started') }}</td>
                     @endforeach
                     <td class="px-3 py-2.5 text-center text-sm"><x-score-cell :value="$row['game_overall']" /></td>
-                    <td class="px-3 py-2.5 text-center text-sm"><x-score-cell :value="$row['domain_overall']" /></td>
+                    <td class="px-3 py-2.5 text-center text-sm">{{ $row['domain_overall'] ?? __('analytics.not_started') }}</td>
                     @foreach($gameTypes as $game)
                         <td class="px-2 py-2.5 text-center text-sm text-[#5f6873]">
                             @if(isset($row['points'][$game]))

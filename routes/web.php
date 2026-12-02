@@ -52,6 +52,8 @@ use App\Modules\Eccd\Http\Controllers\EccdDetailsController;
 use App\Modules\Eccd\Http\Controllers\EccdResultsController;
 use App\Modules\Eccd\Http\Controllers\ParentMilestonesController;
 use App\Modules\Eccd\Models\EccdEvaluation;
+use App\Modules\Expert\Http\Controllers\ExpertRuleController;
+use App\Modules\Expert\Http\Controllers\RecommendationController;
 use App\Modules\Enrollment\Http\Controllers\AdminEnrollmentController;
 use App\Modules\Enrollment\Http\Controllers\EnrollmentController;
 use App\Modules\Enrollment\Http\Controllers\EnrollmentCsvController;
@@ -134,6 +136,21 @@ Route::middleware(['auth', 'active', 'role:teacher', 'active-school-year'])->pre
     Route::delete('/items/{item}', [EccdChecklistController::class, 'undo'])->name('undo');
     Route::get('/review', [EccdChecklistController::class, 'review'])->can('update', 'evaluation')->name('review');
     Route::post('/finalize', [EccdChecklistController::class, 'finalize'])->name('finalize');
+});
+
+// Registers recommendation review for the assigned CDW.
+Route::middleware(['auth', 'active', 'role:teacher'])->prefix('teacher/recommendations')->name('teacher.recommendations.')->group(function (): void {
+    Route::get('/', [RecommendationController::class, 'index'])->name('index');
+    Route::post('/{recommendation}/accept', [RecommendationController::class, 'accept'])->name('accept');
+    Route::post('/{recommendation}/dismiss', [RecommendationController::class, 'dismiss'])->name('dismiss');
+});
+
+// Registers the Super Admin's read-only recommendations and rule controls.
+Route::middleware(['auth', 'active', 'role:super_admin'])->prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/recommendations', [RecommendationController::class, 'index'])->name('recommendations.index');
+    Route::get('/expert/rules', [ExpertRuleController::class, 'index'])->name('expert.rules');
+    Route::patch('/expert/rules/{rule}', [ExpertRuleController::class, 'toggle'])->name('expert.toggle');
+    Route::post('/expert/run', [ExpertRuleController::class, 'run'])->name('expert.run');
 });
 
 // Lets authorized staff read and print each finalized official assessment.

@@ -7,6 +7,8 @@ use App\Models\EccdRecord;
 use App\Models\GameScore;
 use App\Models\Student;
 use App\Models\User;
+use App\Modules\Attendance\Enums\SheetStatus;
+use App\Modules\Attendance\Models\AttendanceSheet;
 use App\Modules\Eccd\Enums\EvaluationStatus;
 use App\Modules\Eccd\Enums\ScoreType;
 use App\Modules\Eccd\Services\EccdScoring;
@@ -79,10 +81,7 @@ class ParentResultsMilestonesAttendanceTest extends TestCase
     {
         $day = now()->startOfMonth();
 
-        Attendance::create([
-            'student_id' => $this->student->id, 'date' => $day->toDateString(),
-            'status' => 'Late', 'marked_by' => $this->teacher->id,
-        ]);
+        $this->publishedAttendance(['Late']);
 
         $html = $this->actingAs($this->parent)->get('/parent/attendance')->assertOk()->getContent();
 
@@ -92,22 +91,33 @@ class ParentResultsMilestonesAttendanceTest extends TestCase
         );
     }
 
+    // Checks the rate across submitted present, late, absent, and excused marks.
     public function test_attendance_rate_counts_late_and_ignores_excused(): void
     {
-        foreach (['Present', 'Late', 'Absent', 'Excused'] as $i => $status) {
-            Attendance::create([
-                'student_id' => $this->student->id,
-                'date' => now()->startOfMonth()->addDays($i)->toDateString(),
-                'status' => $status, 'marked_by' => $this->teacher->id,
-            ]);
-        }
+        $this->publishedAttendance(['Present', 'Late', 'Absent', 'Excused']);
 
-        // (Present + Late) / (Present + Late + Absent) = 2 / 3
         $this->actingAs($this->parent)->get('/parent/attendance')
             ->assertOk()
             ->assertSee('67%');
     }
 
+    // Saves marks on a submitted sheet for each day in the test calendar.
+    private function publishedAttendance(array $statuses): void
+    {
+        $year = $this->createActiveSchoolYear();
+        $section = $year->sections()->create(['name' => 'Sunflowers',
+            'teacher_id' => $this->teacher->id, 'session' => 'morning', 'age_min_months' => 36, 'age_max_months' => 65]);
+
+        foreach ($statuses as $index => $status) {
+            $date = now()->startOfMonth()->addDays($index)->toDateString();
+            $sheet = AttendanceSheet::create(['school_year_id' => $year->id, 'section_id' => $section->id,
+                'date' => $date, 'status' => SheetStatus::Submitted, 'submitted_at' => now(), 'submitted_by' => $this->teacher->id]);
+            Attendance::create(['student_id' => $this->student->id, 'date' => $date, 'status' => $status,
+                'attendance_sheet_id' => $sheet->id, 'marked_by' => $this->teacher->id]);
+        }
+    }
+
+    // Falls back to the current month when the month query is malformed.
     public function test_attendance_ignores_a_malformed_month(): void
     {
         $this->actingAs($this->parent)->get('/parent/attendance?month=garbage')->assertOk();

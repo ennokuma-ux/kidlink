@@ -39,6 +39,10 @@
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             {{ __('nav.eccd') }}
         </a>
+        <a href="{{ route('teacher.recommendations.index') }}" class="flex items-center gap-3 rounded-lg px-4 py-3 hover:bg-kl-on-primary/10 {{ request()->routeIs('teacher.recommendations.*') ? 'bg-kl-accent text-kl-on-accent' : '' }}">
+            <x-icon name="flag" class="h-5 w-5" />
+            {{ __('expert.title') }}
+        </a>
         <a href="{{ route('teacher.game-assignments.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('teacher.game-assignments.*') ? 'bg-[#ff8555]' : '' }}">
             <img src="{{ asset('assets/icons/game-controller.svg') }}" alt="" class="w-5 h-5 brightness-0 invert">
             {{ __('Game Assignments') }}

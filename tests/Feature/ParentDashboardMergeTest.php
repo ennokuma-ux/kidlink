@@ -96,7 +96,7 @@ class ParentDashboardMergeTest extends TestCase
         $response->assertViewHas('insights');
     }
 
-    // Displays the translated strongest-domain insight for a finalized assessment.
+    // Shows the translated score labels for a finalized official assessment.
     public function test_insights_are_translated(): void
     {
         $parent = $this->makeParent();
@@ -104,9 +104,8 @@ class ParentDashboardMergeTest extends TestCase
         $student = $this->makeStudent($teacher);
         $student->parents()->attach($parent->id);
 
-        $this->storedEccdDomain($student, 'Gross Motor');
-
-        $localized = __('analytics.insight_strongest', ['domain' => 'Gross Motor', 'pct' => 100]);
+        $evaluation = $this->storedEccdEvaluation($student, ['standard_score' => 88]);
+        $this->storedEccdDomain($student, 'Gross Motor', scaled: 10, evaluation: $evaluation);
 
         $html = $this->actingAs($parent)
             ->withSession(['locale' => 'en'])
@@ -114,7 +113,9 @@ class ParentDashboardMergeTest extends TestCase
             ->assertOk()
             ->getContent();
 
-        $this->assertStringContainsString($localized, $html);
+        $this->assertStringContainsString(__('expert.scaled_bands'), $html);
+        $this->assertStringContainsString(__('expert.standard_score'), $html);
+        $this->assertStringContainsString('88', $html);
         $this->assertStringNotContainsString('analytics.insight_', $html, 'A raw translation key leaked into the page.');
     }
 

@@ -34,10 +34,16 @@
                         <dt class="text-sm font-semibold">{{ __('attendance.recorded') }}</dt>
                         <dd class="text-xl font-bold">{{ $totals->recorded }}</dd>
                     </div>
+                    @isset($rate)
+                        <div class="text-center">
+                            <dt class="text-sm font-semibold">{{ __('expert.attendance_rate') }}</dt>
+                            <dd class="text-xl font-bold">{{ $rate }}%</dd>
+                        </div>
+                    @endisset
                 </dl>
             @endif
             @php($statuses = \App\Modules\Attendance\Enums\AttendanceStatus::cases())
-            <x-ui.table :columns="[__('attendance.child'), ...array_map(fn ($status) => $status->label(), $statuses), __('attendance.recorded')]"
+            <x-ui.table :columns="[__('attendance.child'), ...array_map(fn ($status) => $status->label(), $statuses), __('attendance.recorded'), ...(isset($rate) ? [__('expert.attendance_rate')] : [])]"
                 :caption="__('attendance.monthly_report')" :is-empty="$children->isEmpty()">
                 <x-slot:empty><x-ui.empty-state :message="__('attendance.empty_report')" /></x-slot:empty>
                 @foreach($children as $child)
@@ -47,6 +53,9 @@
                             <x-ui.table-cell :label="$status->label()">{{ $child->{strtolower($status->value)} }}</x-ui.table-cell>
                         @endforeach
                         <x-ui.table-cell :label="__('attendance.recorded')">{{ $child->recorded }}</x-ui.table-cell>
+                        @isset($child->rate)
+                            <x-ui.table-cell :label="__('expert.attendance_rate')">{{ $child->rate }}%</x-ui.table-cell>
+                        @endisset
                     </tr>
                 @endforeach
             </x-ui.table>

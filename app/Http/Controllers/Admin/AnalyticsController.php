@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Student;
 use App\Services\AnalyticsService;
+use App\Modules\Expert\Services\RecommendationQueries;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class AnalyticsController extends Controller
 {
@@ -18,7 +18,8 @@ class AnalyticsController extends Controller
 
     public function __construct(private AnalyticsService $analytics) {}
 
-    public function index(Request $request)
+    // Shows analytics for the selected child, section, or cohort.
+    public function index(Request $request, RecommendationQueries $expert)
     {
         $allStudents = Student::whereRaw('is_active = true')->get();
         $availableSections = $this->analytics->availableSections($allStudents);
@@ -33,9 +34,6 @@ class AnalyticsController extends Controller
             $sort = 'section';
         }
 
-        // The analytics open on a choice: everyone, one section, or one child.
-        // Nothing below runs until one has been made, so the selection screen
-        // stays cheap.
         $studentParam = $request->query('student');
         $hasStudent = $studentParam !== null && $studentParam !== ''
             && $allStudents->contains('id', (int) $studentParam);
@@ -58,16 +56,9 @@ class AnalyticsController extends Controller
             ? $allStudents->values()
             : $allStudents->where('class_name', $section)->values();
 
-        // The intervention panel follows the section filter but must not
-        // collapse to one child. Captured before the single-student narrowing.
-        $sectionScopedIds = $students->pluck('id')->all();
 
-        // The per-class table compares classes, so it is never narrowed by the
-        // section or student filter: it always counts every active enrolment.
         $allScoredIds = $allStudents->pluck('id')->all();
 
-        // Optional single-student view, resolved only against active enrolments
-        // so a guessed id cannot pull in an archived or unknown child.
         $studentOptions = $students;
         $selectedStudent = null;
         $studentId = $request->query('student');
@@ -79,15 +70,12 @@ class AnalyticsController extends Controller
             $students = collect([$selectedStudent]);
         }
 
-        // null keeps the service's whole-system semantics untouched when no
-        // section is picked; an empty array would mean "nobody" and zero the page.
         $scopedIds = match (true) {
             (bool) $selectedStudent => [$selectedStudent->id],
             $section !== '' => $students->pluck('id')->all(),
             default => null,
         };
 
-        // Recommendations take a plain list, so it needs a real id set.
         $recommendationIds = $scopedIds ?? $allStudents->pluck('id')->all();
 
         $system = $this->analytics->systemSummary();
@@ -98,57 +86,27 @@ class AnalyticsController extends Controller
         $attendanceRate = $this->analytics->attendanceRateTrend($scopedIds, 6);
         $attendancePeriod = $this->analytics->attendancePeriod($scopedIds, (string) $request->query('att_mode', 'week'), $request->query('att_date'));
         $weeklyBreakdown = $attendancePeriod['rows'];
+        // Keeps the rest of the filters when changing the chart period.
         $attendanceKeep = collect($request->query())->except(['att_mode', 'att_date'])->filter(fn ($value) => is_scalar($value))->all();
-        // Use the same per-game attempt and accuracy calculation as the teacher dashboard.
         $analyticsStudentIds = $scopedIds ?? $allStudents->pluck('id')->all();
         $gamePerformance = $this->analytics->gamePerformance($analyticsStudentIds);
-        $domainMastery = $this->analytics->globalDomainMastery($scopedIds);
-        $domainStatus = $this->analytics->domainStatusBreakdown($scopedIds);
+        $eccdBands = $this->analytics->eccdBands($scopedIds);
         $gamePlayTrend = $this->analytics->gamePlayTrend($scopedIds, 8);
         $teacherWorkload = $this->analytics->teacherWorkload(10);
         $topStudents = $this->analytics->topStudents(8, $scopedIds);
         $needsSupport = $this->analytics->studentsNeedingSupport(8, $scopedIds);
-        // "Students per class" compares classes, so it is never narrowed by the
-        // section or student filter: it always counts every active enrolment.
         $classDistribution = $this->analytics->classDistribution(null);
-        $recommendations = $this->analytics->studentRecommendations($recommendationIds, 6);
+        $recommendations = $expert->top($request->user(), $recommendationIds);
+        $missingRecords = $expert->missing($request->user(), $recommendationIds);
 
-        // The intervention panel follows the active analytics scope. When an
-        // individual child is selected, show only that child's intervention
-        // flags; otherwise show the selected section or all active students.
-        $interventionStudentIds = $selectedStudent
-            ? [$selectedStudent->id]
-            : $sectionScopedIds;
-        $interventions = $this->analytics->interventionFlags($interventionStudentIds);
-        $interventionCount = count(array_filter($interventions, fn ($flag) => $flag['intervention_required']));
-        $interventions = $this->analytics->sortStudentRows($interventions, $sort);
-        $interventionPerPage = 7;
-        $interventionTotal = count($interventions);
-        $interventionLastPage = max(1, (int) ceil($interventionTotal / $interventionPerPage));
-        $interventionPage = min(
-            max(1, (int) $request->query('intervention_page', 1)),
-            $interventionLastPage
-        );
-        $interventions = new LengthAwarePaginator(
-            array_slice($interventions, ($interventionPage - 1) * $interventionPerPage, $interventionPerPage),
-            $interventionTotal,
-            $interventionPerPage,
-            $interventionPage,
-            [
-                'path' => $request->url(),
-                'query' => $request->query(),
-                'pageName' => 'intervention_page',
-            ]
-        );
-
-        // Per-category scores for the leaderboard tables. The scoped list is
-        // only known when filtering, so fall back to every active enrolment.
         $breakdownIds = $scopedIds ?? $recommendationIds;
         $breakdown = collect($this->analytics->studentCategoryBreakdown($breakdownIds))
             ->keyBy('student_id');
         $sectionScores = $this->analytics->sectionScoreBreakdown($allScoredIds);
 
+        // Attaches the category scores to both game ranking lists.
         $attachScores = function (array $rows) use ($breakdown) {
+            // Reads the score summary for this ranked child.
             return array_map(function (array $row) use ($breakdown) {
                 $scores = $breakdown->get($row['student_id']);
 
@@ -176,6 +134,7 @@ class AnalyticsController extends Controller
         ];
 
         $averageAge = $this->analytics->averageAge($scopedIds);
+        // Applies the configured game accuracy label.
         $describe = fn($pct) => $this->analytics->describe((float) $pct);
 
         return view('admin.analytics', compact(
@@ -191,8 +150,7 @@ class AnalyticsController extends Controller
             'attendancePeriod',
             'attendanceKeep',
             'gamePerformance',
-            'domainMastery',
-            'domainStatus',
+            'eccdBands',
             'gamePlayTrend',
             'teacherWorkload',
             'topStudents',
@@ -200,8 +158,7 @@ class AnalyticsController extends Controller
             'classDistribution',
             'sectionScores',
             'recommendations',
-            'interventions',
-            'interventionCount',
+            'missingRecords',
             'dataQuality',
             'averageAge',
             'describe',

@@ -2,4 +2,4 @@
 
 use Illuminate\Support\Facades\Schedule;
 
-Schedule::command('inspire')->hourly();
+Schedule::command('kidlink:expert-run')->dailyAt(config('kidlink.expert.nightly_at'))->withoutOverlapping();

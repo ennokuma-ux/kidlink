@@ -50,6 +50,20 @@
             </x-ui.table>
         </div>
     </x-ui.card>
+    <section class="space-y-3">
+        <x-ui.page-header :title="__('expert.title')">
+            <x-slot:actions>
+                <x-ui.button variant="secondary" :href="route(auth()->user()->role === 'teacher' ? 'teacher.recommendations.index' : 'admin.recommendations.index', ['student' => $student->id])">{{ __('expert.full_list') }}</x-ui.button>
+            </x-slot:actions>
+        </x-ui.page-header>
+        @include('expert.feedback')
+        @forelse($recommendations as $row)
+            @include('expert.recommendation', ['row' => $row, 'reviewable' => auth()->user()->role === 'teacher'])
+        @empty
+            <x-ui.empty-state :message="__('expert.empty')" />
+        @endforelse
+        <x-school-year.pagination :paginator="$recommendations" />
+    </section>
     @include('eccd.partials.legacy')
 </div>
 @endsection

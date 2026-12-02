@@ -80,22 +80,23 @@ class AnalyticsCategoryScoreTest extends TestCase
         $this->assertSame(65, $row['game_overall']);
     }
 
-    // Calculates each finalized domain's percentage from the official item count.
+    // Uses each finalized scaled score and the stored standard score.
     public function test_each_eccd_domain_gets_its_own_score(): void
     {
         $student = $this->makeStudent('Ana', '1-3 years old');
-        $this->storedEccdDomain($student, 'Fine Motor', raw: 3);
-        $this->storedEccdDomain($student, 'Cognitive', raw: 16);
-        $this->storedEccdDomain($student, 'Self-Help');
+        $evaluation = $this->storedEccdEvaluation($student, ['standard_score' => 88]);
+        $this->storedEccdDomain($student, 'Fine Motor', raw: 3, scaled: 5, evaluation: $evaluation);
+        $this->storedEccdDomain($student, 'Cognitive', raw: 16, scaled: 11, evaluation: $evaluation);
+        $this->storedEccdDomain($student, 'Self-Help', scaled: 15, evaluation: $evaluation);
 
         $row = app(AnalyticsService::class)->studentCategoryBreakdown([$student->id])[0];
 
-        $this->assertSame(27, $row['domains']['Fine Motor']);
-        $this->assertSame(76, $row['domains']['Cognitive']);
-        $this->assertSame(100, $row['domains']['Self-Help']);
+        $this->assertSame(5, $row['domains']['Fine Motor']);
+        $this->assertSame(11, $row['domains']['Cognitive']);
+        $this->assertSame(15, $row['domains']['Self-Help']);
         $this->assertNull($row['domains']['Gross Motor']);
 
-        $this->assertSame(68, $row['domain_overall']);
+        $this->assertSame(88, $row['domain_overall']);
     }
 
     public function test_category_breakdown_carries_the_section()
@@ -173,8 +174,8 @@ class AnalyticsCategoryScoreTest extends TestCase
         $this->assertSame(1, $filtered->viewData('scorePager')->total());
     }
 
-    // Shows one child's scores alongside the CDW's cohort intervention panel.
-    public function test_teacher_individual_scores_keep_the_cohort_intervention_panel(): void
+    // Scopes the selected child's scores and missing records to the same child.
+    public function test_teacher_individual_scores_limit_the_missing_records_panel(): void
     {
         $ana = $this->makeStudent('Ana', '1-3 years old');
         $ben = $this->makeStudent('Ben', '1-3 years old');
@@ -189,14 +190,11 @@ class AnalyticsCategoryScoreTest extends TestCase
         $selected->assertOk();
         $this->assertSame($ana->id, $selected->viewData('selectedStudent')->id);
         $this->assertSame([$ana->id], array_column($selected->viewData('scoreRows'), 'student_id'));
-        $this->assertSame(
-            [$ana->id, $ben->id, $cara->id],
-            array_column($selected->viewData('interventions')->items(), 'student_id'),
-        );
-        $this->assertSame([$ana->id], array_column($selected->viewData('studentInterventions'), 'student_id'));
+        $this->assertSame([$ana->id], $selected->viewData('missingRecords')->getCollection()->pluck('id')->all());
+        $this->assertCount(0, $selected->viewData('recommendations'));
     }
 
-    // Keeps the Super Admin class rollups global and selects only the child's intervention.
+    // Keeps the Super Admin class rollups global and scopes missing records to the selected child.
     public function test_selecting_one_student_leaves_the_admin_rollups_on_the_whole_cohort(): void
     {
         $ana = $this->makeStudent('Ana', '1-3 years old');
@@ -216,7 +214,7 @@ class AnalyticsCategoryScoreTest extends TestCase
         $this->assertSame(2, $sections['1-3 years old']['students']);
         $this->assertSame(1, $sections['4-5 years old']['students']);
 
-        $this->assertSame([$ana->id], array_column($selected->viewData('interventions')->items(), 'student_id'));
+        $this->assertSame([$ana->id], $selected->viewData('missingRecords')->getCollection()->pluck('id')->all());
     }
 
     // Shows per-game accuracy in both Super Admin ranking tables.

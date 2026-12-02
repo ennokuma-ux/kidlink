@@ -43,11 +43,12 @@ class AttendanceReportsTest extends TestCase
         config(['kidlink.attendance.report_page_size' => 1]);
         $params = ['section' => $this->section->id, 'month' => '2026-06'];
         $monthly = $this->get(route('admin.attendance.reports.monthly', $params))->assertOk()->assertSee(__('attendance.monthly_report'));
-        $this->assertEquals(['present' => 2, 'late' => 1, 'absent' => 1, 'excused' => 1, 'recorded' => 5], (array) $monthly->viewData('totals'));
+        $this->assertEquals(['present' => 1, 'late' => 1, 'absent' => 1, 'excused' => 1, 'recorded' => 4], (array) $monthly->viewData('totals'));
+        $this->assertSame(67, $monthly->viewData('rate'));
         $this->assertSame(2, $monthly->viewData('children')->total());
         $first = $monthly->viewData('children')->items()[0];
         $this->assertSame($one->id, $first->id);
-        $this->assertEquals([2, 1, 0, 0, 3], [$first->present, $first->late, $first->absent, $first->excused, $first->recorded]);
+        $this->assertEquals([1, 1, 0, 0, 2, 100], [$first->present, $first->late, $first->absent, $first->excused, $first->recorded, $first->rate]);
 
         $second = $this->get(route('admin.attendance.reports.monthly', $params + ['page' => 2]))->assertOk()->viewData('children')->items()[0];
         $this->assertSame($two->id, $second->id);

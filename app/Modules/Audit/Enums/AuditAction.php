@@ -24,4 +24,8 @@ enum AuditAction: string
     case AttendanceCorrected = 'attendance.corrected';
     case EccdFinalized = 'eccd.finalized';
     case EccdReopened = 'eccd.reopened';
+    case ExpertAccepted = 'expert.accepted';
+    case ExpertDismissed = 'expert.dismissed';
+    case ExpertRun = 'expert.run';
+    case ExpertRuleActivationChanged = 'expert.rule_activation_changed';
 }

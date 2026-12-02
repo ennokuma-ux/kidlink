@@ -61,13 +61,6 @@
                 @else
                     {{ __('analytics.attclause_none') }}
                 @endif
-                @if($studentInterventions && collect($studentInterventions)->contains(fn ($f) => $f['intervention_required']))
-                    {{ __('analytics.intervention_required', ['reasons' => collect(collect($studentInterventions)->firstWhere('intervention_required', true)['reasons'])->pluck('label')->implode('; ')]) }}
-                @elseif($recommendations)
-                    {{ __('analytics.intervention_recommended', ['needs' => $recommendations[0]['needs'], 'plan' => $recommendations[0]['plan']]) }}
-                @else
-                    {{ __('analytics.no_interventions_now') }}
-                @endif
             @else
                 {{ __('analytics.no_records_yet') }}
             @endif
@@ -102,13 +95,6 @@
             @else
                 {{ __('analytics.attclause_none') }}
             @endif
-            @if($interventionCount > 0)
-                {{ trans_choice('analytics.cohort_interventions', $interventionCount, ['count' => $interventionCount]) }}
-            @elseif($recommendations)
-                {{ trans_choice('analytics.cohort_recommended', count($recommendations), ['count' => count($recommendations)]) }}
-            @else
-                {{ __('analytics.cohort_none') }}
-            @endif
         @else
             {{ __('analytics.no_students_yet') }}
         @endif
@@ -116,7 +102,8 @@
 </div>
 
 {{-- Stated outright, above the stats: a missing record cannot be seen in an average --}}
-<x-intervention-panel :interventions="$interventions" />
+<x-intervention-panel :recommendations="$recommendations" :missing-records="$missingRecords"
+    :target="route('teacher.recommendations.index', $selectedStudent ? ['student' => $selectedStudent->id] : [])" />
 
 {{-- Headline stats --}}
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
@@ -154,19 +141,17 @@
         @php
             $attPerPage = 5;
             $attCount = count($attendanceStudents);
-            $attMin = \App\Services\AnalyticsService::ATTENDANCE_MIN_RATE;
         @endphp
         <div class="mt-5 pt-4 border-t border-[#f1e7cc]" data-client-pager data-per-page="{{ $attPerPage }}" data-label="students">
             <div class="flex flex-wrap items-baseline justify-between gap-x-3 mb-2">
-                <h4 class="text-sm font-semibold text-[#182438]">Attendance by student</h4>
-                <span class="text-xs text-[#6b7280]">Last 6 months &middot; below {{ $attMin }}% needs a look</span>
+                <h4 class="text-sm font-semibold text-[#182438]">{{ __('expert.attendance_by_child') }}</h4>
+                <span class="text-xs text-[#6b7280]">{{ __('expert.attendance_rate') }}</span>
             </div>
             @if($attCount > 0)
                 <ul class="divide-y divide-[#f1e7cc]">
                     @foreach($attendanceStudents as $i => $att)
                         @php
                             $rate = $att['rate'];
-                            $rateColor = $rate === null ? '#9aa1ab' : ($rate >= 90 ? '#8ac926' : ($rate >= $attMin ? '#ffca3a' : '#ff595e'));
                         @endphp
                         <li data-pager-row>
                             <div class="flex items-center gap-3 py-2.5">
@@ -175,19 +160,19 @@
                                     <p class="text-sm font-medium text-[#182438] truncate">{{ $att['name'] }}</p>
                                     <p class="text-xs text-[#6b7280]">
                                         @if($att['recorded'] > 0)
-                                            {{ $att['present'] }} present &middot; {{ $att['late'] }} late &middot; {{ $att['absent'] }} absent
+                                            {{ __('expert.attendance_counts', $att) }}
                                             @if(!empty($att['last_absent']))
-                                                &middot; last absent {{ $att['last_absent'] }}
+                                                &middot; {{ __('expert.last_absent', ['date' => $att['last_absent']]) }}
                                             @endif
                                         @else
-                                            No attendance recorded yet
+                                            {{ __('expert.missing_attendance') }}
                                         @endif
                                     </p>
                                 </div>
                                 <div class="w-20 shrink-0 text-right">
                                     @if($rate !== null)
-                                        <span class="text-sm font-bold" style="color: {{ $rateColor }}">{{ $rate }}%</span>
-                                        <div class="h-1.5 rounded-full bg-[#f4f2ec] mt-1" role="img" aria-label="{{ $rate }}% attendance"><div class="h-1.5 rounded-full" style="width: {{ $rate }}%; background-color: {{ $rateColor }}"></div></div>
+                                        <span class="text-sm font-bold text-kl-info">{{ $rate }}%</span>
+                                        <div class="h-1.5 rounded-full bg-[#f4f2ec] mt-1" role="img" aria-label="{{ __('expert.attendance_value', ['rate' => $rate]) }}"><div class="h-1.5 rounded-full bg-kl-info" style="width: {{ $rate }}%"></div></div>
                                     @else
                                         <span class="text-xs text-[#6b7280]">&mdash;</span>
                                     @endif
@@ -197,10 +182,10 @@
                     @endforeach
                 </ul>
                 @if($attCount > $attPerPage)
-                    <nav data-pager-nav class="mt-3 flex flex-wrap items-center justify-between gap-2" aria-label="Attendance by student pages"></nav>
+                    <nav data-pager-nav class="mt-3 flex flex-wrap items-center justify-between gap-2" aria-label="{{ __('expert.attendance_by_child') }}"></nav>
                 @endif
             @else
-                <p class="text-sm text-[#6b7280] py-4 text-center">No students to show.</p>
+                <p class="text-sm text-[#6b7280] py-4 text-center">{{ __('expert.no_children') }}</p>
             @endif
         </div>
     </div>
@@ -213,24 +198,17 @@
     </div>
 </div>
 
-{{-- Developmental domains: ECCD charts only make sense for one student --}}
-@if($selectedStudent)
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
-    <div class="bg-white rounded-xl shadow-sm p-4">
-        <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.domain_mastery_title') }}</h3>
-        <p class="text-xs text-[#6b7280] mb-4">
-            {{ __('analytics.domain_mastery_subtitle_teacher', ['who' => __('analytics.domain_who_name', ['name' => $selectedStudent->first_name])]) }}
-        </p>
-        <div class="chart-box"><canvas id="performanceRadarChart"></canvas></div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-kl-ink mb-3">{{ __('expert.scaled_bands') }}</h3>
+        <div class="chart-box"><canvas id="eccdScaledBandChart" role="img" aria-label="{{ __('expert.scaled_bands') }}"></canvas></div>
     </div>
-    <div class="bg-white rounded-xl shadow-sm p-4">
-        <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.indicator_status_title') }}</h3>
-        <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.indicator_status_subtitle') }}</p>
-        <div class="chart-box"><canvas id="domainStatusChart"></canvas></div>
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-kl-ink mb-3">{{ __('expert.standard_bands') }}</h3>
+        <div class="chart-box"><canvas id="eccdStandardBandChart" role="img" aria-label="{{ __('expert.standard_bands') }}"></canvas></div>
     </div>
 </div>
-@else
-{{-- Group view: group charts only (the ECCD charts above belong to one child). --}}
+@unless($selectedStudent)
 <div class="grid grid-cols-1 gap-5 mb-6">
     <div class="bg-white rounded-xl shadow-sm p-4">
         <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.age_dist_title') }}</h3>
@@ -238,7 +216,7 @@
         <div class="chart-box"><canvas id="ageDistChart"></canvas></div>
     </div>
 </div>
-@endif
+@endunless
 
 {{-- Game performance --}}
 <div class="bg-white rounded-xl shadow-sm p-4 mb-8">
@@ -270,8 +248,8 @@
                         </td>
                     @else
                         <td class="px-4 py-3 text-center text-[#6b7280]">0</td>
-                        <td class="px-4 py-3 text-center text-[#6b7280]">—</td>
-                        <td class="px-4 py-3 text-center text-[#6b7280]">—</td>
+                        <td class="px-4 py-3 text-center text-[#6b7280]">-</td>
+                        <td class="px-4 py-3 text-center text-[#6b7280]">-</td>
                         <td class="px-4 py-3 text-[#6b7280]">{{ __('analytics.not_started') }}</td>
                     @endif
                 </tr>
@@ -299,41 +277,6 @@
     @endunless
 </div>
 
-{{-- Recommendations. (A per-student comparison chart used to sit beside them; individual
-     data does not belong in a group view, so it is gone.) --}}
-<div class="grid grid-cols-1 gap-5 mb-6">
-    <div class="bg-white rounded-xl shadow-sm p-4">
-        <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.recommended_interventions') }}</h3>
-        <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.ri_subtitle') }}</p>
-        <div class="space-y-3 max-h-[320px] overflow-y-auto pr-1">
-            @forelse($recommendations as $rec)
-                <div class="p-4 rounded-lg border-l-4
-                    {{ $rec['severity'] === 'high' ? 'bg-[#fde8ef] border-[#ff595e]' : ($rec['severity'] === 'medium' ? 'bg-[#fff6e5] border-[#ffca3a]' : 'bg-[#ecf7d6] border-[#8ac926]') }}">
-                    <div class="flex items-center justify-between mb-1">
-                        <h4 class="font-semibold text-[#182438]">{{ $rec['name'] }}</h4>
-                        <span class="text-xs font-bold uppercase tracking-wide px-2 py-0.5 rounded-full
-                            {{ $rec['severity'] === 'high' ? 'bg-[#ff595e] text-white' : ($rec['severity'] === 'medium' ? 'bg-[#ffca3a] text-[#182438]' : 'bg-[#8ac926] text-[#182438]') }}">
-                            {{ __("analytics.severity_{$rec['severity']}") }}
-                        </span>
-                    </div>
-                    <span class="inline-flex items-center gap-1.5 text-xs text-[#5f6873] mb-1">
-                        <span class="w-2 h-2 rounded-full"
-                              style="background-color: {{ \App\Models\Student::colorForSection($sectionByStudent[$rec['student_id']] ?? null) }}"></span>
-                        {{ \App\Models\Student::sectionLabel($sectionByStudent[$rec['student_id']] ?? null) }}
-                    </span>
-                    <p class="text-sm text-[#5f6873] mt-1"><span class="font-medium">{{ __('analytics.needs_label') }}</span> {{ $rec['needs'] }}</p>
-                    <p class="text-sm text-[#5f6873]"><span class="font-medium">{{ __('analytics.plan_label') }}</span> {{ $rec['plan'] }}</p>
-                </div>
-            @empty
-                <div class="p-6 rounded-lg bg-[#ecf7d6] border border-[#b8e0c2] text-center">
-                    <p class="text-[#182438] font-semibold">{{ __('analytics.no_interventions_needed') }}</p>
-                    <p class="text-sm text-[#5f6873] mt-1">{{ __('analytics.no_interventions_desc_teacher') }}</p>
-                </div>
-            @endforelse
-        </div>
-    </div>
-</div>
-
 {{-- Per-student score for every category: games and ECCD domains. 8 students a page;
      the filters and pager reload only this card (DashboardController::partial). --}}
 @if($scorePager->total() > 0 || $scoreSection !== '')
@@ -348,8 +291,8 @@
     <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.exceeding_struggling') }}</h3>
     <p class="text-xs text-[#6b7280] mb-4">
         {{ __('analytics.es_subtitle', [
-            'exceeding' => \App\Services\AnalyticsService::EXCEEDING_PCT,
-            'struggling' => \App\Services\AnalyticsService::STRUGGLING_PCT,
+            'exceeding' => config('kidlink.analytics.game_accuracy.exceeding'),
+            'struggling' => config('kidlink.analytics.game_accuracy.struggling'),
         ]) }}
     </p>
 
@@ -365,7 +308,7 @@
             <select data-standings-filter class="ml-2 rounded-lg border border-[#d8d2c5] px-3 py-2 text-sm">
                 <option value="all" @selected($topicType === 'all')>Games and ECCD</option>
                 <option value="game" @selected($topicType === 'game')>Games only</option>
-                <option value="eccd" @selected($topicType === 'eccd')>ECCD only</option>
+                <option value="eccd" @selected($topicType === 'eccd')>{{ __('expert.category.eccd') }}</option>
             </select>
         </label>
     </div>
@@ -389,8 +332,8 @@
                     <td class="px-3 py-3 text-sm text-[#5f6873]">{{ $row['basis'] }}</td>
                     <td class="px-3 py-3 text-sm text-center text-[#5f6873]">{{ $row['participants'] }}</td>
                     <td class="px-3 py-3 text-center">
-                        <span class="text-sm font-semibold {{ $row['avg'] >= \App\Services\AnalyticsService::EXCEEDING_PCT ? 'text-[#8ac926]' : ($row['avg'] < \App\Services\AnalyticsService::STRUGGLING_PCT ? 'text-[#ff595e]' : 'text-[#ffca3a]') }}">
-                            {{ $row['avg'] }}%
+                        <span class="text-sm font-semibold {{ $row['basis'] === 'Domain' ? 'text-kl-ink' : ($row['avg'] >= config('kidlink.analytics.game_accuracy.exceeding') ? 'text-[#8ac926]' : ($row['avg'] < config('kidlink.analytics.game_accuracy.struggling') ? 'text-[#ff595e]' : 'text-[#ffca3a]')) }}">
+                            {{ $row['avg'] }}{{ $row['basis'] === 'Domain' ? '' : '%' }}
                         </span>
                     </td>
                     <td class="px-4 py-3">
@@ -404,7 +347,7 @@
                                 @endforeach
                             </div>
                         @else
-                            <span class="text-xs text-[#6b7280]">—</span>
+                            <span class="text-xs text-[#6b7280]">-</span>
                         @endif
                     </td>
                     <td class="px-4 py-3">
@@ -418,7 +361,7 @@
                                 @endforeach
                             </div>
                         @else
-                            <span class="text-xs text-[#6b7280]">—</span>
+                            <span class="text-xs text-[#6b7280]">-</span>
                         @endif
                     </td>
                 </tr>
@@ -443,7 +386,7 @@
     <form method="GET" action="{{ route('teacher.dashboard') }}" class="mb-4 flex flex-wrap items-end gap-3"
           data-partial-form data-no-loader data-partial-url="{{ route('teacher.dashboard.partial', 'levels') }}" data-partial-target="#levelProgressBody">
         {{-- Only used without JavaScript; with it the live URL is the source of truth. --}}
-        @foreach(request()->except(['level_student','intervention_page']) as $key => $value)
+        @foreach(request()->except(['level_student','missing_page']) as $key => $value)
             @if(is_scalar($value))<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endif
         @endforeach
         <label class="text-xs font-semibold text-[#5f6873]">Individual student
@@ -467,8 +410,6 @@ Chart.defaults.maintainAspectRatio = false;
 const chartIfPresent = (id, config) => { const el = document.getElementById(id); if (el) new Chart(el, config); };
 const attendanceRate = @json($attendanceRate);
 const weeklyBreakdown = @json($weeklyBreakdown);
-const performanceRadar = @json($performanceRadar);
-const domainStatus = @json($domainStatus);
 const ageDistribution = @json($ageDistribution);
 const enrollmentTrend = @json($enrollmentTrend);
 const gamePlayTrend = @json($gamePlayTrend);
@@ -491,7 +432,7 @@ Chart.defaults.plugins.legend.labels.padding = 16;
 if (Chart.defaults.scale && Chart.defaults.scale.ticks) { Chart.defaults.scale.ticks.padding = 6; }
 
 const L = {
-    'present_rate': @json(__('analytics.chart_present_rate')),
+    'present_rate': @json(__('expert.attendance_rate')),
     'present': @json(__('analytics.chart_present')),
     'absent': @json(__('analytics.chart_absent')),
     'late': @json(__('analytics.chart_late')),
@@ -555,59 +496,7 @@ new Chart(document.getElementById('weeklyBreakdownChart'), {
     }
 });
 
-@if($selectedStudent)
-// ECCD radar
-new Chart(document.getElementById('performanceRadarChart'), {
-    type: 'radar',
-    data: {
-        labels: Object.keys(performanceRadar),
-        datasets: [{
-            label: L.achieved,
-            data: Object.values(performanceRadar),
-            backgroundColor: 'rgba(255, 133, 85, 0.2)',
-            borderColor: '#ff8555',
-            pointBackgroundColor: '#ff8555',
-            pointRadius: 3
-        }]
-    },
-    options: {
-        responsive: true,
-        plugins: { legend: { position: 'bottom' } },
-        scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, backdropColor: 'transparent' }, grid: { color: gridColor }, angleLines: { color: gridColor }, pointLabels: { font: { size: 10 } } } }
-    }
-});
-
-// Indicator status split
-new Chart(document.getElementById('domainStatusChart'), {
-    type: 'doughnut',
-    data: {
-        labels: Object.keys(domainStatus),
-        datasets: [{
-            data: Object.values(domainStatus),
-            backgroundColor: ['#8ac926', '#ffca3a', '#ff595e'],
-            borderWidth: 2,
-            borderColor: '#fff'
-        }]
-    },
-    options: {
-        responsive: true,
-        cutout: '55%',
-        plugins: {
-            legend: { position: 'bottom' },
-            tooltip: {
-                callbacks: {
-                    label: ctx => {
-                        const vals = ctx.dataset.data;
-                        const total = vals.reduce((a, b) => a + b, 0);
-                        const pct = total > 0 ? Math.round((ctx.raw / total) * 100) : 0;
-                        return ctx.label + ': ' + ctx.raw + ' (' + pct + '%)';
-                    }
-                }
-            }
-        }
-    }
-});
-@endif
+@include('eccd.partials.analytics-band-charts', ['eccdBands' => $eccdBands])
 
 // Age distribution: share of the students in each age group
 chartIfPresent('ageDistChart', {

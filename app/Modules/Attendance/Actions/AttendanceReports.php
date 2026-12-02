@@ -2,6 +2,7 @@
 
 namespace App\Modules\Attendance\Actions;
 
+use App\Models\Attendance;
 use App\Modules\Attendance\Enums\AttendanceStatus;
 use App\Modules\Attendance\Enums\ReportGroup;
 use App\Modules\Attendance\Enums\SheetStatus;
@@ -47,6 +48,12 @@ class AttendanceReports
             ->orderBy('students.last_name')->orderBy('students.first_name')->orderBy('students.id');
         $this->addTotals($children);
         $data['children'] = $children->paginate(config('kidlink.attendance.report_page_size'))->withQueryString();
+        if ($data['section'] !== null) {
+            $data['rate'] = $this->rate($data['totals']);
+            $data['children']->through(
+                // Adds the published attendance rate to each child in the current page.
+                fn (object $row): object => (object) ((array) $row + ['rate' => $this->rate($row)]));
+        }
 
         return $data;
     }
@@ -75,6 +82,12 @@ class AttendanceReports
 
         return $rows->where('attendance.date', '>=', $from->toDateString())
             ->where('attendance.date', '<', $until->toDateString());
+    }
+
+    // Applies the shared attendance rate to the report's SQL totals.
+    private function rate(object $totals): int
+    {
+        return Attendance::rate((int) $totals->present, (int) $totals->late, (int) $totals->absent);
     }
 
     // Returns section-wide totals using the same status columns as the child rows.

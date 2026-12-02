@@ -15,13 +15,15 @@ class ReadParentAttendance
     {
         $thisMonth = CarbonImmutable::today()->startOfMonth();
         $month = $this->resolveMonth($requestedMonth, $thisMonth);
-        $query = Attendance::query()->where('student_id', $child->id);
+        $query = Attendance::submitted()->where('student_id', $child->id);
         $attendances = (clone $query)->where('date', '>=', $month->toDateString())
             ->where('date', '<', $month->addMonth()->toDateString())
-            ->orderBy('date')->get(['date', 'status', 'corrected_at']);
+            ->orderBy('date')->orderBy('id')->get(['date', 'status', 'corrected_at']);
 
         $counts = $this->counts($attendances->countBy('status')->all());
-        $monthlyChart = $this->calendar($month, $attendances->keyBy(fn (Attendance $record) => $record->date->toDateString())->all());
+        $monthlyChart = $this->calendar($month, $attendances->keyBy(
+            // Uses the official date as the key for the calendar.
+            fn (Attendance $record) => $record->date->toDateString())->all());
         $monthlySummary = $this->summary($query, $thisMonth);
         $canGoNext = $month->lt($thisMonth);
         $total = $attendances->count();

@@ -26,16 +26,12 @@ class AttendanceRecordAccess
         );
     }
 
-    // Includes locked sheet records and legacy records with a dated placement in the report section.
+    // Loads official marks from submitted sheets in the report section.
     public function forSection(Section $section): Builder
     {
-        $placement = $this->placement->sectionAtDate('attendance.student_id', 'attendance.date');
-
-        return Attendance::query()->where(
-            fn (Builder $records) => $records
-                ->whereHas('sheet', fn (Builder $sheet) => $sheet->where('section_id', $section->id)->submitted())
-                ->orWhere(fn (Builder $legacy) => $legacy->whereNull('attendance_sheet_id')->where($placement, '=', $section->id))
-        );
+        return Attendance::submitted($section->school_year_id)->whereHas('sheet',
+            // Applies the section saved with the submitted sheet.
+            fn (Builder $sheet) => $sheet->where('section_id', $section->id));
     }
 
     // Includes pre-sheet marks for children without a section on the recorded day.

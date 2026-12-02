@@ -9,6 +9,7 @@
     @include('eccd.partials.feedback')
     <x-ui.page-header :title="__('eccd_checklist.results')" :subtitle="$evaluation->tested_on->toDateString().' · '.$evaluation->examiner_name">
         <x-slot:actions>
+            <x-ui.button variant="secondary" :href="route(auth()->user()->role === 'teacher' ? 'teacher.recommendations.index' : 'admin.recommendations.index', ['student' => $student->id, 'evaluation' => $evaluation->id])">{{ __('expert.evaluation_links') }}</x-ui.button>
             <x-ui.button variant="secondary" :href="route('eccd.evaluations.print', $evaluation)">{{ __('eccd_checklist.print') }}</x-ui.button>
             @can('reopen', $evaluation)
                 <x-ui.confirm :title="__('eccd_checklist.reopen')" :consequence="__('eccd_checklist.reopen_effect')"

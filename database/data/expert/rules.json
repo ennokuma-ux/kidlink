@@ -1,0 +1,372 @@
+[
+  {
+    "code": "ECCD-01",
+    "name": {
+      "en": "Low domain score"
+    },
+    "category": "eccd",
+    "severity": "high",
+    "status": "official",
+    "source": {
+      "type": "eccd_council_guide",
+      "citation": "How to Use the ECCD Checklist, printed pp. 17-20",
+      "data_file": "database/data/eccd/interpretation.json"
+    },
+    "per": "domain",
+    "when": {
+      "all": [
+        {
+          "fact": "eccd.domain.scaled_score",
+          "op": "<=",
+          "value": 6
+        }
+      ]
+    },
+    "then": {
+      "recommend": {
+        "en": "Report :child's result in :domain to the supervisor. Plan activities for this domain and check it again after :months months. Encourage the guardians to keep monitoring visits until the child turns six."
+      },
+      "assert": [
+        {
+          "fact": "eccd.supervisor_report",
+          "value": true
+        }
+      ]
+    },
+    "active": true,
+    "version": 1
+  },
+  {
+    "code": "ECCD-02",
+    "name": {
+      "en": "Low standard score"
+    },
+    "category": "eccd",
+    "severity": "high",
+    "status": "official",
+    "source": {
+      "type": "eccd_council_guide",
+      "citation": "How to Use the ECCD Checklist, printed pp. 18-20",
+      "data_file": "database/data/eccd/interpretation.json"
+    },
+    "per": null,
+    "when": {
+      "all": [
+        {
+          "fact": "eccd.standard.score",
+          "op": "<=",
+          "value": 79
+        }
+      ]
+    },
+    "then": {
+      "recommend": {
+        "en": "Report :child's overall development result to the supervisor. Recheck after :months months and schedule a guardian conference. Encourage the guardians to keep monitoring visits until the child turns six."
+      },
+      "assert": [
+        {
+          "fact": "eccd.supervisor_report",
+          "value": true
+        }
+      ]
+    },
+    "active": true,
+    "version": 1
+  },
+  {
+    "code": "ECCD-03",
+    "name": {
+      "en": "Persistent low domain score"
+    },
+    "category": "eccd",
+    "severity": "high",
+    "status": "official",
+    "source": {
+      "type": "eccd_council_guide",
+      "citation": "How to Use the ECCD Checklist, printed pp. 17-20",
+      "data_file": "database/data/eccd/interpretation.json"
+    },
+    "per": "domain",
+    "when": {
+      "all": [
+        {
+          "fact": "eccd.domain.low_persisted",
+          "op": "=",
+          "value": true
+        }
+      ]
+    },
+    "then": {
+      "recommend": {
+        "en": "Ask the supervisor to schedule a second-tier evaluation for :child after the persistent low result in :domain. The supervisor determines whether qualified practitioners should examine hearing, vision, nutritional status, medical status, or other concerns."
+      },
+      "assert": []
+    },
+    "active": true,
+    "version": 1
+  },
+  {
+    "code": "ECCD-04",
+    "name": {
+      "en": "Persistent low standard score"
+    },
+    "category": "eccd",
+    "severity": "high",
+    "status": "official",
+    "source": {
+      "type": "eccd_council_guide",
+      "citation": "How to Use the ECCD Checklist, printed pp. 18-20",
+      "data_file": "database/data/eccd/interpretation.json"
+    },
+    "per": null,
+    "when": {
+      "all": [
+        {
+          "fact": "eccd.standard.low_persisted",
+          "op": "=",
+          "value": true
+        }
+      ]
+    },
+    "then": {
+      "recommend": {
+        "en": "Ask the supervisor to schedule a second-tier evaluation for :child after the persistent low overall result. The supervisor determines whether qualified practitioners should examine hearing, vision, nutritional status, medical status, or other concerns."
+      },
+      "assert": []
+    },
+    "active": true,
+    "version": 1
+  },
+  {
+    "code": "ECCD-05",
+    "name": {
+      "en": "Drop in domain scaled score"
+    },
+    "category": "eccd",
+    "severity": "medium",
+    "status": "draft",
+    "source": {
+      "type": "kidlink_draft",
+      "citation": "KidLink thesis, Objective 4 and Appendix L (proposed rule)"
+    },
+    "per": "domain",
+    "when": {
+      "all": [
+        {
+          "fact": "eccd.domain.drop",
+          "op": ">=",
+          "value": 3
+        }
+      ]
+    },
+    "then": {
+      "recommend": {
+        "en": "Review :child's evaluation and observe the child in :domain."
+      },
+      "assert": []
+    },
+    "active": true,
+    "version": 1
+  },
+  {
+    "code": "ATT-01",
+    "name": {
+      "en": "Consecutive school-day absences"
+    },
+    "category": "attendance",
+    "severity": "medium",
+    "status": "draft",
+    "source": {
+      "type": "kidlink_draft",
+      "citation": "KidLink thesis, Objective 4 and Appendix L (proposed rule)"
+    },
+    "per": null,
+    "when": {
+      "all": [
+        {
+          "fact": "attendance.consecutive_absences",
+          "op": ">=",
+          "value": 3
+        }
+      ]
+    },
+    "then": {
+      "recommend": {
+        "en": "Contact :child's family about the consecutive absences."
+      },
+      "assert": []
+    },
+    "active": true,
+    "version": 1
+  },
+  {
+    "code": "ATT-02",
+    "name": {
+      "en": "Low attendance rate"
+    },
+    "category": "attendance",
+    "severity": "medium",
+    "status": "draft",
+    "source": {
+      "type": "kidlink_draft",
+      "citation": "KidLink thesis, Objective 4 and Appendix L (proposed rule)"
+    },
+    "per": null,
+    "when": {
+      "all": [
+        {
+          "fact": "attendance.rate",
+          "op": "<",
+          "value": 80
+        },
+        {
+          "fact": "attendance.marked_days",
+          "op": ">=",
+          "value": 10
+        }
+      ]
+    },
+    "then": {
+      "recommend": {
+        "en": "Follow up with :child's family about attendance."
+      },
+      "assert": []
+    },
+    "active": true,
+    "version": 1
+  },
+  {
+    "code": "ATT-03",
+    "name": {
+      "en": "Repeated late arrivals"
+    },
+    "category": "attendance",
+    "severity": "low",
+    "status": "draft",
+    "source": {
+      "type": "kidlink_draft",
+      "citation": "KidLink thesis, Objective 4 and Appendix L (proposed rule)"
+    },
+    "per": null,
+    "when": {
+      "all": [
+        {
+          "fact": "attendance.late_count",
+          "op": ">=",
+          "value": 3
+        }
+      ]
+    },
+    "then": {
+      "recommend": {
+        "en": "Agree on a morning routine with :child's family."
+      },
+      "assert": []
+    },
+    "active": true,
+    "version": 1
+  },
+  {
+    "code": "EVAL-01",
+    "name": {
+      "en": "Overdue ECCD evaluation"
+    },
+    "category": "evaluation",
+    "severity": "low",
+    "status": "draft",
+    "source": {
+      "type": "kidlink_draft",
+      "citation": "KidLink thesis, Objective 4 and Appendix L (proposed rule)"
+    },
+    "per": null,
+    "when": {
+      "all": [
+        {
+          "fact": "evaluation.days_overdue",
+          "op": ">=",
+          "value": 14
+        }
+      ]
+    },
+    "then": {
+      "recommend": {
+        "en": "Remind the Child Development Worker (CDW) to evaluate :child."
+      },
+      "assert": []
+    },
+    "active": true,
+    "version": 1
+  },
+  {
+    "code": "GAME-01",
+    "name": {
+      "en": "Low game topic accuracy"
+    },
+    "category": "game",
+    "severity": "low",
+    "status": "draft",
+    "source": {
+      "type": "kidlink_draft",
+      "citation": "KidLink thesis, Objective 4 and Appendix L (proposed rule)"
+    },
+    "per": "topic",
+    "when": {
+      "all": [
+        {
+          "fact": "game.topic.accuracy",
+          "op": "<",
+          "value": 60
+        },
+        {
+          "fact": "game.topic.levels",
+          "op": ">=",
+          "value": 5
+        }
+      ]
+    },
+    "then": {
+      "recommend": {
+        "en": "Assign easier levels in :topic to :child."
+      },
+      "assert": []
+    },
+    "active": true,
+    "version": 1
+  },
+  {
+    "code": "LINK-01",
+    "name": {
+      "en": "Linked attendance and development concerns"
+    },
+    "category": "linked",
+    "severity": "medium",
+    "status": "draft",
+    "source": {
+      "type": "kidlink_draft",
+      "citation": "KidLink thesis, Objective 4 and Appendix L (proposed rule)"
+    },
+    "per": null,
+    "when": {
+      "all": [
+        {
+          "fact": "eccd.supervisor_report",
+          "op": "=",
+          "value": true
+        },
+        {
+          "fact": "attendance.rate",
+          "op": "<",
+          "value": 80
+        }
+      ]
+    },
+    "then": {
+      "recommend": {
+        "en": "Hold one guardian conference for :child about development and attendance. Missed school days limit opportunities for the planned activities."
+      },
+      "assert": []
+    },
+    "active": true,
+    "version": 1
+  }
+]

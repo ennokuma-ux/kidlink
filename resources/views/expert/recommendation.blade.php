@@ -1,0 +1,48 @@
+@php
+    $snapshot = $row->rule_snapshot;
+    $pending = $row->status === \App\Modules\Expert\Enums\RecommendationStatus::Pending;
+@endphp
+<x-ui.card>
+    <div class="flex flex-wrap items-start gap-3">
+        <x-ui.avatar :student="$row->student" />
+        <div class="min-w-0 flex-1 space-y-2">
+            <p class="font-semibold">{{ $row->student->name }}</p>
+            <h3 class="font-semibold">{{ $snapshot['code'] }} · {{ \App\Modules\Expert\Services\RuleText::localized($snapshot['name']) }}</h3>
+            <div class="flex flex-wrap gap-2">
+                <x-ui.badge :variant="$row->severity->value === 'high' ? 'danger' : 'neutral'">{{ __('expert.severity.'.$row->severity->value) }}</x-ui.badge>
+                <x-ui.badge :variant="$snapshot['status'] === 'draft' ? 'warning' : 'info'">{{ __('expert.rule_status.'.$snapshot['status']) }}</x-ui.badge>
+                <x-ui.badge>{{ __('expert.status.'.$row->status->value) }}</x-ui.badge>
+            </div>
+            <p>{{ \App\Modules\Expert\Services\RuleText::recommendation($row) }}</p>
+            <p class="text-sm text-kl-ink-muted">{{ $snapshot['source']['citation'] }} · {{ $row->schoolYear->label }} @if($row->section) · {{ $row->section->name }} @endif</p>
+            <details class="text-sm">
+                <summary class="kl-touch kl-focus cursor-pointer font-semibold">{{ __('expert.why') }}</summary>
+                <ul class="space-y-3">
+                    @foreach($snapshot['conditions']['all'] as $condition)
+                        @php($fact = $row->facts_snapshot['conditions'][$condition['fact']])
+                        <li>
+                            <p class="font-medium">{{ \App\Modules\Expert\Services\RuleText::condition($condition) }}</p>
+                            <p>{{ __('expert.actual', ['value' => \App\Modules\Expert\Services\RuleText::value($fact['value'])]) }}</p>
+                            @include('expert.evidence', ['fact' => $fact])
+                        </li>
+                    @endforeach
+                </ul>
+            </details>
+            @if($row->review_note !== null)
+                <p class="whitespace-pre-wrap text-sm">{{ __('expert.note') }} · {{ $row->review_note }}</p>
+            @endif
+            @if($pending && ($reviewable ?? false))
+                <div class="flex flex-wrap gap-2">
+                    @foreach(['accept' => false, 'dismiss' => true] as $verb => $required)
+                        <x-ui.confirm :title="__('expert.'.$verb)" :consequence="__('expert.'.$verb.'_help')"
+                            :verb="__('expert.'.$verb)" :variant="$required ? 'danger' : 'primary'"
+                            :action="route('teacher.recommendations.'.$verb, $row)">
+                            <x-ui.field :id="$verb.'-note-'.$row->id" name="review_note" :label="__('expert.note')" as="textarea"
+                                :maxlength="config('kidlink.expert.review_note_max')" :required="$required" />
+                        </x-ui.confirm>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+    </div>
+</x-ui.card>

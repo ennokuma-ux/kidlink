@@ -41,11 +41,6 @@
                 'pointword' => $adminPointWord,
                 'rate' => $summary['attendance_rate'],
             ]) }}
-            @if($recommendations)
-                {{ __('analytics.intervention_recommended', ['needs' => $recommendations[0]['needs'], 'plan' => $recommendations[0]['plan']]) }}
-            @else
-                {{ __('analytics.no_interventions_now') }}
-            @endif
         @else
             @php
                 $systemActWord = trans_choice('analytics.enrolment_word', $system['active_enrollments']);
@@ -72,15 +67,13 @@
             @if($needsSupport)
                 {{ __('analytics.system_lowest', ['pct' => $needsSupport[0]['avg_pct']]) }}
             @endif
-            @if($interventionCount > 0)
-                {{ trans_choice('analytics.system_interventions', $interventionCount, ['count' => $interventionCount]) }}
-            @endif
         @endif
     </p>
 </div>
 
 {{-- Stated outright, above the stats: a missing record cannot be seen in an average --}}
-<x-intervention-panel :interventions="$interventions" />
+<x-intervention-panel :recommendations="$recommendations" :missing-records="$missingRecords"
+    :target="route('admin.recommendations.index', $selectedStudent ? ['student' => $selectedStudent->id] : [])" />
 
 {{-- Headline stats. A single-student view swaps the centre-wide counters for
      that child's own numbers, so the page never mixes the two scales. --}}
@@ -186,23 +179,25 @@
     </div>
 </div>
 
-{{-- One child gets the ECCD domain chart; a group gets the game-popularity chart. Each
-     belongs to only one of the two views, so neither shows in the other. --}}
-<div class="grid grid-cols-1 gap-8 mb-8">
-    @if($selectedStudent)
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
     <div class="bg-white rounded-xl shadow-sm p-6">
-        <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.domain_mastery_title') }}</h3>
-        <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.domain_mastery_subtitle_admin') }}</p>
-        <div class="chart-box"><canvas id="domainMasteryChart"></canvas></div>
+        <h3 class="text-lg font-semibold text-kl-ink mb-3">{{ __('expert.scaled_bands') }}</h3>
+        <div class="chart-box"><canvas id="eccdScaledBandChart" role="img" aria-label="{{ __('expert.scaled_bands') }}"></canvas></div>
     </div>
-    @else
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-kl-ink mb-3">{{ __('expert.standard_bands') }}</h3>
+        <div class="chart-box"><canvas id="eccdStandardBandChart" role="img" aria-label="{{ __('expert.standard_bands') }}"></canvas></div>
+    </div>
+</div>
+@unless($selectedStudent)
+<div class="grid grid-cols-1 gap-8 mb-8">
     <div class="bg-white rounded-xl shadow-sm p-6">
         <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.game_perf_breakdown') }}</h3>
         <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.gp_subtitle') }}</p>
         <div class="chart-box"><canvas id="gamePopularityChart"></canvas></div>
     </div>
-    @endif
 </div>
+@endunless
 
 {{-- Same per-game attempt, accuracy and best-level figures shown to teachers. --}}
 <div class="bg-white rounded-xl shadow-sm p-4 mb-8">
@@ -227,7 +222,7 @@
                         <td class="px-4 py-3 text-center text-[#5f6873]">{{ $gameStats['best_level'] }}</td>
                         <td class="px-4 py-3 text-[#5f6873]">{{ $gameStats['avg_pct'] >= 75 ? __('analytics.interp_confident') : ($gameStats['avg_pct'] >= 50 ? __('analytics.interp_progress') : __('analytics.interp_reteach')) }}</td>
                     @else
-                        <td class="px-4 py-3 text-center text-[#6b7280]">0</td><td class="px-4 py-3 text-center text-[#6b7280]">—</td><td class="px-4 py-3 text-center text-[#6b7280]">—</td><td class="px-4 py-3 text-[#5f6873]">{{ __('analytics.not_started') }}</td>
+                        <td class="px-4 py-3 text-center text-[#6b7280]">0</td><td class="px-4 py-3 text-center text-[#6b7280]">-</td><td class="px-4 py-3 text-center text-[#6b7280]">-</td><td class="px-4 py-3 text-[#5f6873]">{{ __('analytics.not_started') }}</td>
                     @endif
                 </tr>
                 @endforeach
@@ -250,7 +245,7 @@
                     <th class="px-4 py-3 text-center text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_active') }}</th>
                     <th class="px-4 py-3 text-center text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_levels_played') }}</th>
                     <th class="px-4 py-3 text-center text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_avg_accuracy') }}</th>
-                    <th class="px-4 py-3 text-center text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_eccd_achieved') }}</th>
+                    <th class="px-4 py-3 text-center text-xs font-semibold text-[#182438] uppercase">{{ __('expert.average_standard_score') }}</th>
                     <th class="px-4 py-3 text-left text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_rating') }}</th>
                 </tr>
             </thead>
@@ -262,7 +257,7 @@
                     <td class="px-4 py-3 text-center text-[#5f6873]">{{ $t['active_students'] }}</td>
                     <td class="px-4 py-3 text-center text-[#5f6873]">{{ $t['plays'] }}</td>
                     <td class="px-4 py-3 text-center font-bold text-[#182438]">{{ $t['avg_pct'] }}%</td>
-                    <td class="px-4 py-3 text-center text-[#5f6873]">{{ $t['eccd_pct'] }}%</td>
+                    <td class="px-4 py-3 text-center text-[#5f6873]">{{ $t['eccd_score'] ?? __('analytics.not_started') }}</td>
                     <td class="px-4 py-3">
                         <span class="px-2.5 py-1 rounded-full text-xs font-semibold
                             {{ $t['avg_pct'] >= 75 ? 'bg-[#ecf7d6] text-[#3d7a1c]' : ($t['avg_pct'] >= 50 ? 'bg-[#fff6e5] text-[#8a6d1f]' : 'bg-[#fde8ef] text-[#c0392f]') }}">
@@ -368,35 +363,9 @@
 </div>
 @endunless
 
-{{-- Interventions + class distribution --}}
-<div class="grid grid-cols-1 {{ $selectedStudent ? '' : 'lg:grid-cols-2' }} gap-6">
-    <div class="bg-white rounded-xl shadow-sm p-6">
-        <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.centre_interventions') }}</h3>
-        <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.ci_subtitle') }}</p>
-        <div class="space-y-3 max-h-[340px] overflow-y-auto pr-1">
-            @forelse($recommendations as $rec)
-                <div class="p-4 rounded-lg border-l-4
-                    {{ $rec['severity'] === 'high' ? 'bg-[#fde8ef] border-[#ff595e]' : ($rec['severity'] === 'medium' ? 'bg-[#fff6e5] border-[#ffca3a]' : 'bg-[#ecf7d6] border-[#8ac926]') }}">
-                    <div class="flex items-center justify-between mb-1">
-                        <h4 class="font-semibold text-[#182438]">{{ $rec['name'] }}</h4>
-                        <span class="text-xs font-bold uppercase tracking-wide px-2 py-0.5 rounded-full
-                            {{ $rec['severity'] === 'high' ? 'bg-[#ff595e] text-white' : ($rec['severity'] === 'medium' ? 'bg-[#ffca3a] text-[#182438]' : 'bg-[#8ac926] text-[#182438]') }}">
-                            {{ __("analytics.severity_{$rec['severity']}") }}
-                        </span>
-                    </div>
-                    <p class="text-sm text-[#5f6873] mt-1"><span class="font-medium">{{ __('analytics.needs_label') }}</span> {{ $rec['needs'] }}</p>
-                    <p class="text-sm text-[#5f6873]"><span class="font-medium">{{ __('analytics.plan_label') }}</span> {{ $rec['plan'] }}</p>
-                </div>
-            @empty
-                <div class="p-6 rounded-lg bg-[#ecf7d6] border border-[#b8e0c2] text-center">
-                    <p class="text-[#182438] font-semibold">{{ __('analytics.no_interventions_needed') }}</p>
-                    <p class="text-sm text-[#5f6873] mt-1">{{ __('analytics.no_interventions_desc_admin') }}</p>
-                </div>
-            @endforelse
-        </div>
-    </div>
+@unless($selectedStudent)
+<div class="grid grid-cols-1 gap-6">
 
-    @unless($selectedStudent)
     <div class="bg-white rounded-xl shadow-sm p-6">
         <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.students_per_class') }}</h3>
         <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.spc_subtitle') }}</p>
@@ -406,8 +375,8 @@
             <p class="text-sm text-[#6b7280] py-12 text-center">{{ __('analytics.no_enrolments_yet') }}</p>
         @endif
     </div>
-    @endunless
 </div>
+@endunless
 @endsection
 
 @push('scripts')
@@ -420,7 +389,6 @@ const enrollmentTrend = @json($enrollmentTrend);
 const attendanceRate = @json($attendanceRate);
 const weeklyBreakdown = @json($weeklyBreakdown);
 const gamePerformance = @json($gamePerformance);
-const domainMastery = @json($domainMastery);
 const gamePlayTrend = @json($gamePlayTrend);
 const classDistribution = @json($classDistribution);
 
@@ -447,7 +415,7 @@ const L = {
     'present': @json(__('analytics.chart_present')),
     'absent': @json(__('analytics.chart_absent')),
     'late': @json(__('analytics.chart_late')),
-    'present_rate': @json(__('analytics.chart_present_rate')),
+    'present_rate': @json(__('expert.attendance_rate')),
     'levels_played': @json(__('analytics.chart_levels_played')),
     'avg_accuracy': @json(__('analytics.chart_avg_accuracy')),
     'levels': @json(__('analytics.chart_levels')),
@@ -570,33 +538,7 @@ new Chart(document.getElementById('gamePlayTrendChart'), {
     }
 });
 
-@if($selectedStudent)
-new Chart(document.getElementById('domainMasteryChart'), {
-    type: 'bar',
-    data: {
-        labels: domainMastery.map(d => d.domain),
-        datasets: [{
-            label: L.pct_achieved,
-            data: domainMastery.map(d => d.pct),
-            backgroundColor: domainMastery.map(d => d.pct >= 75 ? '#8ac926' : (d.pct >= 50 ? '#ffca3a' : '#ff595e')),
-            borderRadius: 6
-        }]
-    },
-    options: {
-        responsive: true,
-        indexAxis: 'y',
-        plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: ctx => L.indicators_pct.replace(':pct', ctx.raw).replace(':count', domainMastery[ctx.dataIndex].assessed) } }
-        },
-        scales: {
-            x: { min: 0, max: 100, ticks: { callback: v => v + '%' }, grid: { color: gridColor } },
-            y: { grid: { display: false }, ticks: { font: { size: 10 } } }
-        }
-    }
-});
-
-@endif
+@include('eccd.partials.analytics-band-charts', ['eccdBands' => $eccdBands])
 
 chartIfPresent('gamePopularityChart', {
     data: {

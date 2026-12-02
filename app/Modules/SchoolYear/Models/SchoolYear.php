@@ -56,9 +56,14 @@ class SchoolYear extends Model
     // Applies the weekday schedule and any closures recorded for the date.
     public function isSchoolDay(CarbonInterface $date): bool
     {
-        return $this->containsDate($date->toDateString())
-            && $date->isoWeekday() <= CarbonInterface::FRIDAY
+        return $this->isScheduledWeekday($date)
             && $this->calendarDays()->where('date', $date->toDateString())->closures()->doesntExist();
+    }
+
+    // Checks the year boundaries and ordinary weekday schedule without querying exceptions.
+    public function isScheduledWeekday(CarbonInterface $date): bool
+    {
+        return $this->containsDate($date->toDateString()) && $date->isoWeekday() <= CarbonInterface::FRIDAY;
     }
 
     // Reports whether the year's sections and calendar can be changed.

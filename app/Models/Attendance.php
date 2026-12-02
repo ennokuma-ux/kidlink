@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Modules\Attendance\Enums\AttendanceStatus;
 use App\Modules\Attendance\Models\AttendanceCorrection;
 use App\Modules\Attendance\Models\AttendanceSheet;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -39,6 +40,16 @@ class Attendance extends Model
         $counted = $present + $late + $absent;
 
         return $counted > 0 ? (int) round((($present + $late) / $counted) * 100) : 0;
+    }
+
+    // Limits official attendance to published sheets, optionally in one school year.
+    public function scopeSubmitted(Builder $query, ?int $schoolYearId = null): Builder
+    {
+        return $query->whereHas('sheet',
+            // Filters by published status and the requested school year.
+            fn (Builder $sheet) => $sheet->submitted()->when($schoolYearId !== null,
+                // Applies the year restriction only when supplied.
+                fn (Builder $scoped) => $scoped->where('school_year_id', $schoolYearId)));
     }
 
     // Finds the child whose attendance was recorded.

@@ -34,83 +34,26 @@ class AnalyticsService
      */
     public const ACCURACY_SQL = 'AVG(100.0 * game_scores.score / NULLIF(game_scores.total + COALESCE(game_scores.mistakes, 0), 0))';
 
-    /**
-     * Games that reinforce each ECCD domain, used when building interventions.
-     */
-    public const DOMAIN_GAMES = [
-        'Gross Motor' => ['shapes'],
-        'Fine Motor' => ['shapes', 'letters'],
-        'Self-Help' => ['colors'],
-        'Receptive Language' => ['animals', 'colors'],
-        'Expressive Language' => ['letters', 'animals'],
-        'Cognitive' => ['numbers', 'shapes', 'colors'],
-        'Social-Emotional' => ['animals'],
-    ];
-
-    public const DOMAIN_ACTIVITIES = [
-        'Gross Motor' => 'gross-motor play: obstacle courses, throwing and catching drills, and balance activities',
-        'Fine Motor' => 'fine-motor stations: block towers, threading beads, and tracing with thick crayons',
-        'Self-Help' => 'self-help practice: hand-washing routines, self-dressing, and tidying stations',
-        'Receptive Language' => 'receptive-language work: following multi-step commands and sorting by colour/shape',
-        'Expressive Language' => 'expressive-language circles: naming objects, singing, and retelling short stories',
-        'Cognitive' => 'cognitive games: counting objects, sorting by size, and shape-pattern puzzles',
-        'Social-Emotional' => 'social-emotional activities: turn-taking games, cooperative play, and naming feelings',
-    ];
-
-    /** How far back the attendance check looks. */
-    public const ATTENDANCE_WINDOW_DAYS = 30;
-
-    /** Attendance below this, with enough days marked to be meaningful, is a gap. */
-    public const ATTENDANCE_MIN_RATE = 80;
-
-    /** Below this many marked days there is not enough evidence to call a trend. */
-    public const ATTENDANCE_MIN_DAYS = 3;
-
     // Receives the official evaluation data used by existing analytics views.
     public function __construct(private EccdAnalytics $eccd) {}
 
-    // Calculates the percentage of official items credited in each domain.
-    public function radar(?array $studentIds): array
+    // Returns the active-year distribution of the latest official ECCD scores.
+    public function eccdBands(?array $studentIds): array
     {
-        if (empty($studentIds)) {
-            return array_fill_keys(self::ECCD_DOMAINS, 0);
-        }
-
-        $counts = $this->eccd->totals($studentIds)->get()->keyBy('domain');
-
-        $radar = [];
-        foreach (self::ECCD_DOMAINS as $domain) {
-            $row = $counts->get($domain);
-            $total = (int) ($row->total ?? 0);
-            $radar[$domain] = $total > 0
-                ? (int) round(((int) $row->achieved / $total) * 100)
-                : 0;
-        }
-
-        return $radar;
+        return $this->eccd->distributions($studentIds);
     }
 
-    // Counts checks and hyphens in the cohort's finalized assessments.
-    public function domainStatusBreakdown(?array $studentIds): array
-    {
-        return $this->eccd->statuses($studentIds ?? []);
-    }
-
-    /**
-     * Monthly present / absent / late totals plus a present-rate percentage.
-     */
+    // Returns monthly submitted counts and the standard attendance rate.
     public function attendanceRateTrend(?array $studentIds, int $months = 6): array
     {
         $first = Carbon::today()->startOfMonth()->subMonths($months - 1);
-        $last = Carbon::today()->startOfMonth()->endOfMonth();
+        $last = Carbon::today()->startOfMonth()->addMonth();
 
-        // One grouped query for the whole window; months are bucketed in PHP so
-        // it works on every driver (no DATE_TRUNC / strftime differences).
-        $query = Attendance::whereBetween('date', [$first, $last])
+        $query = Attendance::submitted()->where('date', '>=', $first->toDateString())->where('date', '<', $last->toDateString())
             ->selectRaw('date, status, COUNT(*) as total')
             ->groupBy('date', 'status');
         if ($studentIds !== null) {
-            $query->whereIn('student_id', $studentIds);
+            $query->whereIntegerInRaw('student_id', $studentIds);
         }
 
         $buckets = [];
@@ -125,23 +68,22 @@ class AnalyticsService
             $rows = $buckets[$month->format('Y-m')] ?? [];
 
             $present = (int) ($rows['Present'] ?? 0);
-            $total = (int) array_sum($rows);
+            $late = (int) ($rows['Late'] ?? 0);
+            $absent = (int) ($rows['Absent'] ?? 0);
 
             $series[] = [
                 'month' => $month->format('M Y'),
                 'present' => $present,
                 'absent' => (int) ($rows['Absent'] ?? 0),
                 'late' => (int) ($rows['Late'] ?? 0),
-                'rate' => $total > 0 ? round(($present / $total) * 100) : 0,
+                'rate' => Attendance::rate($present, $late, $absent),
             ];
         }
 
         return $series;
     }
 
-    /**
-     * Present / absent / late split for each weekday of the current week.
-     */
+    // Counts submitted attendance for each day of the current week.
     public function weeklyBreakdown(?array $studentIds): array
     {
         $breakdown = [];
@@ -150,9 +92,9 @@ class AnalyticsService
         for ($i = 0; $i < 7; $i++) {
             $date = $weekStart->copy()->addDays($i);
 
-            $query = Attendance::whereDate('date', $date);
+            $query = Attendance::submitted()->whereDate('date', $date);
             if ($studentIds !== null) {
-                $query->whereIn('student_id', $studentIds);
+                $query->whereIntegerInRaw('student_id', $studentIds);
             }
 
             $rows = $query
@@ -172,13 +114,7 @@ class AnalyticsService
         return $breakdown;
     }
 
-    /**
-     * Present / late / absent counts for one chosen week or month, in a single
-     * grouped query. A week is split into its days; a month into its weeks
-     * (clipped to the month), so the same chart and table can show either.
-     *
-     * @return array{mode:string, anchor:string, label:string, rows:array, prev:string, next:string, isCurrent:bool}
-     */
+    // Groups submitted attendance by day or by week in the selected period.
     public function attendancePeriod(?array $studentIds, string $mode = 'week', mixed $anchorInput = null): array
     {
         $mode = $mode === 'month' ? 'month' : 'week';
@@ -203,14 +139,14 @@ class AnalyticsService
             $label = $start->format('F Y');
         }
 
-        $query = Attendance::query()
+        $query = Attendance::submitted()
             ->whereDate('date', '>=', $start->toDateString())
             ->whereDate('date', '<=', $end->toDateString())
             ->selectRaw('date, status, COUNT(*) as total')
             ->groupBy('date', 'status');
 
         if ($studentIds !== null) {
-            $query->whereIn('student_id', $studentIds);
+            $query->whereIntegerInRaw('student_id', $studentIds);
         }
 
         $byDate = [];
@@ -218,6 +154,7 @@ class AnalyticsService
             $byDate[Carbon::parse($row->date)->toDateString()][$row->status] = (int) $row->total;
         }
 
+        // Totals the grouped attendance rows within the supplied dates.
         $sum = function (Carbon $from, Carbon $to) use ($byDate): array {
             $totals = ['present' => 0, 'absent' => 0, 'late' => 0];
             for ($d = $from->copy(); $d->lte($to); $d->addDay()) {
@@ -303,47 +240,30 @@ public const ECCD_DOMAIN_SHORT = [
         'Social-Emotional' => 'SE',
     ];
 
-    // Calculates each child's credited percentage per finalized domain.
+    // Reads the latest official scaled and standard scores for each listed child.
     public function domainMasteryByStudent(array $studentIds, ?Collection $students = null): array
     {
-        if (empty($studentIds)) {
+        if ($studentIds === []) {
             return [];
         }
 
-        $students ??= Student::whereIn('id', $studentIds)->orderBy('first_name')->get();
+        $students ??= Student::whereIn('id', $studentIds)->orderBy('first_name')->orderBy('id')->get();
+        $scaled = $this->eccd->scores($studentIds)->get(['evaluations.student_id', 'domains.name', 'scores.scaled'])
+            ->groupBy('student_id');
+        $standard = $this->eccd->latest($studentIds)->pluck('standard_score', 'student_id');
 
-        $rows = $this->eccd->totals($studentIds, perStudent: true)->get()->groupBy('student_id');
-
-        $mastery = [];
+        $results = [];
         foreach ($students as $student) {
-            $byDomain = $rows->get($student->id, collect())->keyBy('domain');
-            $scores = [];
-            $assessed = 0;
-
-            foreach (self::ECCD_DOMAINS as $domain) {
-                $row = $byDomain->get($domain);
-                $total = (int) ($row->total ?? 0);
-
-                if ($total === 0) {
-                    $scores[$domain] = null;
-                    continue;
-                }
-
-                $scores[$domain] = (int) round(((int) $row->achieved / $total) * 100);
-                $assessed += $total;
-            }
-
-            $scored = array_filter($scores, fn($v) => $v !== null);
-            $mastery[] = [
+            $scores = $scaled->get($student->id, collect())->pluck('scaled', 'name')->all();
+            $results[] = [
                 'student_id' => $student->id,
                 'name' => $student->name,
-                'scores' => $scores,
-                'overall' => $scored ? (int) round(array_sum($scored) / count($scored)) : null,
-                'assessed' => $assessed,
+                'scores' => $scores + array_fill_keys(self::ECCD_DOMAINS, null),
+                'overall' => $standard->get($student->id),
             ];
         }
 
-        return $mastery;
+        return $results;
     }
 
     /**
@@ -528,13 +448,8 @@ public const ECCD_DOMAIN_SHORT = [
         return $mastery;
     }
 
-    public const EXCEEDING_PCT = 75;
-    public const STRUGGLING_PCT = 60;
 
-    /**
-     * Per-topic standings: which students are exceeding and which are
-     * struggling, across games, ECCD domains and activity areas.
-     */
+    // Summarizes official domain scores and display bands for game and activity accuracy.
     public function topicStandings(array $studentIds, int $maxNames = 4, ?array $bases = null): array
     {
         if (empty($studentIds)) {
@@ -542,10 +457,8 @@ public const ECCD_DOMAIN_SHORT = [
         }
 
         $names = Student::whereIn('id', $studentIds)->get(['id', 'first_name', 'last_name'])
+            // Indexes the display names from a single cohort query.
             ->mapWithKeys(fn($s) => [$s->id => $s->name]);
-
-        $gameOrder = array_flip(self::GAME_TYPES);
-        $domainOrder = array_flip(self::ECCD_DOMAINS);
 
         $byBasis = $this->topicRows($studentIds, $bases);
 
@@ -555,13 +468,14 @@ public const ECCD_DOMAIN_SHORT = [
             $items = [];
 
             foreach ($group['rows']->groupBy('topic') as $topic => $rows) {
-                $people = $rows
+                $people = $rows->whereNotNull('pct')
+                    // Normalizes the displayed score and student identity.
                     ->map(fn($r) => [
                         'id' => (int) $r->student_id,
                         'name' => $names[$r->student_id] ?? 'Unknown',
                         'pct' => (int) round((float) $r->pct),
                     ])
-                    ->sortByDesc('pct')
+                    ->sortBy([['pct', 'desc'], ['id', 'asc']])
                     ->values();
 
                 if ($people->isEmpty()) {
@@ -573,13 +487,15 @@ public const ECCD_DOMAIN_SHORT = [
                     'basis' => $basis,
                     'participants' => $people->count(),
                     'avg' => (int) round($people->avg('pct')),
-                    'exceeding' => $people
-                        ->filter(fn($p) => $p['pct'] >= self::EXCEEDING_PCT)
+                    'exceeding' => $basis === 'Domain' ? [] : $people
+                        // Selects the configured higher game accuracy band.
+                        ->filter(fn($p) => $p['pct'] >= config('kidlink.analytics.game_accuracy.exceeding'))
                         ->take($maxNames)
                         ->values()
                         ->all(),
-                    'struggling' => $people
-                        ->filter(fn($p) => $p['pct'] < self::STRUGGLING_PCT)
+                    'struggling' => $basis === 'Domain' ? [] : $people
+                        // Selects the configured lower game accuracy band.
+                        ->filter(fn($p) => $p['pct'] < config('kidlink.analytics.game_accuracy.struggling'))
                         ->sortBy('pct')
                         ->take($maxNames)
                         ->values()
@@ -589,7 +505,9 @@ public const ECCD_DOMAIN_SHORT = [
             }
 
             usort($items, $group['order'] === null
+                // Orders activity categories by average score.
                 ? fn($a, $b) => $b['avg'] <=> $a['avg']
+                // Preserves the configured game and official domain ordering.
                 : fn($a, $b) => $a['_order'] <=> $b['_order']);
 
             $standings = array_merge($standings, $items);
@@ -605,6 +523,7 @@ public const ECCD_DOMAIN_SHORT = [
         $idsKey = md5(implode(',', $studentIds));
 
         $loaders = [
+            // Reads average accuracy per game topic and child.
             'Game' => fn () => [
                 'order' => array_flip(self::GAME_TYPES),
                 'rows' => GameScore::whereIn('student_id', $studentIds)
@@ -613,14 +532,14 @@ public const ECCD_DOMAIN_SHORT = [
                     ->toBase()
                     ->get(),
             ],
-            // Reads domain standings from finalized raw scores and official item counts.
+            // Reads domain standings from the latest finalized scaled scores.
             'Domain' => fn (): array => [
                 'order' => array_flip(self::ECCD_DOMAINS),
                 'rows' => $this->eccd->scores($studentIds)
-                    ->selectRaw('evaluations.student_id, domains.name as topic, '.EccdAnalytics::PERCENTAGE_SQL.' as pct')
-                    ->groupBy('evaluations.student_id', 'domains.name')
+                    ->selectRaw('evaluations.student_id, domains.name as topic, scores.scaled as pct')
                     ->get(),
             ],
+            // Reads average scores per activity type and child.
             'Activity' => fn () => [
                 'order' => null,
                 'rows' => ActivityAttendance::whereIn('student_id', $studentIds)
@@ -753,9 +672,7 @@ public const ECCD_DOMAIN_SHORT = [
         return $trend;
     }
 
-    /**
-     * Headline statistics for a set of students.
-     */
+    // Summarizes game activity, points, and submitted attendance for a cohort.
     public function summary(?array $studentIds): array
     {
         $summary = [
@@ -779,12 +696,12 @@ public const ECCD_DOMAIN_SHORT = [
 
         $scoreQuery = GameScore::query();
         $pointQuery = Point::query();
-        $attendanceQuery = Attendance::query();
+        $attendanceQuery = Attendance::submitted();
 
         if ($studentIds !== null) {
-            $scoreQuery->whereIn('student_id', $studentIds);
-            $pointQuery->whereIn('student_id', $studentIds);
-            $attendanceQuery->whereIn('student_id', $studentIds);
+            $scoreQuery->whereIntegerInRaw('student_id', $studentIds);
+            $pointQuery->whereIntegerInRaw('student_id', $studentIds);
+            $attendanceQuery->whereIntegerInRaw('student_id', $studentIds);
         }
 
         $summary['games_played'] = (clone $scoreQuery)->count();
@@ -797,307 +714,11 @@ public const ECCD_DOMAIN_SHORT = [
             ->pluck('total', 'status');
 
         $present = (int) ($attendance['Present'] ?? 0);
-        $attendanceTotal = (int) $attendance->sum();
-
-        $summary['attendance_rate'] = $attendanceTotal > 0 ? round(($present / $attendanceTotal) * 100) : 0;
         $summary['absences'] = (int) ($attendance['Absent'] ?? 0);
         $summary['late_count'] = (int) ($attendance['Late'] ?? 0);
+        $summary['attendance_rate'] = Attendance::rate($present, $summary['late_count'], $summary['absences']);
 
         return $summary;
-    }
-
-    // Builds intervention suggestions from recorded attendance, finalized assessments and game results.
-    public function studentRecommendations(array $studentIds, int $limit = 6): array
-    {
-        if (empty($studentIds)) {
-            return [];
-        }
-
-        $domainRows = $this->eccd->totals($studentIds, perStudent: true)->get()->groupBy('student_id');
-
-        $gameRows = GameScore::whereIn('student_id', $studentIds)
-            ->selectRaw('student_id, game_type, ' . self::ACCURACY_SQL . ' as avg_pct')
-            ->groupBy('student_id', 'game_type')
-            ->get()
-            ->groupBy('student_id');
-
-        $attendanceRows = Attendance::whereIn('student_id', $studentIds)
-            ->selectRaw('student_id, status, COUNT(*) as total')
-            ->groupBy('student_id', 'status')
-            ->get()
-            ->groupBy('student_id');
-
-        $students = Student::whereIn('id', $studentIds)->orderBy('first_name')->get();
-        $recommendations = [];
-
-        foreach ($students as $student) {
-            $needs = [];
-            $plans = [];
-
-            foreach (self::ECCD_DOMAINS as $domain) {
-                $row = $domainRows->get($student->id, collect())->firstWhere('domain', $domain);
-                $total = (int) ($row->total ?? 0);
-
-                if ($total === 0) {
-                    continue;
-                }
-
-                $pct = round(((int) $row->achieved / $total) * 100);
-
-                if ($pct < 50) {
-                    $needs[] = $domain;
-                    $plans[] = ucfirst(self::DOMAIN_ACTIVITIES[$domain]);
-                }
-            }
-
-            foreach ($gameRows->get($student->id, collect()) as $game) {
-                $pct = (int) round((float) $game->avg_pct);
-
-                if ($pct < 60) {
-                    $needs[] = ucfirst($game->game_type);
-                    $plans[] = 'targeted ' . $game->game_type . ' levels on KidLink';
-                }
-            }
-
-            $statusCounts = $attendanceRows->get($student->id, collect())->pluck('total', 'status');
-            $absent = (int) ($statusCounts['Absent'] ?? 0);
-            $late = (int) ($statusCounts['Late'] ?? 0);
-
-            if ($absent >= 3) {
-                $needs[] = 'Attendance';
-                $plans[] = 'follow up with the family about attendance';
-            } elseif ($late >= 3) {
-                $needs[] = 'Punctuality';
-                $plans[] = 'set a morning routine to reduce late arrivals';
-            }
-
-            if (empty($needs)) {
-                continue;
-            }
-
-            $recommendations[] = [
-                'student_id' => $student->id,
-                'name' => $student->name,
-                'needs' => implode(', ', array_slice($needs, 0, 4)),
-                'plan' => implode('; ', array_slice(array_values(array_unique($plans)), 0, 3)),
-                'severity' => count($needs) >= 3 ? 'high' : (count($needs) === 2 ? 'medium' : 'low'),
-                'gap_count' => count($needs),
-            ];
-        }
-
-        usort($recommendations, fn($a, $b) => $b['gap_count'] <=> $a['gap_count']);
-
-        return array_slice($recommendations, 0, $limit);
-    }
-
-    // Flags missing baselines and gaps in attendance, game results, or finalized ECCD domains.
-    public function interventionFlags(array $studentIds): array
-    {
-        if (empty($studentIds)) {
-            return [];
-        }
-
-        $students = Student::whereIn('id', $studentIds)
-            ->orderBy('first_name')
-            ->get(['id', 'first_name', 'last_name', 'class_name']);
-
-        $from = Carbon::today()->subDays(self::ATTENDANCE_WINDOW_DAYS);
-
-        $attendance = Attendance::whereIn('student_id', $studentIds)
-            ->where('date', '>=', $from)
-            ->selectRaw('student_id, status, COUNT(*) as total')
-            ->groupBy('student_id', 'status')
-            ->get()
-            ->groupBy('student_id');
-
-        $playedGames = GameScore::whereIn('student_id', $studentIds)
-            ->select('student_id', 'game_type')
-            ->distinct()
-            ->get()
-            ->groupBy('student_id');
-
-        $assessedDomains = $this->eccd->scores($studentIds)
-            ->select('evaluations.student_id', 'domains.name as domain')
-            ->distinct()
-            ->get()
-            ->groupBy('student_id');
-
-        $flags = [];
-
-        foreach ($students as $student) {
-            $reasons = [];
-            $attendanceReason = $this->attendanceGap($attendance->get($student->id, collect()));
-
-            $games = $playedGames->get($student->id, collect())->pluck('game_type')->all();
-            $domains = $assessedDomains->get($student->id, collect())->pluck('domain')->all();
-
-            $missingGames = array_values(array_diff(self::GAME_TYPES, $games));
-            $missingDomains = array_values(array_diff(self::ECCD_DOMAINS, $domains));
-
-            $blank = $games === [] && $domains === [];
-
-            $attendanceUnmarked = $attendanceReason !== null && $attendanceReason['marked'] === 0;
-
-            if ($attendanceReason !== null && ! ($blank && $attendanceUnmarked)) {
-                $reasons[] = $attendanceReason;
-            }
-
-            if ($blank) {
-                $absent = $attendanceUnmarked ? ['attendance'] : [];
-                $absent[] = 'game scores';
-                $absent[] = 'ECCD records';
-
-                $reasons[] = [
-                    'type' => 'Baseline',
-                    'label' => __('intervention.baseline_label'),
-                    'message' => __('intervention.baseline_message', ['list' => implode(', ', $absent)]),
-                    'action' => __('intervention.baseline_action'),
-                ];
-            } else {
-                if ($missingGames !== []) {
-                    $reasons[] = [
-                        'type' => 'Game',
-                        'label' => __('intervention.game_label', ['list' => implode(', ', array_map('ucfirst', $missingGames))]),
-                        'message' => __('intervention.game_message', ['missing' => count($missingGames), 'total' => count(self::GAME_TYPES)]),
-                        'action' => __('intervention.game_action', ['list' => implode(', ', $missingGames)]),
-                    ];
-                }
-
-                if ($missingDomains !== []) {
-                    $reinforcing = array_values(array_unique(array_merge(
-                        ...array_map(fn ($domain) => self::DOMAIN_GAMES[$domain], $missingDomains)
-                    )));
-
-                    $reasons[] = [
-                        'type' => 'Domain',
-                        'label' => __('intervention.domain_label', ['list' => implode(', ', $missingDomains)]),
-                        'message' => __('intervention.domain_message', ['missing' => count($missingDomains), 'total' => count(self::ECCD_DOMAINS)]),
-                        'action' => __('intervention.domain_action', ['list' => implode(', ', $missingDomains)])
-                            .($reinforcing === [] ? '' : __('intervention.domain_reinforce', ['games' => implode(', ', $reinforcing)])),
-                    ];
-                }
-            }
-
-            if ($reasons === []) {
-                continue;
-            }
-
-            $flags[] = [
-                'student_id' => $student->id,
-                'name' => $student->name,
-                'class_name' => $student->class_name,
-                'intervention_required' => $this->needsIntervention($reasons),
-                'severity' => $this->flagSeverity($reasons, count($missingGames) + count($missingDomains)),
-                'gap_count' => count($reasons),
-                'reasons' => $reasons,
-            ];
-        }
-
-        $rank = ['high' => 0, 'medium' => 1, 'low' => 2];
-
-        // Orders interventions by requirement, severity, gap count and student name.
-        usort($flags, function (array $a, array $b) use ($rank): int {
-            if ($a['intervention_required'] !== $b['intervention_required']) {
-                return $a['intervention_required'] ? -1 : 1;
-            }
-
-            return [$rank[$a['severity']] ?? 3, -$a['gap_count'], $a['name']]
-                <=> [$rank[$b['severity']] ?? 3, -$b['gap_count'], $b['name']];
-        });
-
-        return $flags;
-    }
-
-    /**
-     * Attendance gaps are graded on how bad they are, so the flag carries the
-     * measured rate rather than a bare "low".
-     *
-     * @return array{type: string, label: string, message: string, action: string, rate: int|null, marked: int}|null
-     */
-    private function attendanceGap(Collection $rows): ?array
-    {
-        $counts = $rows->pluck('total', 'status');
-        $marked = (int) $rows->sum('total');
-
-        // Excused time is still time the child was not in the room, which is what
-        // "lacking attendance" means here.
-        $missed = (int) ($counts['Absent'] ?? 0) + (int) ($counts['Excused'] ?? 0);
-
-        if ($marked === 0) {
-            return [
-                'type' => 'Attendance',
-                'label' => __('intervention.attendance_unmarked_label'),
-                'message' => __('intervention.attendance_unmarked_message', ['days' => self::ATTENDANCE_WINDOW_DAYS]),
-                'action' => __('intervention.attendance_unmarked_action'),
-                'rate' => null,
-                'marked' => 0,
-            ];
-        }
-
-        if ($marked < self::ATTENDANCE_MIN_DAYS) {
-            return null;
-        }
-
-        $rate = (int) round((($marked - $missed) / $marked) * 100);
-
-        if ($rate >= self::ATTENDANCE_MIN_RATE) {
-            return null;
-        }
-
-        return [
-            'type' => 'Attendance',
-            'label' => __('intervention.low_attendance_label'),
-            'message' => __('intervention.low_attendance_message', ['rate' => $rate, 'marked' => $marked, 'days' => self::ATTENDANCE_WINDOW_DAYS, 'missed' => $missed]),
-            'action' => __('intervention.low_attendance_action'),
-            'rate' => $rate,
-            'marked' => $marked,
-        ];
-    }
-
-    /**
-     * Any hole in the record means someone has to act, so every flagged student
-     * is called out. Severity, not this flag, decides who gets seen first.
-     *
-     * Counting reasons instead of gaps would be the trap here: the game and
-     * domain reasons are each one grouped line, so a child missing most topics
-     * would collapse to two reasons and read as "no intervention needed".
-     */
-    private function needsIntervention(array $reasons): bool
-    {
-        return $reasons !== [];
-    }
-
-    /**
-     * @param  int  $missingTopics  how many individual games and domains are unrecorded
-     */
-    private function flagSeverity(array $reasons, int $missingTopics = 0): string
-    {
-        $attendance = null;
-
-        foreach ($reasons as $reason) {
-            if ($reason['type'] === 'Attendance') {
-                $attendance = $reason;
-            }
-        }
-
-        // Nothing in the register, attendance under 60%, or barely any coverage.
-        if (collect($reasons)->contains(fn ($reason) => $reason['type'] === 'Baseline')) {
-            return 'high';
-        }
-
-        if ($attendance !== null && ($attendance['marked'] === 0 || $attendance['rate'] < 60)) {
-            return 'high';
-        }
-
-        if ($missingTopics >= 5) {
-            return 'high';
-        }
-
-        if (($attendance !== null && $attendance['rate'] < self::ATTENDANCE_MIN_RATE) || $missingTopics >= 2) {
-            return 'medium';
-        }
-
-        return 'low';
     }
 
     // Totals activity across the center, including published ECCD assessments.
@@ -1118,7 +739,7 @@ public const ECCD_DOMAIN_SHORT = [
             'unlinked_students' => Student::whereDoesntHave('parents')->count(),
             'teachers_unlinked' => Student::whereNull('teacher_id')->orWhereNull('parent_id')->count(),
             'game_levels_played' => GameScore::count(),
-            'attendance_records' => Attendance::count(),
+            'attendance_records' => Attendance::submitted()->count(),
             'eccd_assessments' => $this->eccd->count(),
             'activities' => Activity::count(),
             'activity_participations' => ActivityAttendance::count(),
@@ -1152,7 +773,7 @@ public const ECCD_DOMAIN_SHORT = [
         return $series;
     }
 
-    // Reports each CDW's caseload, game performance, and finalized ECCD progress.
+    // Reports each CDW's caseload, game accuracy, and mean official standard score.
     public function teacherWorkload(int $limit = 10): array
     {
         $teachers = User::where('role', 'teacher')->orderBy('first_name')->get();
@@ -1171,10 +792,10 @@ public const ECCD_DOMAIN_SHORT = [
             ->get()
             ->keyBy('teacher_id');
 
-        $eccdRows = $this->eccd->scores()
+        $eccdRows = $this->eccd->latest()
             ->join('students', 'evaluations.student_id', '=', 'students.id')
             ->whereNotNull('students.teacher_id')
-            ->selectRaw('students.teacher_id, '.EccdAnalytics::PERCENTAGE_SQL.' as pct')
+            ->selectRaw('students.teacher_id, AVG(evaluations.standard_score) as score')
             ->groupBy('students.teacher_id')
             ->get()
             ->keyBy('teacher_id');
@@ -1192,7 +813,7 @@ public const ECCD_DOMAIN_SHORT = [
                 'active_students' => (int) ($students->active ?? 0),
                 'plays' => (int) ($scores->plays ?? 0),
                 'avg_pct' => $scores ? (int) round((float) $scores->avg_pct) : 0,
-                'eccd_pct' => $eccd ? (int) round((float) $eccd->pct) : 0,
+                'eccd_score' => $eccd?->score === null ? null : (int) round((float) $eccd->score),
             ];
         }
 
@@ -1292,27 +913,6 @@ public const ECCD_DOMAIN_SHORT = [
         return $popularity;
     }
 
-    // Measures credited items by domain across the selected finalized assessments.
-    public function globalDomainMastery(?array $studentIds = null): array
-    {
-        $rows = $this->eccd->totals($studentIds)->get()->keyBy('domain');
-
-        $mastery = [];
-        foreach (self::ECCD_DOMAINS as $domain) {
-            $row = $rows->get($domain);
-            $total = (int) ($row->total ?? 0);
-            $mastery[] = [
-                'domain' => $domain,
-                'pct' => $total > 0 ? (int) round(((int) $row->achieved / $total) * 100) : 0,
-                'assessed' => $total,
-            ];
-        }
-
-        usort($mastery, fn($a, $b) => $b['pct'] <=> $a['pct']);
-
-        return $mastery;
-    }
-
     /**
      * Monthly enrolments across the centre.
      */
@@ -1378,18 +978,16 @@ public const ECCD_DOMAIN_SHORT = [
             ->all();
     }
 
-    /**
-     * Descriptive label for a percentage, so charts and tables read consistently.
-     */
+    // Applies the configured display bands to game accuracy.
     public function describe(float $pct): string
     {
-        return match (true) {
-            $pct >= 90 => __('analytics.describe_excellent'),
-            $pct >= 75 => __('analytics.describe_good'),
-            $pct >= 60 => __('analytics.describe_fair'),
-            $pct >= 40 => __('analytics.describe_needs_work'),
-            default => __('analytics.describe_critical'),
-        };
+        foreach (config('kidlink.analytics.game_accuracy.labels') as $minimum => $label) {
+            if ($pct >= $minimum) {
+                return __('analytics.describe_'.$label);
+            }
+        }
+
+        return __('analytics.describe_critical');
     }
 
     /**
@@ -1499,13 +1097,7 @@ public const ECCD_DOMAIN_SHORT = [
         return $byName;
     }
 
-    /**
-     * Per-student attendance over the same window as the monthly trend chart:
-     * counts, rate and the last absence, from one grouped query. Rate follows
-     * Attendance::rate() (a late child still came; excused days are ignored).
-     *
-     * @return list<array<string, mixed>>
-     */
+    // Reports submitted attendance counts and rates for the supplied children.
     public function attendanceByStudent(Collection $students, int $months = 6): array
     {
         if ($students->isEmpty()) {
@@ -1514,8 +1106,8 @@ public const ECCD_DOMAIN_SHORT = [
 
         $from = Carbon::today()->startOfMonth()->subMonths($months - 1);
 
-        $byStudent = Attendance::whereIn('student_id', $students->pluck('id'))
-            ->where('date', '>=', $from)
+        $byStudent = Attendance::submitted()->whereIn('student_id', $students->pluck('id'))
+            ->where('date', '>=', $from->toDateString())->where('date', '<', Carbon::today()->startOfMonth()->addMonth()->toDateString())
             ->selectRaw('student_id, status, COUNT(*) as total, MAX(date) as last_date')
             ->groupBy('student_id', 'status')
             ->toBase()

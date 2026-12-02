@@ -9,6 +9,8 @@ use App\Models\Attendance;
 use App\Models\GameScore;
 use App\Models\Student;
 use App\Services\AnalyticsService;
+use App\Modules\Expert\Services\RecommendationQueries;
+use App\Modules\Profiling\ChildAccess;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -30,17 +32,17 @@ class DashboardController extends Controller
 
     public function __construct(private AnalyticsService $analytics) {}
 
-    public function index(Request $request)
+    // Shows analytics for the selected child, section, or cohort.
+    public function index(Request $request, RecommendationQueries $expert, ChildAccess $access)
     {
         $teacherId = auth()->id();
         $today = Carbon::today();
 
-        $allStudents = Student::where('teacher_id', $teacherId)->whereRaw('is_active = true')->get();
+        $allStudents = $access->forCdw($request->user())->where('is_active', true)->orderBy('id')->get();
 
-        // Headline cards: today's register and this week's activities.
         $totalStudents = $allStudents->count();
 
-        $todayAttendance = Attendance::whereDate('date', $today)
+        $todayAttendance = Attendance::submitted()->whereDate('date', $today)
             ->whereIn('student_id', $allStudents->pluck('id'))
             ->get();
         $presentToday = $todayAttendance->where('status', 'Present')->count();
@@ -66,9 +68,6 @@ class DashboardController extends Controller
             $sort = 'section';
         }
 
-        // The analytics open on a choice: everyone, one section, or one child.
-        // Nothing below runs until one has been made, so the selection screen
-        // costs a handful of cheap queries instead of the full analytics load.
         $studentParam = $request->query('student');
         $hasStudent = $studentParam !== null && $studentParam !== ''
             && $allStudents->contains('id', (int) $studentParam);
@@ -95,17 +94,10 @@ class DashboardController extends Controller
             ? $allStudents->values()
             : $allStudents->where('class_name', $section)->values();
 
-        // The per-section rollup compares classes, so it must never be narrowed
-        // by the section or single-student filter: it always counts every class
-        // this teacher has.
         $allStudentIds = $allStudents->pluck('id')->all();
 
-        // The intervention panel follows the section filter but not the single
-        // student, so it names every at-risk child in the chosen class.
         $sectionStudentIds = $students->pluck('id')->all();
 
-        // Optional single-student view. Only ever resolved against this
-        // teacher's own active students, so a guessed id cannot widen access.
         $studentOptions = $students; // section-scoped, drives the dropdown
         $selectedStudent = null;
         $studentId = $request->query('student');
@@ -119,95 +111,47 @@ class DashboardController extends Controller
 
         $studentIds = $students->pluck('id')->all();
 
-        // Lets every student level row be labelled and ordered by section
-        // without the service having to know about sections.
         $sectionByStudent = $allStudents
+            // Indexes the section label for each child in the CDW roster.
             ->mapWithKeys(fn (Student $student) => [$student->id => $student->class_name])
             ->all();
 
         $summary = $this->analytics->summary($studentIds);
-        // The two ECCD charts only exist for a single child, so a group view
-        // never pays for their queries.
-        $performanceRadar = $selectedStudent ? $this->analytics->radar($studentIds) : [];
-        $domainStatus = $selectedStudent ? $this->analytics->domainStatusBreakdown($studentIds) : [];
+        $eccdBands = $this->analytics->eccdBands($studentIds);
         $attendanceRate = $this->analytics->attendanceRateTrend($studentIds, 6);
 
-        // Per-student attendance listed under the trend chart (paged in the browser).
         $attendanceStudents = $this->analytics->attendanceByStudent(
             $this->analytics->orderStudents($students, $sort)
         );
         if ($sort === 'performance') {
-            // Lowest rate first so the children who need a look come up first;
-            // children with no records have no rate to rank and go last.
-            usort($attendanceStudents, fn ($a, $b) => [$a['rate'] === null, $a['rate'] ?? 0] <=> [$b['rate'] === null, $b['rate'] ?? 0]);
+            // Orders rows by lowest recorded rate and then by child ID.
+            usort($attendanceStudents, fn ($a, $b) => [$a['rate'] === null, $a['rate'] ?? 0, $a['student_id']] <=> [$b['rate'] === null, $b['rate'] ?? 0, $b['student_id']]);
         }
         $attendancePeriod = $this->analytics->attendancePeriod($studentIds, (string) $request->query('att_mode', 'week'), $request->query('att_date'));
         $weeklyBreakdown = $attendancePeriod['rows'];
+        // Keeps the remaining filters when changing the chart period.
         $attendanceKeep = collect($request->query())->except(['att_mode', 'att_date'])->filter(fn ($value) => is_scalar($value))->all();
         $gamePerformance = $this->analytics->gamePerformance($studentIds);
         $gamePlayTrend = $this->analytics->gamePlayTrend($studentIds, 8);
-        // Independent selectors for category scores and individual level progression.
-        // Only the first page of students is scored; the other pages are fetched
-        // on demand through partial() so they cost nothing until they are opened.
         $scores = $this->scoreData($request, $allStudents, $availableSections, $section, $selectedStudent, $sort);
 
         $levelStudentOptions = $allStudents->sortBy('name')->values();
         $levelStudentId = $request->query('level_student', $selectedStudent?->id);
         $levelStudent = $allStudents->firstWhere('id', (int) $levelStudentId);
         $levelProgress = $this->levelProgress($levelStudent ? [$levelStudent->id] : []);
-        $recommendations = $this->analytics->studentRecommendations($studentIds, 6);
-        // Standings and leaderboards are group views: the page hides them for a
-        // single child, so they are not computed for one. The standings table
-        // holds every game/ECCD row and is filtered in the browser, so changing
-        // its filter never reaches the server.
+        $recommendations = $expert->top($request->user(), $studentIds);
+        $missingRecords = $expert->missing($request->user(), $studentIds);
         $topicStandings = [];
         $topicLeaderboards = [];
         if (! $selectedStudent) {
             $topicStandings = $this->analytics->topicStandings($studentIds, 4, ['Game', 'Domain']);
-            // Leaderboards rank the whole chosen class (the section filter applies, a single
-            // selected child does not), so one child can still be seen against classmates.
             $topicLeaderboards = $this->analytics->topicLeaderboards($sectionStudentIds, $sectionByStudent);
         }
         $topicType = strtolower((string) $request->query('topic_type', 'all'));
         if (! in_array($topicType, ['all', 'game', 'eccd'], true)) $topicType = 'all';
 
-        // The narrative blurb talks about the child on screen, so it keeps the
-        // student-scoped flags.
-        // Only the single-child narrative reads these flags.
-        $studentInterventions = $selectedStudent ? $this->analytics->interventionFlags($studentIds) : [];
-
-        // The intervention panel is a class-wide view: it follows the section
-        // filter but keeps naming every child who needs action even when one
-        // student has been selected for inspection.
-        $interventions = $this->analytics->interventionFlags($sectionStudentIds);
-        $interventionCount = count(array_filter($interventions, fn ($flag) => $flag['intervention_required']));
-
-        // Both charts are group-only (hidden for one child).
         $enrollmentTrend = $selectedStudent ? [] : $this->enrollmentTrend($teacherId, $section);
         $ageDistribution = $selectedStudent ? [] : $this->ageDistribution($students);
-
-        $recommendations = $this->analytics->sortStudentRows($recommendations, $sort, $sectionByStudent);
-        $interventions = $this->analytics->sortStudentRows($interventions, $sort, $sectionByStudent);
-        $interventionPerPage = 7;
-        $interventionTotal = count($interventions);
-        $interventionLastPage = max(1, (int) ceil($interventionTotal / $interventionPerPage));
-        // Keep page navigation inside the valid range so a stale page URL never
-        // produces an empty panel while intervention records still exist.
-        $interventionPage = min(
-            max(1, (int) $request->query('intervention_page', 1)),
-            $interventionLastPage
-        );
-        $interventions = new LengthAwarePaginator(
-            array_slice($interventions, ($interventionPage - 1) * $interventionPerPage, $interventionPerPage),
-            $interventionTotal,
-            $interventionPerPage,
-            $interventionPage,
-            [
-                'path' => $request->url(),
-                'query' => $request->query(),
-                'pageName' => 'intervention_page',
-            ]
-        );
         $sectionLegend = $this->analytics->sectionLegend($allStudents);
 
         return view('teacher.dashboard', $scores + compact(
@@ -223,8 +167,7 @@ class DashboardController extends Controller
             'weeklyBreakdown',
             'attendancePeriod',
             'attendanceKeep',
-            'performanceRadar',
-            'domainStatus',
+            'eccdBands',
             'enrollmentTrend',
             'ageDistribution',
             'gamePerformance',
@@ -235,9 +178,7 @@ class DashboardController extends Controller
             'levelStudentOptions',
             'topicType',
             'recommendations',
-            'interventions',
-            'studentInterventions',
-            'interventionCount',
+            'missingRecords',
             'topicStandings',
             'topicLeaderboards',
             'scope',
@@ -260,7 +201,6 @@ class DashboardController extends Controller
             $query->where('class_name', $section);
         }
 
-        // One query for the six months, counted per month here.
         $perMonth = [];
         foreach ($query->toBase()->get(['enrolled_date']) as $row) {
             $key = Carbon::parse($row->enrolled_date)->format('Y-m');
@@ -313,6 +253,7 @@ class DashboardController extends Controller
             ->groupBy('activities.type')
             ->orderByDesc('avg_score')
             ->get()
+            // Prepares the scoped display data.
             ->map(fn($row) => [
                 'type' => $row->type,
                 'attempts' => (int) $row->attempts,
@@ -351,24 +292,17 @@ class DashboardController extends Controller
         return $progress;
     }
 
-    /**
-     * Reloads one piece of the dashboard on its own. The page's filters send
-     * only the fragment they change, so picking a student or turning a page
-     * runs a couple of small queries instead of rebuilding every chart, table
-     * and ranking on the page.
-     */
-    public function partial(Request $request, string $name)
+    // Reloads the requested score table or level fragment for assigned children.
+    public function partial(Request $request, string $name, ChildAccess $access)
     {
         abort_unless(in_array($name, self::PARTIALS, true), 404);
 
-        $teacherId = auth()->id();
+        $children = $access->forCdw($request->user())->where('is_active', true);
 
         if ($name === 'levels') {
-            // One child at a time: look that child up directly rather than
-            // loading the whole class just to find them.
             $levelId = $request->query('level_student', $request->query('student'));
             $levelStudent = ($levelId !== null && $levelId !== '')
-                ? Student::where('teacher_id', $teacherId)->whereRaw('is_active = true')
+                ? $children
                     ->find((int) $levelId, ['id', 'first_name', 'last_name', 'full_name'])
                 : null;
 
@@ -378,8 +312,7 @@ class DashboardController extends Controller
             ]);
         }
 
-        // Only the columns the score table reads.
-        $allStudents = Student::where('teacher_id', $teacherId)->whereRaw('is_active = true')
+        $allStudents = $children
             ->get(['id', 'first_name', 'last_name', 'full_name', 'class_name']);
         $availableSections = $this->analytics->availableSections($allStudents);
 

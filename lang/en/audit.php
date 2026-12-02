@@ -25,6 +25,12 @@ return [
         'user_id.min' => 'Enter a positive user ID.',
     ],
     'actions' => [
+        'expert' => [
+            'accepted' => 'Accepted expert recommendation',
+            'dismissed' => 'Dismissed expert recommendation',
+            'run' => 'Ran expert rules manually',
+            'rule_activation_changed' => 'Changed expert rule activation',
+        ],
         'eccd' => ['finalized' => 'Finalized ECCD evaluation', 'reopened' => 'Reopened ECCD evaluation'],
         'school_year' => [
             'created' => 'Created school year',

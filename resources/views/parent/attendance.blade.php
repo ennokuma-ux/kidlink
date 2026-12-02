@@ -34,7 +34,7 @@
         <p class="text-2xl font-bold text-[#1982c4] mt-1">{{ $excused }}</p>
     </div>
     <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-[#1982c4] col-span-2 md:col-span-1">
-        <p class="text-gray-500 text-xs font-semibold uppercase">{{ __('parent_ui.stat_rate') }}</p>
+        <p class="text-gray-500 text-xs font-semibold uppercase">{{ __('expert.attendance_rate') }}</p>
         <p class="text-2xl font-bold text-[#1982c4] mt-1">{{ $total > 0 ? $rate.'%' : __('attendance.unavailable') }}</p>
     </div>
 </div>

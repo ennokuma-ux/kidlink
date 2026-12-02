@@ -51,8 +51,8 @@
         <p class="text-2xl font-bold text-[#6fa51c] mt-1">{{ $attendanceRate }}%</p>
     </div>
     <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-[#6a4c93]">
-        <p class="text-gray-500 text-xs font-semibold uppercase">{{ __('analytics.stat_domain_mastery') }}</p>
-        <p class="text-2xl font-bold text-[#583d7c] mt-1">{{ $domainMastery }}%</p>
+        <p class="text-gray-500 text-xs font-semibold uppercase">{{ __('expert.standard_score') }}</p>
+        <p class="text-2xl font-bold text-[#583d7c] mt-1">{{ $standardScore ?? __('analytics.not_started') }}</p>
     </div>
     <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-orange-500">
         <p class="text-gray-500 text-xs font-semibold uppercase">{{ __('analytics.stat_activities_scored') }}</p>
@@ -79,25 +79,15 @@
         @endif
     </div>
     <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-        <h3 class="text-lg font-semibold text-gray-800 mb-1">{{ __('analytics.developmental_domains') }}</h3>
-        <p class="text-xs text-gray-500 mb-4">{{ __('analytics.indicators_assessed', ['count' => $assessedIndicators]) }}</p>
-        @if($assessedIndicators > 0)
-        <div class="chart-box"><canvas id="domainRadarChart"></canvas></div>
-        @else
-        <div class="h-[220px] flex items-center justify-center text-sm text-gray-500 bg-gray-50 rounded-lg">{{ __('analytics.no_indicators_assessed') }}</div>
-        @endif
+        <h3 class="text-lg font-semibold text-gray-800 mb-3">{{ __('expert.scaled_bands') }}</h3>
+        <div class="chart-box"><canvas id="eccdScaledBandChart" role="img" aria-label="{{ __('expert.scaled_bands') }}"></canvas></div>
     </div>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
     <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-        <h3 class="text-lg font-semibold text-gray-800 mb-1">{{ __('analytics.indicator_status_title') }}</h3>
-        <p class="text-xs text-gray-500 mb-4">{{ __('analytics.status_subtitle_parent') }}</p>
-        @if($assessedIndicators > 0)
-        <div class="chart-box"><canvas id="domainStatusChart"></canvas></div>
-        @else
-        <div class="h-[240px] flex items-center justify-center text-sm text-gray-500 bg-gray-50 rounded-lg">{{ __('analytics.no_indicators_assessed_short') }}</div>
-        @endif
+        <h3 class="text-lg font-semibold text-gray-800 mb-3">{{ __('expert.standard_bands') }}</h3>
+        <div class="chart-box"><canvas id="eccdStandardBandChart" role="img" aria-label="{{ __('expert.standard_bands') }}"></canvas></div>
     </div>
     <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
         <h3 class="text-lg font-semibold text-gray-800 mb-1">{{ __('analytics.area_performance') }}</h3>
@@ -155,8 +145,6 @@
 <script data-page-script>
 Chart.defaults.maintainAspectRatio = false;
 const scoreTrend = {!! json_encode($scoreTrend) !!};
-const domainScores = {!! json_encode($domainScores) !!};
-const domainStatus = {!! json_encode($domainStatus) !!};
 const areaScores = {!! json_encode($areaScores) !!};
 const gamePerformance = {!! json_encode($gamePerformance) !!};
 const attendanceTrend = {!! json_encode($attendanceTrend) !!};
@@ -193,40 +181,7 @@ if (has('scoreTrendChart')) {
     });
 }
 
-if (has('domainRadarChart')) {
-    new Chart(document.getElementById('domainRadarChart'), {
-        type: 'radar',
-        data: {
-            labels: Object.keys(domainScores),
-            datasets: [{
-                label: L.achieved,
-                data: Object.values(domainScores),
-                backgroundColor: 'rgba(147,51,234,0.2)',
-                borderColor: '#9333ea',
-                pointBackgroundColor: '#9333ea'
-            }]
-        },
-        options: { responsive: true, plugins: { legend: { display: false } }, scales: { r: { min: 0, max: 100 } } }
-    });
-}
-
-if (has('domainStatusChart')) {
-    new Chart(document.getElementById('domainStatusChart'), {
-        type: 'doughnut',
-        data: {
-            labels: [L.achieved, L.in_progress, L.not_yet],
-            datasets: [{
-                data: [
-                    Number(domainStatus['Achieved'] || 0),
-                    Number(domainStatus['In Progress'] || 0),
-                    Number(domainStatus['Not Yet'] || 0)
-                ],
-                backgroundColor: ['#8ac926', '#1982c4', '#ffca3a']
-            }]
-        },
-        options: { responsive: true, plugins: { legend: { position: 'right' } } }
-    });
-}
+@include('eccd.partials.analytics-band-charts', ['eccdBands' => $eccdBands])
 
 if (has('areaPerformanceChart')) {
     new Chart(document.getElementById('areaPerformanceChart'), {

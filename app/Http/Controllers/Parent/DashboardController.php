@@ -14,8 +14,6 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    private const DOMAINS = AnalyticsService::ECCD_DOMAINS;
-
     // Shows the linked child's dashboard with finalized ECCD progress.
     public function index(Request $request, EccdAnalytics $eccd): View
     {
@@ -31,20 +29,16 @@ class DashboardController extends Controller
                 'attendanceRate' => 0,
                 'absentCount' => 0,
                 'lateCount' => 0,
-                'domainMastery' => 0,
+                'standardScore' => null,
                 'scoredActivities' => 0,
                 'scoreTrend' => collect(),
                 'gamePerformance' => collect(),
                 'areaScores' => collect(),
-                'domainScores' => [],
-                'domainStatus' => collect(),
+                'eccdBands' => [],
                 'attendanceTrend' => collect(),
-                'assessedIndicators' => 0,
                 'totalPlays' => 0,
                 'bestArea' => 'N/A',
                 'needsAttentionArea' => 'N/A',
-                'strongestDomain' => 'N/A',
-                'weakestDomain' => 'N/A',
                 'insights' => [],
             ]);
         }
@@ -61,7 +55,7 @@ class DashboardController extends Controller
         $avgScore = $activityStats->avg_score === null ? 0 : $overallAvg;
         $scoredActivities = (int) ($activityStats->scored ?? 0);
 
-        $attendanceCounts = Attendance::where('student_id', $studentId)
+        $attendanceCounts = Attendance::submitted()->where('student_id', $studentId)
             ->selectRaw('status, COUNT(*) as total')
             ->groupBy('status')
             ->pluck('total', 'status');
@@ -92,28 +86,13 @@ class DashboardController extends Controller
             ->orderByDesc('avg_score')
             ->pluck('avg_score', 'type');
 
-        $eccdRows = $eccd->totals([$studentId])->get()->keyBy('domain');
-
-        $domainScores = [];
-        $domainCounts = [];
-        foreach (self::DOMAINS as $domain) {
-            $row = $eccdRows->get($domain);
-            $total = (int) ($row->total ?? 0);
-            $achieved = (int) ($row->achieved ?? 0);
-            $domainCounts[$domain] = $total;
-            $domainScores[$domain] = $total > 0 ? round(($achieved / $total) * 100) : 0;
-        }
-
-        $assessedIndicators = array_sum($domainCounts);
-        $achievedIndicators = (int) $eccdRows->sum('achieved');
-        $domainMastery = $assessedIndicators > 0 ? round(($achievedIndicators / $assessedIndicators) * 100) : 0;
-
-        $domainStatus = $eccd->statuses([$studentId]);
+        $standardScore = $eccd->latest([$studentId])->value('standard_score');
+        $eccdBands = $eccd->distributions([$studentId]);
 
         $weekStart = Carbon::today()->startOfWeek()->subWeeks(7);
         $buckets = [];
-        foreach (Attendance::where('student_id', $studentId)
-            ->where('date', '>=', $weekStart)
+        foreach (Attendance::submitted()->where('student_id', $studentId)
+            ->where('date', '>=', $weekStart->toDateString())
             ->select(['date', 'status'])
             ->cursor() as $row) {
             $key = Carbon::parse($row->date)->startOfWeek()->format('Y-m-d');
@@ -131,34 +110,18 @@ class DashboardController extends Controller
 
         $rankedAreas = $areaScores->sortDesc();
         $bestArea = $rankedAreas->keys()->first() ?? 'N/A';
+        // Finds the lowest measured activity score.
         $needsAttentionArea = $rankedAreas->filter(fn ($s) => $s !== null)->sort()->keys()->first() ?? 'N/A';
 
-        $rankedDomains = collect($domainScores)->filter(fn ($v, $k) => $domainCounts[$k] > 0)->sortDesc();
-        $strongestDomain = $rankedDomains->keys()->first() ?? 'N/A';
-        $weakestDomain = $rankedDomains->keys()->last() ?? 'N/A';
-
         $insights = [];
-        if ($assessedIndicators > 0) {
-            $insights[] = $domainMastery >= 80
-                ? __('analytics.insight_mastery_high', ['name' => $child->first_name, 'pct' => $domainMastery])
-                : __('analytics.insight_mastery_some', ['pct' => $domainMastery, 'count' => $assessedIndicators]);
-        }
-        if ($strongestDomain !== 'N/A') {
-            $insights[] = __('analytics.insight_strongest', ['domain' => $strongestDomain, 'pct' => $domainScores[$strongestDomain]]);
-        }
-        if ($weakestDomain !== 'N/A' && $weakestDomain !== $strongestDomain) {
-            $insights[] = __('analytics.insight_weakest', ['domain' => $weakestDomain, 'pct' => $domainScores[$weakestDomain]]);
-        }
         if ($bestArea !== 'N/A') {
             $insights[] = __('analytics.insight_best_area', ['area' => $bestArea, 'pct' => round($rankedAreas[$bestArea])]);
         }
         if ($needsAttentionArea !== 'N/A' && $needsAttentionArea !== $bestArea) {
             $insights[] = __('analytics.insight_focus_area', ['area' => $needsAttentionArea, 'pct' => round($rankedAreas[$needsAttentionArea])]);
         }
-        if ($attendanceRate < 85 && $totalAttendance > 0) {
-            $insights[] = __('analytics.insight_attendance_low', ['rate' => $attendanceRate, 'days' => $totalAttendance]);
-        } elseif ($totalAttendance > 0) {
-            $insights[] = __('analytics.insight_attendance_ok', ['rate' => $attendanceRate, 'days' => $totalAttendance]);
+        if ($totalAttendance > 0) {
+            $insights[] = __('expert.attendance_observed', ['rate' => $attendanceRate, 'days' => $totalAttendance]);
         }
         if ($totalPlays === 0) {
             $insights[] = __('analytics.insight_no_games');
@@ -167,11 +130,10 @@ class DashboardController extends Controller
         return view('parent.dashboard', compact(
             'children', 'child',
             'avgScore', 'overallAvg', 'attendanceRate', 'absentCount', 'lateCount',
-            'scoredActivities', 'domainMastery',
+            'scoredActivities', 'standardScore',
             'scoreTrend', 'gamePerformance', 'areaScores',
-            'domainScores', 'domainStatus', 'attendanceTrend',
-            'assessedIndicators', 'totalPlays',
-            'bestArea', 'needsAttentionArea', 'strongestDomain', 'weakestDomain',
+            'eccdBands', 'attendanceTrend', 'totalPlays',
+            'bestArea', 'needsAttentionArea',
             'insights'
         ));
     }
