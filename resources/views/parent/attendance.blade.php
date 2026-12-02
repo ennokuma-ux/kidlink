@@ -35,7 +35,7 @@
     </div>
     <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-[#1982c4] col-span-2 md:col-span-1">
         <p class="text-gray-500 text-xs font-semibold uppercase">{{ __('parent_ui.stat_rate') }}</p>
-        <p class="text-2xl font-bold text-[#1982c4] mt-1">{{ $total > 0 ? $rate.'%' : '—' }}</p>
+        <p class="text-2xl font-bold text-[#1982c4] mt-1">{{ $total > 0 ? $rate.'%' : __('attendance.unavailable') }}</p>
     </div>
 </div>
 <p class="text-xs text-gray-500 mb-8">{{ __('parent_ui.rate_note') }}</p>
@@ -59,11 +59,11 @@
         'Late' => __('parent_ui.stat_late'),
         'Excused' => __('parent_ui.stat_excused'),
     ];
-    // What a tapped day reports: its date, the status the teacher assigned, and a note when there is none.
-    $dayInfo = function (array $day) use ($statusLabels) {
+    // Describes the chosen date, published status and correction marker.
+    $dayInfo = function (array $day) use ($statusLabels): array {
         $note = null;
         if (! isset($statusLabels[$day['status']])) {
-            $note = $day['weekend'] ? __('Weekend') : ($day['future'] ? __('Upcoming day') : __('parent_ui.legend_no_record'));
+            $note = $day['weekend'] ? __('attendance.weekend') : ($day['future'] ? __('attendance.upcoming') : __('parent_ui.legend_no_record'));
         }
 
         return [
@@ -71,6 +71,7 @@
             'label' => \Carbon\Carbon::parse($day['date'])->translatedFormat('l, F j, Y'),
             'status' => isset($statusLabels[$day['status']]) ? $day['status'] : 'None',
             'text' => $statusLabels[$day['status']] ?? $note,
+            'corrected' => $day['corrected'],
         ];
     };
     $today = \Carbon\Carbon::today()->format('Y-m-d');
@@ -100,12 +101,16 @@
         @endphp
         <button type="button" @click="picked = @js($info)" :aria-pressed="picked && picked.date === '{{ $day['date'] }}' ? 'true' : 'false'" :class="{ 'ring-2 ring-orange-500': picked && picked.date === '{{ $day['date'] }}' }" class="text-center p-2 rounded-lg text-sm font-semibold transition hover:ring-2 hover:ring-orange-300 focus:outline-none focus:ring-2 focus:ring-orange-400 {{ $bg }}" title="{{ $day['date'] }} · {{ $info['text'] }}">
             {{ $day['day'] }}
+            @if($day['corrected'])
+                <span class="sr-only">{{ $info['text'] }}, {{ __('attendance.corrected') }}</span>
+                <span aria-hidden="true" class="inline-block size-1.5 rounded-full bg-current align-super"></span>
+            @endif
         </button>
         @endforeach
     </div>
 
     <div class="mt-5 min-h-[3.5rem] rounded-xl border border-gray-100 bg-gray-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2" aria-live="polite">
-        <p x-show="!picked" class="text-sm text-gray-500">{{ __('Tap a day to see its status.') }}</p>
+        <p x-show="!picked" class="text-sm text-gray-500">{{ __('attendance.calendar_hint') }}</p>
         <template x-if="picked">
             <p class="text-sm font-semibold text-gray-700" x-text="picked.label"></p>
         </template>
@@ -114,6 +119,9 @@
         <span x-show="picked && picked.status === 'Absent'" style="display:none" class="px-3 py-1 rounded-full text-xs font-bold bg-[#ffe2e3] text-[#c9343a]" x-text="picked && picked.text"></span>
         <span x-show="picked && picked.status === 'Excused'" style="display:none" class="px-3 py-1 rounded-full text-xs font-bold bg-[#d3e8f6] text-[#0f5483]" x-text="picked && picked.text"></span>
         <span x-show="picked && picked.status === 'None'" style="display:none" class="px-3 py-1 rounded-full text-xs font-bold bg-gray-200 text-gray-500" x-text="picked && picked.text"></span>
+        @if($attendances->contains(fn ($record) => $record->corrected_at !== null))
+            <span x-show="picked && picked.corrected" style="display:none"><x-ui.badge variant="info">{{ __('attendance.corrected') }}</x-ui.badge></span>
+        @endif
     </div>
 
     <div class="flex flex-wrap gap-x-4 gap-y-2 mt-5 text-xs text-gray-500">
@@ -147,7 +155,7 @@
             </p>
         </div>
         <div class="text-right">
-            <span class="text-sm font-bold text-gray-600">{{ $m['recorded'] > 0 ? $m['rate'].'%' : '—' }}</span>
+            <span class="text-sm font-bold text-gray-600">{{ $m['recorded'] > 0 ? $m['rate'].'%' : __('attendance.unavailable') }}</span>
         </div>
     </div>
     @endforeach

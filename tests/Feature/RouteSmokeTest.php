@@ -5,8 +5,12 @@ namespace Tests\Feature;
 use App\Games\GameCatalog;
 use App\Http\Controllers\Teacher\DashboardController;
 use App\Models\Activity;
+use App\Models\Attendance;
 use App\Models\Student;
 use App\Models\User;
+use App\Modules\Attendance\Enums\SheetStatus;
+use App\Modules\Attendance\Models\AttendanceSheet;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Exceptions\UrlGenerationException;
 use Illuminate\Routing\Route as RegisteredRoute;
@@ -35,6 +39,7 @@ class RouteSmokeTest extends TestCase
     // Reports all GET routes that return a server error for the authenticated role.
     public function test_role_routes_do_not_return_server_errors(string $role): void
     {
+        $this->travelTo(Carbon::parse('2026-06-10 10:00'));
         $users = [];
         foreach (self::roles() as [$roleName]) {
             $users[$roleName] = $this->makeUser($roleName);
@@ -72,10 +77,24 @@ class RouteSmokeTest extends TestCase
         $this->assignCatalogGames($child);
         $schoolYear = $this->createActiveSchoolYear();
         $schoolSection = $schoolYear->sections()->create([
-            'name' => 'Smoke Section', 'age_min_months' => 24, 'age_max_months' => 59,
+            'name' => 'Smoke Section', 'age_min_months' => 24, 'age_max_months' => 59, 'teacher_id' => $users['teacher']->id,
         ]);
         $calendarDay = $schoolYear->calendarDays()->create([
             'date' => '2026-06-01', 'title' => 'Opening day', 'type' => 'event',
+        ]);
+        $child->enrollments()->create([
+            'school_year_id' => $schoolYear->id, 'section_id' => $schoolSection->id,
+            'enrolled_on' => '2026-06-01', 'age_months_at_start' => 44, 'eligibility' => 'eligible',
+        ]);
+        $sheetFields = ['school_year_id' => $schoolYear->id, 'section_id' => $schoolSection->id];
+        $submittedSheet = AttendanceSheet::create([
+            'date' => today()->subDay(), 'status' => SheetStatus::Submitted, 'submitted_by' => $users['teacher']->id, 'submitted_at' => now(),
+        ] + $sheetFields);
+        $draftSheet = AttendanceSheet::create(['date' => today()] + $sheetFields);
+        $draftSheet->draftMarks()->create(['student_id' => $child->id, 'status' => 'Present']);
+        $attendance = Attendance::create([
+            'student_id' => $child->id, 'date' => today()->subDay(), 'status' => 'Absent',
+            'marked_by' => $users['teacher']->id, 'attendance_sheet_id' => $submittedSheet->id,
         ]);
 
         $this->actingAs($users[$role])->withCookie('kidlink_device_token', 'route-smoke-browser');
@@ -87,6 +106,9 @@ class RouteSmokeTest extends TestCase
             'schoolYear' => $schoolYear,
             'section' => $schoolSection,
             'calendarDay' => $calendarDay,
+            'attendance' => $attendance,
+            'sheet' => $submittedSheet,
+            'draftSheet' => $draftSheet,
         ];
         $checked = 0;
         $failures = [];
@@ -110,8 +132,9 @@ class RouteSmokeTest extends TestCase
                 $response = $this->get($url);
                 $checked++;
                 $status = $response->getStatusCode();
+                $isAttendanceRoute = str_starts_with($name, 'teacher.attendance.') || str_starts_with($name, 'admin.attendance.');
 
-                if ($status >= 500) {
+                if ($status >= 500 || ($isAttendanceRoute && $status !== 200)) {
                     $exception = $response->baseResponse->exception ?? null;
                     $message = $exception ? ' - '.strtok($exception->getMessage(), "\r\n") : '';
                     $failures[] = "GET {$url} ({$name}) returned HTTP {$status}{$message}";
@@ -157,6 +180,9 @@ class RouteSmokeTest extends TestCase
     private function parameterSets(RegisteredRoute $route, array $fixtures, array $gameSlugs): iterable
     {
         $parameters = array_intersect_key($fixtures, array_flip($route->parameterNames()));
+        if ($route->getName() === 'teacher.attendance.sheets.review') {
+            $parameters['sheet'] = $fixtures['draftSheet'];
+        }
         $variants = match ($route->getName()) {
             'admin.analytics.index', 'teacher.dashboard', 'teacher.analytics.index' => ['scope', [null, 'all']],
             'teacher.dashboard.partial' => ['name', DashboardController::PARTIALS],

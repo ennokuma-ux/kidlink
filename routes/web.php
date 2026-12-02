@@ -8,7 +8,6 @@ use App\Http\Controllers\Admin\AnalyticsController as AdminAnalyticsController;
 use App\Http\Controllers\Admin\AccountRequestController as AdminAccountRequestController;
 use App\Http\Controllers\Teacher\DashboardController as TeacherDashboardController;
 use App\Http\Controllers\Teacher\StudentController as TeacherStudentController;
-use App\Http\Controllers\Teacher\AttendanceController as TeacherAttendanceController;
 use App\Http\Controllers\Teacher\ActivityController as TeacherActivityController;
   use App\Http\Controllers\AnnouncementController;
   use App\Http\Controllers\AnnouncementCommentController;
@@ -40,6 +39,12 @@ use App\Http\Controllers\Student\ScoreController as StudentScoreController;
 use App\Http\Controllers\ChildModeController;
 use App\Models\AccountRequest;
 use App\Models\Student;
+use App\Modules\Attendance\Http\Controllers\AdminCorrectionController;
+use App\Modules\Attendance\Http\Controllers\AttendanceReportController;
+use App\Modules\Attendance\Http\Controllers\TeacherAttendanceController;
+use App\Modules\Attendance\Http\Controllers\TeacherCorrectionController;
+use App\Modules\Attendance\Models\AttendanceCorrection;
+use App\Modules\Attendance\Models\AttendanceSheet;
 use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Audit\Models\AuditLog;
 use App\Modules\Enrollment\Http\Controllers\AdminEnrollmentController;
@@ -219,7 +224,6 @@ Route::middleware(['auth', 'active', 'role:teacher', PreventDuplicateSubmission:
     Route::put('/accounts/{student}', [TeacherStudentController::class, 'toggleActive'])->name('accounts.toggle');
     Route::put('/accounts/parent/{user}', [TeacherStudentController::class, 'toggleParentActive'])->name('accounts.parent.toggle');
     Route::post('/parents', [TeacherStudentController::class, 'storeParent'])->name('parents.store');
-    Route::get('/attendance', [TeacherAttendanceController::class, 'index'])->name('attendance.index');
     // Keeps the activity page lock alive while the planner is open.
     Route::post('/activities/lock/heartbeat', fn () => response()->json(['ok' => true]))->name('activities.lock.heartbeat');
     // Releases the activity page lock when the planner is closed.
@@ -238,7 +242,6 @@ Route::middleware(['auth', 'active', 'role:teacher', PreventDuplicateSubmission:
 
 // Checks activation before CDW recording, duplicate detection and activity locks.
 Route::middleware(['auth', 'active', 'role:teacher', 'active-school-year', PreventDuplicateSubmission::class, PreventConcurrentActivityAccess::class])->prefix('teacher')->name('teacher.')->group(function (): void {
-    Route::post('/attendance', [TeacherAttendanceController::class, 'store'])->name('attendance.store');
     Route::get('/eccd', [TeacherEccdController::class, 'index'])->name('eccd.index');
     Route::post('/eccd/update', [TeacherEccdController::class, 'update'])->name('eccd.update');
     Route::post('/eccd/save', [TeacherEccdController::class, 'save'])->name('eccd.save');
@@ -250,6 +253,32 @@ Route::middleware(['auth', 'active', 'role:teacher', 'active-school-year', Preve
     Route::post('/account-requests', [AccountIntakeController::class, 'store'])->name('account-requests.store');
     Route::delete('/account-requests/{accountRequest}', [AccountIntakeController::class, 'destroy'])->name('account-requests.cancel');
     Route::post('/accounts', [AccountIntakeController::class, 'store'])->name('accounts.store');
+});
+
+// Registers CDW attendance reads and historical corrections independently of recording.
+Route::middleware(['auth', 'active', 'role:teacher', PreventConcurrentActivityAccess::class])->prefix('teacher/attendance')->name('teacher.attendance.')->group(function (): void {
+    Route::get('/', [TeacherAttendanceController::class, 'index'])->can('browse', AttendanceSheet::class)->name('index');
+    Route::get('/history', [TeacherAttendanceController::class, 'history'])->can('browse', AttendanceSheet::class)->name('history');
+    Route::get('/sheets/{sheet}', [TeacherAttendanceController::class, 'show'])->can('view', 'sheet')->name('sheets.show');
+    Route::get('/records/{attendance}/corrections', [TeacherCorrectionController::class, 'show'])->can('requestCorrection', 'attendance')->name('corrections.show');
+    Route::post('/records/{attendance}/corrections', [TeacherCorrectionController::class, 'store'])->name('corrections.store');
+});
+
+// Gates draft writes and publication to a configured active school year.
+Route::middleware(['auth', 'active', 'role:teacher', 'active-school-year', PreventConcurrentActivityAccess::class])->prefix('teacher/attendance')->name('teacher.attendance.')->group(function (): void {
+    Route::post('/', [TeacherAttendanceController::class, 'save'])->name('store');
+    Route::put('/draft', [TeacherAttendanceController::class, 'save'])->name('draft.save');
+    Route::get('/sheets/{sheet}/review', [TeacherAttendanceController::class, 'review'])->can('view', 'sheet')->name('sheets.review');
+    Route::post('/sheets/{sheet}/submit', [TeacherAttendanceController::class, 'submit'])->name('sheets.submit');
+});
+
+// Registers the Super Admin's correction decisions and printable reports.
+Route::middleware(['auth', 'active', 'role:super_admin'])->prefix('admin/attendance')->name('admin.attendance.')->group(function (): void {
+    Route::get('/corrections', [AdminCorrectionController::class, 'index'])->can('viewAny', AttendanceCorrection::class)->name('corrections.index');
+    Route::post('/corrections/{correction}/approve', [AdminCorrectionController::class, 'approve'])->name('corrections.approve');
+    Route::post('/corrections/{correction}/reject', [AdminCorrectionController::class, 'reject'])->name('corrections.reject');
+    Route::get('/reports/daily', [AttendanceReportController::class, 'daily'])->can('report', AttendanceSheet::class)->name('reports.daily');
+    Route::get('/reports/monthly', [AttendanceReportController::class, 'monthly'])->can('report', AttendanceSheet::class)->name('reports.monthly');
 });
 
 // Legacy path kept so existing bookmarks and links still land on Accounts.

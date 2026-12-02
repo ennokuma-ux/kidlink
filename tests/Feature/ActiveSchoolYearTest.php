@@ -7,7 +7,9 @@ use App\Models\Activity;
 use App\Models\EccdRecord;
 use App\Models\Student;
 use App\Models\User;
+use App\Modules\Attendance\Models\AttendanceSheet;
 use App\Modules\SchoolYear\Enums\SchoolYearStatus;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Concerns\CreatesPhaseThreeFixtures;
@@ -30,6 +32,7 @@ class ActiveSchoolYearTest extends TestCase
             'date_of_birth' => '2022-01-01', 'teacher_id' => $cdw->id, 'academic_year' => '2025-2026',
         ]);
         $day = '2026-06-01';
+        $this->travelTo(Carbon::parse($day.' 10:00'));
         $activityData = [
             'title' => 'Sing together', 'type' => 'Music', 'day_of_week' => 'Monday',
             'start_time' => '09:00', 'end_time' => '10:00', 'target_mode' => 'section', 'week' => $day,
@@ -44,7 +47,6 @@ class ActiveSchoolYearTest extends TestCase
             'indicator' => 'Walks', 'age_group' => '3-5', 'status' => 'Not Yet', 'assessed_at' => $day,
         ]);
         $gated = [
-            ['POST', '/teacher/attendance', ['date' => $day, 'attendance' => [$child->id => 'Present']]],
             ['GET', '/teacher/eccd', []],
             ['POST', '/teacher/eccd/update', ['student_id' => $child->id, 'record_id' => $record->id, 'status' => 'In Progress', 'age_group' => '3-5']],
             ['POST', '/teacher/eccd/save', ['student_id' => $child->id, 'statuses' => [$record->id => 'Achieved'], 'age_group' => '3-5']],
@@ -59,6 +61,8 @@ class ActiveSchoolYearTest extends TestCase
         ];
 
         $this->actingAs($cdw)->withCookie('kidlink_device_token', 'school-year-test-browser');
+        $this->post('/teacher/attendance', ['date' => $day, 'attendance' => [$child->id => 'Present']])
+            ->assertRedirectToRoute('teacher.dashboard')->assertSessionHas('active_school_year_notice');
         foreach ($gated as [$method, $url, $input]) {
             $this->call($method, $url, $input, $this->prepareCookiesForRequest())->assertRedirectToRoute('teacher.dashboard')
                 ->assertSessionHas('active_school_year_notice', __('school_year.gate_notice'));
@@ -73,6 +77,18 @@ class ActiveSchoolYearTest extends TestCase
         $this->assertDatabaseCount('students', 1);
 
         $year = $this->createActiveSchoolYear();
+        $section = $this->section($year, $cdw);
+        $child->enrollments()->create([
+            'section_id' => $section->id, 'school_year_id' => $year->id, 'enrolled_on' => $day,
+            'age_months_at_start' => 52, 'eligibility' => 'eligible',
+        ]);
+        $this->put(route('teacher.attendance.draft.save'), [
+            'section_id' => $section->id, 'date' => $day, 'marks' => [$child->id => ['status' => 'Present']],
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        $sheet = AttendanceSheet::sole();
+        $review = $this->get(route('teacher.attendance.sheets.review', $sheet))->assertOk();
+        $this->post(route('teacher.attendance.sheets.submit', $sheet), ['review_token' => $review->viewData('reviewToken')])
+            ->assertRedirectToRoute('teacher.attendance.sheets.show', $sheet);
         foreach ($gated as [$method, $url, $input]) {
             $response = $this->call($method, $url, $input, $this->prepareCookiesForRequest())->assertSessionHasNoErrors();
             if ($method === 'GET') {
@@ -96,6 +112,7 @@ class ActiveSchoolYearTest extends TestCase
         $year->update(['status' => SchoolYearStatus::Closed]);
         $this->get('/teacher/eccd')->assertRedirectToRoute('teacher.dashboard');
         $this->get('/teacher/attendance?date='.$day)->assertOk();
+        $this->get(route('teacher.attendance.sheets.show', $sheet))->assertOk();
     }
 
     // Shares one active-year query between recording middleware and the rendered layout.

@@ -42,5 +42,13 @@ return [
         ],
         'center_settings' => ['updated' => 'Updated center settings'],
         'enrollment' => ['status_changed' => 'Changed enrollment status'],
+        'attendance' => [
+            'draft_saved' => 'Saved attendance draft',
+            'submitted' => 'Submitted attendance sheet',
+            'correction_requested' => 'Requested attendance correction',
+            'correction_approved' => 'Approved attendance correction',
+            'correction_rejected' => 'Rejected attendance correction',
+            'corrected' => 'Corrected attendance record',
+        ],
     ],
 ];

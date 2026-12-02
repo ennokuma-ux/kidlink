@@ -31,6 +31,8 @@
             ['admin.enrollments.needs-review', 'admin.enrollments.needs-review', 'enrollment.needs_review', 'search'],
             ['admin.center-settings.edit', 'admin.center-settings.*', 'school_year.settings', 'target'],
             ['admin.audit-logs.index', 'admin.audit-logs.*', 'audit.title', 'checkmark-circle'],
+            ['admin.attendance.corrections.index', 'admin.attendance.corrections.*', 'attendance.corrections_title', 'checkmark-circle'],
+            ['admin.attendance.reports.daily', 'admin.attendance.reports.*', 'attendance.reports_title', 'calendar'],
         ] as [$routeName, $pattern, $label, $icon])
             <a href="{{ route($routeName) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif
                 class="kl-focus flex items-center gap-3 rounded-lg px-4 py-3 transition {{ request()->routeIs($pattern) ? 'bg-kl-accent text-kl-on-accent' : 'hover:bg-kl-on-primary/10' }}">

@@ -23,12 +23,9 @@ class LegacySchoolYearImportTest extends TestCase
         $audit = require database_path('migrations/2026_12_02_000003_create_audit_logs_table.php');
         $indexes = require database_path('migrations/2026_12_02_000004_add_school_year_lookup_indexes.php');
         $tables = ['school_years', 'sections', 'school_calendar_days', 'center_settings', 'audit_logs'];
-        $later = array_map(fn (string $file) => require database_path('migrations/'.$file), [
-            '2026_12_02_000009_create_enrollment_csv_previews.php',
-            '2026_12_02_000008_backfill_guardians_and_enrollments.php',
-            '2026_12_02_000007_create_enrollments.php',
-            '2026_12_02_000006_add_child_profile_and_guardians.php',
-        ]);
+        $files = array_filter(glob(database_path('migrations/*.php')), fn (string $path) => basename($path) > '2026_12_02_000005_import_legacy_school_years.php');
+        rsort($files);
+        $later = array_map(fn (string $path) => require $path, $files);
 
         foreach ($later as $migration) {
             $migration->down();

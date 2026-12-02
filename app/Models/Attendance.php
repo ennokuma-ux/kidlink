@@ -2,8 +2,14 @@
 
 namespace App\Models;
 
+use App\Modules\Attendance\Enums\AttendanceStatus;
+use App\Modules\Attendance\Models\AttendanceCorrection;
+use App\Modules\Attendance\Models\AttendanceSheet;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Attendance extends Model
 {
@@ -16,17 +22,18 @@ class Attendance extends Model
         'date',
         'status',
         'marked_by',
+        'attendance_sheet_id',
+        'arrival_time',
+        'reason',
+        'corrected_at',
     ];
 
     protected $casts = [
         'date' => 'date',
+        'corrected_at' => 'immutable_datetime',
     ];
 
-    /**
-     * Attendance rate as a percentage. A late child still came to school, so
-     * Present and Late both count as attended; Excused days are left out of the
-     * calculation so they never count against the child.
-     */
+    // Calculates the percentage attended, counting late arrivals and excluding excused days.
     public static function rate(int $present, int $late, int $absent): int
     {
         $counted = $present + $late + $absent;
@@ -34,13 +41,45 @@ class Attendance extends Model
         return $counted > 0 ? (int) round((($present + $late) / $counted) * 100) : 0;
     }
 
-    public function student(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    // Finds the child whose attendance was recorded.
+    public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
     }
 
-    public function marker(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    // Finds the original marker of the attendance record.
+    public function marker(): BelongsTo
     {
         return $this->belongsTo(User::class, 'marked_by');
+    }
+
+    // Finds the submitted sheet when the record was created by the sheet workflow.
+    public function sheet(): BelongsTo
+    {
+        return $this->belongsTo(AttendanceSheet::class, 'attendance_sheet_id');
+    }
+
+    // Lists all proposed and decided corrections for the original record.
+    public function corrections(): HasMany
+    {
+        return $this->hasMany(AttendanceCorrection::class);
+    }
+
+    // Finds the most recent correction request and its current state.
+    public function latestCorrection(): HasOne
+    {
+        return $this->hasOne(AttendanceCorrection::class)->latestOfMany();
+    }
+
+    // Returns the status enum without changing existing attendance readers' string values.
+    public function recordedStatus(): AttendanceStatus
+    {
+        return AttendanceStatus::from($this->status);
+    }
+
+    // Captures the attendance values preserved in correction audit entries.
+    public function correctionSnapshot(): array
+    {
+        return $this->only(['status', 'arrival_time', 'reason', 'corrected_at']);
     }
 }

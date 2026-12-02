@@ -19,6 +19,12 @@ class Section extends Model
         'teacher_id' => 'integer',
     ];
 
+    // Finds the school year to which this section belongs.
+    public function schoolYear(): BelongsTo
+    {
+        return $this->belongsTo(SchoolYear::class);
+    }
+
     // Returns the assigned CDW, including archived accounts for historical display.
     public function teacher(): BelongsTo
     {

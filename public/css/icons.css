@@ -43,6 +43,8 @@
 .ico-lock-closed       { --ico: url('../assets/icons/lock-closed.svg'); }
 .ico-flag              { --ico: url('../assets/icons/flag.svg'); }
 .ico-checkmark         { --ico: url('../assets/icons/checkmark.svg'); }
+.ico-calendar          { --ico: url('../assets/icons/calendar.svg'); }
+.ico-clipboard         { --ico: url('../assets/icons/clipboard.svg'); }
 
 /* Default colours for the floating celebration / spark effects in the games */
 .celebration .ico-star, .fruit-pop .ico-star { color: #ffca3a; }

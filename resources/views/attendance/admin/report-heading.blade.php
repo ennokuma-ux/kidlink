@@ -1,0 +1,8 @@
+<header class="space-y-1 text-center">
+    <p class="font-semibold">{{ $settings['center_name'] }}</p>
+    @if($location = implode(', ', array_filter([$settings['barangay'], $settings['municipality'], $settings['province'], $settings['region']])))
+        <p class="text-sm text-kl-ink-muted">{{ $location }}</p>
+    @endif
+    <h2 class="text-xl font-bold">{{ $heading }}</h2>
+    <p>{{ $section->name }} | {{ $section->schoolYear->label }} | {{ $period }}</p>
+</header>

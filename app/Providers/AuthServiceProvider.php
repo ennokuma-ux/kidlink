@@ -3,7 +3,13 @@
 namespace App\Providers;
 
 use App\Models\AccountRequest;
+use App\Models\Attendance;
 use App\Models\Student;
+use App\Modules\Attendance\Models\AttendanceCorrection;
+use App\Modules\Attendance\Models\AttendanceSheet;
+use App\Modules\Attendance\Policies\AttendanceCorrectionPolicy;
+use App\Modules\Attendance\Policies\AttendancePolicy;
+use App\Modules\Attendance\Policies\AttendanceSheetPolicy;
 use App\Modules\Audit\Models\AuditLog;
 use App\Modules\Audit\Policies\AuditLogPolicy;
 use App\Modules\Enrollment\Models\Enrollment;
@@ -31,6 +37,9 @@ class AuthServiceProvider extends ServiceProvider
         Enrollment::class => EnrollmentPolicy::class,
         EnrollmentImport::class => EnrollmentImportPolicy::class,
         AccountRequest::class => AccountRequestPolicy::class,
+        Attendance::class => AttendancePolicy::class,
+        AttendanceSheet::class => AttendanceSheetPolicy::class,
+        AttendanceCorrection::class => AttendanceCorrectionPolicy::class,
     ];
 
     public function boot(): void

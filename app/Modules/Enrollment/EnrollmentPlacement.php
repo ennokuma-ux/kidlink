@@ -2,14 +2,44 @@
 
 namespace App\Modules\Enrollment;
 
+use App\Models\Student;
+use App\Modules\Enrollment\Enums\EnrollmentStatus;
+use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\SchoolYear\Enums\SectionSession;
 use App\Modules\SchoolYear\Models\SchoolYear;
 use App\Modules\SchoolYear\Models\Section;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class EnrollmentPlacement
 {
+    // Selects active children with a continuing placement on the given attendance date.
+    public function continuingStudents(int $yearId, int $sectionId, string $date): Builder
+    {
+        return Student::query()->where('students.is_active', true)->whereHas('enrollments',
+            fn (Builder $enrollments) => $enrollments
+                ->where('school_year_id', $yearId)
+                ->where('section_id', $sectionId)
+                ->where('status', EnrollmentStatus::Continuing->value)
+                ->where('enrolled_on', '<=', $date.' 23:59:59')
+        );
+    }
+
+    // Resolves historical attendance placement as a scalar subquery using the row's child and date.
+    public function sectionAtDate(string $studentColumn, string $dateColumn): Builder
+    {
+        $day = DB::raw('DATE('.$dateColumn.')');
+
+        return Enrollment::query()->select('enrollments.section_id')
+            ->join('school_years', 'school_years.id', '=', 'enrollments.school_year_id')
+            ->whereColumn('enrollments.student_id', $studentColumn)
+            ->whereNotNull('enrollments.section_id')
+            ->whereColumn('school_years.starts_on', '<=', $day)
+            ->whereColumn('school_years.ends_on', '>=', $day)
+            ->orderByDesc('school_years.starts_on')->orderByDesc('school_years.id')->limit(1);
+    }
+
     // Limits placements to the selected year's sections and the responsible worker's assignment.
     public function sections(SchoolYear $year, ?int $teacherId): Builder
     {
