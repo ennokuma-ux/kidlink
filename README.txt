@@ -42,3 +42,7 @@ Final score = round((correct answers / (total questions + mistakes)) * 100), cla
 A completed level can award no more than 100 points. Existing stored scores are not rewritten by this patch.
 
 Validation performed: PHP syntax checks passed for all modified PHP files; Node syntax check passed for the modified game JavaScript. Full Laravel integration tests were not run because this ZIP does not include the vendor dependencies or a test suite.
+
+Demo data (local only, never production)
+- On a machine using a local SQLite .env (see .env.local.example): php artisan migrate:fresh --seed, then php artisan db:seed --class=DemoSeeder
+- Accounts: admin@kidlink.test (Super Admin), teacher@kidlink.test (CDW Maria Santos), cdw2@kidlink.test (CDW Jose Reyes), parent@kidlink.test (guardian Ana Dela Cruz); password as in DatabaseSeeder.
