@@ -5,11 +5,11 @@ namespace App\Services;
 use App\Models\Activity;
 use App\Models\ActivityAttendance;
 use App\Models\Attendance;
-use App\Models\EccdRecord;
 use App\Models\GameScore;
 use App\Models\Point;
 use App\Models\Student;
 use App\Models\User;
+use App\Modules\Eccd\Services\EccdAnalytics;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
@@ -66,20 +66,17 @@ class AnalyticsService
     /** Below this many marked days there is not enough evidence to call a trend. */
     public const ATTENDANCE_MIN_DAYS = 3;
 
-    /**
-     * Mean percentage of "Achieved" ECCD indicators per domain.
-     */
+    // Receives the official evaluation data used by existing analytics views.
+    public function __construct(private EccdAnalytics $eccd) {}
+
+    // Calculates the percentage of official items credited in each domain.
     public function radar(?array $studentIds): array
     {
         if (empty($studentIds)) {
             return array_fill_keys(self::ECCD_DOMAINS, 0);
         }
 
-        $counts = EccdRecord::whereIn('student_id', $studentIds)
-            ->selectRaw('domain, COUNT(*) as total, SUM(CASE WHEN status = \'Achieved\' THEN 1 ELSE 0 END) as achieved')
-            ->groupBy('domain')
-            ->get()
-            ->keyBy('domain');
+        $counts = $this->eccd->totals($studentIds)->get()->keyBy('domain');
 
         $radar = [];
         foreach (self::ECCD_DOMAINS as $domain) {
@@ -93,25 +90,10 @@ class AnalyticsService
         return $radar;
     }
 
-    /**
-     * Share of every ECCD indicator by status, for the current cohort.
-     */
+    // Counts checks and hyphens in the cohort's finalized assessments.
     public function domainStatusBreakdown(?array $studentIds): array
     {
-        if (empty($studentIds)) {
-            return ['Achieved' => 0, 'In Progress' => 0, 'Not Yet' => 0];
-        }
-
-        $rows = EccdRecord::whereIn('student_id', $studentIds)
-            ->selectRaw('status, COUNT(*) as total')
-            ->groupBy('status')
-            ->pluck('total', 'status');
-
-        return [
-            'Achieved' => (int) ($rows['Achieved'] ?? 0),
-            'In Progress' => (int) ($rows['In Progress'] ?? 0),
-            'Not Yet' => (int) ($rows['Not Yet'] ?? 0),
-        ];
+        return $this->eccd->statuses($studentIds ?? []);
     }
 
     /**
@@ -321,10 +303,7 @@ public const ECCD_DOMAIN_SHORT = [
         'Social-Emotional' => 'SE',
     ];
 
-    /**
-     * Per-student percentage of ECCD indicators marked Achieved, for every
-     * domain. Mirrors gameMasteryByStudent so the two can be shown side by side.
-     */
+    // Calculates each child's credited percentage per finalized domain.
     public function domainMasteryByStudent(array $studentIds, ?Collection $students = null): array
     {
         if (empty($studentIds)) {
@@ -333,11 +312,7 @@ public const ECCD_DOMAIN_SHORT = [
 
         $students ??= Student::whereIn('id', $studentIds)->orderBy('first_name')->get();
 
-        $rows = EccdRecord::whereIn('student_id', $studentIds)
-            ->selectRaw('student_id, domain, COUNT(*) as total, SUM(CASE WHEN status = \'Achieved\' THEN 1 ELSE 0 END) as achieved')
-            ->groupBy('student_id', 'domain')
-            ->get()
-            ->groupBy('student_id');
+        $rows = $this->eccd->totals($studentIds, perStudent: true)->get()->groupBy('student_id');
 
         $mastery = [];
         foreach ($students as $student) {
@@ -623,13 +598,7 @@ public const ECCD_DOMAIN_SHORT = [
         return $standings;
     }
 
-    /**
-     * The raw per-student score for every topic, grouped by what is being
-     * measured (a game, an ECCD domain or an activity type). Shared by the
-     * standings table and the leaderboards so both always agree.
-     *
-     * @return array<string, array{order: ?array, rows: \Illuminate\Support\Collection}>
-     */
+    // Shares measured scores and topic order between standings and leaderboards.
     private function topicRows(array $studentIds, ?array $bases = null): array
     {
         $bases ??= ['Game', 'Domain', 'Activity'];
@@ -644,12 +613,12 @@ public const ECCD_DOMAIN_SHORT = [
                     ->toBase()
                     ->get(),
             ],
-            'Domain' => fn () => [
+            // Reads domain standings from finalized raw scores and official item counts.
+            'Domain' => fn (): array => [
                 'order' => array_flip(self::ECCD_DOMAINS),
-                'rows' => EccdRecord::whereIn('student_id', $studentIds)
-                    ->selectRaw("student_id, domain as topic, SUM(CASE WHEN status = 'Achieved' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) as pct")
-                    ->groupBy('student_id', 'domain')
-                    ->toBase()
+                'rows' => $this->eccd->scores($studentIds)
+                    ->selectRaw('evaluations.student_id, domains.name as topic, '.EccdAnalytics::PERCENTAGE_SQL.' as pct')
+                    ->groupBy('evaluations.student_id', 'domains.name')
                     ->get(),
             ],
             'Activity' => fn () => [
@@ -663,9 +632,6 @@ public const ECCD_DOMAIN_SHORT = [
             ],
         ];
 
-        // The standings table and the leaderboards read the same rows. Each
-        // basis is queried once per request and reused, and a basis nobody
-        // asked for is never queried at all.
         $byBasis = [];
         foreach ($loaders as $basis => $load) {
             if (! in_array($basis, $bases, true)) {
@@ -840,22 +806,14 @@ public const ECCD_DOMAIN_SHORT = [
         return $summary;
     }
 
-    /**
-     * Builds real, data-driven intervention notes for each student:
-     * weak ECCD domains (< 50%) and weak games (< 60%) become "needs",
-     * and the matching activity plan becomes the suggestion.
-     */
+    // Builds intervention suggestions from recorded attendance, finalized assessments and game results.
     public function studentRecommendations(array $studentIds, int $limit = 6): array
     {
         if (empty($studentIds)) {
             return [];
         }
 
-        $domainRows = EccdRecord::whereIn('student_id', $studentIds)
-            ->selectRaw('student_id, domain, COUNT(*) as total, SUM(CASE WHEN status = \'Achieved\' THEN 1 ELSE 0 END) as achieved')
-            ->groupBy('student_id', 'domain')
-            ->get()
-            ->groupBy('student_id');
+        $domainRows = $this->eccd->totals($studentIds, perStudent: true)->get()->groupBy('student_id');
 
         $gameRows = GameScore::whereIn('student_id', $studentIds)
             ->selectRaw('student_id, game_type, ' . self::ACCURACY_SQL . ' as avg_pct')
@@ -932,27 +890,7 @@ public const ECCD_DOMAIN_SHORT = [
         return array_slice($recommendations, 0, $limit);
     }
 
-    /**
-     * Students with a measurable hole in their record, as opposed to a merely
-     * low score: attendance that has not been confirmed, or a topic with nothing
-     * recorded against it at all.
-     *
-     * This is deliberately separate from studentRecommendations(). That method
-     * asks "how are they doing", and it skips anything unassessed, so a child
-     * with no records anywhere looks identical to a child who is doing fine.
-     * This asks "is anything missing", which is the question a teacher needs
-     * answered before a gap can be spotted in a table of averages.
-     *
-     * A child with nothing at all is reported once as a missing baseline rather
-     * than as eleven separate missing topics, so a new enrolment reads as "get a
-     * baseline" instead of flooding the list.
-     *
-     * @return array<int, array{
-     *     student_id: int, name: string, class_name: string|null,
-     *     intervention_required: bool, severity: string, gap_count: int,
-     *     reasons: array<int, array{type: string, label: string, message: string, action: string}>
-     * }>
-     */
+    // Flags missing baselines and gaps in attendance, game results, or finalized ECCD domains.
     public function interventionFlags(array $studentIds): array
     {
         if (empty($studentIds)) {
@@ -978,8 +916,8 @@ public const ECCD_DOMAIN_SHORT = [
             ->get()
             ->groupBy('student_id');
 
-        $assessedDomains = EccdRecord::whereIn('student_id', $studentIds)
-            ->select('student_id', 'domain')
+        $assessedDomains = $this->eccd->scores($studentIds)
+            ->select('evaluations.student_id', 'domains.name as domain')
             ->distinct()
             ->get()
             ->groupBy('student_id');
@@ -998,9 +936,6 @@ public const ECCD_DOMAIN_SHORT = [
 
             $blank = $games === [] && $domains === [];
 
-            // An empty register is already covered by the "no records" line
-            // below, so restating it would be noise. A measured rate is not: a
-            // child at 60% has been marked, and that still needs saying.
             $attendanceUnmarked = $attendanceReason !== null && $attendanceReason['marked'] === 0;
 
             if ($attendanceReason !== null && ! ($blank && $attendanceUnmarked)) {
@@ -1008,8 +943,6 @@ public const ECCD_DOMAIN_SHORT = [
             }
 
             if ($blank) {
-                // Name only what is actually absent, so a child whose register
-                // is filled in is not told they have no attendance.
                 $absent = $attendanceUnmarked ? ['attendance'] : [];
                 $absent[] = 'game scores';
                 $absent[] = 'ECCD records';
@@ -1060,11 +993,10 @@ public const ECCD_DOMAIN_SHORT = [
             ];
         }
 
-        // Severity has an order of its own; sorting the words alphabetically
-        // would put "medium" above "high" and bury the urgent cases.
         $rank = ['high' => 0, 'medium' => 1, 'low' => 2];
 
-        usort($flags, function ($a, $b) use ($rank) {
+        // Orders interventions by requirement, severity, gap count and student name.
+        usort($flags, function (array $a, array $b) use ($rank): int {
             if ($a['intervention_required'] !== $b['intervention_required']) {
                 return $a['intervention_required'] ? -1 : 1;
             }
@@ -1168,9 +1100,7 @@ public const ECCD_DOMAIN_SHORT = [
         return 'low';
     }
 
-    /**
-     * System-wide counts for the admin overview.
-     */
+    // Totals activity across the center, including published ECCD assessments.
     public function systemSummary(): array
     {
         return [
@@ -1189,7 +1119,7 @@ public const ECCD_DOMAIN_SHORT = [
             'teachers_unlinked' => Student::whereNull('teacher_id')->orWhereNull('parent_id')->count(),
             'game_levels_played' => GameScore::count(),
             'attendance_records' => Attendance::count(),
-            'eccd_assessments' => \App\Models\EccdRecord::count(),
+            'eccd_assessments' => $this->eccd->count(),
             'activities' => Activity::count(),
             'activity_participations' => ActivityAttendance::count(),
             'points_awarded' => (int) Point::sum('points_earned'),
@@ -1222,9 +1152,7 @@ public const ECCD_DOMAIN_SHORT = [
         return $series;
     }
 
-    /**
-     * Each teacher's caseload and how hard their students are working.
-     */
+    // Reports each CDW's caseload, game performance, and finalized ECCD progress.
     public function teacherWorkload(int $limit = 10): array
     {
         $teachers = User::where('role', 'teacher')->orderBy('first_name')->get();
@@ -1243,10 +1171,10 @@ public const ECCD_DOMAIN_SHORT = [
             ->get()
             ->keyBy('teacher_id');
 
-        $eccdRows = EccdRecord::whereIn('student_id', Student::whereNotNull('teacher_id')->select('id'))
-            ->join('students', 'eccd_records.student_id', '=', 'students.id')
+        $eccdRows = $this->eccd->scores()
+            ->join('students', 'evaluations.student_id', '=', 'students.id')
             ->whereNotNull('students.teacher_id')
-            ->selectRaw('students.teacher_id, SUM(CASE WHEN eccd_records.status = \'Achieved\' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) as pct')
+            ->selectRaw('students.teacher_id, '.EccdAnalytics::PERCENTAGE_SQL.' as pct')
             ->groupBy('students.teacher_id')
             ->get()
             ->keyBy('teacher_id');
@@ -1364,19 +1292,10 @@ public const ECCD_DOMAIN_SHORT = [
         return $popularity;
     }
 
-    /**
-     * ECCD achievement per domain across the whole centre.
-     */
+    // Measures credited items by domain across the selected finalized assessments.
     public function globalDomainMastery(?array $studentIds = null): array
     {
-        $query = EccdRecord::selectRaw('domain, COUNT(*) as total, SUM(CASE WHEN status = \'Achieved\' THEN 1 ELSE 0 END) as achieved')
-            ->groupBy('domain');
-
-        if ($studentIds !== null) {
-            $query->whereIn('student_id', $studentIds);
-        }
-
-        $rows = $query->get()->keyBy('domain');
+        $rows = $this->eccd->totals($studentIds)->get()->keyBy('domain');
 
         $mastery = [];
         foreach (self::ECCD_DOMAINS as $domain) {

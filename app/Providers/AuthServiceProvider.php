@@ -12,6 +12,8 @@ use App\Modules\Attendance\Policies\AttendancePolicy;
 use App\Modules\Attendance\Policies\AttendanceSheetPolicy;
 use App\Modules\Audit\Models\AuditLog;
 use App\Modules\Audit\Policies\AuditLogPolicy;
+use App\Modules\Eccd\Models\EccdEvaluation;
+use App\Modules\Eccd\Policies\EccdEvaluationPolicy;
 use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\Enrollment\Models\EnrollmentImport;
 use App\Modules\Enrollment\Policies\EnrollmentImportPolicy;
@@ -40,6 +42,7 @@ class AuthServiceProvider extends ServiceProvider
         Attendance::class => AttendancePolicy::class,
         AttendanceSheet::class => AttendanceSheetPolicy::class,
         AttendanceCorrection::class => AttendanceCorrectionPolicy::class,
+        EccdEvaluation::class => EccdEvaluationPolicy::class,
     ];
 
     public function boot(): void

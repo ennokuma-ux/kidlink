@@ -26,6 +26,22 @@ class EnrollmentPlacement
         );
     }
 
+    // Finds the child's placement on the assessment date when one was recorded.
+    public function assessmentEnrollment(Student $student, SchoolYear $year, string $date): ?Enrollment
+    {
+        return $student->enrollments()->where('school_year_id', $year->id)->where('enrolled_on', '<=', $date)->first();
+    }
+
+    // Lists current section placements for children who are active and already enrolled.
+    public function assessmentRoster(Section $section, string $date): Builder
+    {
+        return Enrollment::query()->where('school_year_id', $section->school_year_id)
+            ->where('section_id', $section->id)->where('status', EnrollmentStatus::Continuing->value)
+            ->where('enrolled_on', '<=', $date)
+            // Excludes children whose profiles are archived.
+            ->whereHas('student', static fn (Builder $children): Builder => $children->where('is_active', true));
+    }
+
     // Resolves historical attendance placement as a scalar subquery using the row's child and date.
     public function sectionAtDate(string $studentColumn, string $dateColumn): Builder
     {

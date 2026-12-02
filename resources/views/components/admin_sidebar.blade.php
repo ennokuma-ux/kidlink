@@ -33,6 +33,7 @@
             ['admin.audit-logs.index', 'admin.audit-logs.*', 'audit.title', 'checkmark-circle'],
             ['admin.attendance.corrections.index', 'admin.attendance.corrections.*', 'attendance.corrections_title', 'checkmark-circle'],
             ['admin.attendance.reports.daily', 'admin.attendance.reports.*', 'attendance.reports_title', 'calendar'],
+            ['admin.eccd.index', 'admin.eccd.*', 'eccd_checklist.staff_overview', 'target'],
         ] as [$routeName, $pattern, $label, $icon])
             <a href="{{ route($routeName) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif
                 class="kl-focus flex items-center gap-3 rounded-lg px-4 py-3 transition {{ request()->routeIs($pattern) ? 'bg-kl-accent text-kl-on-accent' : 'hover:bg-kl-on-primary/10' }}">

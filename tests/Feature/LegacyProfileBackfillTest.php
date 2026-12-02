@@ -89,7 +89,13 @@ class LegacyProfileBackfillTest extends TestCase
         $profiles = require database_path('migrations/2026_12_02_000006_add_child_profile_and_guardians.php');
         $enrollments = require database_path('migrations/2026_12_02_000007_create_enrollments.php');
         $previews = require database_path('migrations/2026_12_02_000009_create_enrollment_csv_previews.php');
+        $files = array_filter(glob(database_path('migrations/*.php')), fn (string $path) => basename($path) > '2026_12_02_000009_create_enrollment_csv_previews.php');
+        rsort($files);
+        $later = array_map(fn (string $path) => require $path, $files);
 
+        foreach ($later as $migration) {
+            $migration->down();
+        }
         $previews->down();
         $enrollments->down();
         $profiles->down();
@@ -104,6 +110,9 @@ class LegacyProfileBackfillTest extends TestCase
         $profiles->up();
         $enrollments->up();
         $previews->up();
+        foreach (array_reverse($later) as $migration) {
+            $migration->up();
+        }
         $this->assertTrue(Schema::hasColumns('students', ['photo_path', 'photo_consent_by', 'address']));
         $this->assertTrue(Schema::hasTable('enrollment_import_rows'));
     }

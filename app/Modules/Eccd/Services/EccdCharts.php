@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Modules\Eccd\Services;
+
+use App\Modules\Eccd\Enums\ScoreType;
+use App\Modules\Eccd\Models\EccdInstrument;
+use Illuminate\Support\Collection;
+
+class EccdCharts
+{
+    // Receives the interpretation ranges used to define the scaled-score axis.
+    public function __construct(private EccdScoring $scoring) {}
+
+    // Creates an official scaled profile for each assessment in the booklet.
+    public function profiles(Collection $assessments, Collection $domains): array
+    {
+        $bands = $this->scoring->bands(ScoreType::Scaled);
+        $ticks = range($bands->min('min_score'), $bands->max('max_score'));
+        $profiles = [];
+
+        foreach ($assessments as $assessment) {
+            $scores = $assessment->scores->keyBy('domain_id');
+            $columns = [];
+            foreach ($domains as $domain) {
+                $columns[] = ['label' => __('eccd.domain_'.$domain->key), 'score' => $scores->get($domain->id)?->scaled];
+            }
+
+            $profiles[$assessment->id] = $this->plot($ticks, $columns);
+        }
+
+        return $profiles;
+    }
+
+    // Places each standard score in its assessment column and leaves printed gaps empty.
+    public function standard(EccdInstrument $booklet, Collection $assessments): array
+    {
+        $assessments = $assessments->keyBy('sequence');
+        $columns = [];
+        for ($sequence = 1; $sequence <= $booklet->max_evaluations; $sequence++) {
+            $evaluation = $assessments->get($sequence);
+            $window = $booklet->assessment_windows[$sequence - 1] ?? null;
+            $columns[] = [
+                'label' => $window === null
+                    ? __('eccd_checklist.evaluation_number', ['number' => $sequence])
+                    : __('eccd_checklist.age_window', ['min' => $window[0], 'max' => $window[1]]),
+                'date' => $evaluation?->tested_on->toDateString(),
+                'score' => $evaluation?->standard_score,
+            ];
+        }
+
+        $scale = config('kidlink.eccd.chart');
+
+        return $this->plot(range($scale['minimum_standard'], $scale['maximum_standard'], $scale['standard_step']), $columns);
+    }
+
+    // Projects score columns onto an SVG grid without drawing through missing values.
+    private function plot(array $ticks, array $columns): array
+    {
+        $left = 42;
+        $right = 662;
+        $top = 14;
+        $bottom = 305;
+        $min = $ticks[0];
+        $max = $ticks[array_key_last($ticks)];
+        $grid = [];
+        foreach ($ticks as $score) {
+            $grid[$score] = $this->y($score, $min, $max, $top, $bottom);
+        }
+
+        $spacing = ($right - $left) / count($columns);
+        $points = [];
+        $segments = [];
+        $previous = null;
+        foreach ($columns as $index => &$column) {
+            $column['x'] = round($left + ($index + 0.5) * $spacing, 2);
+            if ($column['score'] === null) {
+                $previous = null;
+
+                continue;
+            }
+
+            $point = [$column['x'], $this->y($column['score'], $min, $max, $top, $bottom), $column['score']];
+            if ($previous !== null) {
+                $segments[] = [$previous, $point];
+            }
+
+            $points[] = $point;
+            $previous = $point;
+        }
+
+        return compact('grid', 'columns', 'points', 'segments', 'left', 'right', 'top', 'bottom');
+    }
+
+    // Maps a numeric score to its vertical position on the selected axis.
+    private function y(int $score, int $min, int $max, int $top, int $bottom): float
+    {
+        return round($bottom - ($score - $min) * ($bottom - $top) / ($max - $min), 2);
+    }
+}

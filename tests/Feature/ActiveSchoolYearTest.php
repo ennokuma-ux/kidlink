@@ -8,15 +8,18 @@ use App\Models\EccdRecord;
 use App\Models\Student;
 use App\Models\User;
 use App\Modules\Attendance\Models\AttendanceSheet;
+use App\Modules\Eccd\Enums\EvaluationStatus;
 use App\Modules\SchoolYear\Enums\SchoolYearStatus;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Tests\Feature\Concerns\CreatesEccdFixtures;
 use Tests\Feature\Concerns\CreatesPhaseThreeFixtures;
 use Tests\TestCase;
 
 class ActiveSchoolYearTest extends TestCase
 {
+    use CreatesEccdFixtures;
     use CreatesPhaseThreeFixtures;
     use RefreshDatabase;
 
@@ -48,8 +51,8 @@ class ActiveSchoolYearTest extends TestCase
         ]);
         $gated = [
             ['GET', '/teacher/eccd', []],
-            ['POST', '/teacher/eccd/update', ['student_id' => $child->id, 'record_id' => $record->id, 'status' => 'In Progress', 'age_group' => '3-5']],
-            ['POST', '/teacher/eccd/save', ['student_id' => $child->id, 'statuses' => [$record->id => 'Achieved'], 'age_group' => '3-5']],
+            ['GET', route('children.eccd.create', $child), []],
+            ['POST', route('children.eccd.store', $child), $this->eccdDetails($day)],
             ['POST', '/teacher/activities', ['title' => 'Draw', 'day_of_week' => 'Tuesday'] + $activityData],
             ['PUT', "/teacher/activities/$activity->id", ['title' => 'Sing again'] + $activityData],
             ['PUT', "/teacher/activities/$activity->id/toggle", []],
@@ -100,7 +103,10 @@ class ActiveSchoolYearTest extends TestCase
         }
 
         $this->assertDatabaseHas('attendance', ['student_id' => $child->id, 'status' => 'Present']);
-        $this->assertSame('Achieved', $record->refresh()->status);
+        $this->assertSame('Not Yet', $record->refresh()->status);
+        $this->assertDatabaseHas('eccd_evaluations', [
+            'student_id' => $child->id, 'school_year_id' => $year->id, 'status' => EvaluationStatus::Draft->value,
+        ]);
         $this->assertSame('Sing again', $activity->refresh()->title);
         $this->assertTrue($activity->is_completed);
         $this->assertDatabaseHas('activity_attendance', ['activity_id' => $activity->id, 'student_id' => $child->id]);
@@ -111,6 +117,7 @@ class ActiveSchoolYearTest extends TestCase
 
         $year->update(['status' => SchoolYearStatus::Closed]);
         $this->get('/teacher/eccd')->assertRedirectToRoute('teacher.dashboard');
+        $this->post(route('children.eccd.store', $child), $this->eccdDetails($day))->assertRedirectToRoute('teacher.dashboard');
         $this->get('/teacher/attendance?date='.$day)->assertOk();
         $this->get(route('teacher.attendance.sheets.show', $sheet))->assertOk();
     }

@@ -25,6 +25,7 @@ return [
         'user_id.min' => 'Enter a positive user ID.',
     ],
     'actions' => [
+        'eccd' => ['finalized' => 'Finalized ECCD evaluation', 'reopened' => 'Reopened ECCD evaluation'],
         'school_year' => [
             'created' => 'Created school year',
             'activated' => 'Activated school year',

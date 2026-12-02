@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\EccdRecord;
 use App\Models\GameScore;
 use App\Models\Student;
 use App\Models\User;
@@ -10,10 +9,12 @@ use App\Services\AnalyticsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Tests\Feature\Concerns\CreatesEccdFixtures;
 use Tests\TestCase;
 
 class AnalyticsSectionFilterTest extends TestCase
 {
+    use CreatesEccdFixtures;
     use RefreshDatabase;
 
     private User $teacher;
@@ -39,6 +40,7 @@ class AnalyticsSectionFilterTest extends TestCase
         ]);
     }
 
+    // Creates a child with game progress and a finalized domain result.
     private function makeStudent(string $first, string $last, string $section, int $accuracy, ?User $teacher = null): Student
     {
         $student = Student::create([
@@ -51,16 +53,10 @@ class AnalyticsSectionFilterTest extends TestCase
         GameScore::create([
             'student_id' => $student->id, 'game_type' => 'letters', 'level' => 1,
             'score' => $accuracy, 'total' => 100, 'mistakes' => 0,
-            // The game controllers always persist this alongside the raw score.
             'percentage' => $accuracy,
         ]);
 
-        // Below 50% on one domain is what puts a student on the intervention list.
-        EccdRecord::create([
-            'student_id' => $student->id, 'domain' => 'Fine Motor',
-            'indicator' => 'threads beads', 'status' => 'Not Yet',
-            'assessed_by' => ($teacher ?? $this->teacher)->id, 'assessed_at' => now(),
-        ]);
+        $this->storedEccdDomain($student, 'Fine Motor', raw: 0);
 
         return $student;
     }
@@ -190,11 +186,7 @@ class AnalyticsSectionFilterTest extends TestCase
             'student_id' => $legacy->id, 'game_type' => 'letters', 'level' => 1,
             'score' => 40, 'total' => 100, 'mistakes' => 0,
         ]);
-        EccdRecord::create([
-            'student_id' => $legacy->id, 'domain' => 'Fine Motor',
-            'indicator' => 'threads beads', 'status' => 'Not Yet',
-            'assessed_by' => $this->teacher->id, 'assessed_at' => now(),
-        ]);
+        $this->storedEccdDomain($legacy, 'Fine Motor', raw: 0);
 
         $this->makeStudent('Ana', 'Reyes', '1-3 years old', 40);
 

@@ -3,11 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\Attendance;
-use App\Models\EccdRecord;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Tests\Feature\Concerns\CreatesEccdFixtures;
 use Tests\TestCase;
 
 /**
@@ -17,6 +17,7 @@ use Tests\TestCase;
  */
 class ParentDashboardMergeTest extends TestCase
 {
+    use CreatesEccdFixtures;
     use RefreshDatabase;
 
     private function makeParent(string $email = 'parent@test.local'): User
@@ -95,6 +96,7 @@ class ParentDashboardMergeTest extends TestCase
         $response->assertViewHas('insights');
     }
 
+    // Displays the translated strongest-domain insight for a finalized assessment.
     public function test_insights_are_translated(): void
     {
         $parent = $this->makeParent();
@@ -102,11 +104,7 @@ class ParentDashboardMergeTest extends TestCase
         $student = $this->makeStudent($teacher);
         $student->parents()->attach($parent->id);
 
-        EccdRecord::create([
-            'student_id' => $student->id, 'domain' => 'Gross Motor',
-            'indicator' => 'Runs safely', 'status' => 'Achieved',
-            'assessed_by' => $teacher->id,
-        ]);
+        $this->storedEccdDomain($student, 'Gross Motor');
 
         $localized = __('analytics.insight_strongest', ['domain' => 'Gross Motor', 'pct' => 100]);
 

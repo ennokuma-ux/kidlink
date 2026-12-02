@@ -1,0 +1,19 @@
+<?php
+
+return [
+    'page_size' => 20,
+    'import_chunk_size' => 60,
+    'transaction_attempts' => 3,
+    'max_detail_length' => 255,
+    'max_note_length' => 4000,
+    'max_snapshot_count' => 32767,
+    'first_enrollment_months' => 1,
+    'chart' => ['minimum_standard' => 20, 'maximum_standard' => 160, 'standard_step' => 10],
+    'score_domain_aliases' => [
+        'receptive_language' => 'receptive',
+        'expressive_language' => 'expressive',
+    ],
+    // These structured settings encode the Record 1 administration prose in record-1.json.
+    'optional_start_min_months' => 13,
+    'stop_after_absences' => 5,
+];

@@ -10,6 +10,7 @@ use App\Models\Student;
 use App\Models\User;
 use App\Modules\Attendance\Enums\SheetStatus;
 use App\Modules\Attendance\Models\AttendanceSheet;
+use App\Modules\Eccd\Enums\EvaluationStatus;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Exceptions\UrlGenerationException;
@@ -18,10 +19,12 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Feature\Concerns\CreatesEccdFixtures;
 use Tests\TestCase;
 
 class RouteSmokeTest extends TestCase
 {
+    use CreatesEccdFixtures;
     use RefreshDatabase;
 
     // Runs the route scan independently for each application role.
@@ -96,6 +99,10 @@ class RouteSmokeTest extends TestCase
             'student_id' => $child->id, 'date' => today()->subDay(), 'status' => 'Absent',
             'marked_by' => $users['teacher']->id, 'attendance_sheet_id' => $submittedSheet->id,
         ]);
+        $evaluation = $this->storedEccdEvaluation($child, ['tested_on' => '2026-06-08']);
+        $draftEvaluation = $this->storedEccdEvaluation($child, [
+            'sequence' => 2, 'tested_on' => '2026-06-09', 'status' => EvaluationStatus::Draft,
+        ]);
 
         $this->actingAs($users[$role])->withCookie('kidlink_device_token', 'route-smoke-browser');
         $fixtures = [
@@ -109,6 +116,8 @@ class RouteSmokeTest extends TestCase
             'attendance' => $attendance,
             'sheet' => $submittedSheet,
             'draftSheet' => $draftSheet,
+            'evaluation' => $evaluation,
+            'draftEvaluation' => $draftEvaluation,
         ];
         $checked = 0;
         $failures = [];
@@ -132,9 +141,11 @@ class RouteSmokeTest extends TestCase
                 $response = $this->get($url);
                 $checked++;
                 $status = $response->getStatusCode();
-                $isAttendanceRoute = str_starts_with($name, 'teacher.attendance.') || str_starts_with($name, 'admin.attendance.');
+                $requiresOk = str_starts_with($name, 'teacher.attendance.') || str_starts_with($name, 'admin.attendance.')
+                    || str_starts_with($name, 'eccd.evaluations.') || str_starts_with($name, 'admin.eccd.')
+                    || in_array($name, ['children.eccd', 'children.eccd.create', 'parent.milestones.index'], true);
 
-                if ($status >= 500 || ($isAttendanceRoute && $status !== 200)) {
+                if ($status >= 500 || ($requiresOk && $status !== 200)) {
                     $exception = $response->baseResponse->exception ?? null;
                     $message = $exception ? ' - '.strtok($exception->getMessage(), "\r\n") : '';
                     $failures[] = "GET {$url} ({$name}) returned HTTP {$status}{$message}";
@@ -183,9 +194,13 @@ class RouteSmokeTest extends TestCase
         if ($route->getName() === 'teacher.attendance.sheets.review') {
             $parameters['sheet'] = $fixtures['draftSheet'];
         }
+        if (in_array($route->getName(), ['eccd.evaluations.edit', 'eccd.evaluations.checklist', 'eccd.evaluations.review'], true)) {
+            $parameters['evaluation'] = $fixtures['draftEvaluation'];
+        }
         $variants = match ($route->getName()) {
             'admin.analytics.index', 'teacher.dashboard', 'teacher.analytics.index' => ['scope', [null, 'all']],
             'teacher.dashboard.partial' => ['name', DashboardController::PARTIALS],
+            'eccd.evaluations.checklist' => ['domain', [null, 'cognitive']],
             'student.game.show' => ['type', $gameSlugs],
             default => null,
         };

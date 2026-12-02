@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Modules\Eccd\Services;
+
+use App\Modules\Eccd\Enums\DueStatus;
+use App\Modules\Eccd\Enums\Instrument;
+use App\Modules\Eccd\Models\EccdEvaluation;
+use App\Modules\Eccd\Models\EccdInstrument;
+use App\Modules\Enrollment\EnrollmentPlacement;
+use App\Modules\Enrollment\Models\Enrollment;
+use App\Modules\SchoolYear\Models\Section;
+use Carbon\CarbonImmutable;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+
+class EccdSchedule
+{
+    // Receives the verified assessment schedules and the school's roster lookup.
+    public function __construct(private EccdReference $reference, private EnrollmentPlacement $placements) {}
+
+    // Paginates the continuing enrollments and reads their finalized history in one query.
+    public function section(Section $section): LengthAwarePaginator
+    {
+        $today = CarbonImmutable::today();
+        $roster = $this->placements->assessmentRoster($section, $today->toDateString())->with('student')
+            ->orderBy('id')->paginate(config('kidlink.eccd.page_size'));
+        $assessments = EccdEvaluation::query()->finalized()
+            ->whereIn('student_id', $roster->getCollection()->pluck('student_id'))
+            ->where('tested_on', '<=', $today->toDateString())
+            ->orderByDesc('tested_on')->orderByDesc('id')->get()->groupBy('student_id');
+
+        // Attaches the due date and any active-year referral without querying individual children.
+        return $roster->through(function (Enrollment $enrollment) use ($assessments, $section, $today): array {
+            $evaluations = $assessments->get($enrollment->student_id, collect());
+
+            return $this->schedule($enrollment, $evaluations, $today) + [
+                'student' => $enrollment->student,
+                'referral' => $evaluations->where('school_year_id', $section->school_year_id)->firstWhere('needs_referral', true),
+            ];
+        });
+    }
+
+    // Determines the current checklist obligation using age and finalized evaluations.
+    private function schedule(Enrollment $enrollment, Collection $evaluations, CarbonImmutable $today): array
+    {
+        $born = $enrollment->student->date_of_birth;
+        if ($born === null || $today->lt($born)) {
+            return $this->entry(DueStatus::MissingBirthDate);
+        }
+
+        $age = AssessmentAge::between($born, $today)->totalMonths();
+        $booklet = $this->reference->forAge($age);
+        if ($booklet === null) {
+            return $this->entry(DueStatus::OutsideAge);
+        }
+
+        $assessments = $evaluations->where('instrument', $booklet->code);
+        $enrolledOn = CarbonImmutable::instance($enrollment->enrolled_on);
+        $window = EccdWindow::at($booklet, $age);
+
+        return $window !== null
+            ? $this->recordOne($booklet, $window, $assessments, CarbonImmutable::instance($born), $enrolledOn)
+            : $this->recordTwo($booklet, $assessments, CarbonImmutable::instance($born), $enrolledOn, $today);
+    }
+
+    // Keeps a missed prior window visible and computes the current window's last eligible date.
+    private function recordOne(EccdInstrument $booklet, EccdWindow $window, Collection $assessments, CarbonImmutable $born, CarbonImmutable $enrolled): array
+    {
+        $completed = $assessments->keyBy('sequence');
+        $missedWindow = false;
+        foreach ($booklet->assessment_windows as $index => [$min, $max]) {
+            if ($index + 1 >= $window->sequence) {
+                break;
+            }
+
+            if (! $completed->has($index + 1) && $enrolled->lt(AssessmentAge::reachesMonths($born, $max + 1))) {
+                $missedWindow = true;
+
+                break;
+            }
+        }
+
+        $checked = $completed->has($window->sequence);
+        $status = match (true) {
+            $checked => DueStatus::Current,
+            $missedWindow => DueStatus::Overdue,
+            default => DueStatus::Due,
+        };
+        $dueBy = $checked ? null : AssessmentAge::reachesMonths($born, $window->maxMonths + 1)->subDay();
+
+        return $this->entry($status, $booklet->code, $dueBy, $missedWindow);
+    }
+
+    // Schedules the first Record 2 assessment and renews it at the guide's routine interval.
+    private function recordTwo(EccdInstrument $booklet, Collection $assessments, CarbonImmutable $born, CarbonImmutable $enrolled, CarbonImmutable $today): array
+    {
+        if ($assessments->count() >= $booklet->max_evaluations) {
+            return $this->entry(DueStatus::Complete, $booklet->code);
+        }
+
+        $latest = $assessments->first();
+        $eligible = AssessmentAge::reachesMonths($born, $booklet->age_min_months);
+        $first = $enrolled->max($eligible)->addMonthsNoOverflow(config('kidlink.eccd.first_enrollment_months'));
+        $dueBy = $latest === null ? $first : $latest->tested_on->addMonthsNoOverflow($this->routineInterval($booklet));
+        $status = match (true) {
+            $today->gt($dueBy) => DueStatus::Overdue,
+            $latest === null || $today->equalTo($dueBy) => DueStatus::Due,
+            default => DueStatus::Current,
+        };
+
+        return $this->entry($status, $booklet->code, $dueBy);
+    }
+
+    // Reads the annual interval for Record 2 from the administration guide.
+    private function routineInterval(EccdInstrument $booklet): int
+    {
+        foreach ($this->reference->metadata('interpretation')['routine_monitoring_schedule']['age_bands'] as $band) {
+            if ($band['min_months'] === $booklet->age_min_months) {
+                return $band['interval_months'];
+            }
+        }
+
+        throw new \LogicException('The ECCD instrument has no routine monitoring interval.');
+    }
+
+    // Supplies consistent due information to the roster.
+    private function entry(DueStatus $status, ?Instrument $instrument = null, ?CarbonImmutable $dueBy = null, bool $missedWindow = false): array
+    {
+        return compact('status', 'instrument', 'dueBy', 'missedWindow');
+    }
+}

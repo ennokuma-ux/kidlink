@@ -5,17 +5,19 @@ namespace App\Http\Controllers\Parent;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityAttendance;
 use App\Models\Attendance;
-use App\Models\EccdRecord;
 use App\Models\GameScore;
+use App\Modules\Eccd\Services\EccdAnalytics;
 use App\Services\AnalyticsService;
 use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
     private const DOMAINS = AnalyticsService::ECCD_DOMAINS;
 
-    public function index(Request $request)
+    // Shows the linked child's dashboard with finalized ECCD progress.
+    public function index(Request $request, EccdAnalytics $eccd): View
     {
         $user = auth()->user();
         $children = $user->activeChildren();
@@ -52,7 +54,6 @@ class DashboardController extends Controller
 
         $studentId = $child->id;
 
-        // One grouped query per table instead of a count() for every figure.
         $activityStats = ActivityAttendance::where('student_id', $studentId)
             ->selectRaw('AVG(score) as avg_score, COUNT(score) as scored')
             ->first();
@@ -82,7 +83,6 @@ class DashboardController extends Controller
             ->orderByDesc('plays')
             ->get();
 
-        // Every play belongs to exactly one game group, so no extra count query.
         $totalPlays = (int) $gamePerformance->sum('plays');
 
         $areaScores = ActivityAttendance::where('student_id', $studentId)
@@ -92,30 +92,24 @@ class DashboardController extends Controller
             ->orderByDesc('avg_score')
             ->pluck('avg_score', 'type');
 
-        // The whole checklist in one query, then totalled per domain and status here.
-        $eccdRows = EccdRecord::where('student_id', $studentId)
-            ->selectRaw('domain, status, COUNT(*) as total')
-            ->groupBy('domain', 'status')
-            ->get();
+        $eccdRows = $eccd->totals([$studentId])->get()->keyBy('domain');
 
         $domainScores = [];
         $domainCounts = [];
         foreach (self::DOMAINS as $domain) {
-            $rows = $eccdRows->where('domain', $domain);
-            $total = (int) $rows->sum('total');
-            $achieved = (int) $rows->where('status', 'Achieved')->sum('total');
+            $row = $eccdRows->get($domain);
+            $total = (int) ($row->total ?? 0);
+            $achieved = (int) ($row->achieved ?? 0);
             $domainCounts[$domain] = $total;
             $domainScores[$domain] = $total > 0 ? round(($achieved / $total) * 100) : 0;
         }
 
         $assessedIndicators = array_sum($domainCounts);
-        $achievedIndicators = (int) $eccdRows->where('status', 'Achieved')->sum('total');
+        $achievedIndicators = (int) $eccdRows->sum('achieved');
         $domainMastery = $assessedIndicators > 0 ? round(($achievedIndicators / $assessedIndicators) * 100) : 0;
 
-        $domainStatus = $eccdRows->groupBy('status')->map(fn ($rows) => (int) $rows->sum('total'));
+        $domainStatus = $eccd->statuses([$studentId]);
 
-        // Bucketed in PHP rather than with DATE_TRUNC, which only exists on
-        // Postgres and would break the SQLite test driver.
         $weekStart = Carbon::today()->startOfWeek()->subWeeks(7);
         $buckets = [];
         foreach (Attendance::where('student_id', $studentId)

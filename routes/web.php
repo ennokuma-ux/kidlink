@@ -12,7 +12,6 @@ use App\Http\Controllers\Teacher\ActivityController as TeacherActivityController
   use App\Http\Controllers\AnnouncementController;
   use App\Http\Controllers\AnnouncementCommentController;
   use App\Http\Controllers\AnnouncementPollController;
-use App\Http\Controllers\Teacher\EccdController as TeacherEccdController;
 use App\Http\Controllers\Teacher\SettingsController as TeacherSettingsController;
 use App\Http\Controllers\Teacher\GameAssignmentController as TeacherGameAssignmentController;
 use App\Http\Middleware\EnsureGameAssigned;
@@ -31,7 +30,6 @@ use App\Http\Controllers\Student\Games\ShapesBingoGameController;
 use App\Http\Controllers\Student\Games\NumbersGameController;
 use App\Http\Controllers\Student\Games\WhatsMissingGameController;
 use App\Http\Controllers\Parent\ResultsController as ParentResultsController;
-use App\Http\Controllers\Parent\MilestonesController as ParentMilestonesController;
 use App\Http\Controllers\Parent\AttendanceController as ParentAttendanceController;
 use App\Http\Controllers\Student\HomeController as StudentHomeController;
 use App\Http\Controllers\Student\GameController as StudentGameController;
@@ -47,6 +45,13 @@ use App\Modules\Attendance\Models\AttendanceCorrection;
 use App\Modules\Attendance\Models\AttendanceSheet;
 use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Audit\Models\AuditLog;
+use App\Modules\Eccd\Http\Controllers\AdminEccdController;
+use App\Modules\Eccd\Http\Controllers\ChildEccdController;
+use App\Modules\Eccd\Http\Controllers\EccdChecklistController;
+use App\Modules\Eccd\Http\Controllers\EccdDetailsController;
+use App\Modules\Eccd\Http\Controllers\EccdResultsController;
+use App\Modules\Eccd\Http\Controllers\ParentMilestonesController;
+use App\Modules\Eccd\Models\EccdEvaluation;
 use App\Modules\Enrollment\Http\Controllers\AdminEnrollmentController;
 use App\Modules\Enrollment\Http\Controllers\EnrollmentController;
 use App\Modules\Enrollment\Http\Controllers\EnrollmentCsvController;
@@ -94,7 +99,7 @@ Route::middleware(['auth', 'active', 'role:teacher,super_admin'])->prefix('child
     Route::post('/photo', [ChildPhotoController::class, 'store'])->name('photo.store');
     Route::delete('/photo', [ChildPhotoController::class, 'destroy'])->can('update', 'student')->name('photo.destroy');
     Route::get('/attendance', [ChildHistoryController::class, 'attendance'])->can('view', 'student')->name('attendance');
-    Route::get('/eccd', [ChildHistoryController::class, 'eccd'])->can('view', 'student')->name('eccd');
+    Route::get('/eccd', [ChildEccdController::class, 'show'])->can('view', 'student')->name('eccd');
 
     Route::get('/guardians', [GuardianController::class, 'index'])->can('view', 'student')->name('guardians.index');
     Route::get('/guardians/create', [GuardianController::class, 'create'])->can('update', 'student')->name('guardians.create');
@@ -111,6 +116,37 @@ Route::middleware(['auth', 'active', 'role:teacher,super_admin'])->prefix('child
     Route::get('/enrollments/{enrollment}', [EnrollmentController::class, 'show'])->can('view', ['enrollment', 'student'])->name('enrollments.show');
     Route::get('/enrollments/{enrollment}/edit', [EnrollmentController::class, 'edit'])->can('update', ['enrollment', 'student'])->name('enrollments.edit');
     Route::put('/enrollments/{enrollment}', [EnrollmentController::class, 'update'])->name('enrollments.update');
+});
+
+// Starts an official draft for the CDW's child in an active school year.
+Route::middleware(['auth', 'active', 'role:teacher', 'active-school-year'])->prefix('children/{student}/eccd')->name('children.eccd.')->group(function (): void {
+    Route::get('/start', [EccdDetailsController::class, 'create'])->name('create');
+    Route::post('/', [EccdDetailsController::class, 'store'])->name('store');
+});
+
+// Registers the CDW's draft, checklist, and finalization workflow.
+Route::middleware(['auth', 'active', 'role:teacher', 'active-school-year'])->prefix('eccd/evaluations/{evaluation}')->name('eccd.evaluations.')->group(function (): void {
+    Route::get('/details', [EccdDetailsController::class, 'edit'])->can('update', 'evaluation')->name('edit');
+    Route::put('/details', [EccdDetailsController::class, 'update'])->name('update');
+    Route::put('/start-point', [EccdDetailsController::class, 'startPoint'])->name('start-point');
+    Route::get('/checklist/{domain?}', [EccdChecklistController::class, 'show'])->can('update', 'evaluation')->name('checklist');
+    Route::put('/items/{item}', [EccdChecklistController::class, 'mark'])->name('mark');
+    Route::delete('/items/{item}', [EccdChecklistController::class, 'undo'])->name('undo');
+    Route::get('/review', [EccdChecklistController::class, 'review'])->can('update', 'evaluation')->name('review');
+    Route::post('/finalize', [EccdChecklistController::class, 'finalize'])->name('finalize');
+});
+
+// Lets authorized staff read and print each finalized official assessment.
+Route::middleware(['auth', 'active', 'role:teacher,super_admin'])->prefix('eccd/evaluations/{evaluation}')->name('eccd.evaluations.')->group(function (): void {
+    Route::get('/results', [EccdResultsController::class, 'show'])->can('results', 'evaluation')->name('results');
+    Route::get('/print', [EccdResultsController::class, 'print'])->can('results', 'evaluation')->name('print');
+});
+
+// Registers section schedules, referral links, and administrative reopening.
+Route::middleware(['auth', 'active', 'role:super_admin'])->prefix('admin/eccd')->name('admin.eccd.')->group(function (): void {
+    Route::get('/', [AdminEccdController::class, 'index'])->can('overview', EccdEvaluation::class)->name('index');
+    Route::get('/sections/{section}', [AdminEccdController::class, 'index'])->can('overview', EccdEvaluation::class)->name('section');
+    Route::post('/evaluations/{evaluation}/reopen', [AdminEccdController::class, 'reopen'])->name('reopen');
 });
 
 // Language preference. POST, because it writes session state, and it is open to
@@ -242,9 +278,7 @@ Route::middleware(['auth', 'active', 'role:teacher', PreventDuplicateSubmission:
 
 // Checks activation before CDW recording, duplicate detection and activity locks.
 Route::middleware(['auth', 'active', 'role:teacher', 'active-school-year', PreventDuplicateSubmission::class, PreventConcurrentActivityAccess::class])->prefix('teacher')->name('teacher.')->group(function (): void {
-    Route::get('/eccd', [TeacherEccdController::class, 'index'])->name('eccd.index');
-    Route::post('/eccd/update', [TeacherEccdController::class, 'update'])->name('eccd.update');
-    Route::post('/eccd/save', [TeacherEccdController::class, 'save'])->name('eccd.save');
+    Route::get('/eccd', [ChildEccdController::class, 'index'])->name('eccd.index');
     Route::post('/activities', [TeacherActivityController::class, 'store'])->name('activities.store');
     Route::put('/activities/{activity}', [TeacherActivityController::class, 'update'])->name('activities.update');
     Route::put('/activities/{activity}/toggle', [TeacherActivityController::class, 'toggleComplete'])->name('activities.toggle');

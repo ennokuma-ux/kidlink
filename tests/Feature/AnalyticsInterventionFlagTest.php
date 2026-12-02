@@ -7,10 +7,12 @@ use App\Models\EccdRecord;
 use App\Models\GameScore;
 use App\Models\Student;
 use App\Models\User;
+use App\Modules\Eccd\Enums\EvaluationStatus;
 use App\Services\AnalyticsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
+use Tests\Feature\Concerns\CreatesEccdFixtures;
 use Tests\TestCase;
 
 /**
@@ -23,6 +25,7 @@ use Tests\TestCase;
  */
 class AnalyticsInterventionFlagTest extends TestCase
 {
+    use CreatesEccdFixtures;
     use RefreshDatabase;
 
     private User $teacher;
@@ -78,16 +81,30 @@ class AnalyticsInterventionFlagTest extends TestCase
         ]);
     }
 
-    private function assess(Student $student, string $domain, int $achieved = 8, int $total = 8): void
+    // Adds a fully credited finalized domain for the intervention consumer.
+    private function assess(Student $student, string $domain): void
     {
-        for ($i = 0; $i < $total; $i++) {
-            EccdRecord::create([
-                'student_id' => $student->id, 'domain' => $domain,
-                'indicator' => "indicator {$i}",
-                'status' => $i < $achieved ? 'Achieved' : 'In Progress',
-                'assessed_by' => $this->teacher->id, 'assessed_at' => now(),
-            ]);
-        }
+        $this->storedEccdDomain($student, $domain);
+    }
+
+    // Keeps the baseline missing until an official evaluation is published.
+    public function test_drafts_and_legacy_observations_do_not_fill_an_eccd_baseline(): void
+    {
+        $student = $this->makeStudent('Baseline');
+        $draft = $this->storedEccdEvaluation($student, ['status' => EvaluationStatus::Draft]);
+        $this->storedEccdDomain($student, 'Fine Motor', evaluation: $draft);
+        EccdRecord::create([
+            'student_id' => $student->id, 'domain' => 'Fine Motor', 'indicator' => 'Threads beads',
+            'status' => 'Achieved', 'assessed_by' => $this->teacher->id,
+        ]);
+
+        $this->assertSame(['Baseline'], $this->reasonTypes($this->flagFor($student)));
+        $this->assertSame(0, app(AnalyticsService::class)->radar([$student->id])['Fine Motor']);
+
+        $result = $this->storedEccdEvaluation($student, ['sequence' => 2]);
+        $this->storedEccdDomain($student, 'Fine Motor', evaluation: $result);
+        $this->assertNotContains('Baseline', $this->reasonTypes($this->flagFor($student)));
+        $this->assertSame(100, app(AnalyticsService::class)->radar([$student->id])['Fine Motor']);
     }
 
     private function flagFor(Student $student): ?array

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\EccdRecord;
 use App\Models\GameScore;
 use App\Models\Point;
 use App\Models\Student;
@@ -11,10 +10,12 @@ use App\Services\AnalyticsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Tests\Feature\Concerns\CreatesEccdFixtures;
 use Tests\TestCase;
 
 class AnalyticsCategoryScoreTest extends TestCase
 {
+    use CreatesEccdFixtures;
     use RefreshDatabase;
 
     private User $teacher;
@@ -58,20 +59,6 @@ class AnalyticsCategoryScoreTest extends TestCase
         ]);
     }
 
-    /**
-     * @param array<string, int> $achieved achieved count per domain
-     */
-    private function assess(Student $student, string $domain, int $achieved, int $total): void
-    {
-        for ($i = 0; $i < $total; $i++) {
-            EccdRecord::create([
-                'student_id' => $student->id, 'domain' => $domain,
-                'indicator' => "indicator {$i}", 'status' => $i < $achieved ? 'Achieved' : 'In Progress',
-                'assessed_by' => $this->teacher->id, 'assessed_at' => now(),
-            ]);
-        }
-    }
-
     public function test_each_game_gets_its_own_score_instead_of_one_blend()
     {
         $student = $this->makeStudent('Ana', '1-3 years old');
@@ -93,22 +80,22 @@ class AnalyticsCategoryScoreTest extends TestCase
         $this->assertSame(65, $row['game_overall']);
     }
 
-    public function test_each_eccd_domain_gets_its_own_score()
+    // Calculates each finalized domain's percentage from the official item count.
+    public function test_each_eccd_domain_gets_its_own_score(): void
     {
         $student = $this->makeStudent('Ana', '1-3 years old');
-        $this->assess($student, 'Fine Motor', 1, 4);   // 25%
-        $this->assess($student, 'Cognitive', 3, 4);    // 75%
-        $this->assess($student, 'Self-Help', 2, 2);    // 100%
+        $this->storedEccdDomain($student, 'Fine Motor', raw: 3);
+        $this->storedEccdDomain($student, 'Cognitive', raw: 16);
+        $this->storedEccdDomain($student, 'Self-Help');
 
         $row = app(AnalyticsService::class)->studentCategoryBreakdown([$student->id])[0];
 
-        $this->assertSame(25, $row['domains']['Fine Motor']);
-        $this->assertSame(75, $row['domains']['Cognitive']);
+        $this->assertSame(27, $row['domains']['Fine Motor']);
+        $this->assertSame(76, $row['domains']['Cognitive']);
         $this->assertSame(100, $row['domains']['Self-Help']);
         $this->assertNull($row['domains']['Gross Motor']);
 
-        // (25 + 75 + 100) / 3.
-        $this->assertSame(67, $row['domain_overall']);
+        $this->assertSame(68, $row['domain_overall']);
     }
 
     public function test_category_breakdown_carries_the_section()
@@ -150,7 +137,7 @@ class AnalyticsCategoryScoreTest extends TestCase
         $student = $this->makeStudent('Ana', '1-3 years old');
         $this->play($student, 'letters', 90);
         $this->play($student, 'shapes', 40);
-        $this->assess($student, 'Cognitive', 3, 4);
+        $this->storedEccdDomain($student, 'Cognitive', raw: 16);
 
         $html = $this->actingAs($this->teacher)->get('/teacher/analytics?scope=all')->getContent();
 

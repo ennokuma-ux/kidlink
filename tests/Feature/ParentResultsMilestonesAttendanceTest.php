@@ -7,12 +7,17 @@ use App\Models\EccdRecord;
 use App\Models\GameScore;
 use App\Models\Student;
 use App\Models\User;
+use App\Modules\Eccd\Enums\EvaluationStatus;
+use App\Modules\Eccd\Enums\ScoreType;
+use App\Modules\Eccd\Services\EccdScoring;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Tests\Feature\Concerns\CreatesEccdFixtures;
 use Tests\TestCase;
 
 class ParentResultsMilestonesAttendanceTest extends TestCase
 {
+    use CreatesEccdFixtures;
     use RefreshDatabase;
 
     private User $teacher;
@@ -117,33 +122,48 @@ class ParentResultsMilestonesAttendanceTest extends TestCase
         $this->assertStringContainsString('child_id=' . $this->student->id . '&amp;month=', $html);
     }
 
-    public function test_milestone_filter_does_not_zero_the_other_domains(): void
+    // Shows finalized evaluations with plain-language results and keeps the legacy history collapsed.
+    public function test_milestones_shows_finalized_results_and_hides_drafts(): void
     {
+        $band = app(EccdScoring::class)->interpretation(ScoreType::Standard, 100);
+        $published = $this->storedEccdEvaluation($this->student, [
+            'standard_score' => 100, 'interpretation_band' => $band->id, 'examiner_name' => 'Examiner Published',
+        ]);
+        $this->storedEccdDomain($this->student, 'Gross Motor', raw: 10, scaled: 10, evaluation: $published);
+        $draft = $this->storedEccdEvaluation($this->student, [
+            'status' => EvaluationStatus::Draft, 'sequence' => 2, 'examiner_name' => 'Examiner Draft',
+        ]);
         EccdRecord::create([
             'student_id' => $this->student->id, 'domain' => 'Gross Motor', 'indicator' => 'Walks backwards',
             'status' => 'Achieved', 'assessed_by' => $this->teacher->id,
         ]);
-        EccdRecord::create([
-            'student_id' => $this->student->id, 'domain' => 'Cognitive', 'indicator' => 'Matches objects',
-            'status' => 'Not Yet', 'assessed_by' => $this->teacher->id,
-        ]);
 
-        $this->actingAs($this->parent)->get('/parent/milestones?domain=Cognitive')
-            ->assertOk()
-            ->assertSee('1/1 ' . __('parent_ui.achieved_label'))   // Gross Motor still reports its progress
-            ->assertSee('Matches objects')
-            ->assertDontSee('Walks backwards');                    // ...but only Cognitive is listed
+        $response = $this->actingAs($this->parent)->get('/parent/milestones')->assertOk()
+            ->assertSee($published->tested_on->toDateString())->assertSee('Examiner Published')
+            ->assertSee($band->label)->assertSee('Gross Motor')->assertSee('Average')
+            ->assertSeeInOrder(['<details', 'Legacy observations (before the official checklist)', 'Walks backwards'], false)
+            ->assertDontSee('Examiner Draft')->assertDontSee('Evaluation 2')
+            ->assertDontSee(route('eccd.evaluations.results', $draft));
+        $this->assertSame([$published->id], $response->viewData('evaluations')->modelKeys());
     }
 
-    public function test_milestone_filter_links_keep_the_selected_child(): void
+    // Limits the parent picker and evaluation lookup to currently linked children.
+    public function test_milestone_child_picker_is_scoped_to_the_parent(): void
     {
-        EccdRecord::create([
-            'student_id' => $this->student->id, 'domain' => 'Cognitive', 'indicator' => 'Matches objects',
-            'status' => 'Not Yet', 'assessed_by' => $this->teacher->id,
+        $second = Student::create([
+            'first_name' => 'Linked', 'last_name' => 'Child', 'sex' => 'Female', 'date_of_birth' => '2022-06-01',
         ]);
+        $other = Student::create([
+            'first_name' => 'Outside', 'last_name' => 'Child', 'sex' => 'Female', 'date_of_birth' => '2022-06-01',
+        ]);
+        $second->parents()->attach($this->parent);
+        $this->storedEccdEvaluation($other, ['examiner_name' => 'Outside Examiner']);
 
-        $html = $this->actingAs($this->parent)->get('/parent/milestones')->assertOk()->getContent();
-
-        $this->assertStringContainsString('child_id=' . $this->student->id . '&amp;domain=Cognitive', $html);
+        $this->actingAs($this->parent)->withCookie('kidlink_device_token', 'milestones-picker-browser')
+            ->get(route('parent.milestones.index'))->assertOk()
+            ->assertSee(route('parent.milestones.index', ['child_id' => $second->id]))
+            ->assertDontSee('Outside Examiner');
+        $this->get(route('parent.milestones.index', ['child_id' => $second->id]))->assertOk()->assertSee('Linked Child');
+        $this->get(route('parent.milestones.index', ['child_id' => $other->id]))->assertNotFound();
     }
 }

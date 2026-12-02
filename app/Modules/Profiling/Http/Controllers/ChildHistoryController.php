@@ -15,12 +15,4 @@ class ChildHistoryController extends Controller
 
         return view('profiling.children.attendance', compact('student', 'records'));
     }
-
-    // Shows the child's existing ECCD records without changing the checklist.
-    public function eccd(Student $student): View
-    {
-        $records = $student->eccdRecords()->orderByDesc('assessed_at')->orderByDesc('id')->paginate(config('kidlink.profiling.page_size'));
-
-        return view('profiling.children.eccd', compact('student', 'records'));
-    }
 }

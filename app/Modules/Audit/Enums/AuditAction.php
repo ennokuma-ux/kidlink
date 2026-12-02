@@ -21,4 +21,6 @@ enum AuditAction: string
     case AttendanceCorrectionApproved = 'attendance.correction_approved';
     case AttendanceCorrectionRejected = 'attendance.correction_rejected';
     case AttendanceCorrected = 'attendance.corrected';
+    case EccdFinalized = 'eccd.finalized';
+    case EccdReopened = 'eccd.reopened';
 }

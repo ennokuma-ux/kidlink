@@ -10,11 +10,21 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class BrowseProfiles
 {
-    // Searches the center's profiles in surname order.
-    public function children(string $search): LengthAwarePaginator
+    // Searches center profiles or the active children assigned to the given CDW.
+    public function children(string $search, ?User $worker = null): LengthAwarePaginator
     {
-        return Student::query()->when($search !== '', fn (Builder $children) => $this->matchName($children, $search))
-            ->orderBy('last_name')->orderBy('first_name')->orderBy('id')
+        $children = Student::query();
+        if ($search !== '') {
+            $this->matchName($children, $search);
+        }
+
+        if ($worker === null) {
+            $children->orderBy('last_name');
+        } else {
+            $children->where('teacher_id', $worker->id)->where('is_active', true);
+        }
+
+        return $children->orderBy('first_name')->orderBy('id')
             ->paginate(config('kidlink.profiling.page_size'))->withQueryString();
     }
 
