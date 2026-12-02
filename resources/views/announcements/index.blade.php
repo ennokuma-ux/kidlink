@@ -46,13 +46,10 @@
             $isModerator = in_array($user->role, ['super_admin', 'admin'], true);
             // Teachers and admins can archive any announcement; parents never see the button.
             $canArchive = $canPost;
-            // Posted after the user last opened the board, by someone else.
-            $isNew = $announcement->author_id !== $user->id
-                && $announcement->created_at
-                && (! $seenCutoff || $announcement->created_at->gt($seenCutoff));
+            $isNew = in_array((string) $announcement->id, $unreadAnnouncements, true);
             $authorName = $announcement->author?->full_name ?? __('announcements.removed_account');
             $commentCount = $announcement->comments->count();
-            $startOpen = (int) session('open_announcement') === $announcement->id;
+            $startOpen = ($single ?? false) || (int) session('open_announcement') === $announcement->id;
             $tagStyle = $announcement->tagStyle();
             $tagLabel = $announcement->tagLabel();
             $pollInfo = $pollData[$announcement->id] ?? null;
@@ -203,4 +200,7 @@
         </div>
     @endforelse
 </div>
+@unless($single ?? false)
+    <x-school-year.pagination :paginator="$announcements" />
+@endunless
 @endsection

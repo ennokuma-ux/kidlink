@@ -11,5 +11,5 @@ final readonly class ExpertRecommendationCreated implements ShouldDispatchAfterC
     use Dispatchable;
 
     // Carries a new recommendation after the transaction commits.
-    public function __construct(public ExpertRecommendation $recommendation) {}
+    public function __construct(public ExpertRecommendation $recommendation, public ?int $actorId = null) {}
 }

@@ -24,7 +24,11 @@ class UpdateCenterSettings
             $rows = [];
 
             foreach (config('kidlink.center.defaults') as $key => $default) {
-                $after[$key] = is_int($default) ? (int) $data[$key] : ($data[$key] ?? '');
+                $after[$key] = match (true) {
+                    is_bool($default) => (bool) ($data[$key] ?? $before[$key]),
+                    is_int($default) => (int) $data[$key],
+                    default => $data[$key] ?? '',
+                };
                 $rows[] = [
                     'key' => $key,
                     'value' => json_encode($after[$key], JSON_THROW_ON_ERROR),

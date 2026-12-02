@@ -11,6 +11,11 @@ use App\Modules\Expert\Models\ExpertRecommendation;
 use App\Modules\Expert\Models\ExpertRule;
 use App\Modules\Expert\Policies\ExpertRecommendationPolicy;
 use App\Modules\Expert\Policies\ExpertRulePolicy;
+use App\Models\Announcement;
+use App\Modules\Notifications\Listeners\SendNotifications;
+use App\Modules\Notifications\Policies\AnnouncementPolicy;
+use App\Modules\Notifications\Policies\NotificationPolicy;
+use Illuminate\Notifications\DatabaseNotification;
 use App\Modules\SchoolYear\ActiveSchoolYear;
 use App\Support\Database\PdoDrivers;
 use Illuminate\Contracts\View\View as LayoutView;
@@ -27,13 +32,16 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(PdoDrivers::class);
     }
 
-    // Registers expert events and policies alongside the database resolver and layout data.
+    // Registers domain event listeners, access policies, the database resolver and layout data.
     public function boot(): void
     {
         Gate::policy(ExpertRecommendation::class, ExpertRecommendationPolicy::class);
         Gate::policy(ExpertRule::class, ExpertRulePolicy::class);
         Event::listen(EccdEvaluationFinalized::class, RunAfterEvaluation::class);
         Event::listen(AttendanceSubmitted::class, RunAfterAttendance::class);
+        Gate::policy(Announcement::class, AnnouncementPolicy::class);
+        Gate::policy(DatabaseNotification::class, NotificationPolicy::class);
+        Event::subscribe(SendNotifications::class);
 
         Connection::resolverFor('pgsql',
             // Keeps the existing PostgreSQL connection retry behavior.

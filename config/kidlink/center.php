@@ -2,6 +2,7 @@
 
 return [
     'defaults' => [
+        'notify_guardians_attendance' => true,
         'center_name' => env('KIDLINK_CENTER_NAME', 'KidLink Child Development Center'),
         'barangay' => env('KIDLINK_CENTER_BARANGAY', ''),
         'municipality' => env('KIDLINK_CENTER_MUNICIPALITY', ''),

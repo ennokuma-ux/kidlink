@@ -20,8 +20,8 @@
         </div>
         <div class="flex max-w-full flex-wrap items-center gap-2">
             {{ $schoolYearBadge ?? '' }}
-            @if($canOpenBoard)
-                <x-ui.bell :count="\App\Models\Announcement::unseenCountFor($user)" :href="route('announcements.index')" />
+            @if($user && $user->role !== 'student')
+                <x-notifications.bell :user="$user" />
             @endif
             <x-lang_switcher />
             @if($canOpenBoard)

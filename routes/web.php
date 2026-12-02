@@ -67,6 +67,8 @@ use App\Modules\Profiling\Http\Controllers\GuardianController;
 use App\Modules\Profiling\Http\Controllers\ParentProfileController;
 use App\Modules\SchoolYear\Http\Controllers\CalendarDayController;
 use App\Modules\SchoolYear\Http\Controllers\CenterSettingsController;
+use App\Modules\Notifications\Http\Controllers\NotificationController;
+use App\Modules\Notifications\Http\Controllers\NotificationPreferenceController;
 use App\Modules\SchoolYear\Http\Controllers\DashboardController as AdminDashboardController;
 use App\Modules\SchoolYear\Http\Controllers\SchoolYearController;
 use App\Modules\SchoolYear\Http\Controllers\SectionController;
@@ -356,9 +358,23 @@ Route::middleware(['auth', 'role:teacher'])
     // Only admins and teachers can see the archive. Defined before any
     // /{announcement} route so "archived" is never read as an id.
     Route::get('/archived', [AnnouncementController::class, 'archived'])->name('archived');
+    Route::get('/sections', [AnnouncementController::class, 'sections'])->name('sections');
     Route::put('/{announcement}/archive', [AnnouncementController::class, 'archive'])->name('archive');
     Route::put('/{announcement}/pin', [AnnouncementController::class, 'pin'])->name('pin');
   });
+
+Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show'])
+    ->middleware(['auth', 'active', 'role:super_admin,admin,teacher,parent,student'])->whereNumber('announcement')->name('announcements.show');
+
+// Registers the signed-in inbox, its polling response and preference settings.
+Route::middleware(['auth', 'active'])->prefix('notifications')->name('notifications.')->group(function (): void {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::get('/summary', [NotificationController::class, 'summary'])->name('summary');
+    Route::post('/read-all', [NotificationController::class, 'markAll'])->name('read-all');
+    Route::post('/{id}/open', [NotificationController::class, 'open'])->whereUuid('id')->name('open');
+    Route::get('/settings', [NotificationPreferenceController::class, 'edit'])->name('settings.edit');
+    Route::put('/settings', [NotificationPreferenceController::class, 'update'])->name('settings.update');
+});
 
 // Provides the password form and submission without acquiring a parent page lock.
 Route::middleware(['auth', 'active', 'role:parent'])->prefix('parent/password')->name('parent.password.')->group(function (): void {

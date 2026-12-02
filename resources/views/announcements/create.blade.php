@@ -8,7 +8,6 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
             <h2 class="text-xl font-bold text-[#182438]">{{ __('announcements.new_announcement') }}</h2>
-            <p class="text-sm text-[#5f6873] mt-1">{{ __('announcements.visible_to_every_teacher_and_parent') }}</p>
         </div>
         <a href="{{ route('announcements.index') }}" class="border border-[#f1e7cc] hover:bg-[#fffbf0] text-[#5f6873] px-6 py-2.5 rounded-lg transition font-medium self-start md:self-auto">
             {{ __('announcements.cancel') }}
@@ -34,7 +33,9 @@
               options: @js(array_pad(array_values((array) old('poll_options', [])), \App\Models\AnnouncementPoll::MIN_OPTIONS, '')),
               min: {{ \App\Models\AnnouncementPoll::MIN_OPTIONS }},
               max: {{ \App\Models\AnnouncementPoll::MAX_OPTIONS }},
+              // Adds a poll option and focuses the new input.
               add() { if (this.options.length < this.max) { this.options.push(''); this.$nextTick(() => { const f = this.$refs.optionList.querySelectorAll('input[type=text]'); f[f.length - 1]?.focus(); }); } },
+              // Removes an option while preserving the minimum option count.
               remove(i) { if (this.options.length > this.min) this.options.splice(i, 1); }
           }">
         @csrf
@@ -59,6 +60,67 @@
                 <p class="text-sm text-[#ff595e] mt-1">{{ $message }}</p>
             @enderror
         </div>
+
+        <x-ui.card class="space-y-3" x-data="{
+            audience: @js(old('audience', 'everyone')),
+            selected: @js($selected),
+            items: [],
+            term: '',
+            page: 1,
+            more: false,
+            loaded: false,
+            request: 0,
+            // Looks up one page of sections this account is allowed to address.
+            async lookup(page) {
+                this.loaded = true;
+                const attempt = ++this.request;
+                const url = new URL(@js(route('announcements.sections')));
+                url.searchParams.set('q', this.term);
+                url.searchParams.set('page', page);
+                try {
+                    const response = await fetch(url, { headers: { Accept: 'application/json' } });
+                    if (!response.ok || attempt !== this.request) return;
+                    const data = await response.json();
+                    if (attempt !== this.request) return;
+                    this.page = page;
+                    this.items = data.items;
+                    this.more = data.more;
+                } catch {
+                    return;
+                }
+            }
+        }" x-effect="if (audience === 'section' && !loaded) lookup(1)">
+            <label for="announcement-audience" class="block font-semibold">{{ __('notifications.audience') }}</label>
+            <x-ui.select id="announcement-audience" name="audience" x-model="audience">
+                @foreach(\App\Modules\Notifications\Enums\AnnouncementAudience::cases() as $audience)
+                    @continue(auth()->user()->role === 'teacher' && $audience === \App\Modules\Notifications\Enums\AnnouncementAudience::Staff)
+                    <option value="{{ $audience->value }}" @selected(old('audience', 'everyone') === $audience->value)>
+                        {{ __('notifications.audiences.'.$audience->value) }}
+                    </option>
+                @endforeach
+            </x-ui.select>
+            <div class="space-y-2" x-show="audience === 'section'" style="display:none">
+                <input type="hidden" name="section_id" :value="selected?.id ?? ''">
+                <label for="announcement-section-search" class="block font-semibold">{{ __('notifications.sections') }}</label>
+                <div class="flex gap-2">
+                    <input id="announcement-section-search" type="search" maxlength="255" class="kl-control min-w-0 flex-1"
+                        x-model="term" @keydown.enter.prevent="lookup(1)">
+                    <x-ui.button variant="secondary" size="sm" @click="lookup(1)">{{ __('notifications.search') }}</x-ui.button>
+                </div>
+                <p class="font-semibold" x-text="selected?.name ?? @js(__('notifications.choose_section'))"></p>
+                <p class="text-sm text-kl-ink-muted" x-show="!items.length">{{ __('notifications.no_sections') }}</p>
+                <ul class="space-y-1">
+                    <template x-for="section in items" :key="section.id">
+                        <li><x-ui.button variant="secondary" size="sm" @click="selected = section"
+                            ::aria-pressed="selected?.id === section.id" x-text="section.name"></x-ui.button></li>
+                    </template>
+                </ul>
+                <div class="flex gap-2">
+                    <x-ui.button variant="ghost" size="sm" x-show="page > 1" @click="lookup(page - 1)">{{ __('notifications.previous') }}</x-ui.button>
+                    <x-ui.button variant="ghost" size="sm" x-show="more" @click="lookup(page + 1)">{{ __('notifications.next') }}</x-ui.button>
+                </div>
+            </div>
+        </x-ui.card>
 
         {{-- Label and pin --}}
         <div class="grid gap-6 sm:grid-cols-2">

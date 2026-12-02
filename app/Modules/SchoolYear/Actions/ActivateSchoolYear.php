@@ -3,6 +3,7 @@
 namespace App\Modules\SchoolYear\Actions;
 
 use App\Models\User;
+use App\Modules\SchoolYear\Events\SchoolYearActivated;
 use App\Modules\Audit\Enums\AuditAction;
 use App\Modules\Audit\RecordAudit;
 use App\Modules\SchoolYear\Enums\SchoolYearStatus;
@@ -39,6 +40,7 @@ class ActivateSchoolYear
                     'activated_by' => $actor->id,
                 ]);
                 $this->audit->record($actor, AuditAction::SchoolYearActivated, SchoolYear::class, $year->id, $before, $year->attributesToArray());
+                SchoolYearActivated::dispatch($year, $actor->id);
             }, config('kidlink.school_year.transaction_attempts'));
         } catch (UniqueConstraintViolationException $exception) {
             $detail = $exception->getPrevious()?->getMessage() ?? '';

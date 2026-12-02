@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Modules\Notifications\Enums;
+
+use App\Modules\Notifications\Notifications;
+
+enum NotificationType: string
+{
+    case AnnouncementPosted = 'announcement_posted';
+    case ChildAbsent = 'child_absent';
+    case ChildLate = 'child_late';
+    case CorrectionRequested = 'correction_requested';
+    case CorrectionReviewed = 'correction_reviewed';
+    case EccdFinalized = 'eccd_finalized';
+    case EccdDue = 'eccd_due';
+    case EccdOverdue = 'eccd_overdue';
+    case RecommendationCreated = 'recommendation_created';
+    case AccountRequestReviewed = 'account_request_reviewed';
+    case SchoolYearActivated = 'school_year_activated';
+    case SchoolYearClosed = 'school_year_closed';
+    case GameAssigned = 'game_assigned';
+
+    // Resolves the Laravel database notification class for this type.
+    public function notificationClass(): string
+    {
+        return match ($this) {
+            self::AnnouncementPosted => Notifications\AnnouncementPosted::class,
+            self::ChildAbsent => Notifications\ChildAbsent::class,
+            self::ChildLate => Notifications\ChildLate::class,
+            self::CorrectionRequested => Notifications\CorrectionRequested::class,
+            self::CorrectionReviewed => Notifications\CorrectionReviewed::class,
+            self::EccdFinalized => Notifications\EccdFinalized::class,
+            self::EccdDue => Notifications\EccdDue::class,
+            self::EccdOverdue => Notifications\EccdOverdue::class,
+            self::RecommendationCreated => Notifications\RecommendationCreated::class,
+            self::AccountRequestReviewed => Notifications\AccountRequestReviewed::class,
+            self::SchoolYearActivated => Notifications\SchoolYearActivated::class,
+            self::SchoolYearClosed => Notifications\SchoolYearClosed::class,
+            self::GameAssigned => Notifications\GameAssigned::class,
+        };
+    }
+
+    // Creates the concrete notification for this type.
+    public function notice(array $parameters, string $route, array $routeParameters, string $icon, string $subjectType, string|int $subjectId, string $deliveryKey): Notifications\DatabaseNotice
+    {
+        $class = $this->notificationClass();
+
+        return new $class($parameters, $route, $routeParameters, $icon, $subjectType, $subjectId, $deliveryKey);
+    }
+
+    // Indicates whether account preferences may disable this type.
+    public function optional(): bool
+    {
+        return $this->optionalFor('parent') || $this->optionalFor('teacher');
+    }
+
+    // Identifies the optional types available to a user role.
+    public function optionalFor(string $role): bool
+    {
+        return match ($this) {
+            self::ChildAbsent, self::ChildLate => $role === 'parent',
+            self::EccdDue, self::EccdOverdue => $role === 'teacher',
+            default => false,
+        };
+    }
+}

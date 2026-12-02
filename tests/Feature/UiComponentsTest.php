@@ -50,8 +50,7 @@ class UiComponentsTest extends TestCase
         yield 'confirm' => ['<x-ui.confirm title="Archive?" consequence="Moves the record to the archive." verb="Archive record" />', '<dialog'];
         yield 'typed confirm' => ['<x-ui.confirm title="Archive?" consequence="Moves the record to the archive." verb="Archive record" typed-verb="ARCHIVE" />', 'data-verb="ARCHIVE"'];
         yield 'stat' => ['<x-ui.stat label="Pending" :value="5" detail="Needs review" />', '>5</p>'];
-        yield 'empty bell' => ['<x-ui.bell href="/announcements" />', 'aria-label="Announcements, no unread posts"'];
-        yield 'unread bell' => ['<x-ui.bell href="/announcements" :count="2" />', 'data-unread-count="2"'];
+        yield 'notification bell icon' => ['<x-notifications.bell-icon class="size-5" />', 'aria-hidden="true" viewBox="0 0 24 24"'];
         yield 'header' => ['<x-ui.app-header>Page title</x-ui.app-header>', 'data-app-header'];
     }
 
@@ -89,5 +88,11 @@ class UiComponentsTest extends TestCase
         $this->assertStringContainsString('--kl-primary: 24 36 56;', $html);
         $this->assertStringContainsString('--kl-primary: 96 39 168;', $html);
         $this->assertStringContainsString('--kl-topic-letters:', $html);
+    }
+
+    // Renders the local component gallery so a removed component cannot break it unnoticed.
+    public function test_component_gallery_renders(): void
+    {
+        $this->get('/ui-kit')->assertOk()->assertSee(__('design.kit.announcements'));
     }
 }

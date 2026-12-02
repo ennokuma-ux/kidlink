@@ -73,8 +73,13 @@
         <x-ui.stat :label="__('design.kit.pending_count')" :value="3" :detail="__('design.kit.count_detail')" icon="flag" />
         <x-ui.card class="flex flex-wrap items-center gap-2">
             <x-ui.page-header :title="__('design.kit.announcements')" class="mr-auto" />
-            <x-ui.bell href="#kit-announcements" />
-            <x-ui.bell href="#kit-announcements" :count="3" />
+            <span class="kl-touch relative inline-flex items-center justify-center rounded-xl border border-kl-border bg-kl-surface px-2 text-kl-ink">
+                <x-notifications.bell-icon class="size-5" />
+            </span>
+            <span class="kl-touch relative inline-flex items-center justify-center gap-1.5 rounded-xl border border-kl-border bg-kl-surface px-2 text-kl-ink">
+                <x-notifications.bell-icon class="size-5" />
+                <span class="rounded-lg bg-kl-accent px-1.5 py-0.5 text-xs font-bold tabular-nums text-kl-on-accent">3</span>
+            </span>
         </x-ui.card>
     </div>
 

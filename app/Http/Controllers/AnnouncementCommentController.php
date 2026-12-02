@@ -5,15 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Announcement;
 use App\Models\AnnouncementComment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class AnnouncementCommentController extends Controller
 {
-    /**
-     * Everyone who can read the board can reply to an announcement.
-     */
+    // Lets users in the audience reply to an announcement.
     public function store(Request $request, Announcement $announcement)
     {
-        abort_if($announcement->isArchived(), 404);
+        Gate::authorize('view', $announcement);
 
         $validated = $request->validate([
             'body' => 'required|string|max:1000',
@@ -28,14 +27,11 @@ class AnnouncementCommentController extends Controller
             ->with('open_announcement', $announcement->id);
     }
 
-    /**
-     * A comment can be removed by whoever wrote it, by the announcement's
-     * author, and by admins.
-     */
+    // Lets authorized audience members remove a comment.
     public function destroy(Request $request, Announcement $announcement, AnnouncementComment $comment)
     {
         abort_unless($comment->announcement_id === $announcement->id, 404);
-        abort_if($announcement->isArchived(), 404);
+        Gate::authorize('view', $announcement);
 
         $user = $request->user();
         $allowed = $comment->user_id === $user->id

@@ -5,6 +5,7 @@ namespace App\Modules\Profiling\Actions;
 use App\Models\AccountRequest;
 use App\Models\Student;
 use App\Models\User;
+use App\Modules\Profiling\Events\AccountIntakeReviewed;
 use App\Modules\Enrollment\Actions\EnrollChild;
 use App\Modules\Profiling\ChildProfileRules;
 use App\Modules\Profiling\Enums\AccountRequestStatus;
@@ -154,5 +155,6 @@ class ReviewAccountIntake
             'review_notes' => $notes,
             'student_id' => $student?->id ?? $request->student_id,
         ]);
+        AccountIntakeReviewed::dispatch($request, $actor->id);
     }
 }

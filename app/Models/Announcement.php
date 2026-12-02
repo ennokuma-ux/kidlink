@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Modules\Notifications\Enums\AnnouncementAudience;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -28,9 +29,14 @@ class Announcement extends Model
         'pinned_at',
         'archived_at',
         'archived_by',
+        'audience',
+        'section_id',
     ];
 
+    protected $attributes = ['audience' => AnnouncementAudience::Everyone->value];
+
     protected $casts = [
+        'audience' => AnnouncementAudience::class,
         'archived_at' => 'datetime',
         'pinned_at' => 'datetime',
         'is_pinned' => 'boolean',
@@ -117,32 +123,4 @@ class Announcement extends Model
         return $this->archived_at !== null;
     }
 
-    /**
-     * The moment after which a post counts as "new" for this user. Users who
-     * have never opened the board fall back to when their account was made.
-     */
-    public static function seenCutoffFor(User $user)
-    {
-        return $user->announcements_seen_at ?? $user->created_at;
-    }
-
-    // Counts active posts by other people since the user last opened the board.
-    public static function unseenCountFor(?User $user): int
-    {
-        if (! $user) {
-            return 0;
-        }
-
-        try {
-            $query = static::active()->where('author_id', '!=', $user->id);
-
-            if ($cutoff = static::seenCutoffFor($user)) {
-                $query->where('created_at', '>', $cutoff);
-            }
-
-            return $query->count();
-        } catch (\Throwable $e) {
-            return 0;
-        }
-    }
 }

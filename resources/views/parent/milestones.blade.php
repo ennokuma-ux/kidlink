@@ -22,7 +22,7 @@
             @endif
         </x-ui.card>
         @forelse($evaluations as $evaluation)
-            <x-ui.card class="space-y-4">
+            <x-ui.card id="evaluation-{{ $evaluation->id }}" class="space-y-4">
                 <x-ui.page-header :title="$evaluation->instrument->label().' · '.__('eccd_checklist.evaluation_number', ['number' => $evaluation->sequence])" />
                 <dl class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
                     <div><dt class="text-kl-ink-muted">{{ __('eccd_checklist.date') }}</dt><dd class="font-semibold">{{ $evaluation->tested_on->toDateString() }}</dd></div>

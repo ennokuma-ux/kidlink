@@ -6,16 +6,14 @@ use App\Models\Announcement;
 use App\Models\AnnouncementPollVote;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class AnnouncementPollController extends Controller
 {
-    /**
-     * Everyone who can read the board can vote. Voting again replaces the
-     * earlier answer until the poll closes, so a mis-tap is never final.
-     */
+    // Lets a member of the audience vote or replace their existing vote.
     public function vote(Request $request, Announcement $announcement)
     {
-        abort_if($announcement->isArchived(), 404);
+        Gate::authorize('view', $announcement);
 
         $poll = $announcement->poll;
         abort_if($poll === null, 404);
@@ -42,7 +40,6 @@ class AnnouncementPollController extends Controller
             return $back->with('error', __('You can only choose one option in this poll.'));
         }
 
-        // Only options that belong to this poll are accepted.
         $valid = $poll->options()->whereIn('id', $picked->all())->pluck('id');
 
         if ($valid->count() !== $picked->count()) {
@@ -51,6 +48,7 @@ class AnnouncementPollController extends Controller
 
         $userId = $request->user()->id;
 
+        // Replaces the previous selections in one transaction.
         DB::transaction(function () use ($poll, $valid, $userId) {
             AnnouncementPollVote::where('announcement_poll_id', $poll->id)
                 ->where('user_id', $userId)

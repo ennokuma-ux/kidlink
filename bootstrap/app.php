@@ -6,6 +6,8 @@ use App\Modules\Eccd\Console\SyncEccdReference;
 use App\Modules\Expert\Console\RunExpertRules;
 use App\Modules\Expert\Console\SyncExpertRules;
 use App\Modules\Expert\Console\WriteExpertRulesDoc;
+use App\Modules\Notifications\Console\NotifyEccdDue;
+use App\Modules\Notifications\Console\PruneNotifications;
 use App\Modules\SchoolYear\Http\Middleware\RequireActiveSchoolYear;
 use App\Support\Database\PdoDrivers;
 use Illuminate\Foundation\Application;
@@ -21,7 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withCommands([SyncEccdReference::class, RunExpertRules::class, SyncExpertRules::class, WriteExpertRulesDoc::class])
+    ->withCommands([SyncEccdReference::class, RunExpertRules::class, SyncExpertRules::class, WriteExpertRulesDoc::class, NotifyEccdDue::class, PruneNotifications::class])
     // Registers application middleware and orders role checks before model binding.
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');

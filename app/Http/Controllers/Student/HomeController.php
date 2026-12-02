@@ -6,10 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\GameScore;
 use App\Models\Point;
 use App\Models\Student;
+use App\Modules\Notifications\Services\NotificationInbox;
+use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
-    public function index()
+    // Shows the child's assigned games, progress and unread updates.
+    public function index(Request $request, NotificationInbox $inbox)
     {
         $student = $this->resolveStudent();
         $stats = $this->statsFor($student);
@@ -32,7 +35,6 @@ class HomeController extends Controller
             }
         }
 
-        // Only the games this student's teacher has assigned (directly or via class).
         $assignedSlugs = \App\Support\GameAssignmentAccess::slugsFor($student);
         $games = array_values(array_filter(
             \App\Games\GameCatalog::all(),
@@ -49,17 +51,16 @@ class HomeController extends Controller
         }
         unset($game);
 
+        $notificationIndicators = $inbox->childIndicators($request->user());
+
         return view('student.home', compact(
             'student', 'scores', 'totalScore', 'totalGames', 'totalPoints',
-            'pointsByGame', 'recentActivity', 'streak', 'games', 'avgScore'
+            'pointsByGame', 'recentActivity', 'streak', 'games', 'avgScore', 'notificationIndicators'
         ));
     }
 
-    /**
-     * Live stats for the dashboard, read fresh from the database so the
-     * numbers can be refreshed without reloading the page.
-     */
-    public function stats()
+    // Refreshes dashboard stats, the child bell and game ribbons together.
+    public function stats(Request $request, NotificationInbox $inbox)
     {
         $stats = $this->statsFor($this->resolveStudent());
 
@@ -68,6 +69,7 @@ class HomeController extends Controller
             'games_played' => $stats['games_played'],
             'streak' => $stats['streak'],
             'avg_score' => $stats['avg_score'],
+            'notifications' => $inbox->childIndicators($request->user()),
         ]);
     }
 

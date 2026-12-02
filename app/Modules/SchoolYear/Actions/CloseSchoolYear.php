@@ -3,6 +3,7 @@
 namespace App\Modules\SchoolYear\Actions;
 
 use App\Models\User;
+use App\Modules\SchoolYear\Events\SchoolYearClosed;
 use App\Modules\Attendance\Enums\SheetStatus;
 use App\Modules\Attendance\Models\AttendanceSheet;
 use App\Modules\Audit\Enums\AuditAction;
@@ -23,6 +24,7 @@ class CloseSchoolYear
     // Closes the active year and records who closed it and when.
     public function execute(User $actor, SchoolYear $schoolYear): void
     {
+        // Locks and modifies the domain record as one transaction.
         DB::transaction(function () use ($actor, $schoolYear): void {
             $year = SchoolYear::query()->lockForUpdate()->findOrFail($schoolYear->id);
 
@@ -38,6 +40,7 @@ class CloseSchoolYear
                 'closed_by' => $actor->id,
             ]);
             $this->audit->record($actor, AuditAction::SchoolYearClosed, SchoolYear::class, $year->id, $before, $year->attributesToArray());
+            SchoolYearClosed::dispatch($year, $actor->id);
         }, config('kidlink.school_year.transaction_attempts'));
     }
 

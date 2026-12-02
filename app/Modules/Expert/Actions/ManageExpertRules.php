@@ -33,7 +33,7 @@ final class ManageExpertRules
     // Runs the active-year cohort and audits the completed request.
     public function run(User $actor): int
     {
-        $count = $this->run->execute(Trigger::Manual);
+        $count = $this->run->execute(Trigger::Manual, actorId: $actor->id);
         $this->audit->record($actor, AuditAction::ExpertRun, ExpertRule::class, $this->years->get()?->id ?? 'none',
             null, ['children_processed' => $count]);
 

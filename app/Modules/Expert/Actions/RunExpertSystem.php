@@ -26,7 +26,7 @@ final class RunExpertSystem
     public function __construct(private ActiveSchoolYear $years, private InferenceEngine $engine) {}
 
     // Processes an active-year cohort in bounded batches, optionally restricted by an event.
-    public function execute(Trigger $trigger, ?array $studentIds = null, ?int $schoolYearId = null): int
+    public function execute(Trigger $trigger, ?array $studentIds = null, ?int $schoolYearId = null, ?int $actorId = null): int
     {
         $year = $this->years->get();
         if ($year === null || ($schoolYearId !== null && $schoolYearId !== $year->id)) {
@@ -38,7 +38,7 @@ final class RunExpertSystem
             $query->whereIn('student_id', $studentIds);
         }
 
-        return $this->cohort($query, $year, $trigger);
+        return $this->cohort($query, $year, $trigger, $actorId);
     }
 
     // Streams enrolled students from submitted sheets without loading a whole roster into memory.
@@ -54,14 +54,14 @@ final class RunExpertSystem
     }
 
     // Loads the current rule base once and reports the number of children processed.
-    private function cohort(Builder $query, SchoolYear $year, Trigger $trigger): int
+    private function cohort(Builder $query, SchoolYear $year, Trigger $trigger, ?int $actorId = null): int
     {
         $rules = ExpertRule::query()->where('active', true)->orderBy('id')->get();
         $today = CarbonImmutable::today();
         $count = 0;
         $size = max(1, config('kidlink.expert.chunk_size'));
         foreach ($query->lazyById($size)->chunk($size) as $chunk) {
-            $processed = $this->batch($chunk->pluck('id')->all(), $year, $trigger, $rules, $today);
+            $processed = $this->batch($chunk->pluck('id')->all(), $year, $trigger, $rules, $today, $actorId);
             if ($processed === 0) {
                 break;
             }
@@ -72,11 +72,11 @@ final class RunExpertSystem
     }
 
     // Serializes concurrent generation for each child and loads each fact family once per batch.
-    private function batch(array $ids, SchoolYear $year, Trigger $trigger, Collection $rules, CarbonImmutable $today): int
+    private function batch(array $ids, SchoolYear $year, Trigger $trigger, Collection $rules, CarbonImmutable $today, ?int $actorId): int
     {
         return DB::transaction(
             // Locks children in primary-key order before taking the evidence snapshot.
-            function () use ($ids, $year, $trigger, $rules, $today): int {
+            function () use ($ids, $year, $trigger, $rules, $today, $actorId): int {
                 $current = SchoolYear::query()->whereKey($year->id)->sharedLock()->first();
                 if ($current?->status !== SchoolYearStatus::Active) {
                     return 0;
@@ -94,7 +94,7 @@ final class RunExpertSystem
                 $history = $this->history($year, $enrollments);
                 foreach ($enrollments as $enrollment) {
                     $firings = $this->engine->infer($facts[$enrollment->student_id] ?? new FactSet, $rules, config('kidlink.expert.max_passes'));
-                    $this->reconcile($enrollment, $firings, $history->get($enrollment->student_id, collect()), $trigger);
+                    $this->reconcile($enrollment, $firings, $history->get($enrollment->student_id, collect()), $trigger, $actorId);
                 }
 
                 return $enrollments->count();
@@ -117,7 +117,7 @@ final class RunExpertSystem
     }
 
     // Refreshes active findings, respects decisions on unchanged evidence, and resolves stale findings.
-    private function reconcile(Enrollment $enrollment, array $firings, Collection $history, Trigger $trigger): void
+    private function reconcile(Enrollment $enrollment, array $firings, Collection $history, Trigger $trigger, ?int $actorId): void
     {
         $pending = [];
         $reviewed = [];
@@ -162,7 +162,7 @@ final class RunExpertSystem
                 'section_id' => $enrollment->section_id, 'subject' => $subject, 'status' => RecommendationStatus::Pending,
                 'trigger' => $trigger,
             ]);
-            ExpertRecommendationCreated::dispatch($recommendation);
+            ExpertRecommendationCreated::dispatch($recommendation, $actorId);
         }
 
         foreach ($pending as $row) {

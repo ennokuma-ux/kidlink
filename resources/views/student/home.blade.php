@@ -5,9 +5,51 @@
 @section('body-class', 'theme-child bg-kl-surface-muted text-kl-ink')
 
 @section('content')
-<main class="mx-auto min-h-screen max-w-6xl space-y-6 px-4 py-5 sm:px-6">
+@php
+    $homeStats = ['total_points' => $totalPoints, 'games_played' => $totalGames, 'streak' => $streak, 'avg_score' => $avgScore];
+@endphp
+<main class="mx-auto min-h-screen max-w-6xl space-y-6 px-4 py-5 sm:px-6" x-data="{
+    stats: @js($homeStats),
+    notices: @js($notificationIndicators),
+    label: @js(__('notifications.count', ['count' => '{count}'])),
+    timer: null,
+    pending: false,
+    // Refreshes stats and notification indicators in the same request.
+    async refresh() {
+        if (document.hidden || this.pending) return;
+        this.pending = true;
+        try {
+            const response = await fetch(@js(route('student.stats')), { headers: { Accept: 'application/json' } });
+            if (response.ok) {
+                this.stats = await response.json();
+                this.notices = this.stats.notifications;
+            }
+        } catch {
+            return;
+        } finally {
+            this.pending = false;
+        }
+    },
+    // Uses the existing child home refresh interval.
+    init() {
+        this.timer = setInterval(() => this.refresh(), @js(config('kidlink.ui.student_home_refresh_ms')));
+    },
+    // Releases the child home timer when the page is removed.
+    destroy() {
+        clearInterval(this.timer);
+    }
+}" @focus.window="refresh()" @visibilitychange.document="refresh()">
     <header class="flex flex-wrap items-center justify-between gap-3">
         <p class="text-2xl font-extrabold text-kl-primary">KidLink</p>
+        <a href="{{ route('notifications.index') }}" data-child-notifications data-unread-count="{{ $notificationIndicators['unread'] }}"
+            class="kl-focus relative inline-flex size-16 shrink-0 items-center justify-center rounded-2xl bg-kl-primary text-kl-on-primary"
+            @if(!$notificationIndicators['unread']) style="display:none" @endif
+            x-show="notices.unread > 0" :data-unread-count="notices.unread"
+            aria-label="{{ __('notifications.count', ['count' => $notificationIndicators['unread']]) }}" :aria-label="label.replace('{count}', notices.unread)">
+            <x-notifications.bell-icon class="size-9" />
+            <span aria-hidden="true" class="absolute -right-2 -top-2 rounded-full bg-kl-accent px-2 text-xl font-black text-kl-on-accent"
+                x-text="notices.unread > 99 ? '99+' : notices.unread">{{ $notificationIndicators['unread'] > 99 ? '99+' : $notificationIndicators['unread'] }}</span>
+        </a>
         @if(session('parent_user_id'))
             <x-ui.button :href="route('child-mode.exit-form')" variant="secondary" size="sm">
                 {{ __('student.exit_child_mode') }}
@@ -53,9 +95,13 @@
                     <a href="{{ route('student.games.' . $game['slug'] . '.stage-select') }}"
                         class="kl-touch kl-focus group flex h-full flex-col rounded-2xl border border-kl-border/60 bg-kl-surface text-kl-ink shadow-sm transition hover:shadow-md"
                         aria-labelledby="home-game-{{ $game['slug'] }}">
-                        <div class="flex h-28 shrink-0 items-center justify-center rounded-t-2xl text-5xl"
+                        <div class="relative flex h-28 shrink-0 items-center justify-center rounded-t-2xl text-5xl"
                             style="background-color: rgb(var(--kl-topic-{{ $game['topic'] }}));">
                             <x-icon :name="$game['icon']" />
+                            <span data-game-ribbon="{{ $game['slug'] }}" data-new="{{ in_array($game['slug'], $notificationIndicators['new_games'], true) ? 'true' : 'false' }}"
+                                @unless(in_array($game['slug'], $notificationIndicators['new_games'], true)) style="display:none" @endunless
+                                x-show="notices.new_games.includes(@js($game['slug']))"
+                                class="absolute right-2 top-2 rounded-lg bg-kl-accent px-2 py-1 text-base font-extrabold text-kl-on-accent">{{ __('notifications.new_game') }}</span>
                         </div>
                         <div class="flex flex-1 flex-col gap-3 p-4">
                             <div>
@@ -65,8 +111,7 @@
                             <p class="text-sm font-semibold text-kl-ink-muted">
                                 @if($game['played'] > 0)
                                     {{ __('student.level') }} {{ $game['highestLevel'] }} &middot; {{ number_format($game['points']) }} {{ __('student.pts') }}
-                                @else
-                                    {{ __('student.new_badge') }}
+
                                 @endif
                             </p>
                             <span class="kl-touch mt-auto inline-flex items-center justify-center gap-2 rounded-xl bg-kl-primary px-3 text-lg font-bold text-kl-on-primary group-hover:brightness-110">
@@ -90,7 +135,6 @@
     </x-ui.card>
 
     @php
-        $homeStats = ['total_points' => $totalPoints, 'games_played' => $totalGames, 'streak' => $streak, 'avg_score' => $avgScore];
         $statLabels = [
             'total_points' => __('student.stat_total_points'),
             'games_played' => __('student.stat_games_played'),
@@ -98,24 +142,7 @@
             'avg_score' => __('student.stat_avg_score'),
         ];
     @endphp
-    <div class="grid grid-cols-2 gap-3 md:grid-cols-4" x-data="{
-        stats: @js($homeStats),
-        // Refreshes the progress summary without interrupting game selection.
-        async refresh() {
-            try {
-                const response = await fetch(@js(route('student.stats')), { headers: { Accept: 'application/json' } });
-                if (response.ok) this.stats = await response.json();
-            } catch {
-                return;
-            }
-        },
-        // Keeps the summary current when the page is revisited or remains open.
-        init() {
-            setInterval(() => this.refresh(), @js(config('kidlink.ui.student_home_refresh_ms')));
-            window.addEventListener('focus', () => this.refresh());
-            document.addEventListener('visibilitychange', () => { if (!document.hidden) this.refresh(); });
-        }
-    }">
+    <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
         @foreach($homeStats as $key => $value)
             @php
                 $suffix = $key === 'avg_score' ? '%' : '';

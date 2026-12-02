@@ -4,16 +4,17 @@ namespace App\Http\Middleware;
 
 use App\Games\GameCatalog;
 use App\Models\Student;
-use App\Models\StudentGameAssignment;
+use App\Modules\Notifications\Services\NotificationInbox;
+use App\Support\GameAssignmentAccess;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureGameAssigned
 {
+    // Checks game assignment and clears the child's ribbon when the game opens.
     public function handle(Request $request, Closure $next, ?string $gameSlug = null): Response
     {
-        // Legacy routes carry the game in the URL ({type}) or the posted body.
         $gameSlug ??= (string) ($request->route('type') ?? $request->input('type'));
 
         abort_unless(GameCatalog::game($gameSlug), 404);
@@ -23,27 +24,18 @@ class EnsureGameAssigned
             abort(403, 'No student profile found for this account.');
         }
 
-        $assigned = StudentGameAssignment::query()
-            ->where('game_slug', $gameSlug)
-            ->where(function ($query) use ($student) {
-                $query->where('student_id', $student->id);
-                if ($student->class_name) {
-                    $query->orWhere(function ($classQuery) use ($student) {
-                        $classQuery->whereNull('student_id')
-                            ->where('teacher_id', $student->teacher_id)
-                            ->where('class_name', $student->class_name);
-                    });
-                }
-            })
-            ->exists();
-
-        if (!$assigned) {
+        if (! GameAssignmentAccess::allows($student, $gameSlug)) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Your teacher has not assigned this game to you.'], 403);
             }
             return redirect()->route('student.home')->with('error', 'Your teacher has not assigned this game to you yet.');
         }
 
-        return $next($request);
+        $response = $next($request);
+        if ($request->isMethod('GET') && $response->getStatusCode() < 400) {
+            app(NotificationInbox::class)->readGame($request->user(), $gameSlug);
+        }
+
+        return $response;
     }
 }

@@ -10,6 +10,8 @@ use App\Models\StudentGameAssignment;
 use App\Models\User;
 use App\Modules\Attendance\Enums\CorrectionStatus;
 use App\Modules\Attendance\Enums\SheetStatus;
+use App\Modules\Attendance\Events\AttendanceSubmitted;
+use App\Modules\Attendance\Events\CorrectionRequested;
 use App\Modules\Attendance\Models\AttendanceSheet;
 use App\Modules\Eccd\Actions\FinalizeEccdEvaluation;
 use App\Modules\Eccd\Actions\SaveEccdDetails;
@@ -20,6 +22,9 @@ use App\Modules\Eccd\Services\EccdChecklist;
 use App\Modules\Enrollment\Enums\EnrollmentStatus;
 use App\Modules\Expert\Actions\RunExpertSystem;
 use App\Modules\Expert\Enums\Trigger;
+use App\Modules\Notifications\Actions\SendEccdReminders;
+use App\Modules\Notifications\Events\AnnouncementPublished;
+use App\Games\Events\GameAssigned;
 use App\Modules\Profiling\Models\Guardian;
 use App\Modules\Profiling\ParentChildLinks;
 use App\Modules\SchoolYear\Enums\CalendarDayType;
@@ -50,7 +55,7 @@ class DemoSeeder extends Seeder
         'Sunflowers' => [
             ['Lia', 'Dela Cruz', 'Female', '2023-02-14'], ['Miguel', 'Dela Cruz', 'Male', '2023-03-02'],
             ['Andrea', 'Villanueva', 'Female', '2023-01-20'], ['Paolo', 'Garcia', 'Male', '2023-05-11'],
-            ['Bea', 'Ramos', 'Female', '2022-12-30'], ['Nathan', 'Lopez', 'Male', '2023-04-08'],
+            ['Bea', 'Ramos', 'Female', '2022-12-30'], ['Nathan', 'Lopez', 'Male', '2024-04-08'],
         ],
         'Rainbows' => [
             ['Sofia', 'Mendoza', 'Female', '2021-09-17'], ['Gabriel', 'Torres', 'Male', '2021-11-03'],
@@ -97,13 +102,26 @@ class DemoSeeder extends Seeder
             }
         }
 
-        $this->linkParent($parent, [$children['Sunflowers'][0], $children['Sunflowers'][1]]);
+        $lia = $children['Sunflowers'][0];
+        $this->childLogin($lia);
+        $this->linkParent($parent, [$lia, $children['Sunflowers'][1]]);
         $this->attendanceHistory($year, $sections['Sunflowers'], $children['Sunflowers'], $maria, $admin, true);
         $this->attendanceHistory($year, $sections['Rainbows'], $children['Rainbows'], $maria, $admin);
         $this->assignGames($maria, array_merge($children['Sunflowers'], $children['Rainbows']));
         $this->announcements($admin, $maria);
         $this->expertDemo($year, $maria, $children['Sunflowers'][0], $children['Sunflowers'][1]);
         app(RunExpertSystem::class)->execute(Trigger::Manual);
+        app(SendEccdReminders::class)->execute();
+    }
+
+    // Links Lia to a dedicated Child Mode login so she can receive her own notifications.
+    private function childLogin(Student $child): void
+    {
+        $login = User::firstOrCreate(['email' => 'lia@kidlink.test'], [
+            'first_name' => $child->first_name, 'last_name' => $child->last_name,
+            'role' => 'student', 'is_active' => true, 'password' => Hash::make('password'),
+        ]);
+        $child->update(['user_id' => $login->id]);
     }
 
     // Gives a seeded account a realistic name so screens read naturally.
@@ -258,6 +276,12 @@ class DemoSeeder extends Seeder
             }
         }
 
+        if ($withStreak && $schoolDays !== []) {
+            $published = AttendanceSheet::query()->where('section_id', $section->id)
+                ->whereDate('date', $schoolDays[0])->firstOrFail();
+            AttendanceSubmitted::dispatch($published);
+        }
+
         if (count($schoolDays) >= 6) {
             $this->corrections($children, $schoolDays, $cdw, $admin);
         }
@@ -337,23 +361,29 @@ class DemoSeeder extends Seeder
         }
 
         $pending = Attendance::where('student_id', $children[0]->id)->whereDate('date', $schoolDays[0]->toDateString())->first();
-        if ($pending && $pending->corrections()->doesntExist()) {
-            $pending->corrections()->create([
+        if ($pending) {
+            $request = $pending->corrections()->firstOrCreate(['status' => CorrectionStatus::Pending], [
                 'requested_by' => $cdw->id, 'from_status' => $pending->status, 'to_status' => 'Excused',
                 'reason' => 'The parent sent a medical certificate for this day.',
             ]);
+            CorrectionRequested::dispatch($request);
         }
     }
 
     // Assigns every catalog game to the CDW's children so Child Mode has something to play.
     private function assignGames(User $cdw, array $children): void
     {
+        $games = GameCatalog::all();
+        $featured = array_key_first($games);
         foreach ($children as $child) {
-            foreach (GameCatalog::all() as $game) {
-                StudentGameAssignment::firstOrCreate(
+            foreach ($games as $key => $game) {
+                $assignment = StudentGameAssignment::firstOrCreate(
                     ['teacher_id' => $cdw->id, 'student_id' => $child->id, 'game_slug' => $game['slug']],
                     ['assigned_by' => $cdw->id],
                 );
+                if ($key === $featured && $child->user_id !== null) {
+                    GameAssigned::dispatch($assignment);
+                }
             }
         }
     }
@@ -361,13 +391,15 @@ class DemoSeeder extends Seeder
     // Posts two announcements so the notification bell has something to show.
     private function announcements(User $admin, User $cdw): void
     {
-        Announcement::firstOrCreate(['title' => 'Welcome to School Year 2026-2027'], [
+        $welcome = Announcement::firstOrCreate(['title' => 'Welcome to School Year 2026-2027'], [
             'author_id' => $admin->id, 'is_pinned' => true, 'pinned_at' => now(),
             'body' => 'Classes run Monday to Friday. Please check the school calendar for holidays and the Family Day program on December 11.',
         ]);
-        Announcement::firstOrCreate(['title' => 'Family Day on December 11'], [
+        $familyDay = Announcement::firstOrCreate(['title' => 'Family Day on December 11'], [
             'author_id' => $cdw->id, 'tag' => 'urgent',
             'body' => 'Please bring a packed snack and wear something comfortable. Parents are welcome to join the games.',
         ]);
+        AnnouncementPublished::dispatch($welcome);
+        AnnouncementPublished::dispatch($familyDay);
     }
 }

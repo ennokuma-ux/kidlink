@@ -3,180 +3,97 @@
 namespace App\Http\Controllers;
 
 use App\Models\Announcement;
-use App\Models\AnnouncementPoll;
 use App\Models\AnnouncementPollVote;
+use App\Modules\Notifications\Actions\ArchiveAnnouncement;
+use App\Modules\Notifications\Actions\PublishAnnouncement;
+use App\Modules\Notifications\Http\Requests\AnnouncementSectionRequest;
+use App\Modules\Notifications\Http\Requests\PublishAnnouncementRequest;
+use App\Modules\Notifications\Services\AnnouncementAudiences;
+use App\Modules\Notifications\Services\NotificationInbox;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Database\QueryException;
-use Throwable;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Gate;
 
 class AnnouncementController extends Controller
 {
-    private const MANAGER_ROLES = ['super_admin', 'admin', 'teacher'];
-
-    /**
-     * Every role can read the board. Only admins and teachers can post, which
-     * is enforced by the role middleware on the write routes.
-     */
-    public function index(Request $request)
+    // Lists visible announcements and clears their board indicators.
+    public function index(Request $request, AnnouncementAudiences $audiences, NotificationInbox $inbox): View
     {
-        $user = $request->user();
+        $visible = $audiences->visibleTo($request->user())->active();
+        $announcements = (clone $visible)->with(['author', 'comments.author', 'poll.options'])
+            ->boardOrder()->paginate(config('kidlink.notifications.page_size'));
+        $unreadAnnouncements = $inbox->readAnnouncements($request->user(), $visible, $announcements->modelKeys());
+        $pollData = $this->pollData($announcements, $request->user()->id);
 
-        // What counts as "new" is fixed before we mark the board as seen, so
-        // the page can still highlight what the user hadn't read yet.
-        $seenCutoff = Announcement::seenCutoffFor($user);
-
-        $announcements = Announcement::active()
-            ->with(['author', 'comments.author', 'poll.options'])
-            ->boardOrder()
-            ->get();
-
-        $user->forceFill(['announcements_seen_at' => now()])->saveQuietly();
-
-        $pollData = $this->pollData($announcements, $user->id);
-
-        return view('announcements.index', compact('announcements', 'seenCutoff', 'pollData'));
+        return view('announcements.index', compact('announcements', 'unreadAnnouncements', 'pollData'));
     }
 
-    /**
-     * Archived announcements. Parents never get here: the route sits behind the
-     * admin/teacher role middleware, and the role is checked again.
-     */
-    public function archived(Request $request)
+    // Opens one visible post and clears only that post's indicator.
+    public function show(Request $request, Announcement $announcement, NotificationInbox $inbox): View
     {
-        $this->authorizeManager($request);
+        Gate::authorize('view', $announcement);
+        $inbox->readAnnouncements($request->user(), Announcement::query()->whereKey($announcement->id), []);
+        if ($request->user()->role === 'student') {
+            $items = [[
+                'id' => null, 'icon' => $announcement->tag === null ? 'megaphone' : 'flag',
+                'text' => $announcement->title, 'english' => $announcement->title,
+            ]];
 
-        $announcements = Announcement::archived()
+            return view('notifications.child', compact('items', 'announcement'));
+        }
+        $announcements = collect([$announcement->load(['author', 'comments.author', 'poll.options'])]);
+        $pollData = $this->pollData($announcements, $request->user()->id);
+
+        return view('announcements.index', compact('announcements', 'pollData') + ['single' => true, 'unreadAnnouncements' => []]);
+    }
+
+    // Lists archived posts that are visible to a staff member.
+    public function archived(Request $request, AnnouncementAudiences $audiences): View
+    {
+        $announcements = $audiences->visibleTo($request->user())->archived()
             ->with(['author', 'archiver', 'comments.author', 'poll.options'])
-            ->orderBy('archived_at', 'desc')
-            ->orderBy('id', 'desc')
-            ->get();
-
+            ->orderByDesc('archived_at')->orderByDesc('id')->paginate(config('kidlink.notifications.page_size'));
         $pollData = $this->pollData($announcements, $request->user()->id);
 
         return view('announcements.archived', compact('announcements', 'pollData'));
     }
 
-    public function create()
+    // Displays the post form and restores a previously selected section.
+    public function create(Request $request, AnnouncementAudiences $audiences): View
     {
-        return view('announcements.create');
+        $selected = $audiences->sectionsFor($request->user())->find((int) $request->old('section_id'), ['id', 'name']);
+
+        return view('announcements.create', compact('selected'));
     }
 
-    public function store(Request $request)
+    // Returns a bounded, role-scoped section search for the post form.
+    public function sections(AnnouncementSectionRequest $request, AnnouncementAudiences $audiences): JsonResponse
     {
-        $withPoll = $request->boolean('poll_enabled');
+        $term = mb_strtolower($request->validated('q') ?? '');
+        $sections = $audiences->sectionsFor($request->user())->with('schoolYear:id,label')
+            ->whereRaw('LOWER(name) LIKE ?', ['%'.$term.'%'])->orderBy('name')->orderBy('id')
+            ->simplePaginate(config('kidlink.notifications.page_size'), ['id', 'name', 'school_year_id']);
 
-        // Blank option boxes are simply ignored rather than failing the form.
-        if ($withPoll) {
-            $request->merge([
-                'poll_options' => collect((array) $request->input('poll_options', []))
-                    ->map(fn ($option) => is_string($option) ? trim($option) : '')
-                    ->filter(fn ($option) => $option !== '')
-                    ->values()
-                    ->all(),
-            ]);
-        }
-
-        $rules = [
-            'title' => 'required|string|max:255',
-            'body' => 'required|string|max:5000',
-            'tag' => ['nullable', 'string', Rule::in(array_keys(Announcement::TAGS))],
-            'is_pinned' => 'nullable|boolean',
-            'poll_enabled' => 'nullable|boolean',
-        ];
-
-        if ($withPoll) {
-            $rules += [
-                'poll_question' => 'required|string|max:255',
-                'poll_options' => ['required', 'array', 'min:'.AnnouncementPoll::MIN_OPTIONS, 'max:'.AnnouncementPoll::MAX_OPTIONS],
-                'poll_options.*' => 'string|max:150|distinct:ignore_case',
-                'poll_multiple' => 'nullable|boolean',
-                'poll_closes_at' => 'nullable|date|after:now',
-            ];
-        }
-
-        $validated = $request->validate($rules, [
-            'title.required' => __('Please enter an announcement title.'),
-            'title.max' => __('The announcement title cannot exceed 255 characters.'),
-            'body.required' => __('Please write the announcement before publishing.'),
-            'body.max' => __('The announcement cannot exceed 5,000 characters.'),
-            'tag.in' => __('Please choose a valid announcement tag.'),
-            'poll_question.required' => __('Enter the question for your poll.'),
-            'poll_options.required' => __('Add at least :min options to the poll.', ['min' => AnnouncementPoll::MIN_OPTIONS]),
-            'poll_options.min' => __('Add at least :min options to the poll.', ['min' => AnnouncementPoll::MIN_OPTIONS]),
-            'poll_options.max' => __('A poll can have at most :max options.', ['max' => AnnouncementPoll::MAX_OPTIONS]),
-            'poll_options.*.distinct' => __('Each poll option must be different.'),
-            'poll_closes_at.after' => __('The poll must close at a time in the future.'),
+        return response()->json([
+            'items' => $sections->getCollection()->map(fn ($section) => ['id' => $section->id, 'name' => $section->name.' ('.$section->schoolYear->label.')']),
+            'more' => $sections->hasMorePages(),
         ]);
-
-        $pinned = $request->boolean('is_pinned');
-
-        try {
-            $announcement = DB::transaction(function () use ($request, $validated, $pinned, $withPoll) {
-                $announcement = Announcement::create([
-                    'author_id' => $request->user()->id,
-                    'title' => trim($validated['title']),
-                    'body' => trim($validated['body']),
-                    'tag' => ($validated['tag'] ?? null) ?: null,
-                    'is_pinned' => $pinned,
-                    'pinned_at' => $pinned ? now() : null,
-                ]);
-
-                if ($withPoll) {
-                    $poll = $announcement->poll()->create([
-                        'question' => trim($validated['poll_question']),
-                        'allow_multiple' => $request->boolean('poll_multiple'),
-                        'closes_at' => ! empty($validated['poll_closes_at']) ? $validated['poll_closes_at'] : null,
-                    ]);
-
-                    foreach (array_values($validated['poll_options']) as $position => $label) {
-                        $poll->options()->create(['label' => trim($label), 'position' => $position]);
-                    }
-                }
-
-                return $announcement;
-            });
-        } catch (QueryException $exception) {
-            Log::error('Announcement publishing failed because of a database error.', [
-                'user_id' => $request->user()->id,
-                'sql_state' => $exception->errorInfo[0] ?? null,
-                'exception' => $exception->getMessage(),
-            ]);
-
-            $sqlState = (string) ($exception->errorInfo[0] ?? $exception->getCode());
-            $message = match ($sqlState) {
-                '42P01', '42S02' => 'The announcements table is missing. The database migrations must be completed before announcements can be published.',
-                '42703', '42S22' => 'The announcements database is missing a required column. Please run the pending database migrations.',
-                '23503', '23000' => 'The announcement could not be linked to your account. Please sign out, sign in again, and retry. If it continues, contact an administrator.',
-                '23505' => 'This announcement appears to have already been submitted. Refresh the board before trying again.',
-                default => 'The database rejected the announcement. Please try again; if the problem continues, ask an administrator to check the deployment migrations.',
-            };
-
-            return back()->withInput()->with('error', $message);
-        } catch (Throwable $exception) {
-            Log::error('Announcement publishing failed.', [
-                'user_id' => $request->user()->id,
-                'exception' => $exception->getMessage(),
-            ]);
-
-            return back()->withInput()->with('error', 'Your announcement could not be published. Please check your connection and try again. If the problem continues, contact an administrator.');
-        }
-
-        return redirect()->route('announcements.index')
-            ->with('success', 'Announcement published successfully.');
     }
 
-    /**
-     * Pin an announcement to the top of the board, or take it off again. Any
-     * teacher or admin can do it, like archiving.
-     */
-    public function pin(Request $request, Announcement $announcement)
+    // Publishes a validated announcement through the domain action.
+    public function store(PublishAnnouncementRequest $request, PublishAnnouncement $publish): RedirectResponse
     {
-        $this->authorizeManager($request);
+        $publish->execute($request->user(), $request->validated());
 
-        abort_if($announcement->isArchived(), 404);
+        return to_route('announcements.index')->with('success', __('notifications.announcement_published'));
+    }
+
+    // Pins or unpins an active announcement within the worker's audience.
+    public function pin(Announcement $announcement): RedirectResponse
+    {
+        Gate::authorize('view', $announcement);
 
         $pinning = ! $announcement->is_pinned;
 
@@ -189,26 +106,14 @@ class AnnouncementController extends Controller
             ->with('success', $pinning ? __('Announcement pinned.') : __('Announcement unpinned.'));
     }
 
-    /**
-     * Archiving takes an announcement off the board without deleting it. Any
-     * teacher or admin can do it; parents and students never can.
-     */
-    public function archive(Request $request, Announcement $announcement)
+    // Archives a visible announcement and starts unread notification cleanup.
+    public function archive(Request $request, Announcement $announcement, ArchiveAnnouncement $archive, AnnouncementAudiences $audiences): RedirectResponse
     {
-        $this->authorizeManager($request);
+        $visible = $audiences->visibleTo($request->user())->whereKey($announcement->id)->exists();
+        abort_unless($visible, 404);
+        $archive->execute($request->user(), $announcement);
 
-        if (! $announcement->isArchived()) {
-            // An archived announcement leaves the board, so it cannot stay pinned.
-            $announcement->forceFill([
-                'archived_at' => now(),
-                'archived_by' => $request->user()->id,
-                'is_pinned' => false,
-                'pinned_at' => null,
-            ])->save();
-        }
-
-        return redirect()->route('announcements.index')
-            ->with('success', 'Announcement archived.');
+        return to_route('announcements.index')->with('success', __('notifications.announcement_archived'));
     }
 
     /**
@@ -269,12 +174,4 @@ class AnnouncementController extends Controller
         return $data;
     }
 
-    private function authorizeManager(Request $request): void
-    {
-        abort_unless(
-            in_array($request->user()->role, self::MANAGER_ROLES, true),
-            403,
-            'Only teachers and admins can manage announcements.'
-        );
-    }
 }

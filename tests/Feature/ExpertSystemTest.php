@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Modules\Notifications\Enums\NotificationType;
 use App\Models\Attendance;
 use App\Models\GameScore;
 use App\Models\Student;
@@ -311,6 +312,20 @@ final class ExpertSystemTest extends TestCase
         $this->assertContains('ATT-01', $this->pending($lia));
         $this->assertNotContains('ECCD-01', $this->pending($miguel));
         $this->assertSame(3, EccdEvaluation::query()->finalized()->count());
+        $this->assertDemoNotices('admin@kidlink.test', NotificationType::CorrectionRequested, NotificationType::RecommendationCreated);
+        $this->assertDemoNotices('teacher@kidlink.test', NotificationType::RecommendationCreated, NotificationType::EccdDue);
+        $this->assertDemoNotices('parent@kidlink.test', NotificationType::ChildAbsent, NotificationType::AnnouncementPosted);
+        $this->assertDemoNotices('lia@kidlink.test', NotificationType::AnnouncementPosted, NotificationType::GameAssigned);
+    }
+
+    // Confirms the seeded account received the expected real notifications.
+    private function assertDemoNotices(string $email, NotificationType ...$expected): void
+    {
+        $user = \App\Models\User::query()->where('email', $email)->sole();
+        $actual = $user->unreadNotifications()->pluck('type')->all();
+        foreach ($expected as $type) {
+            $this->assertContains($type->notificationClass(), $actual);
+        }
     }
 
     // Adds an attendance mark scoped to the official sheet and calendar date.

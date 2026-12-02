@@ -45,9 +45,9 @@ Validation performed: PHP syntax checks passed for all modified PHP files; Node 
 
 Demo data (local only, never production)
 - On a machine using a local SQLite .env (see .env.local.example): php artisan migrate:fresh --seed, then php artisan db:seed --class=DemoSeeder
-- Accounts: admin@kidlink.test (Super Admin), teacher@kidlink.test (CDW Maria Santos), cdw2@kidlink.test (CDW Jose Reyes), parent@kidlink.test (guardian Ana Dela Cruz); password as in DatabaseSeeder.
+- Accounts: admin@kidlink.test (Super Admin), teacher@kidlink.test (CDW Maria Santos), cdw2@kidlink.test (CDW Jose Reyes), parent@kidlink.test (guardian Ana Dela Cruz), lia@kidlink.test (Lia's Child Mode account); password as in DatabaseSeeder.
 
-Expert rules on Render
+Scheduled KidLink jobs on Render
 
 Create a Render Cron Job from the same repository and runtime as the web
 service. Give it the same application configuration and database connection.
@@ -55,4 +55,9 @@ Use the command php artisan schedule:run. Set the cron expression to
 * * * * * so Laravel can run kidlink:expert-run at EXPERT_NIGHTLY_AT
 (default 02:00 in the application's timezone). The Super Admin can also run
 the rules on demand from the Recommendations page.
+
+The same cron job runs kidlink:notify-eccd-due daily at
+NOTIFICATIONS_ECCD_DUE_AT (default 06:30) and kidlink:prune-notifications
+weekly. Pruning removes records read more than NOTIFICATIONS_RETENTION_DAYS
+ago (default 180 days).
 Render setup: https://render.com/docs/cronjobs

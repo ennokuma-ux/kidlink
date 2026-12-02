@@ -8,6 +8,7 @@ class UpdateCenterSettingsRequest extends SetupRequest
     public function rules(): array
     {
         return [
+            'notify_guardians_attendance' => ['sometimes', 'boolean'],
             'center_name' => ['required', 'string', 'max:255'],
             'barangay' => ['nullable', 'string', 'max:255'],
             'municipality' => ['nullable', 'string', 'max:255'],

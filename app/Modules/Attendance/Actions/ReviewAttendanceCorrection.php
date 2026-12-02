@@ -4,6 +4,7 @@ namespace App\Modules\Attendance\Actions;
 
 use App\Models\Attendance;
 use App\Models\User;
+use App\Modules\Attendance\Events\CorrectionReviewed;
 use App\Modules\Attendance\Enums\AttendanceStatus;
 use App\Modules\Attendance\Enums\CorrectionStatus;
 use App\Modules\Attendance\Models\AttendanceCorrection;
@@ -22,6 +23,7 @@ class ReviewAttendanceCorrection
     {
         Gate::forUser($admin)->authorize('review', AttendanceCorrection::class);
 
+        // Locks and modifies the domain record as one transaction.
         DB::transaction(function () use ($admin, $correction, $decision, $note): void {
             $record = Attendance::query()->lockForUpdate()->findOrFail($correction->attendance_id);
             $current = $record->corrections()->lockForUpdate()->findOrFail($correction->id);
@@ -36,6 +38,7 @@ class ReviewAttendanceCorrection
             $action = $decision === CorrectionStatus::Approved ? AuditAction::AttendanceCorrectionApproved : AuditAction::AttendanceCorrectionRejected;
             $this->audit->record($admin, $action, AttendanceCorrection::class, $current->id,
                 $before, $current->only(['status', 'reviewed_at', 'reviewed_by', 'review_note']) + ['attendance_id' => $record->id]);
+            CorrectionReviewed::dispatch($current, $admin->id);
         }, config('kidlink.school_year.transaction_attempts'));
     }
 

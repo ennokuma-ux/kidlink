@@ -83,4 +83,5 @@
         </div>
     @endforelse
 </div>
+<x-school-year.pagination :paginator="$announcements" />
 @endsection

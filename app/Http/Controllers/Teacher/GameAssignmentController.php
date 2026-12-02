@@ -6,9 +6,9 @@ use App\Games\GameCatalog;
 use App\Http\Controllers\Controller;
 use App\Models\Student;
 use App\Models\StudentGameAssignment;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
+use App\Games\Actions\AssignGames;
+use App\Games\Http\Requests\SaveGameAssignmentsRequest;
+use Illuminate\Http\RedirectResponse;
 
 class GameAssignmentController extends Controller
 {
@@ -24,54 +24,22 @@ class GameAssignmentController extends Controller
         return view('teacher.game-assignments', compact('students', 'games', 'assignments', 'classNames'));
     }
 
-    public function updateStudent(Request $request, Student $student)
+    // Changes the games assigned directly to a child.
+    public function updateStudent(SaveGameAssignmentsRequest $request, Student $student, AssignGames $assign): RedirectResponse
     {
-        abort_unless((int) $student->teacher_id === (int) auth()->id(), 403);
-        $slugs = $this->validatedSlugs($request);
+        $assign->execute($request->user(), $student, null, $request->slugs());
 
-        DB::transaction(function () use ($student, $slugs) {
-            StudentGameAssignment::where('teacher_id', auth()->id())->where('student_id', $student->id)->delete();
-            foreach ($slugs as $slug) {
-                StudentGameAssignment::create([
-                    'teacher_id' => auth()->id(), 'student_id' => $student->id,
-                    'class_name' => null, 'game_slug' => $slug, 'assigned_by' => auth()->id(),
-                ]);
-            }
-        });
-
-        return back()->with('success', 'Game assignments saved for '.$student->name.'.');
+        return back()->with('success', __('notifications.assignments_saved', ['name' => $student->name]));
     }
 
-    public function updateClass(Request $request)
+    // Changes the assignments for one of the CDW's classes.
+    public function updateClass(SaveGameAssignmentsRequest $request, AssignGames $assign): RedirectResponse
     {
-        $validated = $request->validate([
-            'class_name' => ['required', 'string', Rule::in(Student::SECTIONS)],
-            'games' => ['nullable', 'array'],
-            'games.*' => ['required', 'string', Rule::in(collect(GameCatalog::all())->pluck('slug')->all())],
-        ]);
-        abort_unless(Student::where('teacher_id', auth()->id())->where('class_name', $validated['class_name'])->exists(), 404);
-        $slugs = array_values(array_unique($validated['games'] ?? []));
+        $cdw = $request->user();
+        $class = $request->validated('class_name');
+        abort_unless(Student::where('teacher_id', $cdw->id)->where('class_name', $class)->exists(), 404);
+        $assign->execute($cdw, null, $class, $request->slugs());
 
-        DB::transaction(function () use ($validated, $slugs) {
-            StudentGameAssignment::where('teacher_id', auth()->id())->whereNull('student_id')
-                ->where('class_name', $validated['class_name'])->delete();
-            foreach ($slugs as $slug) {
-                StudentGameAssignment::create([
-                    'teacher_id' => auth()->id(), 'student_id' => null,
-                    'class_name' => $validated['class_name'], 'game_slug' => $slug, 'assigned_by' => auth()->id(),
-                ]);
-            }
-        });
-
-        return back()->with('success', 'Class game assignments saved for '.$validated['class_name'].'.');
-    }
-
-    private function validatedSlugs(Request $request): array
-    {
-        $validated = $request->validate([
-            'games' => ['nullable', 'array'],
-            'games.*' => ['required', 'string', Rule::in(collect(GameCatalog::all())->pluck('slug')->all())],
-        ]);
-        return array_values(array_unique($validated['games'] ?? []));
+        return back()->with('success', __('notifications.assignments_saved', ['name' => $class]));
     }
 }

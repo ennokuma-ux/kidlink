@@ -4,6 +4,7 @@
 @section('page-title', __('profiling.my_details'))
 
 @section('content')
+<x-ui.button :href="route('notifications.settings.edit')" variant="secondary" class="mb-4">{{ __('notifications.settings') }}</x-ui.button>
 <div class="max-w-3xl space-y-4">
     <x-school-year.feedback />
     <x-ui.card class="space-y-4">

@@ -18,6 +18,7 @@
 
 @section('content')
 <div class="space-y-4">
+    <x-ui.button :href="route('notifications.settings.edit')" variant="secondary">{{ __('notifications.settings') }}</x-ui.button>
     @if(session('success'))
         <x-ui.alert variant="success" dismissible>{{ session('success') }}</x-ui.alert>
     @endif

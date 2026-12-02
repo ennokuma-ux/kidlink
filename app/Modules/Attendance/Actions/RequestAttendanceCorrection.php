@@ -4,6 +4,7 @@ namespace App\Modules\Attendance\Actions;
 
 use App\Models\Attendance;
 use App\Models\User;
+use App\Modules\Attendance\Events\CorrectionRequested;
 use App\Modules\Attendance\Enums\AttendanceStatus;
 use App\Modules\Attendance\Models\AttendanceCorrection;
 use App\Modules\Audit\Enums\AuditAction;
@@ -21,6 +22,7 @@ class RequestAttendanceCorrection
     // Files a pending correction with the current mark and the worker's proposed values.
     public function execute(User $worker, Attendance $attendance, array $input): void
     {
+        // Locks and modifies the domain record as one transaction.
         DB::transaction(function () use ($worker, $attendance, $input): void {
             $record = Attendance::query()->lockForUpdate()->findOrFail($attendance->id);
             Gate::forUser($worker)->authorize('requestCorrection', $record);
@@ -43,6 +45,7 @@ class RequestAttendanceCorrection
             $this->audit->record($worker, AuditAction::AttendanceCorrectionRequested, AttendanceCorrection::class, $correction->id,
                 $record->correctionSnapshot(), $proposal + ['correction_status' => $correction->status->value,
                     'attendance_id' => $record->id, 'request_reason' => $correction->reason]);
+            CorrectionRequested::dispatch($correction);
         }, config('kidlink.school_year.transaction_attempts'));
     }
 }

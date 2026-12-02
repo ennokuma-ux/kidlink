@@ -33,8 +33,11 @@
     <x-child-transition />
     @endif
     @auth
-        <div class="flex justify-end border-b border-kl-border/40 bg-kl-surface px-4 py-1.5">
+        <div class="flex items-center justify-end gap-2 border-b border-kl-border/40 bg-kl-surface px-4 py-1.5">
             <x-school-year.badge :year="$activeSchoolYear" />
+            @if(auth()->user()->role !== 'student')
+                <x-notifications.bell :user="auth()->user()" />
+            @endif
         </div>
     @endauth
     @yield('content')
