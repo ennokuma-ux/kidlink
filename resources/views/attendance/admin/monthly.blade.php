@@ -8,12 +8,11 @@
 @section('content')
 <div class="attendance-report mx-auto max-w-6xl space-y-5">
     @include('attendance.admin.report-navigation')
-    @if($section)
-        <x-ui.card data-no-print class="space-y-4">
+    <x-ui.card data-no-print class="space-y-4">
             <x-attendance.section-picker :sections="$sections" :current="$section" target="admin.attendance.reports.monthly"
-                :filters="['month' => $month->format('Y-m')]" :show-year="true" />
+                :filters="['month' => $month->format('Y-m')]" :show-year="true" :show-unplaced="true" />
             <form method="GET" action="{{ route('admin.attendance.reports.monthly') }}" class="flex flex-wrap items-end gap-3">
-                <input type="hidden" name="section" value="{{ $section->id }}">
+                <input type="hidden" name="section" value="{{ $selection }}">
                 <x-ui.field type="month" name="month" :label="__('attendance.month')" :value="$month->format('Y-m')" />
                 <x-ui.button type="submit" variant="secondary">{{ __('attendance.filter') }}</x-ui.button>
                 @if($children->isNotEmpty())
@@ -52,15 +51,12 @@
                 @endforeach
             </x-ui.table>
             @if($children->isNotEmpty())
-                @include('attendance.admin.report-signatures', ['worker' => $section->teacher])
+                @include('attendance.admin.report-signatures', ['worker' => $section?->teacher])
             @endif
             @if($children->hasPages())
                 <p class="hidden text-center text-sm print:block">{{ __('school_year.pagination.position', ['page' => $children->currentPage(), 'last' => $children->lastPage()]) }}</p>
             @endif
         </x-ui.card>
         <div data-no-print><x-school-year.pagination :paginator="$children" /></div>
-    @else
-        <x-ui.empty-state :message="__('attendance.no_report_sections')" />
-    @endif
 </div>
 @endsection

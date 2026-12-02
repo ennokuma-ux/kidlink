@@ -26,9 +26,9 @@
         @foreach([
             ['admin.dashboard', 'admin.dashboard', 'nav.dashboard', 'grid'],
             ['admin.school-years.index', 'admin.school-years.*', 'school_year.years', 'flag'],
-            ['admin.children.index', 'admin.children.index', 'profiling.children', 'people'],
-            ['admin.enrollment-imports.create', 'admin.enrollment-imports.*', 'enrollment.csv.title', 'cloud-upload'],
-            ['admin.enrollments.needs-review', 'admin.enrollments.needs-review', 'enrollment.needs_review', 'search'],
+            ['admin.children.index', 'admin.children.index', 'profiling.children', 'graduation-cap'],
+            ['admin.enrollment-imports.create', 'admin.enrollment-imports.*', 'enrollment.csv.title', 'clipboard'],
+            ['admin.enrollments.needs-review', 'admin.enrollments.needs-review', 'enrollment.needs_review', 'eye'],
             ['admin.center-settings.edit', 'admin.center-settings.*', 'school_year.settings', 'target'],
             ['admin.audit-logs.index', 'admin.audit-logs.*', 'audit.title', 'checkmark-circle'],
             ['admin.attendance.corrections.index', 'admin.attendance.corrections.*', 'attendance.corrections_title', 'checkmark-circle'],

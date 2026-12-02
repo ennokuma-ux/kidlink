@@ -5,6 +5,8 @@ namespace App\Modules\SchoolYear\Actions;
 use App\Models\User;
 use App\Modules\Audit\Enums\AuditAction;
 use App\Modules\Audit\RecordAudit;
+use App\Modules\Enrollment\Actions\PlaceUnassignedEnrollments;
+use App\Modules\Enrollment\EnrollmentPlacement;
 use App\Modules\SchoolYear\CenterSettings;
 use App\Modules\SchoolYear\Models\SchoolYear;
 use App\Modules\SchoolYear\Models\Section;
@@ -13,18 +15,27 @@ use Illuminate\Validation\ValidationException;
 
 class ManageSections
 {
-    // Receives the enrollment settings and audit services.
-    public function __construct(private CenterSettings $settings, private RecordAudit $audit) {}
+    // Uses center settings, enrollment placement, and the shared audit writer.
+    public function __construct(
+        private CenterSettings $settings,
+        private RecordAudit $audit,
+        private EnrollmentPlacement $placement,
+        private PlaceUnassignedEnrollments $unplaced,
+    ) {}
 
     // Saves a new or existing section in an editable school year.
-    public function save(User $actor, SchoolYear $schoolYear, array $data, ?Section $section = null): void
+    public function save(User $actor, SchoolYear $schoolYear, array $data, ?Section $section = null): int
     {
-        // Checks the section constraints and writes its audit entry in the same transaction.
-        DB::transaction(function () use ($actor, $schoolYear, $data, $section): void {
+        return DB::transaction(function () use ($actor, $schoolYear, $data, $section): int {
             $year = $schoolYear->lockForEdits();
             $current = $section ? $year->sections()->findOrFail($section->id) : $year->sections()->make();
+            $placeMatching = $section === null && ($data['place_matching'] ?? false);
+            unset($data['place_matching']);
             $data += ['teacher_id' => null, 'session' => null, 'capacity' => null];
             $this->validatePlacement($data);
+            if ($placeMatching && $data['teacher_id'] === null) {
+                throw ValidationException::withMessages(['teacher_id' => __('hardening.placement_needs_cdw')]);
+            }
 
             if ($year->sections()->where('name', $data['name'])->whereKeyNot($current->exists ? [$current->id] : [])->exists()) {
                 throw ValidationException::withMessages(['name' => __('school_year.errors.section_name_taken')]);
@@ -32,17 +43,25 @@ class ManageSections
 
             $before = $current->exists ? $current->attributesToArray() : null;
             $current->fill($data)->save();
+            $after = $current->attributesToArray();
+            if ($before !== null && $current->wasChanged('teacher_id')) {
+                $after['enrolled_children_reassigned'] = $this->placement->syncSectionTeacher($current);
+            }
             $action = $before === null ? AuditAction::SectionCreated : AuditAction::SectionUpdated;
-            $this->audit->record($actor, $action, Section::class, $current->id, $before, $current->attributesToArray());
+            $this->audit->record($actor, $action, Section::class, $current->id, $before, $after);
+
+            return $placeMatching ? $this->unplaced->placeMatching($actor, $year, $current) : 0;
         }, config('kidlink.school_year.transaction_attempts'));
     }
 
     // Deletes a section in an editable year and preserves its prior state in the audit log.
     public function delete(User $actor, SchoolYear $schoolYear, Section $section): void
     {
-        // Locks the year before removing the section and appending its audit entry.
         DB::transaction(function () use ($actor, $schoolYear, $section): void {
             $current = $schoolYear->lockForEdits()->sections()->findOrFail($section->id);
+            if ($current->enrollments()->exists() || $current->attendanceSheets()->exists() || $current->evaluations()->exists()) {
+                throw ValidationException::withMessages(['section' => __('hardening.section_has_records')]);
+            }
             $before = $current->attributesToArray();
             $current->delete();
             $this->audit->record($actor, AuditAction::SectionDeleted, Section::class, $current->id, $before, null);

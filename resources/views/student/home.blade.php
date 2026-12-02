@@ -8,13 +8,18 @@
 <main class="mx-auto min-h-screen max-w-6xl space-y-6 px-4 py-5 sm:px-6">
     <header class="flex flex-wrap items-center justify-between gap-3">
         <p class="text-2xl font-extrabold text-kl-primary">KidLink</p>
-        <form method="POST" action="{{ session('parent_user_id') ? route('child-mode.exit') : route('logout') }}">
+        @if(session('parent_user_id'))
+            <x-ui.button :href="route('child-mode.exit-form')" variant="secondary" size="sm">
+                {{ __('student.exit_child_mode') }}
+            </x-ui.button>
+        @endif
+        <form method="POST" action="{{ route('logout') }}">
             @csrf
             <x-ui.button type="submit" variant="secondary" size="sm">
                 <svg aria-hidden="true" class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                 </svg>
-                {{ session('parent_user_id') ? __('student.exit_child_mode') : __('student.logout') }}
+                {{ __('student.logout') }}
             </x-ui.button>
         </form>
     </header>

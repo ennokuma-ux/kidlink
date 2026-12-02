@@ -8,6 +8,7 @@ use App\Modules\Audit\Enums\AuditAction;
 use App\Modules\Audit\RecordAudit;
 use App\Modules\Enrollment\AgeAtSchoolStart;
 use App\Modules\Enrollment\EnrollmentPlacement;
+use App\Modules\Enrollment\EnrollmentRules;
 use App\Modules\Enrollment\Enums\Eligibility;
 use App\Modules\Enrollment\Enums\EnrollmentStatus;
 use App\Modules\Enrollment\Models\Enrollment;
@@ -77,6 +78,7 @@ class EnrollChild
     // Computes the eligibility warning and resolves the year-specific placement before writing.
     public function prepare(SchoolYear $year, string $birthDate, array $data, ?int $teacherId, string $prefix = '', ?array $settings = null): array
     {
+        EnrollmentRules::requireDateInYear($year, $data['enrolled_on'] ?? null, $prefix);
         $settings ??= $this->settings->values();
         $range = $this->settings->enrollmentAgeRangeMonths($settings);
         $age = AgeAtSchoolStart::months($birthDate, $year->starts_on);
@@ -109,10 +111,10 @@ class EnrollChild
         }
 
         $teacherId ??= $actor->role === 'teacher' ? $actor->id : null;
+        $data['enrolled_on'] ??= today()->toDateString();
         $plan = $this->prepare($year, $child->date_of_birth->toDateString(), $data, $teacherId, $prefix, $settings);
         $data['past_eccd_experience'] = array_values(array_filter($data['past_eccd_experience'] ?? [],
             fn (array $item) => filled($item['service'] ?? null)));
-        $data['enrolled_on'] ??= today()->toDateString();
         $status = EnrollmentStatus::from($data['status'] ?? EnrollmentStatus::Continuing->value);
         if ($status->requiresReason() && blank($data['status_reason'] ?? null)) {
             throw ValidationException::withMessages([$prefix.'status_reason' => __('enrollment.errors.status_reason')]);
@@ -121,8 +123,9 @@ class EnrollChild
 
         $enrollment = $child->enrollments()->create($plan + Arr::except($data, ['section_name']) + ['school_year_id' => $year->id]);
         $enrollment->load('section.teacher');
-        if ($enrollment->service_provider === null) {
-            $enrollment->update(['service_provider' => ($enrollment->section?->teacher ?? $child->teacher)?->full_name]);
+        $provider = ($enrollment->section?->teacher ?? $child->teacher)?->full_name;
+        if ($enrollment->service_provider === null && $provider !== null) {
+            $enrollment->update(['service_provider' => mb_substr($provider, 0, config('kidlink.profiling.text_limit'))]);
         }
 
         if ($year->status === SchoolYearStatus::Active) {
@@ -141,7 +144,7 @@ class EnrollChild
     public function syncCurrentPlacement(Student $student, SchoolYear $year, Enrollment $enrollment): void
     {
         $student->update([
-            'teacher_id' => $enrollment->section?->teacher_id ?? $student->teacher_id,
+            'teacher_id' => $enrollment->section === null ? $student->teacher_id : $enrollment->section->teacher_id,
             'class_name' => $enrollment->section?->name,
             'academic_year' => $year->label,
             'enrolled_date' => $enrollment->enrolled_on,

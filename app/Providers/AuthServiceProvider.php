@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\AccountRequest;
 use App\Models\Attendance;
 use App\Models\Student;
+use App\Models\User;
 use App\Modules\Attendance\Models\AttendanceCorrection;
 use App\Modules\Attendance\Models\AttendanceSheet;
 use App\Modules\Attendance\Policies\AttendanceCorrectionPolicy;
@@ -22,6 +23,7 @@ use App\Modules\Profiling\Models\Guardian;
 use App\Modules\Profiling\Policies\AccountRequestPolicy;
 use App\Modules\Profiling\Policies\ChildPolicy;
 use App\Modules\Profiling\Policies\GuardianPolicy;
+use App\Modules\Profiling\Policies\ParentAccountPolicy;
 use App\Modules\SchoolYear\Models\CenterSetting;
 use App\Modules\SchoolYear\Models\SchoolYear;
 use App\Modules\SchoolYear\Policies\CenterSettingPolicy;
@@ -35,6 +37,7 @@ class AuthServiceProvider extends ServiceProvider
         CenterSetting::class => CenterSettingPolicy::class,
         AuditLog::class => AuditLogPolicy::class,
         Student::class => ChildPolicy::class,
+        User::class => ParentAccountPolicy::class,
         Guardian::class => GuardianPolicy::class,
         Enrollment::class => EnrollmentPolicy::class,
         EnrollmentImport::class => EnrollmentImportPolicy::class,

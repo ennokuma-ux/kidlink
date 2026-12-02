@@ -21,7 +21,7 @@ class AttendanceRecordAccess
 
         return Attendance::query()->whereNull('attendance_sheet_id')->where(
             fn (Builder $records) => $records->where($assigned, '=', $worker->id)
-                ->orWhere(fn (Builder $fallback) => $fallback->whereNotExists($placement->toBase())
+                ->orWhere(fn (Builder $fallback) => $fallback->where($placement, '=', null)
                     ->whereHas('student', fn (Builder $student) => $student->where('teacher_id', $worker->id)))
         );
     }
@@ -36,6 +36,14 @@ class AttendanceRecordAccess
                 ->whereHas('sheet', fn (Builder $sheet) => $sheet->where('section_id', $section->id)->submitted())
                 ->orWhere(fn (Builder $legacy) => $legacy->whereNull('attendance_sheet_id')->where($placement, '=', $section->id))
         );
+    }
+
+    // Includes pre-sheet marks for children without a section on the recorded day.
+    public function unplaced(): Builder
+    {
+        $section = $this->placement->sectionAtDate('attendance.student_id', 'attendance.date');
+
+        return Attendance::query()->whereNull('attendance_sheet_id')->where($section, '=', null);
     }
 
     // Matches the child's full name or the first and last name from the profile.

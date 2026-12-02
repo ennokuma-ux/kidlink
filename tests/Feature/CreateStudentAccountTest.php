@@ -24,10 +24,12 @@ class CreateStudentAccountTest extends TestCase
     // Stores the chosen section and the sex and birth date supplied by the Super Admin.
     public function test_student_is_saved_with_the_chosen_section(): void
     {
+        $year = $this->createActiveSchoolYear();
+        $section = $year->sections()->create(['name' => '4-5 years old', 'age_min_months' => 48, 'age_max_months' => 59]);
         $response = $this->actingAs($this->admin())->post('/admin/users', [
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
-            'class_name' => '4-5 years old',
+            'section_id' => $section->id, 'enrolled_on' => $year->starts_on,
             'sex' => 'Male', 'date_of_birth' => '2022-04-15',
         ]);
 
@@ -44,11 +46,12 @@ class CreateStudentAccountTest extends TestCase
     public function test_student_is_placed_by_birth_date_when_section_is_blank(): void
     {
         $year = $this->createActiveSchoolYear();
-        $birthday = today()->subYears(4)->toDateString();
+        $year->sections()->create(['name' => '4-5 years old', 'age_min_months' => 48, 'age_max_months' => 59]);
+        $birthday = '2022-04-15';
         $this->actingAs($this->admin())->post('/admin/users', [
             'first_name' => 'Kid', 'last_name' => 'Test',
             'email' => 'kid@test.local', 'role' => 'student',
-            'sex' => 'Female', 'date_of_birth' => $birthday,
+            'sex' => 'Female', 'date_of_birth' => $birthday, 'enrolled_on' => $year->starts_on,
         ])->assertSessionHasNoErrors();
 
         $student = Student::query()->sole();
@@ -60,10 +63,11 @@ class CreateStudentAccountTest extends TestCase
     // Generates a login password when the admin submits the required child details.
     public function test_student_needs_no_password_but_one_is_generated(): void
     {
+        $year = $this->createActiveSchoolYear();
         $this->actingAs($this->admin())->post('/admin/users', [
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
-            'class_name' => '1-3 years old',
+            'enrolled_on' => $year->starts_on,
             'sex' => 'Female', 'date_of_birth' => '2023-04-15',
         ])->assertSessionHasNoErrors();
 
@@ -80,14 +84,15 @@ class CreateStudentAccountTest extends TestCase
     // Shows the generated password once after saving a complete child profile.
     public function test_generated_password_is_returned_once(): void
     {
+        $year = $this->createActiveSchoolYear();
         $admin = $this->admin();
 
         $this->actingAs($admin)->post('/admin/users', [
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
-            'class_name' => '1-3 years old',
+            'enrolled_on' => $year->starts_on,
             'sex' => 'Female', 'date_of_birth' => '2023-04-15',
-        ]);
+        ])->assertSessionHasNoErrors();
 
         $shown = session('generated_credentials')['password'];
 
@@ -136,11 +141,12 @@ class CreateStudentAccountTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'ana@test.local']);
     }
 
-    public function test_non_student_accounts_do_not_show_generated_credentials()
+    // Keeps the chosen password for a CDW login.
+    public function test_cdw_accounts_do_not_show_generated_credentials(): void
     {
         $this->actingAs($this->admin())->post('/admin/users', [
             'first_name' => 'Ana', 'last_name' => 'Cruz',
-            'email' => 'ana@test.local', 'role' => 'parent',
+            'email' => 'ana@test.local', 'role' => 'teacher',
             'password' => 'password123',
         ])->assertSessionHasNoErrors();
 
@@ -150,6 +156,7 @@ class CreateStudentAccountTest extends TestCase
     // Renders the child profile fields and the automatic section option.
     public function test_create_form_offers_the_child_profile_fields(): void
     {
+        $this->createActiveSchoolYear();
         $response = $this->actingAs($this->admin())->get('/admin/users');
 
         $response->assertOk();

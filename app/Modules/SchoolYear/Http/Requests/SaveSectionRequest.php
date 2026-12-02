@@ -17,6 +17,7 @@ class SaveSectionRequest extends SetupRequest
             'session' => ['nullable', Rule::enum(SectionSession::class)],
             'capacity' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_DATABASE_INTEGER],
             'teacher_id' => ['nullable', 'integer', 'min:1'],
+            'place_matching' => ['sometimes', 'boolean'],
         ];
     }
 }

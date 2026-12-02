@@ -13,6 +13,7 @@ use App\Modules\Attendance\Enums\SheetStatus;
 use App\Modules\Attendance\Models\AttendanceSheet;
 use App\Modules\Enrollment\Enums\EnrollmentStatus;
 use App\Modules\Profiling\Models\Guardian;
+use App\Modules\Profiling\ParentChildLinks;
 use App\Modules\SchoolYear\Enums\CalendarDayType;
 use App\Modules\SchoolYear\Enums\SchoolYearStatus;
 use App\Modules\SchoolYear\Enums\SectionSession;
@@ -21,11 +22,14 @@ use App\Modules\SchoolYear\Models\SchoolYear;
 use App\Modules\SchoolYear\Models\Section;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 // Local demo data for showing KidLink to the team. Never run it against production.
 class DemoSeeder extends Seeder
 {
+    use GuardsDemoDatabase;
+
     private const ADDRESS = [
         'address_barangay' => 'Igmaya-an',
         'address_city' => 'Don Salvador Benedicto',
@@ -54,6 +58,10 @@ class DemoSeeder extends Seeder
     // Builds the whole demo: accounts, school years, sections, children, attendance, and announcements.
     public function run(): void
     {
+        if (! $this->maySeedDemoData()) {
+            return;
+        }
+
         if (! User::where('email', 'admin@kidlink.test')->exists()) {
             $this->call(DatabaseSeeder::class);
         }
@@ -188,25 +196,26 @@ class DemoSeeder extends Seeder
             'educational_attainment' => ['high_school_graduate', 'college_graduate', 'elementary_graduate', 'technical_vocational_graduate'][$index % 4],
             'contact' => '0917'.str_pad((string) (1234500 + $index * 7 + ($mother ? 0 : 3)), 7, '0', STR_PAD_LEFT),
         ]);
-        $student->guardians()->attach($guardian->id, ['relationship' => $relationship, 'is_primary' => $primary]);
+        app(ParentChildLinks::class)->linkGuardian($student, $guardian, ['relationship' => $relationship, 'is_primary' => $primary]);
     }
 
     // Links the parent login to two siblings through one shared mother record and the parent access pivot.
     private function linkParent(User $parent, array $children): void
     {
-        $shared = $children[0]->guardians()->wherePivot('relationship', 'mother')->first();
-        $shared->update(['user_id' => $parent->id, 'first_name' => 'Ana', 'last_name' => 'Dela Cruz']);
+        DB::transaction(function () use ($parent, $children): void {
+            $links = app(ParentChildLinks::class);
+            $shared = $children[0]->guardians()->wherePivot('relationship', 'mother')->firstOrFail();
+            $shared->update(['user_id' => $parent->id, 'first_name' => 'Ana', 'last_name' => 'Dela Cruz']);
 
-        foreach ($children as $child) {
-            $own = $child->guardians()->wherePivot('relationship', 'mother')->first();
-            if ($own && $own->isNot($shared)) {
-                $child->guardians()->detach($own->id);
-                $own->delete();
-                $child->guardians()->attach($shared->id, ['relationship' => 'mother', 'is_primary' => true]);
+            foreach ($children as $child) {
+                $own = $child->guardians()->wherePivot('relationship', 'mother')->first();
+                if ($own && $own->isNot($shared)) {
+                    $links->unlinkGuardian($child, $own);
+                    $own->delete();
+                }
+                $links->linkGuardian($child, $shared, ['relationship' => 'mother', 'is_primary' => true]);
             }
-            $parent->children()->syncWithoutDetaching([$child->id]);
-            $child->update(['parent_id' => $parent->id]);
-        }
+        });
     }
 
     // Submits sheets for the last ten school days, with one approved and one pending correction.

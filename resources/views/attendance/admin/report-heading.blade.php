@@ -4,5 +4,5 @@
         <p class="text-sm text-kl-ink-muted">{{ $location }}</p>
     @endif
     <h2 class="text-xl font-bold">{{ $heading }}</h2>
-    <p>{{ $section->name }} | {{ $section->schoolYear->label }} | {{ $period }}</p>
+    <p>{{ $section?->name ?? __('hardening.unplaced') }} @if($section) | {{ $section->schoolYear->label }} @endif | {{ $period }}</p>
 </header>

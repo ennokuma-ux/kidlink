@@ -25,9 +25,9 @@ class LoginController extends Controller
 
         $user = User::where('email', $credentials['email'])->first();
 
-        if ($user && !$user->is_active) {
+        if ($user && ! $user->is_active) {
             return back()->withErrors([
-                'email' => 'This account has been archived. Please contact your administrator.',
+                'email' => __('hardening.account_archived_login'),
             ])->onlyInput('email');
         }
 
@@ -35,6 +35,13 @@ class LoginController extends Controller
             $request->session()->regenerate();
 
             $user = Auth::user();
+            if ($user->role === 'student' && Student::loginIsShared($user->id)) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return to_route('login')->withErrors(['email' => __('hardening.child_mode_login')])->onlyInput('email');
+            }
 
             session([
                 'user_id' => $user->id,
@@ -45,6 +52,9 @@ class LoginController extends Controller
             ]);
 
             if ($user->role === 'parent') {
+                if ($user->must_change_password) {
+                    return to_route('parent.password.edit');
+                }
                 $child = Student::forGuardianLogin($user->id)->where('is_active', true)->orderBy('id')->first();
                 if ($child) {
                     session([
@@ -64,7 +74,7 @@ class LoginController extends Controller
         }
 
         return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
+            'email' => __('hardening.login_failed'),
         ])->onlyInput('email');
     }
 }

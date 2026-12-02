@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\MissingDatabaseDriverException;
+use App\Http\Middleware\EnsureParentHasSetPassword;
 use App\Modules\Eccd\Console\SyncEccdReference;
 use App\Modules\SchoolYear\Http\Middleware\RequireActiveSchoolYear;
 use App\Support\Database\PdoDrivers;
@@ -35,9 +36,14 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\RoleMiddleware::class
         );
+        $middleware->prependToPriorityList(
+            \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            EnsureParentHasSetPassword::class
+        );
 
         $middleware->web([
             \App\Http\Middleware\SetLocale::class,
+            EnsureParentHasSetPassword::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

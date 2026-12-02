@@ -5,6 +5,8 @@ namespace App\Modules\Profiling\Actions;
 use App\Models\Student;
 use App\Modules\Enrollment\Actions\CopyLegacyEnrollments;
 use App\Modules\Profiling\Enums\GuardianRelationship;
+use App\Modules\Profiling\Models\Guardian;
+use App\Modules\Profiling\ParentChildLinks;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -17,7 +19,7 @@ class CopyLegacyIntake
     ];
 
     // Receives the enrollment importer used by the legacy migration and approvals.
-    public function __construct(private CopyLegacyEnrollments $enrollments) {}
+    public function __construct(private CopyLegacyEnrollments $enrollments, private ParentChildLinks $links) {}
 
     // Copies historical intake details in bounded batches during the migration.
     public function backfill(): void
@@ -29,17 +31,21 @@ class CopyLegacyIntake
     }
 
     // Normalizes a newly approved legacy request outside the migration's rollback scope.
-    public function forApprovedChild(Student $student): void
+    public function forApprovedChild(Student $student, array $parentIds): void
     {
-        $this->copy(DB::table('students')->where('id', $student->id)->get(self::STUDENT_FIELDS), backfill: false);
+        $rows = DB::table('students')->where('id', $student->id)->get(self::STUDENT_FIELDS);
+        $rows->first()->parent_id = $parentIds[0] ?? null;
+        $this->copy($rows, backfill: false, approvedChild: $student, approvedParents: $parentIds);
+        $this->links->replaceParents($student, $parentIds);
     }
 
     // Loads the parent candidates once per batch and copies guardians and enrollments.
-    private function copy(Collection $students, bool $backfill): void
+    private function copy(Collection $students, bool $backfill, ?Student $approvedChild = null, array $approvedParents = []): void
     {
         $studentIds = $students->pluck('id');
         $parentLinks = DB::table('parent_student')->whereIn('student_id', $studentIds)->get()->groupBy('student_id');
-        $parentIds = $students->pluck('parent_id')->merge($parentLinks->flatten(1)->pluck('parent_id'))->filter()->unique();
+        $parentIds = $students->pluck('parent_id')->merge($parentLinks->flatten(1)->pluck('parent_id'))
+            ->merge($approvedParents)->filter()->unique();
         $parents = DB::table('users')->where('role', 'parent')->whereIn('id', $parentIds)
             ->orderBy('id')->lockForUpdate()->get(['id', 'first_name', 'last_name'])->keyBy('id');
         $guardianIds = DB::table('guardians')->whereIn('user_id', $parents->keys())->pluck('id', 'user_id');
@@ -47,13 +53,15 @@ class CopyLegacyIntake
             ->where('legacy_imported', true)->get(['student_id', 'relationship'])->groupBy('student_id');
 
         foreach ($students as $student) {
-            $candidates = $parentLinks->get($student->id, collect())->pluck('parent_id')->prepend($student->parent_id)->filter();
+            $candidates = $parentLinks->get($student->id, collect())->pluck('parent_id')
+                ->merge($approvedParents)->prepend($student->parent_id)->filter();
             $this->copyGuardians(
                 $student,
                 $parents->only($candidates->all()),
                 $copiedLinks->get($student->id, collect())->pluck('relationship'),
                 $guardianIds,
                 $backfill,
+                $approvedChild,
             );
         }
 
@@ -61,7 +69,7 @@ class CopyLegacyIntake
     }
 
     // Preserves each supplied father or mother and connects an unambiguous known login.
-    private function copyGuardians(object $student, Collection $parents, Collection $copied, Collection $guardianIds, bool $backfill): void
+    private function copyGuardians(object $student, Collection $parents, Collection $copied, Collection $guardianIds, bool $backfill, ?Student $approvedChild): void
     {
         $guardians = [];
         foreach ([GuardianRelationship::Father->value, GuardianRelationship::Mother->value] as $relationship) {
@@ -90,6 +98,14 @@ class CopyLegacyIntake
             }
 
             $guardianId = $this->copyGuardian($name, $contact, $parent, $guardianIds, $backfill);
+            if ($approvedChild !== null) {
+                $this->links->linkGuardian($approvedChild, Guardian::findOrFail($guardianId), [
+                    'relationship' => $relationship, 'is_primary' => $relationship === $primary,
+                ]);
+
+                continue;
+            }
+
             DB::table('guardian_student')->insertOrIgnore([
                 'student_id' => $student->id,
                 'guardian_id' => $guardianId,

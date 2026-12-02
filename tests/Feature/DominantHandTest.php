@@ -106,11 +106,11 @@ class DominantHandTest extends TestCase
     // Submits a child request through the legacy entry point and approves it as the Super Admin.
     private function approveTeacherIntake(array $profile): void
     {
-        $this->createActiveSchoolYear();
+        $year = $this->createActiveSchoolYear();
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
         $admin = $this->makeUser('super_admin', 'admin@test.local');
 
-        $this->actingAs($teacher)->post('/teacher/accounts', $this->intake($profile))->assertSessionHasNoErrors();
+        $this->actingAs($teacher)->post('/teacher/accounts', $this->intake($profile, ['enrolled_on' => $year->starts_on]))->assertSessionHasNoErrors();
         $this->assertDatabaseCount('students', 0);
         $this->actingAs($admin)->post(route('admin.account-requests.approve', AccountRequest::sole()))->assertSessionHasNoErrors();
     }
@@ -122,14 +122,9 @@ class DominantHandTest extends TestCase
     public function test_admin_can_save_each_handedness(string $hand): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
+        $form = $this->adminChildAccountForm($this->createActiveSchoolYear(), ['dominant_hand' => $hand]);
 
-        $this->actingAs($admin)->post('/admin/users', [
-            'first_name' => 'Mia', 'last_name' => 'Reyes',
-            'email' => 'mia@test.local', 'role' => 'student',
-            'class_name' => '4-5 years old',
-            'sex' => 'Female', 'date_of_birth' => '2022-04-15',
-            'dominant_hand' => $hand,
-        ])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post('/admin/users', $form)->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('students', ['dominant_hand' => $hand]);
     }
@@ -138,13 +133,9 @@ class DominantHandTest extends TestCase
     public function test_admin_store_defaults_to_not_yet_established_when_the_field_is_omitted(): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
+        $form = $this->adminChildAccountForm($this->createActiveSchoolYear());
 
-        $this->actingAs($admin)->post('/admin/users', [
-            'first_name' => 'Mia', 'last_name' => 'Reyes',
-            'email' => 'mia@test.local', 'role' => 'student',
-            'class_name' => '4-5 years old',
-            'sex' => 'Female', 'date_of_birth' => '2022-04-15',
-        ])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post('/admin/users', $form)->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('students', ['dominant_hand' => 'Not yet established']);
     }
@@ -154,14 +145,9 @@ class DominantHandTest extends TestCase
     public function test_admin_store_rejects_a_hand_outside_the_list(string $hand): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
+        $form = $this->adminChildAccountForm($this->createActiveSchoolYear(), ['dominant_hand' => $hand]);
 
-        $this->actingAs($admin)->post('/admin/users', [
-            'first_name' => 'Mia', 'last_name' => 'Reyes',
-            'email' => 'mia@test.local', 'role' => 'student',
-            'class_name' => '4-5 years old',
-            'sex' => 'Female', 'date_of_birth' => '2022-04-15',
-            'dominant_hand' => $hand,
-        ])->assertSessionHasErrors('dominant_hand');
+        $this->actingAs($admin)->post('/admin/users', $form)->assertSessionHasErrors('dominant_hand');
 
         $this->assertDatabaseMissing('students', ['dominant_hand' => $hand]);
     }
@@ -172,14 +158,9 @@ class DominantHandTest extends TestCase
     public function test_admin_edit_can_change_the_handedness(): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
+        $form = $this->adminChildAccountForm($this->createActiveSchoolYear(), ['dominant_hand' => 'Right']);
 
-        $this->actingAs($admin)->post('/admin/users', [
-            'first_name' => 'Mia', 'last_name' => 'Reyes',
-            'email' => 'mia@test.local', 'role' => 'student',
-            'class_name' => '4-5 years old',
-            'sex' => 'Female', 'date_of_birth' => '2022-04-15',
-            'dominant_hand' => 'Right',
-        ])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post('/admin/users', $form)->assertSessionHasNoErrors();
 
         $student = Student::whereHas('user', fn ($q) => $q->where('email', 'mia@test.local'))->firstOrFail();
 
@@ -196,14 +177,9 @@ class DominantHandTest extends TestCase
     public function test_admin_edit_rejects_a_hand_outside_the_list(): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
+        $form = $this->adminChildAccountForm($this->createActiveSchoolYear(), ['dominant_hand' => 'Right']);
 
-        $this->actingAs($admin)->post('/admin/users', [
-            'first_name' => 'Mia', 'last_name' => 'Reyes',
-            'email' => 'mia@test.local', 'role' => 'student',
-            'class_name' => '4-5 years old',
-            'sex' => 'Female', 'date_of_birth' => '2022-04-15',
-            'dominant_hand' => 'Right',
-        ])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post('/admin/users', $form)->assertSessionHasNoErrors();
 
         $student = Student::whereHas('user', fn ($q) => $q->where('email', 'mia@test.local'))->firstOrFail();
 

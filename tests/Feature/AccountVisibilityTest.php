@@ -119,7 +119,8 @@ class AccountVisibilityTest extends TestCase
             ->assertSessionHas('error');
     }
 
-    public function test_admin_returns_to_the_admin_area_after_exiting_child_mode()
+    // Returns a reauthenticated Super Admin to the admin area.
+    public function test_admin_returns_to_the_admin_area_after_exiting_child_mode(): void
     {
         $admin = $this->makeAdmin();
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
@@ -127,14 +128,13 @@ class AccountVisibilityTest extends TestCase
 
         $this->actingAs($admin)->post('/child-mode/enter/'.$student->id);
 
-        // Exiting must land back in the admin area, not a teacher or parent page.
-        // Entering child mode provisions the student login on the fly.
         $this->actingAs($student->refresh()->user)
-            ->post('/child-mode/exit')
+            ->post('/child-mode/exit', ['password' => 'password123'])
             ->assertRedirect(route('admin.analytics.index'));
     }
 
-    public function test_teacher_returns_to_the_teacher_area_after_exiting_child_mode()
+    // Returns a reauthenticated CDW to their dashboard.
+    public function test_teacher_returns_to_the_teacher_area_after_exiting_child_mode(): void
     {
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
         $student = $this->makeStudent($teacher, 'Rivera');
@@ -142,7 +142,7 @@ class AccountVisibilityTest extends TestCase
         $this->actingAs($teacher)->post('/child-mode/enter/'.$student->id);
 
         $this->actingAs($student->refresh()->user)
-            ->post('/child-mode/exit')
+            ->post('/child-mode/exit', ['password' => 'password123'])
             ->assertRedirect(route('teacher.dashboard'));
     }
 
@@ -169,26 +169,28 @@ class AccountVisibilityTest extends TestCase
         ]);
     }
 
-    public function test_unassigned_student_still_appears_on_teacher_accounts()
+    // Keeps unassigned children out of a CDW's active roster.
+    public function test_unassigned_student_is_hidden_from_cdw_accounts(): void
     {
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
-        $unassigned = $this->makeStudent(null, 'UnassignedKid');
+        $this->makeStudent(null, 'UnassignedKid');
 
         $response = $this->actingAs($teacher)->get('/teacher/accounts');
 
         $response->assertOk();
-        $response->assertSee('UnassignedKid');
+        $response->assertDontSee('UnassignedKid');
     }
 
-    public function test_unassigned_archived_student_appears_in_archived_tab()
+    // Keeps unassigned archived children out of a CDW's archived roster.
+    public function test_unassigned_archived_student_is_hidden_from_cdw_accounts(): void
     {
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
         $this->makeStudent(null, 'ArchivedUnassigned', active: false);
 
-        $response = $this->actingAs($teacher)->get('/teacher/accounts');
+        $response = $this->actingAs($teacher)->get('/teacher/accounts?view=archived');
 
         $response->assertOk();
-        $response->assertSee('ArchivedUnassigned');
+        $response->assertDontSee('ArchivedUnassigned');
     }
 
     public function test_teacher_does_not_see_another_teachers_students()
@@ -206,6 +208,7 @@ class AccountVisibilityTest extends TestCase
     // Assigns a CDW while creating a child account with a complete profile.
     public function test_admin_can_assign_a_teacher_when_creating_a_student_account(): void
     {
+        $year = $this->createActiveSchoolYear();
         $admin = $this->makeUser('super_admin', 'admin@test.local');
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
 
@@ -213,9 +216,9 @@ class AccountVisibilityTest extends TestCase
             'first_name' => 'New', 'last_name' => 'Kid',
             'email' => 'newkid@test.local', 'password' => 'password123',
             'role' => 'student', 'teacher_id' => $teacher->id,
-            'class_name' => '4-5 years old',
+            'enrolled_on' => $year->starts_on,
             'sex' => 'Male', 'date_of_birth' => '2022-04-15',
-        ])->assertRedirect('/admin/users');
+        ])->assertRedirect('/admin/users')->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('students', [
             'user_id' => User::where('email', 'newkid@test.local')->value('id'),

@@ -8,6 +8,7 @@
     <x-school-year.feedback />
     <x-ui.page-header :title="__('enrollment.year_title', ['year' => $year->label])">
         <x-slot:actions>
+            <x-ui.button size="sm" variant="secondary" :href="route('admin.school-years.enrollments.unplaced', $year)">{{ __('hardening.unplaced_children') }}</x-ui.button>
             <x-ui.button size="sm" variant="secondary" :href="route('admin.school-years.show', $year)">{{ __('enrollment.fields.school_year') }}</x-ui.button>
             <x-ui.button size="sm" :href="route('admin.enrollment-imports.create')">{{ __('enrollment.csv.title') }}</x-ui.button>
         </x-slot:actions>

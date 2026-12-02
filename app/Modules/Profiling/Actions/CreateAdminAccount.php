@@ -2,11 +2,11 @@
 
 namespace App\Modules\Profiling\Actions;
 
-use App\Models\Student;
 use App\Models\User;
-use App\Modules\SchoolYear\ActiveSchoolYear;
-use App\Support\AcademicYear;
-use App\Support\SectionPlacement;
+use App\Modules\Enrollment\Actions\EnrollChild;
+use App\Modules\Profiling\ParentChildLinks;
+use App\Modules\SchoolYear\Models\SchoolYear;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -14,20 +14,18 @@ use Illuminate\Validation\ValidationException;
 
 class CreateAdminAccount
 {
-    // Receives the active year and shared writer used when an account includes a child profile.
-    public function __construct(private ActiveSchoolYear $activeSchoolYear, private SaveChildProfile $profiles) {}
+    // Receives the existing child, enrollment, and family writers.
+    public function __construct(private SaveChildProfile $profiles, private EnrollChild $enroll, private ParentChildLinks $links) {}
 
     // Creates a login and any linked child record, returning generated credentials when needed.
-    public function execute(array $data): ?array
+    public function execute(User $actor, array $data): ?array
     {
         $generatedPassword = match ($data['role']) {
-            'student' => Str::password(10, symbols: false, spaces: false),
-            'parent' => empty($data['password']) ? 'password123' : null,
+            'student', 'parent' => Str::password(config('kidlink.profiling.request_password_length'), symbols: false, spaces: false),
             default => null,
         };
 
-        // Saves the login and profile together so invalid assignments leave no orphan account.
-        return DB::transaction(function () use ($data, $generatedPassword): ?array {
+        return DB::transaction(function () use ($actor, $data, $generatedPassword): ?array {
             $teacherId = $data['teacher_id'] ?? null;
 
             if ($teacherId !== null && ! User::activeChildDevelopmentWorkers()->lockForUpdate()->find($teacherId, ['id'])) {
@@ -35,6 +33,7 @@ class CreateAdminAccount
             }
 
             $parents = $this->eligibleParents($data['parent_ids'] ?? []);
+            $year = $data['role'] === 'student' ? $this->enroll->requireActive() : null;
             $user = User::create([
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'],
@@ -43,10 +42,11 @@ class CreateAdminAccount
                 'must_change_password' => $data['role'] === 'parent',
                 'role' => $data['role'],
                 'contact' => $data['contact'] ?? null,
+                'is_active' => true,
             ]);
 
-            if ($user->role === 'student') {
-                $this->createStudent($user, $data, $teacherId, $parents);
+            if ($year !== null) {
+                $this->createStudent($actor, $user, $year, $data, $teacherId, $parents);
             }
 
             return $generatedPassword === null ? null : [
@@ -54,7 +54,7 @@ class CreateAdminAccount
                 'password' => $generatedPassword,
                 'role' => $user->role,
             ];
-        });
+        }, config('kidlink.school_year.transaction_attempts'));
     }
 
     // Checks the submitted parent links in one query and retains their input order.
@@ -76,31 +76,13 @@ class CreateAdminAccount
         return array_values(array_unique($ids));
     }
 
-    // Records the submitted child details and derives placement only when left blank.
-    private function createStudent(User $user, array $data, int|string|null $teacherId, array $parents): void
+    // Creates the profile and enrolls the child using the same placement rules as other intakes.
+    private function createStudent(User $actor, User $user, SchoolYear $year, array $data, int|string|null $teacherId, array $parents): void
     {
-        $student = $this->profiles->create([
-            'first_name' => $user->first_name,
-            'last_name' => $user->last_name,
-            'sex' => $data['sex'],
-            'date_of_birth' => $data['date_of_birth'],
-            'address' => '',
-            'class_name' => ($data['class_name'] ?? null) ?: SectionPlacement::forDateOfBirth($data['date_of_birth']),
-            'academic_year' => AcademicYear::store($data['academic_year'] ?? null)
-                ?? $this->activeSchoolYear->get()?->label ?? Student::currentAcademicYear(),
-            'dominant_hand' => $data['dominant_hand'] ?? 'Not yet established',
-            'parent_id' => $parents[0] ?? null,
-            'teacher_id' => $teacherId,
-            'user_id' => $user->id,
-            'enrolled_date' => now(),
-            'is_active' => true,
-            'father_name' => '',
-            'father_contact' => '',
-            'mother_name' => '',
-            'mother_contact' => '',
-            'siblings_count' => 0,
+        $student = $this->profiles->create(Arr::only($data, ['first_name', 'last_name', 'sex', 'date_of_birth', 'dominant_hand']), [
+            'teacher_id' => $teacherId, 'user_id' => $user->id,
         ]);
-
-        $student->parents()->attach($parents);
+        $this->enroll->execute($actor, $student, Arr::only($data, ['section_id', 'enrolled_on', 'eligibility_reason']), $year->id, $teacherId);
+        $this->links->replaceParents($student, $parents);
     }
 }

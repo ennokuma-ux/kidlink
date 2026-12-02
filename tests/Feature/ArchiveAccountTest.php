@@ -125,10 +125,13 @@ class ArchiveAccountTest extends TestCase
         $this->logIn('kid@test.local')->assertRedirect('/student/home');
     }
 
-    public function test_archiving_parent_blocks_login_and_restores_it()
+    // Allows the family's CDW to archive and restore its parent login.
+    public function test_archiving_parent_blocks_login_and_restores_it(): void
     {
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
         $parent = $this->makeUser('parent', 'parent@test.local');
+        [$child] = $this->makeStudent($teacher);
+        $child->update(['parent_id' => $parent->id]);
 
         $this->actingAs($teacher)->put("/teacher/accounts/parent/{$parent->id}")
             ->assertRedirect('/teacher/accounts');
@@ -165,12 +168,14 @@ class ArchiveAccountTest extends TestCase
         $this->assertTrue($student->fresh()->is_active);
     }
 
-    public function test_archived_student_disappears_from_teacher_lists()
+    // Checks the dashboard and attendance after the archive confirmation has been shown.
+    public function test_archived_student_disappears_from_teacher_lists(): void
     {
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
         [$student] = $this->makeStudent($teacher);
 
-        $this->actingAs($teacher)->put("/teacher/accounts/{$student->id}");
+        $this->actingAs($teacher)->put("/teacher/accounts/{$student->id}")->assertRedirectToRoute('teacher.accounts.index');
+        $this->get(route('teacher.accounts.index'))->assertOk();
 
         $dashboard = $this->actingAs($teacher)->get('/teacher/dashboard')->assertOk();
         $this->assertStringNotContainsString('Kid One', $dashboard->getContent());

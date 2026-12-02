@@ -3,9 +3,13 @@
 namespace App\Modules\SchoolYear\Models;
 
 use App\Models\User;
+use App\Modules\Attendance\Models\AttendanceSheet;
+use App\Modules\Eccd\Models\EccdEvaluation;
+use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\SchoolYear\Enums\SectionSession;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Section extends Model
 {
@@ -35,5 +39,23 @@ class Section extends Model
     public function activeTeacher(): BelongsTo
     {
         return $this->teacher()->activeChildDevelopmentWorkers();
+    }
+
+    // Lists placements assigned to this section.
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class);
+    }
+
+    // Lists the section's attendance sheets, including drafts.
+    public function attendanceSheets(): HasMany
+    {
+        return $this->hasMany(AttendanceSheet::class);
+    }
+
+    // Lists ECCD evaluations that reference this section.
+    public function evaluations(): HasMany
+    {
+        return $this->hasMany(EccdEvaluation::class);
     }
 }

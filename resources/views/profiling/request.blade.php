@@ -53,8 +53,6 @@
                     <x-profiling.field field="last_name" :values="$retry?->attributesToArray() ?? []" required />
                     <x-ui.field name="email" :label="__('teacher.email')" type="email" :value="old('email', $retry?->email)" required />
                     <x-profiling.field field="contact" :values="$retry?->attributesToArray() ?? []" type="tel" />
-                    <x-ui.field name="password" :label="__('profiling.fields.password')" type="password" autocomplete="new-password"
-                        :minlength="config('kidlink.ui.password_min_length')" :help="__('profiling.parent_password_help')" />
                 </x-ui.card>
             @endif
             <x-ui.button type="submit">{{ __('profiling.request_submit') }}</x-ui.button>

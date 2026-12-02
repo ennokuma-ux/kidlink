@@ -58,4 +58,10 @@ class Enrollment extends Model
     {
         return $this->belongsTo(Section::class);
     }
+
+    // Loads the section suggested by the unplaced enrollment query.
+    public function suggestedSection(): BelongsTo
+    {
+        return $this->belongsTo(Section::class, 'suggested_section_id');
+    }
 }

@@ -3,84 +3,44 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ChildModeAccountsRequest;
 use App\Http\Requests\StoreAdminUserRequest;
+use App\Http\Requests\UpdateAdminUserRequest;
 use App\Models\Student;
 use App\Models\User;
 use App\Modules\Profiling\Actions\CreateAdminAccount;
-use App\Rules\AcademicYear;
+use App\Modules\Profiling\Actions\ListAccountChoices;
+use App\Modules\Profiling\Actions\UpdateAdminAccount;
+use App\Modules\Profiling\Enums\AccountPickerKind;
+use App\Modules\SchoolYear\ActiveSchoolYear;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class UserController extends Controller
 {
-    public function index(Request $request)
+    // Lists account pages and loads only selections from an unsuccessful create form.
+    public function index(Request $request, ActiveSchoolYear $years, ListAccountChoices $choices): View
     {
         $search = trim((string) $request->query('search', ''));
         $role = in_array($request->query('role'), ['teacher', 'parent', 'student', 'super_admin'], true)
             ? $request->query('role')
             : '';
 
-        // Apply filters in SQL before pagination. Separate page names let the
-        // active and archived tabs keep their own position and query string.
-        $filtered = function ($query) use ($search, $role) {
-            return $query
-                ->when($search !== '', function ($q) use ($search) {
-                    $q->where(function ($q2) use ($search) {
-                        $term = '%' . mb_strtolower($search) . '%';
-                        $q2->whereRaw('LOWER(first_name) LIKE ?', [$term])
-                            ->orWhereRaw('LOWER(last_name) LIKE ?', [$term])
-                            ->orWhereRaw("LOWER(CONCAT(first_name, ' ', last_name)) LIKE ?", [$term])
-                            ->orWhereRaw('LOWER(email) LIKE ?', [$term]);
-                    });
-                })
-                ->when($role !== '', fn ($q) => $q->where('role', $role));
-        };
-
-        $users = $filtered(User::query()->whereRaw('is_active = true'))
-            ->with('children:id,first_name,last_name')
-            ->orderBy('first_name')->orderBy('last_name')
-            ->paginate(10, ['*'], 'active_page')->withQueryString();
-
-        $archivedUsers = $filtered(User::query()->whereRaw('is_active = false'))
-            ->orderBy('first_name')->orderBy('last_name')
-            ->paginate(10, ['*'], 'archived_page')->withQueryString();
-
-        // Only fetch linked student/parent data for the student accounts on
-        // the visible page instead of hydrating every student in the centre.
-        $studentUserIds = $users->getCollection()->where('role', 'student')->pluck('id');
-        $studentsByUser = $studentUserIds->isEmpty()
-            ? collect()
-            : Student::with('parents:id')->whereIn('user_id', $studentUserIds)->get()->keyBy('user_id');
-
-        $editData = [];
-        foreach ($users as $user) {
-            $linkedStudent = $user->role === 'student' ? ($studentsByUser[$user->id] ?? null) : null;
-            $editData[$user->id] = [
-                'id' => $user->id,
-                'first_name' => $user->first_name,
-                'last_name' => $user->last_name,
-                'email' => $user->email,
-                'contact' => $user->contact,
-                'role' => $user->role,
-                'is_active' => (bool) $user->is_active,
-                'class_name' => $linkedStudent?->class_name,
-                'academic_year' => $linkedStudent?->academic_year,
-                'dominant_hand' => $linkedStudent?->dominant_hand,
-                'student_ids' => $user->role === 'parent' ? $user->children->pluck('id')->all() : [],
-                'parent_ids' => $linkedStudent ? $linkedStudent->parents->pluck('id')->all() : [],
-            ];
-        }
-
-        // The account-maker selectors are kept separate from the paginated
-        // tables because they need the full list of assignable records.
-        $allStudents = Student::whereRaw('is_active = true')->orderBy('first_name')->get();
-        $allParents = User::where('role', 'parent')->whereRaw('is_active = true')->orderBy('first_name')->get();
-        $allTeachers = User::where('role', 'teacher')->whereRaw('is_active = true')->orderBy('first_name')->get();
-
-        $academicYears = Student::academicYearOptions($allStudents->pluck('academic_year'));
+        $filtered = User::query()
+            ->when($search !== '', fn (Builder $accounts) => $accounts->whereAny([
+                DB::raw('lower(first_name)'), DB::raw('lower(last_name)'),
+                DB::raw("lower(first_name || ' ' || last_name)"), DB::raw('lower(email)'),
+            ], 'like', '%'.mb_strtolower($search).'%'))
+            ->when($role !== '', fn (Builder $accounts) => $accounts->where('role', $role))
+            ->orderBy('first_name')->orderBy('last_name')->orderBy('id');
+        $size = config('kidlink.profiling.admin_account_page_size');
+        $users = (clone $filtered)->where('is_active', true)->paginate($size, pageName: 'active_page')->withQueryString();
+        $archivedUsers = (clone $filtered)->where('is_active', false)->paginate($size, pageName: 'archived_page')->withQueryString();
 
         $stats = [
             'teachers' => User::where('role', 'teacher')->whereRaw('is_active = true')->count(),
@@ -89,117 +49,95 @@ class UserController extends Controller
             'admins' => User::where('role', 'super_admin')->count(),
         ];
 
-        return view('admin.users', compact('users', 'archivedUsers', 'stats', 'editData', 'allStudents', 'allParents', 'allTeachers', 'academicYears'));
+        $year = $years->get();
+        $sections = $year?->sections()->orderBy('name')->get(['id', 'name']);
+        $addSelections = $this->previousSelections($request, $choices);
+
+        return view('admin.users', compact('users', 'archivedUsers', 'stats', 'year', 'sections', 'addSelections'));
+    }
+
+    // Returns a requested page of children, parents, or Child Development Workers.
+    public function picker(ChildModeAccountsRequest $request, AccountPickerKind $kind, ListAccountChoices $choices): JsonResponse
+    {
+        return response()->json($choices->search($request->user(), $kind, $request->validated('q') ?? '', $request->integer('page', 1)));
+    }
+
+    // Returns only the choices already attached to the account being opened.
+    public function selections(User $user, ListAccountChoices $choices): JsonResponse
+    {
+        return response()->json($choices->selections($user));
+    }
+
+    // Reloads valid choices that the Super Admin submitted on the create form.
+    private function previousSelections(Request $request, ListAccountChoices $choices): array
+    {
+        if ($request->old('role') !== 'student') {
+            return ['cdws' => [], 'parents' => []];
+        }
+
+        $cdwId = filter_var($request->old('teacher_id'), FILTER_VALIDATE_INT);
+        $cdw = $cdwId ? User::activeChildDevelopmentWorkers()->find($cdwId) : null;
+        $parentIds = array_filter((array) $request->old('parent_ids'), fn ($id) => filter_var($id, FILTER_VALIDATE_INT));
+        $parents = User::query()->where('role', 'parent')->where('is_active', true)->whereKey($parentIds)->get()->keyBy('id');
+        $selections = collect($parentIds)->unique()->map(fn ($id) => $parents->get($id))->filter()->values();
+
+        return ['cdws' => $cdw === null ? [] : [$choices->option($cdw)], 'parents' => $selections->map($choices->option(...))->all()];
     }
 
     // Creates an account and flashes any generated login credentials once.
     public function store(StoreAdminUserRequest $request, CreateAdminAccount $action): RedirectResponse
     {
-        $credentials = $action->execute($request->validated());
+        $credentials = $action->execute($request->user(), $request->validated());
 
         return redirect()->route('admin.users.index')
             ->with('success', __('school_year.child_form.account_created'))
             ->with('generated_credentials', $credentials);
     }
 
-    public function update(Request $request, User $user)
+    // Updates the editable login details and the selected family relationships.
+    public function update(UpdateAdminUserRequest $request, User $user, UpdateAdminAccount $action): RedirectResponse
     {
-        if ($user->id === Auth::id()) {
-            return redirect()->route('admin.users.index')->with('error', 'You cannot edit your own account.');
+        if ($user->id === $request->user()->id) {
+            return to_route('admin.users.index')->with('error', __('hardening.self_edit'));
         }
 
         if ($user->role === 'super_admin') {
-            return redirect()->route('admin.users.index')->with('error', 'Super admin accounts cannot be edited.');
+            return to_route('admin.users.index')->with('error', __('hardening.admin_edit'));
         }
 
-        $validated = $request->validate([
-            'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
-            'contact' => 'nullable|string|max:255',
-            'password' => 'nullable|string|min:8',
-            'is_active' => 'nullable|boolean',
-            'parent_ids' => 'nullable|array',
-            'parent_ids.*' => 'integer|exists:users,id',
-            'student_ids' => 'nullable|array',
-            'student_ids.*' => 'integer|exists:students,id',
-            'class_name' => ['nullable', 'string', 'max:255', Rule::in(Student::SECTIONS)],
-            'academic_year' => ['nullable', 'string', new AcademicYear],
-            'dominant_hand' => ['nullable', 'string', 'max:255', Rule::in(Student::HANDS)],
-        ]);
+        $action->execute($user, $request->validated(), $request->boolean('is_active'));
 
-        $user->first_name = $validated['first_name'];
-        $user->last_name = $validated['last_name'];
-        $user->email = $validated['email'];
-        $user->contact = $validated['contact'] ?? null;
-        $user->is_active = $request->boolean('is_active');
-
-        if (!empty($validated['password'])) {
-            $user->password = Hash::make($validated['password']);
-
-            // An administrator reset a parent's password. Require the parent
-            // to replace that temporary password at their next sign-in.
-            if ($user->role === 'parent') {
-                $user->must_change_password = true;
-            }
-        }
-
-        $user->save();
-
-        if ($user->role === 'parent') {
-            if ($request->has('student_ids')) {
-                $studentIds = collect($request->input('student_ids', []))
-                    ->filter(fn ($id) => Student::whereKey($id)->exists())
-                    ->values();
-                $user->children()->sync($studentIds);
-            }
-        }
-
-        if ($user->role === 'student') {
-            $student = Student::where('user_id', $user->id)->first();
-            if ($student) {
-                if ($request->has('parent_ids')) {
-                    $parentIds = collect($request->input('parent_ids', []))
-                        ->filter(fn ($id) => User::whereKey($id)->where('role', 'parent')->exists())
-                        ->values();
-                    $student->parents()->sync($parentIds);
-                }
-                $student->update([
-                    'is_active' => $request->boolean('is_active'),
-                    'class_name' => $validated['class_name'] ?? $student->class_name,
-                    'academic_year' => \App\Support\AcademicYear::store($validated['academic_year'] ?? null) ?: $student->academic_year,
-                    'dominant_hand' => $validated['dominant_hand'] ?? $student->dominant_hand,
-                ]);
-            }
-        }
-
-        return redirect()->route('admin.users.index')->with('success', 'Account updated!');
+        return to_route('admin.users.index')->with('success', __('hardening.account_updated'));
     }
 
-    public function archive(User $user)
+    // Archives or restores a login with the associated child's access status.
+    public function archive(Request $request, User $user): RedirectResponse
     {
-        if ($user->id === Auth::id()) {
-            return redirect()->route('admin.users.index')->with('error', 'You cannot archive your own account.');
+        if ($user->id === $request->user()->id) {
+            return to_route('admin.users.index')->with('error', __('hardening.self_archive'));
         }
 
         if ($user->role === 'super_admin') {
-            return redirect()->route('admin.users.index')->with('error', 'Super admin accounts cannot be archived.');
+            return to_route('admin.users.index')->with('error', __('hardening.admin_archive'));
+        }
+        if ($user->role === 'parent') {
+            Gate::authorize('toggleParentActive', $user);
         }
 
-        $archiving = (bool) $user->is_active;
-        $user->update(['is_active' => !$archiving]);
+        $archiving = DB::transaction(function () use ($user): bool {
+            $login = User::query()->lockForUpdate()->findOrFail($user->id);
+            $archiving = $login->is_active;
+            $login->update(['is_active' => ! $archiving]);
 
-        // Keep the linked student record in step so archived children also drop
-        // out of teacher lists, attendance, ECCD and analytics.
-        if ($user->role === 'student') {
-            $student = Student::where('user_id', $user->id)->first();
-            $student?->update(['is_active' => !$archiving]);
-        }
+            if ($login->role === 'student') {
+                Student::query()->where('user_id', $login->id)->update(['is_active' => ! $archiving]);
+            }
 
-        return redirect()->route('admin.users.index')
-            ->with('success', $archiving
-                ? $user->full_name . ' has been archived.'
-                : $user->full_name . ' has been restored.');
+            return $archiving;
+        }, config('kidlink.school_year.transaction_attempts'));
+
+        return to_route('admin.users.index')
+            ->with('success', __($archiving ? 'hardening.account_archived' : 'hardening.account_restored', ['name' => $user->full_name]));
     }
 
 }

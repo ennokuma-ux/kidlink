@@ -205,6 +205,8 @@ Route::middleware(['auth', 'active', 'role:super_admin', PreventDuplicateSubmiss
     Route::get('/', AdminDashboardController::class)->can('manage', SchoolYear::class)->name('dashboard');
     Route::get('/analytics', [AdminAnalyticsController::class, 'index'])->name('analytics.index');
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::get('/users/picker/{kind}', [AdminUserController::class, 'picker'])->name('users.picker');
+    Route::get('/users/{user}/selections', [AdminUserController::class, 'selections'])->name('users.selections');
     Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
     Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
     Route::put('/users/{user}/archive', [AdminUserController::class, 'archive'])->name('users.archive');
@@ -227,6 +229,8 @@ Route::middleware(['auth', 'active', 'role:super_admin', PreventDuplicateSubmiss
         Route::post('/', [SchoolYearController::class, 'store'])->name('store');
         Route::get('/{schoolYear}', [SchoolYearController::class, 'show'])->name('show');
         Route::get('/{schoolYear}/enrollments', [AdminEnrollmentController::class, 'index'])->name('enrollments.index');
+        Route::get('/{schoolYear}/enrollments/unplaced', [AdminEnrollmentController::class, 'unplaced'])->name('enrollments.unplaced');
+        Route::post('/{schoolYear}/enrollments/unplaced', [AdminEnrollmentController::class, 'place'])->name('enrollments.place');
         Route::post('/{schoolYear}/activate', [SchoolYearController::class, 'activate'])->name('activate');
         Route::post('/{schoolYear}/close', [SchoolYearController::class, 'close'])->name('close');
 
@@ -259,7 +263,6 @@ Route::middleware(['auth', 'active', 'role:teacher', PreventDuplicateSubmission:
     Route::get('/account-requests/create', [AccountIntakeController::class, 'create'])->can('create', AccountRequest::class)->name('account-requests.create');
     Route::put('/accounts/{student}', [TeacherStudentController::class, 'toggleActive'])->name('accounts.toggle');
     Route::put('/accounts/parent/{user}', [TeacherStudentController::class, 'toggleParentActive'])->name('accounts.parent.toggle');
-    Route::post('/parents', [TeacherStudentController::class, 'storeParent'])->name('parents.store');
     // Keeps the activity page lock alive while the planner is open.
     Route::post('/activities/lock/heartbeat', fn () => response()->json(['ok' => true]))->name('activities.lock.heartbeat');
     // Releases the activity page lock when the planner is closed.
@@ -340,11 +343,16 @@ Route::middleware(['auth', 'role:teacher'])
     Route::put('/{announcement}/pin', [AnnouncementController::class, 'pin'])->name('pin');
   });
 
-// Registers the parent's dashboards and their scoped child and guardian profiles.
+// Provides the password form and submission without acquiring a parent page lock.
+Route::middleware(['auth', 'active', 'role:parent'])->prefix('parent/password')->name('parent.password.')->group(function (): void {
+    Route::get('/initial', [App\Http\Controllers\Parent\ProfileController::class, 'editInitialPassword'])->name('edit');
+    Route::post('/initial', [App\Http\Controllers\Parent\ProfileController::class, 'updateInitialPassword'])->name('initial');
+});
+
+// Registers the parent's management and reporting pages.
 Route::middleware(['auth', 'active', 'role:parent', PreventConcurrentActivityAccess::class])->prefix('parent')->name('parent.')->group(function () {
     Route::post('/page-lock/heartbeat', fn () => response()->json(['ok' => true]))->name('page-lock.heartbeat');
     Route::post('/page-lock/release', fn () => response()->json(['ok' => true]))->name('page-lock.release');
-    Route::post('/password/initial', [App\Http\Controllers\Parent\ProfileController::class, 'updateInitialPassword'])->name('password.initial');
     Route::get('/dashboard', [ParentDashboardController::class, 'index'])->name('dashboard');
     Route::get('/analytics', [ParentDashboardController::class, 'index'])->name('analytics.index');
     Route::get('/results', [ParentResultsController::class, 'index'])->name('results.index');
@@ -361,10 +369,14 @@ Route::middleware(['auth', 'active', 'role:parent,teacher,admin,super_admin'])->
     Route::post('/enter/{student}', [ChildModeController::class, 'enter'])->name('enter');
 });
 
-Route::middleware(['auth'])->prefix('child-mode')->name('child-mode.')->group(function () {
+// Requires a child session to open or submit the adult password form.
+Route::middleware(['auth', 'role:student'])->prefix('child-mode')->name('child-mode.')->group(function (): void {
+    Route::get('/exit', [ChildModeController::class, 'exitForm'])->name('exit-form');
     Route::post('/exit', [ChildModeController::class, 'exit'])->name('exit');
-    Route::post('/set', [ChildModeController::class, 'set'])->name('set');
 });
+
+Route::middleware(['auth', 'active', 'role:parent,teacher,admin,super_admin'])
+    ->post('/child-mode/set', [ChildModeController::class, 'set'])->name('child-mode.set');
 
 Route::middleware(['auth', 'active', 'role:student'])->prefix('student')->name('student.')->group(function () {
     Route::get('/home', [StudentHomeController::class, 'index'])->name('home');

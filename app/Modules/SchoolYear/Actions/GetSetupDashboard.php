@@ -3,7 +3,6 @@
 namespace App\Modules\SchoolYear\Actions;
 
 use App\Models\AccountRequest;
-use App\Models\Student;
 use App\Models\User;
 use App\Modules\SchoolYear\ActiveSchoolYear;
 use App\Modules\SchoolYear\CenterSettings;
@@ -30,7 +29,7 @@ class GetSetupDashboard
             ],
             'sectionCount' => $sectionCount,
             'assignedCdwCount' => $year?->sections()->whereHas('activeTeacher')->distinct()->count('teacher_id') ?? 0,
-            'studentCount' => $year ? Student::query()->where('academic_year', $year->label)->count() : 0,
+            'studentCount' => $year?->enrollments()->count() ?? 0,
             'pendingAccountRequests' => AccountRequest::query()->where('status', 'pending')->count(),
         ];
     }

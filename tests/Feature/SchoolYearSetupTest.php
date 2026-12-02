@@ -313,16 +313,22 @@ class SchoolYearSetupTest extends TestCase
 
         $cdw = $this->account('teacher');
         $year = $this->createActiveSchoolYear();
-        $year->sections()->create($this->sectionData($cdw));
+        $section = $year->sections()->create($this->sectionData($cdw));
         $year->sections()->create(['name' => 'Daisies'] + $this->sectionData($cdw));
         $year->calendarDays()->create($this->exceptionData());
         $this->put(route('admin.center-settings.update'), config('kidlink.center.defaults'))->assertSessionHasNoErrors();
 
         foreach (['2026-2027', '2025-2026'] as $label) {
-            Student::create([
+            $child = Student::create([
                 'first_name' => 'Test', 'last_name' => 'Child', 'sex' => 'Female',
                 'date_of_birth' => '2022-09-01', 'academic_year' => $label,
             ]);
+            if ($label === $year->label) {
+                $child->enrollments()->create([
+                    'school_year_id' => $year->id, 'section_id' => $section->id,
+                    'enrolled_on' => $year->starts_on, 'age_months_at_start' => 45, 'eligibility' => 'eligible',
+                ]);
+            }
         }
         AccountRequest::create([
             'requested_by' => $cdw->id, 'role' => 'parent', 'first_name' => 'Test', 'last_name' => 'Guardian',

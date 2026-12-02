@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Student;
 use App\Modules\Profiling\Actions\BrowseProfiles;
 use App\Modules\Profiling\Actions\ManageGuardians;
+use App\Modules\Profiling\ChildAccess;
 use App\Modules\Profiling\Http\Requests\LinkGuardianRequest;
 use App\Modules\Profiling\Http\Requests\ProfileSearchRequest;
 use App\Modules\Profiling\Http\Requests\SaveGuardianRequest;
@@ -14,20 +15,22 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class GuardianController extends Controller
 {
     // Shows the child's guardians and allows an in-scope search for existing guardian records.
-    public function index(ProfileSearchRequest $request, Student $student, BrowseProfiles $profiles): View
+    public function index(ProfileSearchRequest $request, Student $student, BrowseProfiles $profiles, ChildAccess $access): View
     {
         $search = trim((string) $request->validated('q'));
         $staff = $request->user();
-        $guardians = $student->guardians()->with('user:id,email')
-            ->when($staff->role === 'teacher', fn (Builder $people) => $people->withExists([
-                'students as has_other_workers' => fn (Builder $children) => $children->where(
-                    fn (Builder $assignments) => $assignments->where('students.teacher_id', '<>', $staff->id)
-                        ->orWhereNull('students.teacher_id')
-                ),
+        $outside = $access->forCdw($staff)->select('students.id');
+        $guardians = $student->guardians()->select('guardians.*')->with('user:id,email')
+            ->when($staff->role === 'teacher', fn ($people) => $people->addSelect([
+                'has_other_workers' => Student::forGuardianLogin(DB::raw('guardians.user_id'))
+                    ->whereNotIn('students.id', clone $outside)->selectRaw('1')->limit(1),
+            ])->withExists([
+                'students as has_other_guardian_children' => fn (Builder $children) => $children->whereNotIn('students.id', clone $outside),
             ]))->orderByPivot('is_primary', 'desc')
             ->orderBy('guardians.id')->paginate(config('kidlink.profiling.page_size'))->withQueryString();
         $matches = $search === '' ? null : $profiles->guardianChoices($student, $staff, $search);

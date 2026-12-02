@@ -4,11 +4,14 @@ namespace App\Modules\Profiling\Policies;
 
 use App\Models\Student;
 use App\Models\User;
+use App\Modules\Profiling\ChildAccess;
 use App\Modules\Profiling\Models\Guardian;
-use Illuminate\Database\Eloquent\Builder;
 
 class GuardianPolicy
 {
+    // Shares the enrollment-based assignment lookup with the child policy.
+    public function __construct(private ChildAccess $access) {}
+
     // Allows a parent to manage the profile attached to their own login.
     public function updateOwn(User $user, Guardian $guardian): bool
     {
@@ -16,11 +19,12 @@ class GuardianPolicy
             && ! $guardian->trashed();
     }
 
-    // Allows caregivers already known to this worker to be linked to another assigned child.
+    // Allows a CDW to link an existing guardian without a login from their own roster.
     public function link(User $user, Guardian $guardian, Student $student): bool
     {
         return $user->can('update', $student)
-            && ($user->role === 'super_admin' || $guardian->students()->where('students.teacher_id', $user->id)->exists());
+            && ($user->role === 'super_admin' || ($guardian->user_id === null
+                && $guardian->students()->whereIn('students.id', $this->access->forCdw($user)->select('students.id'))->exists()));
     }
 
     // Allows the worker or administrator to manage an active relationship to this child.
@@ -36,10 +40,17 @@ class GuardianPolicy
     // Protects shared guardian details when a worker services only some of their children.
     public function update(User $user, Guardian $guardian, Student $student): bool
     {
-        return $this->manageLink($user, $guardian, $student)
-            && ($user->role === 'super_admin' || ! ($guardian->has_other_workers ?? $guardian->students()->where(
-                fn (Builder $children) => $children->where('students.teacher_id', '<>', $user->id)
-                    ->orWhereNull('students.teacher_id')
-            )->exists()));
+        if (! $this->manageLink($user, $guardian, $student)) {
+            return false;
+        }
+        if ($user->role === 'super_admin') {
+            return true;
+        }
+
+        $children = $guardian->user_id === null ? $guardian->students() : Student::forGuardianLogin($guardian->user_id);
+        $outside = $guardian->user_id === null ? $guardian->has_other_guardian_children : $guardian->has_other_workers;
+
+        return ! ($outside ?? $children
+            ->whereNotIn('students.id', $this->access->forCdw($user)->select('students.id'))->exists());
     }
 }

@@ -42,7 +42,7 @@ class EnrollmentPlacement
             ->whereHas('student', static fn (Builder $children): Builder => $children->where('is_active', true));
     }
 
-    // Resolves historical attendance placement as a scalar subquery using the row's child and date.
+    // Resolves historical placement from the latest matching enrollment year, including unplaced enrollments.
     public function sectionAtDate(string $studentColumn, string $dateColumn): Builder
     {
         $day = DB::raw('DATE('.$dateColumn.')');
@@ -50,10 +50,16 @@ class EnrollmentPlacement
         return Enrollment::query()->select('enrollments.section_id')
             ->join('school_years', 'school_years.id', '=', 'enrollments.school_year_id')
             ->whereColumn('enrollments.student_id', $studentColumn)
-            ->whereNotNull('enrollments.section_id')
             ->whereColumn('school_years.starts_on', '<=', $day)
             ->whereColumn('school_years.ends_on', '>=', $day)
             ->orderByDesc('school_years.starts_on')->orderByDesc('school_years.id')->limit(1);
+    }
+
+    // Updates the legacy worker projection for children enrolled in a reassigned section.
+    public function syncSectionTeacher(Section $section): int
+    {
+        return Student::query()->whereIn('id', $section->enrollments()->select('student_id'))
+            ->update(['teacher_id' => $section->teacher_id]);
     }
 
     // Limits placements to the selected year's sections and the responsible worker's assignment.

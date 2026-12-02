@@ -33,6 +33,7 @@ class SaveAttendanceDraftRequest extends FormRequest
         return [
             'section_id' => ['required', 'integer', 'min:1', Rule::exists(Section::class, 'id')],
             'date' => ['required', 'date_format:Y-m-d'],
+            'revision' => ['required', 'integer', 'min:0'],
             'marks' => ['present', 'array', 'max:'.config('kidlink.attendance.roster_page_size')],
             'marks.*' => ['array:status,arrival_time,reason'],
             'marks.*.status' => ['nullable', Rule::enum(AttendanceStatus::class)],
@@ -47,7 +48,7 @@ class SaveAttendanceDraftRequest extends FormRequest
     // Supplies localized feedback for invalid form values.
     public function messages(): array
     {
-        return __('attendance.validation');
+        return ['revision.required' => __('hardening.stale_attendance')] + __('attendance.validation');
     }
 
     // Returns the selected calendar date in the center's timezone.

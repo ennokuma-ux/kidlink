@@ -30,7 +30,7 @@ class TeacherAttendanceController extends Controller
     // Persists the current roster page as a draft and returns to it or opens review.
     public function save(SaveAttendanceDraftRequest $request, SaveAttendanceDraft $save): RedirectResponse
     {
-        $sheet = $save->execute($request->user(), $request->integer('section_id'), $request->day(), $request->marks());
+        $sheet = $save->execute($request->user(), $request->integer('section_id'), $request->day(), $request->marks(), $request->integer('revision'));
 
         return $request->boolean('review')
             ? to_route('teacher.attendance.sheets.review', $sheet)

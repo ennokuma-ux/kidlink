@@ -41,7 +41,6 @@ class SubmitAccountRequest extends FormRequest
         return $role + [
             'first_name' => $name, 'last_name' => $name,
             'email' => ['required', 'email', 'max:'.config('kidlink.profiling.text_limit'), 'unique:users,email'],
-            'password' => ['nullable', 'string', 'min:'.config('kidlink.ui.password_min_length')],
             'contact' => ['nullable', 'string', 'max:'.config('kidlink.ui.contact_limit')],
         ];
     }

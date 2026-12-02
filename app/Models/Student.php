@@ -236,16 +236,24 @@ class Student extends Model
     }
 
     // Includes children linked to this login through a current guardian or a legacy parent association.
-    public function scopeForGuardianLogin(Builder $query, int $userId): Builder
+    public function scopeForGuardianLogin(Builder $query, int|\Illuminate\Contracts\Database\Query\Expression $userId): Builder
     {
-        return $query->where(function (Builder $children) use ($userId): void {
-            $children->whereHas('guardians', fn (Builder $guardians) => $guardians->where('guardians.user_id', $userId))
-                ->orWhere(function (Builder $legacy) use ($userId): void {
-                    $legacy->whereDoesntHave('guardianLinks', fn (Builder $links) => $links->withTrashed()->where('guardians.user_id', $userId))
-                        ->where(fn (Builder $linked) => $linked->where('students.parent_id', $userId)
-                            ->orWhereHas('parents', fn (Builder $parents) => $parents->where('users.id', $userId)));
-                });
-        });
+        $normalized = \Illuminate\Support\Facades\DB::table('guardian_student')
+            ->join('guardians', 'guardians.id', '=', 'guardian_student.guardian_id')
+            ->whereColumn('guardian_student.student_id', 'students.id')->where('guardians.user_id', $userId);
+        $legacy = \Illuminate\Support\Facades\DB::table('parent_student as prior_links')
+            ->whereColumn('prior_links.student_id', 'students.id')->where('prior_links.parent_id', $userId);
+
+        return $query->where(fn (Builder $children) => $children
+            ->whereExists((clone $normalized)->whereNull('guardian_student.unlinked_at')->whereNull('guardians.deleted_at'))
+            ->orWhere(fn (Builder $fallback) => $fallback->whereNotExists($normalized)
+                ->where(fn (Builder $linked) => $linked->where('students.parent_id', $userId)->orWhereExists($legacy))));
+    }
+
+    // Detects a legacy login that would identify more than one child.
+    public static function loginIsShared(int $userId): bool
+    {
+        return self::query()->where('user_id', $userId)->limit(2)->pluck('id')->count() > 1;
     }
 
     public function parent(): \Illuminate\Database\Eloquent\Relations\BelongsTo

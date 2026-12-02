@@ -15,9 +15,9 @@ class AttendanceSheet extends Model
 {
     protected $fillable = ['school_year_id', 'section_id', 'date', 'status', 'submitted_at', 'submitted_by'];
 
-    protected $attributes = ['status' => SheetStatus::Draft->value];
+    protected $attributes = ['status' => SheetStatus::Draft->value, 'revision' => 1];
 
-    protected $casts = ['date' => 'immutable_date', 'status' => SheetStatus::class, 'submitted_at' => 'immutable_datetime'];
+    protected $casts = ['date' => 'immutable_date', 'status' => SheetStatus::class, 'submitted_at' => 'immutable_datetime', 'revision' => 'integer'];
 
     // Finds the section responsible for this sheet.
     public function section(): BelongsTo

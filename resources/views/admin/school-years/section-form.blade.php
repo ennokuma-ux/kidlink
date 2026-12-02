@@ -5,7 +5,7 @@
 @section('inline-feedback', '1')
 
 @push('scripts')
-    <script src="{{ \App\Support\Asset::v('js/school-year-cdw-picker.js') }}"></script>
+    <script src="{{ \App\Support\Asset::v('js/account-picker.js') }}"></script>
 @endpush
 
 @section('content')
@@ -40,6 +40,13 @@
             </div>
 
             <x-school-year.cdw-picker :url="route('admin.school-years.cdws.index', $year)" :selected="$selectedCdw" />
+
+            @if($section === null)
+                <label class="flex items-center gap-2 text-sm font-semibold text-kl-ink">
+                    <input type="checkbox" name="place_matching" value="1" @checked(old('place_matching'))>
+                    {{ __('hardening.place_matching') }}
+                </label>
+            @endif
 
             <x-ui.button type="submit">{{ __('school_year.save') }}</x-ui.button>
         </form>

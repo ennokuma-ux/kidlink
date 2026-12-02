@@ -7,10 +7,23 @@ use App\Modules\Enrollment\Enums\Eligibility;
 use App\Modules\Enrollment\Enums\EnrollmentStatus;
 use App\Modules\Enrollment\Enums\Participation;
 use App\Modules\SchoolYear\Enums\SectionSession;
+use App\Modules\SchoolYear\Models\SchoolYear;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class EnrollmentRules
 {
+    // Rejects an enrollment date outside the inclusive bounds of its school year.
+    public static function requireDateInYear(SchoolYear $year, ?string $date, string $prefix = ''): void
+    {
+        if ($date !== null && ! $year->containsDate($date)) {
+            throw ValidationException::withMessages([$prefix.'enrolled_on' => __('hardening.enrollment_date', [
+                'start' => $year->starts_on,
+                'end' => $year->ends_on,
+            ])]);
+        }
+    }
+
     // Validates school-year intake and service fields for both web forms and CSV rows.
     public static function rules(string $prefix = ''): array
     {

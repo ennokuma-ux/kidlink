@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Modules\SchoolYear\Enums\SchoolYearStatus;
 use App\Modules\SchoolYear\Models\SchoolYear;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\Feature\Concerns\CreatesPhaseThreeFixtures;
 use Tests\TestCase;
 
@@ -202,7 +203,7 @@ class AccountRequestFlowTest extends TestCase
         $this->assertSame(0, AccountRequest::count());
     }
 
-    // Preserves the temporary credentials for an approved parent request with no chosen password.
+    // Returns a generated temporary password when granting the requested parent login.
     public function test_approved_parent_request_returns_initial_credentials(): void
     {
         $this->createActiveSchoolYear();
@@ -214,8 +215,11 @@ class AccountRequestFlowTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         $this->actingAs($admin)->post(route('admin.account-requests.approve', AccountRequest::sole()))
-            ->assertSessionHas('generated_credentials.email', $email)
-            ->assertSessionHas('generated_credentials.password', 'password123');
-        $this->assertTrue(User::where('email', $email)->firstOrFail()->must_change_password);
+            ->assertSessionHas('generated_credentials.email', $email);
+        $password = session('generated_credentials.password');
+        $parent = User::where('email', $email)->sole();
+        $this->assertNotSame('password123', $password);
+        $this->assertTrue(Hash::check($password, $parent->password));
+        $this->assertTrue($parent->must_change_password);
     }
 }

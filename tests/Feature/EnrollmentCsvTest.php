@@ -112,23 +112,69 @@ class EnrollmentCsvTest extends TestCase
         $this->assertSame(ImportRowStatus::Failed, $batch->rows()->where('number', 2)->firstOrFail()->status);
     }
 
-    // Reuses the child's profile and guardian across imported years.
+    // Reuses the child's profile and guardian across imported years after verifying its ID.
     public function test_historical_intakes_for_the_same_child_reuse_the_profile(): void
     {
         $this->pastYear();
         SchoolYear::create([
             'label' => '2025-2026', 'starts_on' => '2025-06-01', 'ends_on' => '2026-05-31', 'status' => SchoolYearStatus::Closed,
         ]);
-        $batch = $this->actingAs($this->account('super_admin'))->preview([
-            $this->row('One Child'),
-            $this->row('One Child', ['school_year' => '2025-2026']),
-        ]);
-
+        $batch = $this->actingAs($this->account('super_admin'))->preview([$this->row('One Child')]);
         $this->post(route('admin.enrollment-imports.confirm', $batch))->assertRedirect();
         $child = Student::sole();
+        $batch = $this->preview([$this->row('One Child', ['school_year' => '2025-2026', 'student_id' => $child->id])]);
+
+        $this->post(route('admin.enrollment-imports.confirm', $batch))->assertRedirect();
+        $this->assertSame($child->id, Student::sole()->id);
         $this->assertSame(2, $child->enrollments()->count());
         $this->assertSame(1, $child->guardians()->count());
         $this->assertNull($child->teacher_id);
+    }
+
+    // Requires a verified student ID for a conflicting identity or a guardian on an existing profile.
+    public function test_csv_identity_conflicts_and_guardian_links_require_an_explicit_student_id(): void
+    {
+        $this->pastYear();
+        $child = $this->child(attributes: ['first_name' => 'Found', 'date_of_birth' => '2021-08-02', 'sex' => 'Male']);
+        $this->actingAs($this->account('super_admin'));
+        $batch = $this->preview([
+            $this->row('Found'),
+            $this->row('Found', ['sex' => 'male']),
+            $this->row('Found', ['student_id' => $child->id]),
+        ]);
+
+        $rows = $batch->rows()->orderBy('number')->get();
+        $this->assertSame(ImportRowStatus::Invalid, $rows[0]->status);
+        $this->assertContains(__('hardening.csv_identity_conflict'), $rows[0]->errors);
+        $this->assertSame(ImportRowStatus::Invalid, $rows[1]->status);
+        $this->assertContains(__('hardening.csv_guardian_id_required'), $rows[1]->errors);
+        $this->assertSame(ImportRowStatus::Ready, $rows[2]->status);
+        $this->assertDatabaseCount('guardians', 0);
+
+        $this->post(route('admin.enrollment-imports.confirm', $batch))->assertRedirect();
+        $this->assertSame('Male', $child->fresh()->sex);
+        $this->assertSame(1, $child->enrollments()->count());
+        $this->assertSame(1, $child->guardians()->count());
+        $this->assertDatabaseCount('students', 1);
+    }
+
+    // Rejects rows whose enrollment dates lie outside the selected year.
+    public function test_enrollment_csv_rejects_dates_outside_the_selected_year(): void
+    {
+        $year = $this->pastYear();
+        $batch = $this->actingAs($this->account('super_admin'))->preview([
+            $this->row('Before', ['enrolled_on' => '2024-05-31']),
+            $this->row('After', ['enrolled_on' => '2025-06-01']),
+            $this->row('Boundary', ['enrolled_on' => $year->ends_on]),
+        ]);
+
+        $rows = $batch->rows()->orderBy('number')->get();
+        $error = __('hardening.enrollment_date', ['start' => $year->starts_on, 'end' => $year->ends_on]);
+        $this->assertContains($error, $rows[0]->errors);
+        $this->assertContains($error, $rows[1]->errors);
+        $this->assertSame(ImportRowStatus::Ready, $rows[2]->status);
+        $this->post(route('admin.enrollment-imports.confirm', $batch))->assertRedirect();
+        $this->assertSame($year->ends_on, Student::sole()->enrollments()->sole()->enrolled_on->toDateString());
     }
 
     // Creates a historical draft equivalent to a year imported in Phase 2.

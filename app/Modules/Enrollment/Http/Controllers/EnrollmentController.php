@@ -57,13 +57,17 @@ class EnrollmentController extends Controller
         ]);
     }
 
-    // Saves the child's intake in the active school year.
+    // Saves the intake and returns a CDW to Accounts if the child awaits placement.
     public function store(SaveEnrollmentRequest $request, Student $student, EnrollChild $action): RedirectResponse
     {
         $enrollment = $action->execute(
             $request->user(), $student, $request->safe()->except('school_year_id'),
             $request->filled('school_year_id') ? $request->integer('school_year_id') : null,
         );
+
+        if (! $request->user()->can('view', $student)) {
+            return to_route('teacher.accounts.index')->with('success', __('hardening.enrollment_awaiting_placement'));
+        }
 
         return to_route('children.enrollments.show', [$student, $enrollment])->with('success', __('enrollment.saved'));
     }

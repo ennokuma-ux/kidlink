@@ -4,17 +4,21 @@ namespace App\Modules\ChildMode\Actions;
 
 use App\Models\Student;
 use App\Models\User;
+use App\Modules\Profiling\ChildAccess;
 use App\Support\Mascot;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class ListPlayableChildren
 {
+    // Shares the staff assignment rules used by the child profile.
+    public function __construct(private ChildAccess $access) {}
+
     // Finds and paginates active children the signed-in adult may play as.
     public function __invoke(User $user, string $search, int $page): LengthAwarePaginator
     {
         $students = match ($user->role) {
-            'teacher' => $user->teacherStudents(),
+            'teacher' => $this->access->forCdw($user),
             'parent' => Student::forGuardianLogin($user->id),
             'super_admin', 'admin' => Student::query(),
             default => Student::query()->whereRaw('1 = 0'),

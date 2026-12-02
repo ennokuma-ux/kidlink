@@ -105,10 +105,11 @@ class SchoolYearEnrollmentTest extends TestCase
     // Requires a status reason and records both the old and new values in the audit log.
     public function test_dropout_and_transfer_status_changes_are_audited(): void
     {
-        $this->createActiveSchoolYear();
+        $year = $this->createActiveSchoolYear();
         $worker = $this->account('teacher');
+        $this->section($year, $worker);
         $child = $this->child($worker);
-        $this->actingAs($worker)->post(route('children.enrollments.store', $child), [])->assertSessionHasNoErrors();
+        $this->actingAs($worker)->post(route('children.enrollments.store', $child), ['enrolled_on' => $year->starts_on])->assertSessionHasNoErrors();
         $record = Enrollment::sole();
         $url = route('children.enrollments.update', [$child, $record]);
 

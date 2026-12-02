@@ -15,9 +15,9 @@
     <x-ui.field name="cdw_search" type="search" :label="__('school_year.cdw_search')" :help="__('school_year.cdw_search_help')"
         maxlength="255" autocomplete="off" x-model="search" @input.debounce.300ms="load()" @keydown.enter.prevent="load()" />
     <p class="text-sm text-kl-danger" role="status" x-show="failed" x-cloak>{{ __('school_year.cdw_search_error') }}</p>
-    <p class="text-sm text-kl-ink-muted" role="status" x-show="!failed && !loading && workers.length === 0" x-cloak>{{ __('school_year.cdw_no_matches') }}</p>
+    <p class="text-sm text-kl-ink-muted" role="status" x-show="!failed && !loading && options.length === 0" x-cloak>{{ __('school_year.cdw_no_matches') }}</p>
     <ul class="max-h-56 space-y-1 overflow-y-auto" :aria-busy="loading">
-        <template x-for="worker in workers" :key="worker.id">
+        <template x-for="worker in options" :key="worker.id">
             <li>
                 <x-ui.button size="sm" variant="secondary" class="w-full flex-wrap !justify-start text-left"
                     @click="selected = worker" ::aria-pressed="String(selected?.id === worker.id)">

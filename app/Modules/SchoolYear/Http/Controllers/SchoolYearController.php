@@ -28,8 +28,8 @@ class SchoolYearController
         ]);
     }
 
-    // Shows the dates, sections and calendar exceptions for the selected year.
-    public function show(SchoolYear $schoolYear): View
+    // Shows the selected year's sections, calendar, and any unfinished work.
+    public function show(SchoolYear $schoolYear, CloseSchoolYear $closure): View
     {
         $pageSize = config('kidlink.school_year.page_size');
 
@@ -39,7 +39,7 @@ class SchoolYearController
                 ->paginate($pageSize, pageName: 'sections_page')->withQueryString()->fragment('sections'),
             'calendar' => $schoolYear->calendarDays()->orderBy('date')->orderBy('title')
                 ->paginate($pageSize, pageName: 'calendar_page')->withQueryString()->fragment('calendar'),
-        ]);
+        ] + $closure->pending($schoolYear));
     }
 
     // Creates a draft from the validated school-year form.

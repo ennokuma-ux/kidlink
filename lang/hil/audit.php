@@ -44,7 +44,7 @@ return [
             'deleted' => 'Removed calendar exception',
         ],
         'center_settings' => ['updated' => 'Updated center settings'],
-        'enrollment' => ['status_changed' => 'Changed enrollment status'], // TODO translate
+        'enrollment' => ['status_changed' => 'Changed enrollment status', 'placement_changed' => 'Placed unassigned enrollments'], // TODO translate
         'attendance' => [ // TODO translate
             'draft_saved' => 'Saved attendance draft',
             'submitted' => 'Submitted attendance sheet',

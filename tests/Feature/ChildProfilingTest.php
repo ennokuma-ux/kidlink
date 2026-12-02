@@ -46,11 +46,12 @@ class ChildProfilingTest extends TestCase
         $this->actingAs($admin)->get(route('admin.children.index', ['q' => 'Mia Rivera']))->assertOk()->assertSee('Mia Santos Rivera III');
     }
 
-    // Creates, edits, links, unlinks and soft-deletes a guardian while keeping the link history.
+    // Reserves login linking for the Super Admin and preserves history when CDWs edit or unlink guardians.
     public function test_staff_can_manage_guardians_and_reuse_them_for_siblings(): void
     {
         $this->travelTo(Carbon::parse('2026-12-02'));
         $worker = $this->account('teacher');
+        $admin = $this->account('super_admin');
         $child = $this->child($worker);
         $sibling = $this->child($worker, attributes: ['first_name' => 'Ben']);
         $parent = $this->account('parent');
@@ -63,24 +64,25 @@ class ChildProfilingTest extends TestCase
         $this->actingAs($worker)->get(route('children.guardians.create', $child))->assertOk();
         $this->post(route('children.guardians.store', $child), ['relationship' => 'sibling'] + $data)->assertSessionHasErrors('relationship');
         $this->post(route('children.guardians.store', $child), ['login_email' => 'missing@example.test'] + $data)->assertSessionHasErrors('login_email');
-        $this->post(route('children.guardians.store', $child), $data)->assertRedirect(route('children.guardians.index', $child));
+        $this->post(route('children.guardians.store', $child), $data)->assertSessionHasErrors(['login_email' => __('hardening.guardian_login_admin')]);
+        $this->actingAs($admin)->post(route('children.guardians.store', $child), $data)->assertRedirect(route('children.guardians.index', $child));
         $guardian = Guardian::sole();
 
         $this->assertSame(32, $guardian->age);
         $this->assertArrayNotHasKey('age', $guardian->getAttributes());
         $this->assertEquals($parent->id, $guardian->user_id);
-        $this->get(route('children.guardians.index', $child))->assertOk()->assertSee('Ana Rivera')->assertSee('32 years old');
+        $this->actingAs($worker)->get(route('children.guardians.index', $child))->assertOk()->assertSee('Ana Rivera')->assertSee('32 years old');
         $this->get(route('children.guardians.edit', [$child, $guardian]))->assertOk()->assertSee('09123456789');
         $this->put(route('children.guardians.update', [$child, $guardian]), ['occupation' => 'Cook'] + $data)->assertSessionHasNoErrors();
         $this->assertSame('Cook', $guardian->fresh()->occupation);
 
-        $this->get(route('children.guardians.index', [$sibling, 'q' => 'Ana Rivera']))->assertOk()->assertSee('Ana Rivera');
+        $this->actingAs($admin)->get(route('children.guardians.index', [$sibling, 'q' => 'Ana Rivera']))->assertOk()->assertSee('Ana Rivera');
         $this->post(route('children.guardians.link', [$sibling, $guardian]), ['relationship' => 'mother'])
             ->assertRedirect(route('children.guardians.index', $sibling));
         $this->assertDatabaseHas('guardian_student', ['guardian_id' => $guardian->id, 'student_id' => $sibling->id, 'relationship' => 'mother']);
 
-        $sibling->parents()->attach($parent->id);
-        $this->delete(route('children.guardians.unlink', [$sibling, $guardian]))->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('parent_student', ['student_id' => $sibling->id, 'parent_id' => $parent->id]);
+        $this->actingAs($worker)->delete(route('children.guardians.unlink', [$sibling, $guardian]))->assertSessionHasNoErrors();
         $this->assertNotNull(DB::table('guardian_student')->where('student_id', $sibling->id)->value('unlinked_at'));
         $this->actingAs($parent)->get(route('parent.children.show', $sibling))->assertForbidden();
 

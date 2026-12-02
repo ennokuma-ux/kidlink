@@ -4,9 +4,13 @@ namespace App\Modules\Profiling\Policies;
 
 use App\Models\Student;
 use App\Models\User;
+use App\Modules\Profiling\ChildAccess;
 
 class ChildPolicy
 {
+    // Shares the current child assignment rules with the other staff workflows.
+    public function __construct(private ChildAccess $access) {}
+
     // Limits center-wide child browsing to the Super Admin.
     public function viewAny(User $user): bool
     {
@@ -17,7 +21,7 @@ class ChildPolicy
     public function view(User $user, Student $student): bool
     {
         return $user->role === 'super_admin'
-            || ($user->role === 'teacher' && (int) $student->teacher_id === (int) $user->id);
+            || $this->access->handles($user, $student);
     }
 
     // Allows the responsible staff to maintain the child's profile.
@@ -37,7 +41,8 @@ class ChildPolicy
     public function viewPhoto(User $user, Student $student): bool
     {
         return $user->is_active && match ($user->role) {
-            'student' => (int) $student->user_id === (int) $user->id && $this->mayViewDuringChildMode($student),
+            'student' => (int) $student->user_id === (int) $user->id && ! Student::loginIsShared($user->id)
+                && $this->mayViewDuringChildMode($student),
             'parent' => $this->viewAsParent($user, $student),
             default => $this->view($user, $student),
         };

@@ -21,7 +21,8 @@ class AccountMakerExcludesArchivedTest extends TestCase
         ]);
     }
 
-    public function test_account_maker_pickers_exclude_archived_parents_and_teachers()
+    // Returns active parents and CDWs from the search endpoints.
+    public function test_account_maker_pickers_exclude_archived_parents_and_teachers(): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
         $activeParent = $this->makeUser('parent', 'active.parent@test.local');
@@ -29,15 +30,14 @@ class AccountMakerExcludesArchivedTest extends TestCase
         $activeTeacher = $this->makeUser('teacher', 'active.teacher@test.local');
         $archivedTeacher = $this->makeUser('teacher', 'archived.teacher@test.local', false);
 
-        $data = $this->actingAs($admin)->get('/admin/users')->viewData();
-
-        $this->assertTrue($data['allParents']->contains('id', $activeParent->id));
-        $this->assertTrue($data['allTeachers']->contains('id', $activeTeacher->id));
-        $this->assertFalse($data['allParents']->contains('id', $archivedParent->id));
-        $this->assertFalse($data['allTeachers']->contains('id', $archivedTeacher->id));
+        $parents = $this->actingAs($admin)->getJson(route('admin.users.picker', 'parents'))->assertOk()->json('data');
+        $cdws = $this->getJson(route('admin.users.picker', 'cdws'))->assertOk()->json('data');
+        $this->assertSame([$activeParent->id], array_column($parents, 'id'));
+        $this->assertSame([$activeTeacher->id], array_column($cdws, 'id'));
     }
 
-    public function test_account_maker_picker_excludes_archived_students()
+    // Searches only active child profiles.
+    public function test_account_maker_picker_excludes_archived_students(): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
 
@@ -52,10 +52,8 @@ class AccountMakerExcludesArchivedTest extends TestCase
             'is_active' => false,
         ]);
 
-        $students = $this->actingAs($admin)->get('/admin/users')->viewData()['allStudents'];
-
-        $this->assertTrue($students->contains('id', $activeStudent->id));
-        $this->assertFalse($students->contains('id', $archivedStudent->id));
+        $students = $this->actingAs($admin)->getJson(route('admin.users.picker', 'children'))->assertOk()->json('data');
+        $this->assertSame([$activeStudent->id], array_column($students, 'id'));
     }
 
     // Rejects archived CDW assignments when the child profile is otherwise valid.
@@ -93,6 +91,7 @@ class AccountMakerExcludesArchivedTest extends TestCase
     // Allows active CDW and parent links on a complete child profile.
     public function test_active_teacher_and_parents_still_work(): void
     {
+        $year = $this->createActiveSchoolYear();
         $admin = $this->makeUser('super_admin', 'admin@test.local');
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
         $parent = $this->makeUser('parent', 'parent@test.local');
@@ -100,7 +99,7 @@ class AccountMakerExcludesArchivedTest extends TestCase
         $this->actingAs($admin)->post('/admin/users', [
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
-            'class_name' => '4-5 years old',
+            'enrolled_on' => $year->starts_on,
             'sex' => 'Female', 'date_of_birth' => '2022-04-15',
             'teacher_id' => $teacher->id,
             'parent_ids' => [$parent->id],

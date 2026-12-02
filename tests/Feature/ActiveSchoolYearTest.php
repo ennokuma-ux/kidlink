@@ -86,7 +86,7 @@ class ActiveSchoolYearTest extends TestCase
             'age_months_at_start' => 52, 'eligibility' => 'eligible',
         ]);
         $this->put(route('teacher.attendance.draft.save'), [
-            'section_id' => $section->id, 'date' => $day, 'marks' => [$child->id => ['status' => 'Present']],
+            'section_id' => $section->id, 'date' => $day, 'revision' => 0, 'marks' => [$child->id => ['status' => 'Present']],
         ])->assertRedirect()->assertSessionHasNoErrors();
         $sheet = AttendanceSheet::sole();
         $review = $this->get(route('teacher.attendance.sheets.review', $sheet))->assertOk();

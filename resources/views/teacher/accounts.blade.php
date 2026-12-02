@@ -159,6 +159,9 @@
                         </td>
                         <td class="px-6 py-4">
                             <div class="flex items-center justify-center gap-2">
+                                @if($parent->has_other_children)
+                                    <span class="text-xs text-kl-ink-muted">{{ __('hardening.shared_parent_status') }}</span>
+                                @else
                                 <form method="POST" action="{{ route('teacher.accounts.parent.toggle', $parent) }}"
                                     data-confirm="{{ __('teacher.archive_parent_confirm') }} {{ $parent->full_name }}?" data-confirm-title="{{ __('teacher.archive_title') }}" data-confirm-yes="{{ __('teacher.archive') }}" data-confirm-no="{{ __('teacher.cancel') }}">
                                     @csrf @method('PUT')
@@ -167,6 +170,7 @@
                                         <img src="{{ asset('assets/icons/file-tray-stacked.svg') }}" alt="" class="inline-block h-5 w-5">
                                     </button>
                                 </form>
+                                @endif
                             </div>
                         </td>
                     </tr>
@@ -279,6 +283,9 @@
                         </td>
                         <td class="px-6 py-4">
                             <div class="flex items-center justify-center">
+                                @if($parent->has_other_children)
+                                    <span class="text-xs text-kl-ink-muted">{{ __('hardening.shared_parent_status') }}</span>
+                                @else
                                 <form method="POST" action="{{ route('teacher.accounts.parent.toggle', $parent) }}">
                                     @csrf @method('PUT')
                                     <button type="submit" title="{{ __('teacher.restore') }}"
@@ -286,6 +293,7 @@
                                         ▶
                                     </button>
                                 </form>
+                                @endif
                             </div>
                         </td>
                     </tr>

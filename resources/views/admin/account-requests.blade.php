@@ -16,11 +16,9 @@
         </x-slot:actions>
     </x-ui.page-header>
 
-    @if(session('success'))
-        <x-ui.alert variant="success" dismissible>{{ session('success') }}</x-ui.alert>
-    @endif
-    @if(session('error') || $errors->any())
-        <x-ui.alert variant="danger">{{ session('error') ?? $errors->first() }}</x-ui.alert>
+    <x-school-year.feedback />
+    @if(session('error'))
+        <x-ui.alert variant="danger">{{ session('error') }}</x-ui.alert>
     @endif
     @if(session('info'))
         <x-ui.alert>{{ session('info') }}</x-ui.alert>

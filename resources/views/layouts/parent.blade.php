@@ -116,53 +116,5 @@
     <script>Swal.fire({ icon: 'info', title: @json(__('misc.notice_title')), text: @json(session('info')), timer: 3500, showConfirmButton: false });</script>
     @endif
 
-    @if(auth()->check() && auth()->user()->role === 'parent' && auth()->user()->must_change_password)
-    <script>
-    (() => {
-        const endpoint = @json(route('parent.password.initial'));
-        const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
-        Swal.fire({
-            title: 'Set your new password',
-            text: 'For your account security, please create a password you want to use before continuing.',
-            html: '<div class="parent-password-fields"><input id="firstParentPassword" type="password" class="swal2-input password-entry" placeholder="New password" autocomplete="off" autocapitalize="off" spellcheck="false"><input id="confirmParentPassword" type="password" class="swal2-input password-entry" placeholder="Confirm new password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>', 
-            customClass: { popup: 'parent-password-popup' },
-            confirmButtonText: 'Save password',
-            allowOutsideClick: false,
-            allowEscapeKey: false,
-            showCancelButton: false,
-            focusConfirm: false,
-            didOpen: () => {
-                document.querySelectorAll('.parent-password-fields .swal2-input').forEach(input => {
-                    input.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:13px 16px;border:2px solid #e7dcc5;border-radius:14px;background:#fff;box-shadow:none;outline:none;font-size:15px;';
-                    input.addEventListener('focus', () => input.style.borderColor = '#ff8555');
-                    input.addEventListener('blur', () => input.style.borderColor = '#e7dcc5');
-                });
-                const fields = document.querySelector('.parent-password-fields');
-                if (fields) fields.style.cssText = 'display:flex;flex-direction:column;gap:4px;width:100%;';
-            },
-            preConfirm: async () => {
-                const password = document.getElementById('firstParentPassword').value;
-                const confirmation = document.getElementById('confirmParentPassword').value;
-                if (password.length < 8) { Swal.showValidationMessage('Use at least 8 characters.'); return false; }
-                if (password !== confirmation) { Swal.showValidationMessage('The passwords do not match.'); return false; }
-                try {
-                    const response = await fetch(endpoint, {
-                        method: 'POST',
-                        credentials: 'same-origin',
-                        headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json', 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ password, password_confirmation: confirmation })
-                    });
-                    const data = await response.json();
-                    if (!response.ok) throw new Error(data.message || Object.values(data.errors || {}).flat()[0] || 'Unable to update password. Please try again.');
-                    return data;
-                } catch (error) {
-                    Swal.showValidationMessage(error.message);
-                    return false;
-                }
-            }
-        }).then(result => { if (result.isConfirmed && result.value?.ok) window.location.reload(); });
-    })();
-    </script>
-    @endif
 </body>
 </html>

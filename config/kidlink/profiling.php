@@ -7,4 +7,6 @@ return [
     'guardian_limit' => 10,
     'account_age_filter_limit' => 150,
     'request_password_length' => 12,
+    'admin_account_page_size' => 10,
+    'account_picker_page_size' => 12,
 ];

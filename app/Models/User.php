@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Modules\Profiling\Models\Guardian;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -50,6 +52,12 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Student::class, 'parent_student', 'parent_id', 'student_id')
             ->withTimestamps();
+    }
+
+    // Finds the normalized guardian profile attached to this parent login.
+    public function guardianProfile(): HasOne
+    {
+        return $this->hasOne(Guardian::class);
     }
 
     private ?\Illuminate\Support\Collection $activeChildrenCache = null;

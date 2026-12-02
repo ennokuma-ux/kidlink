@@ -9,8 +9,9 @@ use App\Modules\Profiling\Actions\ListCdwAccounts;
 use App\Modules\Profiling\Enums\AccountsTab;
 use App\Modules\Profiling\Http\Requests\CdwAccountsRequest;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class StudentController extends Controller
 {
@@ -23,63 +24,41 @@ class StudentController extends Controller
         return view('teacher.accounts', $list->execute($request->user(), $tab, $filters) + compact('tab', 'filters'));
     }
 
-    public function toggleActive(Student $student)
+    // Changes the status of a child currently handled by this CDW.
+    public function toggleActive(Student $student): RedirectResponse
     {
-        if ($student->teacher_id !== auth()->id()) {
-            abort(403);
-        }
+        Gate::authorize('update', $student);
 
         $archiving = (bool) $student->is_active;
 
         $student->update(['is_active' => !$archiving]);
 
-        // Keep the child's own login in step so an archived student cannot sign in.
         if ($student->user_id && $student->user && $student->user->role === 'student') {
             $student->user->update(['is_active' => !$archiving]);
         }
 
         return redirect()->route('teacher.accounts.index')
-            ->with('success', $archiving
-                ? $student->full_name . ' has been archived.'
-                : $student->full_name . ' has been restored.');
+            ->with('success', __($archiving ? 'hardening.account_archived' : 'hardening.account_restored', ['name' => $student->name]));
     }
 
-    public function toggleParentActive(User $user)
+    // Rechecks the current parent's family scope before changing login status.
+    public function toggleParentActive(User $user): RedirectResponse
     {
         if ($user->role !== 'parent') {
             abort(404);
         }
 
-        $archiving = (bool) $user->is_active;
-        $user->update(['is_active' => !$archiving]);
+        $archiving = DB::transaction(function () use ($user): bool {
+            $parent = User::query()->lockForUpdate()->findOrFail($user->id);
+            Gate::authorize('toggleParentActive', $parent);
+            $archiving = $parent->is_active;
+            $parent->update(['is_active' => ! $archiving]);
+
+            return $archiving;
+        }, config('kidlink.school_year.transaction_attempts'));
 
         return redirect()->route('teacher.accounts.index')
-            ->with('success', $archiving
-                ? $user->full_name . ' has been archived.'
-                : $user->full_name . ' has been restored.');
-    }
-
-    public function storeParent(Request $request)
-    {
-        $request->validate([
-            'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'nullable|string|min:8',
-            'contact' => 'nullable|string|max:255',
-        ]);
-
-        User::create([
-            'first_name' => $request->first_name,
-            'last_name' => $request->last_name,
-            'email' => $request->email,
-            'password' => Hash::make($request->filled('password') ? $request->password : 'password123'),
-            'must_change_password' => true,
-            'role' => 'parent',
-            'contact' => $request->contact,
-        ]);
-
-        return redirect()->route('teacher.accounts.index')->with('success', 'Parent account created successfully!');
+            ->with('success', __($archiving ? 'hardening.account_archived' : 'hardening.account_restored', ['name' => $user->full_name]));
     }
 
 }

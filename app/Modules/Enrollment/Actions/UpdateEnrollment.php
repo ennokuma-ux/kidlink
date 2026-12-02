@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Modules\Audit\Enums\AuditAction;
 use App\Modules\Audit\RecordAudit;
 use App\Modules\Enrollment\EnrollmentPlacement;
+use App\Modules\Enrollment\EnrollmentRules;
 use App\Modules\Enrollment\Enums\Eligibility;
 use App\Modules\Enrollment\Enums\EnrollmentStatus;
 use App\Modules\Enrollment\Models\Enrollment;
@@ -48,9 +49,11 @@ class UpdateEnrollment
         }, config('kidlink.school_year.transaction_attempts'));
     }
 
-    // Keeps unspecified fields intact and validates a changed section or session.
+    // Validates the effective date and keeps other unspecified intake fields intact.
     private function changes(User $actor, SchoolYear $year, Enrollment $record, array $data): array
     {
+        EnrollmentRules::requireDateInYear($year, $data['enrolled_on'] ?? $record->enrolled_on->toDateString());
+
         if (isset($data['status']) && $data['status'] !== $record->status->value) {
             $data['status_reason'] ??= null;
         }

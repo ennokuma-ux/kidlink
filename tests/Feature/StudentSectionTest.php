@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Student;
 use App\Models\User;
+use App\Modules\SchoolYear\Models\SchoolYear;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -41,59 +42,48 @@ class StudentSectionTest extends TestCase
     }
 
     #[DataProvider('invalidSections')]
-    // Refuses an unrecognized explicit section on a complete child profile.
-    public function test_admin_cannot_save_a_section_outside_the_list(string $section): void
+    // Requires a section ID when the Super Admin explicitly selects a placement.
+    public function test_admin_cannot_submit_a_section_label_in_place_of_an_id(string $section): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
+        $form = $this->adminChildAccountForm($this->createActiveSchoolYear(), ['section_id' => $section]);
 
-        $this->actingAs($admin)->post('/admin/users', [
-            'first_name' => 'Mia', 'last_name' => 'Reyes',
-            'email' => 'mia@test.local', 'role' => 'student',
-            'class_name' => $section,
-            'sex' => 'Female', 'date_of_birth' => '2022-04-15',
-        ])->assertSessionHasErrors('class_name');
+        $this->actingAs($admin)->post('/admin/users', $form)->assertSessionHasErrors('section_id');
 
-        $this->assertDatabaseMissing('students', ['class_name' => $section]);
+        $this->assertDatabaseCount('students', 0);
     }
 
-    // Accepts either supported explicit section for a child with a recorded birth date.
-    public function test_admin_can_save_either_valid_section(): void
+    // Enrolls each child in the active-year section selected by the Super Admin.
+    public function test_admin_can_save_either_section_from_the_active_year(): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
+        $year = $this->createActiveSchoolYear();
+        $sections = [$this->section($year), $this->section($year, attributes: ['name' => 'Moonflowers'])];
 
-        foreach (Student::SECTIONS as $index => $section) {
-            $this->actingAs($admin)->post('/admin/users', [
-                'first_name' => 'Mia', 'last_name' => 'Reyes' . $index,
-                'email' => "mia{$index}@test.local", 'role' => 'student',
-                'class_name' => $section,
-                'sex' => 'Female', 'date_of_birth' => '2022-04-15',
-            ])->assertSessionHasNoErrors();
-        }
-
-        foreach (Student::SECTIONS as $section) {
-            $this->assertDatabaseHas('students', ['class_name' => $section]);
+        foreach ($sections as $index => $section) {
+            $form = $this->adminChildAccountForm($year, ['email' => "mia{$index}@test.local", 'section_id' => $section->id]);
+            $this->actingAs($admin)->post('/admin/users', $form)->assertSessionHasNoErrors();
+            $this->assertDatabaseHas('students', ['class_name' => $section->name]);
+            $this->assertDatabaseHas('enrollments', ['school_year_id' => $year->id, 'section_id' => $section->id]);
         }
     }
 
-    // Refuses an invalid section when editing a child with a complete profile.
-    public function test_admin_edit_rejects_a_section_outside_the_list(): void
+    // Refuses a section from another year when editing the child's enrollment.
+    public function test_admin_enrollment_edit_rejects_a_section_from_another_year(): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
+        $year = $this->createActiveSchoolYear();
+        $section = $this->section($year);
+        $outside = $this->section($this->previousYear());
 
-        $this->actingAs($admin)->post('/admin/users', [
-            'first_name' => 'Mia', 'last_name' => 'Reyes',
-            'email' => 'mia@test.local', 'role' => 'student',
-            'class_name' => '4-5 years old',
-            'sex' => 'Female', 'date_of_birth' => '2022-04-15',
-        ])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post('/admin/users', $this->adminChildAccountForm($year, ['section_id' => $section->id]))
+            ->assertSessionHasNoErrors();
+        $student = Student::sole();
+        $enrollment = $student->enrollments()->sole();
 
-        $student = Student::whereHas('user', fn ($q) => $q->where('email', 'mia@test.local'))->first();
-
-        $this->actingAs($admin)->put("/admin/users/{$student->user_id}", [
-            'first_name' => 'Mia', 'last_name' => 'Reyes',
-            'email' => 'mia@test.local', 'is_active' => '1',
-            'class_name' => 'Toddler',
-        ])->assertSessionHasErrors('class_name');
+        $this->put(route('children.enrollments.update', [$student, $enrollment]), ['section_id' => $outside->id])
+            ->assertSessionHasErrors('section_id');
+        $this->assertSame($section->id, $enrollment->fresh()->section_id);
     }
 
     // Rejects section IDs outside the active year's choices on the CDW intake route.
@@ -109,17 +99,24 @@ class StudentSectionTest extends TestCase
         $this->assertDatabaseCount('students', 0);
     }
 
-    public function test_both_sections_are_offered_in_the_forms()
+    // Shows only the active year's section IDs and names on the account form.
+    public function test_only_active_year_sections_are_offered_on_the_account_form(): void
     {
         $admin = $this->makeUser('super_admin', 'admin@test.local');
+        $year = $this->createActiveSchoolYear();
+        $sections = [$this->section($year), $this->section($year, attributes: ['name' => 'Moonflowers'])];
+        $outside = $this->section($this->previousYear(), attributes: ['name' => 'Previous section']);
 
-        $html = $this->actingAs($admin)->get('/admin/users')->getContent();
+        $page = $this->actingAs($admin)->get('/admin/users')->assertOk()->assertDontSee($outside->name);
 
-        foreach (Student::SECTIONS as $section) {
-            $this->assertStringContainsString('<option value="' . $section . '">', $html);
+        foreach ($sections as $section) {
+            $page->assertSee('value="'.$section->id.'"', false)->assertSee($section->name);
         }
-        // The retired "3-4" band must not linger in the markup.
-        $this->assertStringNotContainsString('>3-4 years old<', $html);
-        $this->assertStringNotContainsString('>5-6 years old<', $html);
+    }
+
+    // Creates another year for section validation and picker scoping tests.
+    private function previousYear(): SchoolYear
+    {
+        return SchoolYear::create(['label' => '2025-2026', 'starts_on' => '2025-06-01', 'ends_on' => '2026-05-31']);
     }
 }

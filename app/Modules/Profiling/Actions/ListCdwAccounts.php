@@ -5,21 +5,29 @@ namespace App\Modules\Profiling\Actions;
 use App\Models\AccountRequest;
 use App\Models\Student;
 use App\Models\User;
+use App\Modules\Profiling\ChildAccess;
 use App\Modules\Profiling\Enums\AccountsTab;
 use App\Modules\Profiling\Enums\AccountRequestStatus;
 use App\Modules\Profiling\Enums\StudentAccountSort;
+use App\Modules\Profiling\ParentChildLinks;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class ListCdwAccounts
 {
+    // Reuses the current child roster and the authoritative family links.
+    public function __construct(private ChildAccess $access, private ParentChildLinks $links) {}
+
     // Pages each account list and filters the selected tab before reading its rows.
     public function execute(User $teacher, AccountsTab $tab, array $filters): array
     {
-        $students = Student::query()->where(fn (Builder $children) => $children
-            ->where('teacher_id', $teacher->id)->orWhereNull('teacher_id'));
-        $parents = User::query()->where('role', 'parent')->with('children');
+        $students = $this->access->forCdw($teacher);
+        $assigned = (clone $students)->select('students.id');
+        $family = Student::forGuardianLogin(DB::raw('users.id'))->selectRaw('1');
+        $parents = User::query()->where('role', 'parent')
+            ->whereExists((clone $family)->whereIn('students.id', clone $assigned)->toBase())
+            ->addSelect(['has_other_children' => (clone $family)->whereNotIn('students.id', clone $assigned)->limit(1)]);
         $requests = AccountRequest::query()->where('requested_by', $teacher->id);
         $search = $filters['q'] ?? '';
         $size = config('kidlink.profiling.page_size');
@@ -37,9 +45,9 @@ class ListCdwAccounts
         return [
             'students' => $this->studentPage($activeStudents, AccountsTab::Students, 'students_page'),
             'archivedStudents' => $this->studentPage($archivedStudents, AccountsTab::Archived, 'archived_students_page'),
-            'activeParents' => $this->parentPage((clone $parents)->where('is_active', true), AccountsTab::Parents,
+            'activeParents' => $this->parentPage((clone $parents)->where('is_active', true), $students, AccountsTab::Parents,
                 $tab === AccountsTab::Parents ? $search : '', 'parents_page'),
-            'archivedParents' => $this->parentPage((clone $parents)->where('is_active', false), AccountsTab::Archived,
+            'archivedParents' => $this->parentPage((clone $parents)->where('is_active', false), $students, AccountsTab::Archived,
                 $tab === AccountsTab::Archived ? $search : '', 'archived_parents_page'),
             'accountRequests' => $requests->with(['reviewer', 'student'])->latest()->orderByDesc('id')
                 ->paginate($size, pageName: 'requests_page')->withQueryString()->appends(['view' => AccountsTab::Requests->value]),
@@ -59,8 +67,9 @@ class ListCdwAccounts
 
         if (isset($filters['age'])) {
             $age = (int) $filters['age'];
-            $oldest = today()->subYears($age + 1)->addDay()->toDateString();
-            $youngest = today()->subYears($age)->addDay()->toDateString();
+            $asOf = today();
+            $oldest = $asOf->copy()->subYearsNoOverflow($age + 1)->addDay()->toDateString();
+            $youngest = $asOf->copy()->subYearsNoOverflow($age)->addDay()->toDateString();
             $query->where('date_of_birth', '>=', $oldest)->where('date_of_birth', '<', $youngest);
         }
 
@@ -104,12 +113,16 @@ class ListCdwAccounts
             ->paginate(config('kidlink.profiling.page_size'), pageName: $page)->withQueryString()->appends(['view' => $tab->value]);
     }
 
-    // Pages parent login accounts with the legacy children shown on this screen.
-    private function parentPage(Builder $query, AccountsTab $tab, string $search, string $page): LengthAwarePaginator
+    // Pages parent accounts and loads children on the worker's roster.
+    private function parentPage(Builder $query, Builder $students, AccountsTab $tab, string $search, string $page): LengthAwarePaginator
     {
-        return $query->when($search !== '', fn (Builder $parents) => $this->matchPerson($parents, $search))
+        $parents = $query->when($search !== '', fn (Builder $parents) => $this->matchPerson($parents, $search))
             ->orderBy('first_name')->orderBy('last_name')->orderBy('id')
             ->paginate(config('kidlink.profiling.page_size'), pageName: $page)->withQueryString()->appends(['view' => $tab->value]);
+
+        $this->links->loadChildren($parents->getCollection(), $students);
+
+        return $parents;
     }
 
     // Searches a name and, for login-bearing records, an email address in SQL.

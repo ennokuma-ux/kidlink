@@ -26,14 +26,14 @@ class Point extends Model
         return $this->belongsTo(Student::class);
     }
 
+    // Awards at most 100 points for one completed level and extends the newest running total (ordered by id, not timestamp).
     public static function awardPoints(int $studentId, string $gameType, int $level, int $points, string $source, array $metadata = []): self
     {
-        // A single completed level can never award more than 100 points.
         $points = min(100, max(0, $points));
 
         $lastTotal = static::where('student_id', $studentId)
             ->where('game_type', $gameType)
-            ->latest()
+            ->orderByDesc('id')
             ->value('total_points') ?? 0;
 
         $newTotal = $lastTotal + $points;
@@ -69,10 +69,12 @@ class Point extends Model
             ->toArray();
     }
 
+    // Lists the child's newest point awards, newest first with a stable order inside the same second.
     public static function getRecentActivity(int $studentId, int $limit = 20): \Illuminate\Database\Eloquent\Collection
     {
         return static::where('student_id', $studentId)
             ->latest()
+            ->orderByDesc('id')
             ->limit($limit)
             ->get();
     }

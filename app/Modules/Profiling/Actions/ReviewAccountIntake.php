@@ -6,10 +6,12 @@ use App\Models\AccountRequest;
 use App\Models\Student;
 use App\Models\User;
 use App\Modules\Enrollment\Actions\EnrollChild;
+use App\Modules\Profiling\ChildProfileRules;
 use App\Modules\Profiling\Enums\AccountRequestStatus;
 use App\Modules\Profiling\Enums\RequestedAccountRole;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -28,10 +30,13 @@ class ReviewAccountIntake
     {
         return DB::transaction(function () use ($actor, $request): array {
             $pending = $this->pending($request);
+            $isChild = $pending->role === RequestedAccountRole::Child->value;
+            if ($isChild && $pending->payload === null) {
+                $this->validateLegacyChild($pending);
+            }
+
             [$login, $generatedPassword] = $this->createLogin($pending);
-            $student = $pending->role === RequestedAccountRole::Child->value
-                ? $this->createChild($actor, $pending, $login)
-                : null;
+            $student = $isChild ? $this->createChild($actor, $pending, $login) : null;
 
             $this->decision($actor, $pending, AccountRequestStatus::Approved, null, $student);
 
@@ -74,15 +79,12 @@ class ReviewAccountIntake
         }
 
         $parent = $request->role === RequestedAccountRole::Parent->value;
-        $storedPassword = $parent ? $request->password : null;
-        $generatedPassword = $storedPassword ? null : ($parent
-            ? 'password123'
-            : Str::password(config('kidlink.profiling.request_password_length'), symbols: false, spaces: false));
+        $generatedPassword = Str::password(config('kidlink.profiling.request_password_length'), symbols: false, spaces: false);
         $login = User::create([
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,
             'email' => $request->email,
-            'password' => $storedPassword ?: Hash::make($generatedPassword),
+            'password' => Hash::make($generatedPassword),
             'must_change_password' => $parent,
             'role' => $request->role,
             'contact' => $request->contact,
@@ -107,16 +109,25 @@ class ReviewAccountIntake
 
         $student = $this->profiles->create($payload['child'], ['teacher_id' => $teacherId, 'user_id' => $login?->id]);
         $this->enroll->execute($actor, $student, $payload['enrollment'], (int) $payload['school_year_id'], $teacherId, 'enrollment.');
-        $this->guardians->addIntakeGuardians($student, $payload['guardians']);
+        $this->guardians->addIntakeGuardians($actor, $student, $payload['guardians']);
 
         return $student;
     }
 
-    // Approves legacy child requests and copies all details their stored fields support.
+    // Names any missing legacy child details before creating the account.
+    private function validateLegacyChild(AccountRequest $request): void
+    {
+        $required = array_intersect_key(ChildProfileRules::rules(), array_flip(['first_name', 'last_name', 'sex', 'date_of_birth']));
+        Validator::make($request->only(array_keys($required)), $required, [
+            'required' => __('hardening.legacy_child_field_required'),
+        ], ChildProfileRules::attributes())->validate();
+    }
+
+    // Creates the child and copies the records supported by the legacy request.
     private function legacyChild(AccountRequest $request, ?User $login, ?int $teacherId): Student
     {
         $parentIds = User::query()->whereIn('id', $request->parent_ids ?? [])
-            ->where('role', 'parent')->where('is_active', true)->pluck('id');
+            ->where('role', 'parent')->where('is_active', true)->orderBy('id')->pluck('id')->all();
 
         $student = $this->profiles->create($request->only([
             'first_name', 'last_name', 'sex', 'date_of_birth', 'address',
@@ -127,10 +138,8 @@ class ReviewAccountIntake
             'user_id' => $login?->id,
             'enrolled_date' => today()->toDateString(),
             'siblings_count' => $request->siblings_count ?? 0,
-            'parent_id' => $parentIds->first(),
         ]);
-        $student->parents()->attach($parentIds);
-        $this->legacyIntake->forApprovedChild($student);
+        $this->legacyIntake->forApprovedChild($student, $parentIds);
 
         return $student;
     }

@@ -48,7 +48,11 @@ trait CreatesAttendanceFixtures
     // Builds the form body used to save a page of marks.
     protected function draft(array $marks, ?Section $section = null, ?string $date = null): array
     {
-        return ['section_id' => ($section ?? $this->section)->id, 'date' => $date ?? today()->toDateString(), 'marks' => $marks];
+        $section ??= $this->section;
+        $date ??= today()->toDateString();
+        $revision = AttendanceSheet::where('section_id', $section->id)->whereDate('date', $date)->value('revision') ?? 0;
+
+        return ['section_id' => $section->id, 'date' => $date, 'marks' => $marks, 'revision' => $revision];
     }
 
     // Saves and submits a sheet through the normal review and confirmation routes.

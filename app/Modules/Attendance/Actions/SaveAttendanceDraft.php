@@ -24,14 +24,17 @@ class SaveAttendanceDraft
         private RecordAudit $audit,
     ) {}
 
-    // Saves the posted part of the draft while preserving marks saved from other roster pages.
-    public function execute(User $actor, int $sectionId, CarbonImmutable $date, array $input): AttendanceSheet
+    // Saves a page of marks only when it was read from the current draft revision.
+    public function execute(User $actor, int $sectionId, CarbonImmutable $date, array $input, int $revision): AttendanceSheet
     {
-        return DB::transaction(function () use ($actor, $sectionId, $date, $input): AttendanceSheet {
+        return DB::transaction(function () use ($actor, $sectionId, $date, $input, $revision): AttendanceSheet {
             [$year, $section] = $this->day->lockSection($actor, $sectionId);
             $sheet = $this->day->find($section, $date);
             if ($sheet !== null) {
                 $this->day->requireDraft($sheet);
+            }
+            if (($sheet?->revision ?? 0) !== $revision) {
+                throw ValidationException::withMessages(['revision' => __('hardening.stale_attendance')]);
             }
 
             $settings = $this->settings->values();
@@ -101,7 +104,7 @@ class SaveAttendanceDraft
         }
         if ($created || $updates !== [] || $cleared !== []) {
             if (! $created) {
-                $sheet->touch();
+                $sheet->increment('revision');
             }
             $this->audit->record($actor, AuditAction::AttendanceDraftSaved, AttendanceSheet::class, $sheet->id,
                 $created ? null : ['marks' => $before], ['marks' => $after]);

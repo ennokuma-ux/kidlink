@@ -42,7 +42,7 @@ return [
             'deleted' => 'Removed calendar exception',
         ],
         'center_settings' => ['updated' => 'Updated center settings'],
-        'enrollment' => ['status_changed' => 'Changed enrollment status'],
+        'enrollment' => ['status_changed' => 'Changed enrollment status', 'placement_changed' => 'Placed unassigned enrollments'],
         'attendance' => [
             'draft_saved' => 'Saved attendance draft',
             'submitted' => 'Submitted attendance sheet',

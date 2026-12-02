@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class EccdEvaluation extends Model
 {
     protected $fillable = [
-        'student_id', 'school_year_id', 'enrollment_id', 'instrument', 'sequence', 'window_min_months',
+        'student_id', 'school_year_id', 'enrollment_id', 'section_id', 'instrument', 'sequence', 'window_min_months',
         'window_max_months', 'tested_on', 'age_years', 'age_months', 'age_days', 'age_total_months', 'examiner_id',
         'examiner_name', 'place', 'start_point', 'status', 'revision', 'finalized_at', 'finalized_by',
         'siblings_count', 'birth_order', 'presently_studying', 'school_name', 'examiner_notes',

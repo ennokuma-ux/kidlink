@@ -7,7 +7,6 @@ use App\Models\User;
 use App\Modules\Enrollment\Actions\EnrollChild;
 use App\Modules\Profiling\Enums\AccountRequestStatus;
 use App\Modules\Profiling\Enums\RequestedAccountRole;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class SubmitAccountIntake
@@ -37,7 +36,6 @@ class SubmitAccountIntake
             'first_name' => $data['first_name'],
             'last_name' => $data['last_name'],
             'email' => $data['email'],
-            'password' => isset($data['password']) ? Hash::make($data['password']) : null,
             'contact' => $data['contact'] ?? null,
         ]);
     }

@@ -23,8 +23,8 @@
     <div class="flex items-start justify-between gap-4">
         <div class="min-w-0">
             @if((session('generated_credentials')['role'] ?? null) === 'parent')
-                <h2 class="text-lg font-bold text-[#182438]">Parent login created</h2>
-                <p class="text-sm text-[#5f6873] mt-1">Share these credentials with the parent. They will be asked to change the temporary password on first login.</p>
+                <h2 class="text-lg font-bold text-[#182438]">{{ __('hardening.parent_login_created') }}</h2>
+                <p class="text-sm text-[#5f6873] mt-1">{{ __('hardening.parent_credentials_help') }}</p>
             @else
                 <h2 class="text-lg font-bold text-[#182438]">{{ __('admin_ui.student_login_created') }}</h2>
                 <p class="text-sm text-[#5f6873] mt-1">{{ __('admin_ui.student_login_created_description') }}</p>
@@ -138,7 +138,7 @@
                     <td class="px-6 py-4">
                         <span class="px-3 py-1 rounded-full text-xs font-semibold capitalize
                             {{ $user->role === 'teacher' ? 'bg-[#d3e8f6] text-[#0f5483]' : ($user->role === 'parent' ? 'bg-[#e6f4c8] text-[#4f7a0f]' : ($user->role === 'super_admin' ? 'bg-[#e8e0f0] text-[#473163]' : 'bg-[#fff0bf] text-[#8a6500]')) }}">
-                            {{ str_replace('_', ' ', $user->role) }}
+                            {{ __($user->role === 'admin' ? 'admin_ui.super_admin' : 'admin_ui.'.$user->role) }}
                         </span>
                     </td>
                     <td class="px-6 py-4 text-[#5f6873]">{{ $user->contact ?? __('design.not_available') }}</td>
@@ -150,8 +150,11 @@
                     <td class="px-6 py-4">
                         <div class="flex items-center justify-center gap-2">
                             @if($user->id !== auth()->id() && $user->role !== 'super_admin')
+                            @php($editData = $user->only(['first_name', 'last_name', 'email', 'contact', 'role', 'is_active']) + [
+                                'update_url' => route('admin.users.update', $user), 'selections_url' => route('admin.users.selections', $user),
+                            ])
                             <button type="button" title="{{ __('admin_ui.edit') }}"
-                                data-edit='@json($editData[$user->id])'
+                                data-edit='@json($editData)'
                                 class="edit-user-btn w-9 h-9 rounded-lg border border-[#f1e7cc] hover:bg-[#fffbf0] transition text-[#1982c4]">
                                 <svg class="w-4 h-4 mx-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>
                             </button>
@@ -210,7 +213,7 @@
                         <td class="px-6 py-4">
                             <span class="px-3 py-1 rounded-full text-xs font-semibold capitalize
                                 {{ $user->role === 'teacher' ? 'bg-[#d3e8f6] text-[#0f5483]' : ($user->role === 'parent' ? 'bg-[#e6f4c8] text-[#4f7a0f]' : ($user->role === 'super_admin' ? 'bg-[#e8e0f0] text-[#473163]' : 'bg-[#fff0bf] text-[#8a6500]')) }}">
-                                {{ str_replace('_', ' ', $user->role) }}
+                                {{ __($user->role === 'admin' ? 'admin_ui.super_admin' : 'admin_ui.'.$user->role) }}
                             </span>
                         </td>
                         <td class="px-6 py-4 text-[#5f6873]">{{ $user->contact ?? __('design.not_available') }}</td>
@@ -265,7 +268,6 @@
                 <div id="addPasswordField">
                     <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.password') }}</label>
                     <input type="password" name="password" id="addPassword" required minlength="{{ config('kidlink.ui.password_min_length') }}" autocomplete="off" class="password-entry kl-control">
-                    <p id="addPasswordHelp" class="text-xs text-[#6b7280] mt-1 hidden">Optional for parents. Leave blank to use password123; they will be asked to change it on first login.</p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.role') }}</label>
@@ -277,6 +279,7 @@
                     </select>
                 </div>
             </div>
+            <p id="addPasswordHelp" class="hidden text-sm text-kl-ink-muted">{{ __('hardening.parent_password_generated') }}</p>
             <div>
                 <label class="block text-sm font-medium text-[#182438] mb-2">Contact (optional)</label>
                 <input type="text" name="contact" class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
@@ -292,58 +295,34 @@
                     <x-ui.field name="date_of_birth" type="date" :label="__('teacher.date_of_birth')" :value="old('date_of_birth')"
                         :max="today()->toDateString()" required />
                 </div>
-                <div id="addStudentClassSection">
-                    <x-ui.field as="select" name="class_name" id="addStudentClassName" :label="__('admin_ui.section_class')" :help="__('school_year.child_form.section_help')">
-                        <option value="">{{ __('school_year.child_form.automatic_section') }}</option>
-                        @foreach(\App\Models\Student::SECTIONS as $section)
-                            <option value="{{ $section }}"@if(old('class_name') === $section) selected @endif>{{ $section }}</option>
-                        @endforeach
-                    </x-ui.field>
+                <div id="addStudentClassSection" class="space-y-3">
+                    @if($year)
+                        <p class="text-sm font-semibold text-kl-ink">{{ __('school_year.year_badge', ['label' => $year->label]) }}</p>
+                        <x-ui.field as="select" name="section_id" id="addStudentClassName" :label="__('admin_ui.section_class')">
+                            <option value="">{{ __('school_year.child_form.automatic_section') }}</option>
+                            @foreach($sections as $section)
+                                <option value="{{ $section->id }}" @selected((string) old('section_id') === (string) $section->id)>{{ $section->name }}</option>
+                            @endforeach
+                        </x-ui.field>
+                        <x-ui.field name="enrolled_on" type="date" :label="__('enrollment.fields.enrolled_on')" required
+                            :value="old('enrolled_on', $year->containsDate(today()->toDateString()) ? today()->toDateString() : $year->starts_on)"
+                            :min="$year->starts_on" :max="$year->ends_on" />
+                        <x-ui.field name="eligibility_reason" as="textarea" :label="__('enrollment.fields.eligibility_reason')"
+                            :help="__('enrollment.eligibility_help')">{{ old('eligibility_reason') }}</x-ui.field>
+                    @else
+                        <x-ui.alert variant="warning">{{ __('school_year.gate_notice') }}</x-ui.alert>
+                    @endif
                 </div>
+                <x-ui.field as="select" name="dominant_hand" id="addDominantHand" :label="__('student.hand_label')">
+                    @foreach(\App\Modules\Profiling\Enums\Handedness::cases() as $hand)
+                        <option value="{{ $hand->value }}" @selected(old('dominant_hand', \App\Modules\Profiling\Enums\Handedness::NotEstablished->value) === $hand->value)>{{ $hand->label() }}</option>
+                    @endforeach
+                </x-ui.field>
+                <x-profiling.account-picker id="addCdwPicker" name="teacher_id" kind="cdws" :selected="$addSelections['cdws']"
+                    :label="__('admin_ui.assign_teacher')" :search-label="__('school_year.cdw_search')" />
+                <x-profiling.account-picker id="addParentPicker" name="parent_ids" kind="parents" :selected="$addSelections['parents']" :multiple="true"
+                    :label="__('admin_ui.connect_parent_account_s')" :search-label="__('admin_ui.search_parents_by_name_or_email')" />
             </fieldset>
-            <div id="addStudentYearSection" class="hidden">
-                <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('Academic year') }}</label>
-                <x-academic-year-input name="academic_year" id="addAcademicYear"
-                    :value="$accountFields['academic_year'] ?? app(\App\Modules\SchoolYear\ActiveSchoolYear::class)->get()?->label ?? \App\Models\Student::currentAcademicYear()" class="px-4 py-3" />
-            </div>
-            <div id="addStudentHandSection" class="hidden">
-                <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('student.hand_label') }}</label>
-                <select name="dominant_hand"
-                    class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
-                    @foreach(\App\Models\Student::HANDS as $hand)
-                        <option value="{{ $hand }}" @selected($hand === 'Not yet established')>{{ \App\Models\Student::handLabels()[$hand] }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div id="addStudentTeacherSection" class="hidden">
-                <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.assign_teacher') }}</label>
-                <select name="teacher_id" class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
-                    <option value="">{{ __('admin_ui.unassigned') }}</option>
-                    @foreach($allTeachers as $teacher)
-                        <option value="{{ $teacher->id }}">{{ $teacher->full_name }}</option>
-                    @endforeach
-                </select>
-                <p class="text-xs text-[#6b7280] mt-1">{{ __('admin_ui.assign_teacher_help') }}</p>
-            </div>
-            <div id="addStudentParentsSection" class="hidden">
-                <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.connect_parent_account_s') }}</label>
-                <div class="relative mb-2">
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#6b7280]">⌕</span>
-                    <input type="text" id="addStudentParentSearch" placeholder="{{ __('admin_ui.search_parents_by_name_or_email') }}" autocomplete="off"
-                        class="w-full pl-9 pr-4 py-2 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none text-sm">
-                </div>
-                <div id="addStudentParentList" class="border border-[#f1e7cc] rounded-lg max-h-40 overflow-y-auto p-3 space-y-2">
-                    @forelse($allParents as $parent)
-                    <label class="flex items-center gap-3 cursor-pointer hover:bg-[#fffbf0] px-2 py-1 rounded-lg transition parent-item">
-                        <input type="checkbox" name="parent_ids[]" value="{{ $parent->id }}" class="w-4 h-4 text-[#ff8555] rounded focus:ring-[#ff8555]">
-                        <span class="text-sm text-[#5f6873] parent-label">{{ $parent->full_name }} <span class="text-xs text-[#6b7280]">({{ $parent->email }})</span></span>
-                    </label>
-                    @empty
-                    <p class="text-sm text-[#6b7280] p-2">{{ __('admin_ui.no_parent_accounts_yet') }}</p>
-                    @endforelse
-                </div>
-                <p class="text-xs text-[#6b7280] mt-1">{{ __('admin_ui.connect_parent_help') }}</p>
-            </div>
             <div class="flex justify-end gap-3 pt-4">
                 <button type="button" onclick="this.closest('#addUserModal').classList.add('hidden')" class="px-6 py-2.5 border border-[#f1e7cc] rounded-lg text-[#5f6873] hover:bg-[#fffbf0] transition">{{ __('admin_ui.cancel') }}</button>
                 <button type="submit" class="px-6 py-2.5 bg-[#ff8555] text-white rounded-lg hover:bg-[#f47548] transition font-medium">{{ __('admin_ui.create_account_title') }}</button>
@@ -389,69 +368,23 @@
                 <span class="text-sm font-medium text-[#182438]">{{ __('admin_ui.account_is_active') }}</span>
             </label>
 
-            <div id="editClassField" class="hidden">
-                <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.class') }}</label>
-                <select name="class_name" id="editClassName" class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
-                    <option value="">{{ __('admin_ui.not_set') }}</option>
-                    @foreach(\App\Models\Student::SECTIONS as $section)
-                        <option value="{{ $section }}">{{ $section }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div id="editYearField" class="hidden">
-                <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('Academic year') }}</label>
-                <x-academic-year-input name="academic_year" id="editAcademicYear" class="px-4 py-3" />
-            </div>
-
             <div id="editHandField" class="hidden">
-                <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('student.hand_label') }}</label>
-                <select name="dominant_hand" id="editDominantHand" class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
-                    @foreach(\App\Models\Student::HANDS as $hand)
-                        <option value="{{ $hand }}" @selected($hand === 'Not yet established')>{{ \App\Models\Student::handLabels()[$hand] }}</option>
+                <x-ui.field as="select" name="dominant_hand" id="editDominantHand" :label="__('student.hand_label')">
+                    @foreach(\App\Modules\Profiling\Enums\Handedness::cases() as $hand)
+                        <option value="{{ $hand->value }}">{{ $hand->label() }}</option>
                     @endforeach
-                </select>
+                </x-ui.field>
             </div>
-
+            <a id="editEnrollments" class="hidden text-sm font-semibold text-kl-primary underline">{{ __('enrollment.enrollments') }}</a>
             <div id="editConnections" class="hidden">
-                <label class="block text-sm font-medium text-[#182438] mb-2" id="editConnLabel">{{ __('admin_ui.connect_students') }}</label>
-                <div class="relative mb-2">
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#6b7280]">⌕</span>
-                    <input type="text" id="editConnSearch" placeholder="{{ __('admin_ui.search_students') }}" autocomplete="off"
-                        class="w-full pl-9 pr-4 py-2 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none text-sm">
-                </div>
-                <div id="editConnList" class="border border-[#f1e7cc] rounded-lg max-h-40 overflow-y-auto p-3 space-y-2">
-                    @forelse($allStudents as $student)
-                    <label class="flex items-center gap-3 cursor-pointer hover:bg-[#fffbf0] px-2 py-1 rounded-lg transition conn-item" data-name="{{ $student->name }}">
-                        <input type="checkbox" name="student_ids[]" value="{{ $student->id }}" class="w-4 h-4 text-[#ff8555] rounded focus:ring-[#ff8555]">
-                        <span class="text-sm text-[#5f6873]">{{ $student->name }}</span>
-                    </label>
-                    @empty
-                    <p class="text-sm text-[#6b7280] p-2">{{ __('admin_ui.no_students_yet') }}</p>
-                    @endforelse
-                </div>
-                <p class="text-xs text-[#6b7280] mt-1">{{ __('admin_ui.connect_parent_students_help') }}</p>
+                <x-profiling.account-picker id="editChildPicker" name="student_ids" kind="children" :multiple="true" :disabled="true"
+                    :label="__('admin_ui.connect_students')" :search-label="__('admin_ui.search_students')" />
             </div>
-
             <div id="editParentConnections" class="hidden">
-                <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.connect_parents') }}</label>
-                <div class="relative mb-2">
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#6b7280]">⌕</span>
-                    <input type="text" id="editParentConnSearch" placeholder="{{ __('admin_ui.search_parents') }}" autocomplete="off"
-                        class="w-full pl-9 pr-4 py-2 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none text-sm">
-                </div>
-                <div id="editParentConnList" class="border border-[#f1e7cc] rounded-lg max-h-40 overflow-y-auto p-3 space-y-2">
-                    @forelse($allParents as $parent)
-                    <label class="flex items-center gap-3 cursor-pointer hover:bg-[#fffbf0] px-2 py-1 rounded-lg transition parent-conn-item" data-name="{{ $parent->full_name }}">
-                        <input type="checkbox" name="parent_ids[]" value="{{ $parent->id }}" class="w-4 h-4 text-[#ff8555] rounded focus:ring-[#ff8555]">
-                        <span class="text-sm text-[#5f6873]">{{ $parent->full_name }}</span>
-                    </label>
-                    @empty
-                    <p class="text-sm text-[#6b7280] p-2">{{ __('admin_ui.no_parent_accounts_yet') }}</p>
-                    @endforelse
-                </div>
-                <p class="text-xs text-[#6b7280] mt-1">{{ __('admin_ui.connect_parent_help') }}</p>
+                <x-profiling.account-picker id="editParentPicker" name="parent_ids" kind="parents" :multiple="true" :disabled="true"
+                    :label="__('admin_ui.connect_parents')" :search-label="__('admin_ui.search_parents_by_name_or_email')" />
             </div>
+            <p id="editChoicesFailed" role="alert" class="hidden text-sm font-semibold text-kl-danger">{{ __('hardening.account_search_failed') }}</p>
 
             <div class="flex justify-end gap-3 pt-4">
                 <button type="button" onclick="this.closest('#editUserModal').classList.add('hidden')" class="px-6 py-2.5 border border-[#f1e7cc] rounded-lg text-[#5f6873] hover:bg-[#fffbf0] transition">{{ __('admin_ui.cancel') }}</button>
@@ -463,6 +396,7 @@
 @endsection
 
 @push('scripts')
+<script src="{{ \App\Support\Asset::v('js/account-picker.js') }}"></script>
 <script>
 const VIEWS = ['active', 'archived'];
 
@@ -519,144 +453,84 @@ document.querySelectorAll('.archive-form').forEach(form => {
 
 const editModal = document.getElementById('editUserModal');
 const editForm = document.getElementById('editUserForm');
+const editSubmit = editForm.querySelector('button[type="submit"]');
+const editFailed = document.getElementById('editChoicesFailed');
+let editRequest = 0;
 
-document.querySelectorAll('.edit-user-btn').forEach(btn => {
-    btn.addEventListener('click', function () {
-        const d = JSON.parse(this.dataset.edit);
+// Enables only the connection picker for the current account role.
+function setEditPicker(id, visible, options = []) {
+    const picker = document.getElementById(id);
+    picker.parentElement.classList.toggle('hidden', !visible);
+    picker.disabled = !visible;
+    window.dispatchEvent(new CustomEvent('account-picker-selection', { detail: { id, choices: options } }));
+}
 
-        document.getElementById('editFirstName').value = d.first_name;
-        document.getElementById('editLastName').value = d.last_name;
-        document.getElementById('editEmail').value = d.email;
-        document.getElementById('editContact').value = d.contact || '';
-        const editPassword = document.getElementById('editPassword');
-        if (editPassword) editPassword.value = '';
-        document.getElementById('editIsActive').checked = d.is_active;
+// Opens the account and fetches just the connections already selected.
+async function editAccount(account) {
+    const currentRequest = ++editRequest;
+    document.getElementById('editFirstName').value = account.first_name;
+    document.getElementById('editLastName').value = account.last_name;
+    document.getElementById('editEmail').value = account.email;
+    document.getElementById('editContact').value = account.contact || '';
+    document.getElementById('editPassword').value = '';
+    document.getElementById('editIsActive').checked = account.is_active;
+    document.getElementById('editHandField').classList.add('hidden');
+    const enrollments = document.getElementById('editEnrollments');
+    enrollments.classList.add('hidden');
+    editForm.action = account.update_url;
+    editFailed.classList.add('hidden');
+    setEditPicker('editChildPicker', false);
+    setEditPicker('editParentPicker', false);
+    editModal.classList.remove('hidden');
 
-        editForm.action = `/admin/users/${d.id}`;
+    const isChild = account.role === 'student';
+    const isParent = account.role === 'parent';
+    editSubmit.disabled = isChild || isParent;
+    if (editSubmit.disabled) {
+        try {
+            const response = await fetch(account.selections_url, { headers: { Accept: 'application/json' } });
+            if (!response.ok) throw new Error();
+            const data = await response.json();
+            if (currentRequest !== editRequest) return;
 
-        const classField = document.getElementById('editClassField');
-        document.getElementById('editClassName').value = d.class_name || '';
-        classField.classList.toggle('hidden', d.role !== 'student');
-
-        const yearField = document.getElementById('editYearField');
-        window.setAcademicYear(document.getElementById('editAcademicYear'), d.academic_year || '');
-        yearField.classList.toggle('hidden', d.role !== 'student');
-
-        const handField = document.getElementById('editHandField');
-        document.getElementById('editDominantHand').value = d.dominant_hand || 'Not yet established';
-        handField.classList.toggle('hidden', d.role !== 'student');
-
-        const connBox = document.getElementById('editConnections');
-        const parentConnBox = document.getElementById('editParentConnections');
-        if (d.role === 'parent') {
-            document.getElementById('editConnLabel').textContent = '{{ __('admin_ui.connect_students') }}';
-            connBox.classList.remove('hidden');
-            parentConnBox.classList.add('hidden');
-            editForm.querySelectorAll('.conn-item').forEach(item => {
-                item.style.display = '';
-            });
-            const checked = new Set(d.student_ids || []);
-            editForm.querySelectorAll('.conn-item input').forEach(cb => {
-                cb.checked = checked.has(Number(cb.value));
-            });
-        } else if (d.role === 'student') {
-            connBox.classList.add('hidden');
-            parentConnBox.classList.remove('hidden');
-            editForm.querySelectorAll('.parent-conn-item').forEach(item => {
-                item.style.display = '';
-            });
-            const checked = new Set(d.parent_ids || []);
-            editForm.querySelectorAll('.parent-conn-item input').forEach(cb => {
-                cb.checked = checked.has(Number(cb.value));
-            });
-        } else {
-            connBox.classList.add('hidden');
-            parentConnBox.classList.add('hidden');
+            document.getElementById('editDominantHand').value = data.hand || @js(\App\Modules\Profiling\Enums\Handedness::NotEstablished->value);
+            document.getElementById('editHandField').classList.toggle('hidden', !isChild);
+            if (data.enrollments_url) {
+                enrollments.href = data.enrollments_url;
+                enrollments.classList.remove('hidden');
+            }
+            setEditPicker('editChildPicker', isParent, isParent ? data.choices : []);
+            setEditPicker('editParentPicker', isChild, isChild ? data.choices : []);
+            editSubmit.disabled = false;
+        } catch {
+            if (currentRequest === editRequest) editFailed.classList.remove('hidden');
         }
+    }
+}
 
-        document.getElementById('editConnSearch').value = '';
-        document.getElementById('editParentConnSearch').value = '';
-        editModal.classList.remove('hidden');
-    });
+document.querySelectorAll('.edit-user-btn').forEach(button => {
+    button.addEventListener('click', () => editAccount(JSON.parse(button.dataset.edit)));
 });
 
-const connSearch = document.getElementById('editConnSearch');
-if (connSearch) {
-    connSearch.addEventListener('input', function () {
-        const q = this.value.toLowerCase().trim();
-        editForm.querySelectorAll('.conn-item').forEach(item => {
-            item.style.display = item.dataset.name.toLowerCase().includes(q) ? '' : 'none';
-        });
-    });
-}
-
-const parentConnSearch = document.getElementById('editParentConnSearch');
-if (parentConnSearch) {
-    parentConnSearch.addEventListener('input', function () {
-        const q = this.value.toLowerCase().trim();
-        editForm.querySelectorAll('.parent-conn-item').forEach(item => {
-            item.style.display = item.dataset.name.toLowerCase().includes(q) ? '' : 'none';
-        });
-    });
-}
-
-
 const addUserRole = document.querySelector('#addUserModal select[name="role"]');
-const addStudentParentsSection = document.getElementById('addStudentParentsSection');
-const addStudentTeacherSection = document.getElementById('addStudentTeacherSection');
 const addStudentProfile = document.getElementById('addStudentProfile');
-const addStudentHandSection = document.getElementById('addStudentHandSection');
-const addStudentYearSection = document.getElementById('addStudentYearSection');
 const addPasswordField = document.getElementById('addPasswordField');
 const addPasswordInput = document.getElementById('addPassword');
 const addPasswordHelp = document.getElementById('addPasswordHelp');
 
-if (addUserRole) {
-    // Shows the required child profile fields in place of the password entry.
-    const applyRoleFields = function () {
-        const isStudent = this.value === 'student';
-        const isParent = this.value === 'parent';
-
-        if (addStudentParentsSection) {
-            addStudentParentsSection.classList.toggle('hidden', !isStudent);
-        }
-        if (addStudentTeacherSection) {
-            addStudentTeacherSection.classList.toggle('hidden', !isStudent);
-        }
-        if (addStudentProfile) {
-            addStudentProfile.classList.toggle('hidden', !isStudent);
-            addStudentProfile.disabled = !isStudent;
-        }
-        if (addStudentHandSection) {
-            addStudentHandSection.classList.toggle('hidden', !isStudent);
-        }
-        if (addStudentYearSection) {
-            addStudentYearSection.classList.toggle('hidden', !isStudent);
-        }
-        if (addPasswordField) {
-            addPasswordField.classList.toggle('hidden', isStudent);
-        }
-        if (addPasswordInput) {
-            addPasswordInput.disabled = isStudent;
-            addPasswordInput.required = !isStudent && !isParent;
-        }
-        if (addPasswordHelp) {
-            addPasswordHelp.classList.toggle('hidden', !isParent);
-        }
-    };
-
-    addUserRole.addEventListener('change', applyRoleFields);
-    applyRoleFields.call(addUserRole);
+// Shows the profile or password controls that apply to the selected account role.
+function applyRoleFields() {
+    const isStudent = addUserRole.value === 'student';
+    const generated = isStudent || addUserRole.value === 'parent';
+    addStudentProfile.classList.toggle('hidden', !isStudent);
+    addStudentProfile.disabled = !isStudent;
+    addPasswordField.classList.toggle('hidden', generated);
+    addPasswordInput.disabled = generated;
+    addPasswordInput.required = !generated;
+    addPasswordHelp.classList.toggle('hidden', addUserRole.value !== 'parent');
 }
 
-const addStudentParentSearch = document.getElementById('addStudentParentSearch');
-if (addStudentParentSearch) {
-    addStudentParentSearch.addEventListener('input', function () {
-        const q = this.value.toLowerCase().trim();
-        document.querySelectorAll('#addStudentParentList .parent-item').forEach(item => {
-            item.style.display = item.textContent.toLowerCase().includes(q) ? '' : 'none';
-        });
-    });
-}
+addUserRole.addEventListener('change', applyRoleFields);
+applyRoleFields();
 </script>
 @endpush

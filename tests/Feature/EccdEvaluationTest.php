@@ -58,8 +58,9 @@ class EccdEvaluationTest extends TestCase
         $this->assertDatabaseCount('eccd_evaluation_items', 0);
         $this->assertDatabaseCount('eccd_records', 0);
 
+        $section = $this->section($this->year, $this->worker);
         $enrollment = $child->enrollments()->create([
-            'school_year_id' => $this->year->id, 'enrolled_on' => '2026-07-01',
+            'school_year_id' => $this->year->id, 'section_id' => $section->id, 'enrolled_on' => '2026-07-01',
             'age_months_at_start' => 11, 'eligibility' => 'eligible',
         ]);
         $evaluation = $this->start($child);

@@ -6,6 +6,7 @@ use App\Models\Student;
 use App\Models\User;
 use App\Modules\Profiling\GuardianRules;
 use App\Modules\Profiling\Models\Guardian;
+use App\Modules\Profiling\ParentChildLinks;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -13,11 +14,14 @@ use Illuminate\Validation\ValidationException;
 
 class ManageGuardians
 {
+    // Uses the shared writer for both normalized and legacy parent links.
+    public function __construct(private ParentChildLinks $links) {}
+
     // Adds validated guardians to a new intake in its enclosing transaction.
-    public function addIntakeGuardians(Student $student, array $guardians, bool $reuseLinks = false): void
+    public function addIntakeGuardians(User $actor, Student $student, array $guardians, bool $reuseLinks = false): void
     {
         foreach ($guardians as $index => $data) {
-            $this->add($student, $data, "guardians.$index.", $reuseLinks);
+            $this->add($student, $data, "guardians.$index.", $reuseLinks, $actor);
         }
     }
 
@@ -32,6 +36,10 @@ class ManageGuardians
 
             $profile = $this->profile($data);
             $email = $data['login_email'] ?? null;
+            if ($email && $actor?->role !== 'super_admin') {
+                $key = User::where('email', $email)->exists() ? 'hardening.guardian_login_admin' : 'profiling.errors.parent_login';
+                throw ValidationException::withMessages([$prefix.'login_email' => __($key)]);
+            }
             $guardian = $email
                 ? $this->forLogin($email, $profile, $prefix)
                 : (($reuseLinks ? $this->findLinkedGuardian($child, $data) : null) ?? Guardian::create($profile));
@@ -93,7 +101,7 @@ class ManageGuardians
             $child = Student::query()->lockForUpdate()->findOrFail($student->id);
             $person = Guardian::query()->lockForUpdate()->findOrFail($guardian->id);
             Gate::forUser($actor)->authorize('manageLink', [$person, $child]);
-            $child->guardianLinks()->updateExistingPivot($person->id, ['unlinked_at' => now(), 'is_primary' => false]);
+            $this->links->unlinkGuardian($child, $person);
         });
     }
 
@@ -104,6 +112,13 @@ class ManageGuardians
             $child = Student::query()->lockForUpdate()->findOrFail($student->id);
             $person = Guardian::query()->lockForUpdate()->findOrFail($guardian->id);
             Gate::forUser($actor)->authorize('update', [$person, $child]);
+            if ($person->user_id !== null) {
+                $this->links->replaceChildren($person->user, []);
+            } else {
+                foreach ($person->students()->lockForUpdate()->lazyById(column: 'students.id', alias: 'id') as $linkedChild) {
+                    $this->links->unlinkGuardian($linkedChild, $person);
+                }
+            }
             $person->delete();
         });
     }
@@ -165,16 +180,9 @@ class ManageGuardians
             throw ValidationException::withMessages([$prefix.'relationship' => __('profiling.errors.guardian_linked')]);
         }
 
-        $primary = (bool) ($data['is_primary'] ?? false);
-        if ($primary) {
-            DB::table('guardian_student')->where('student_id', $student->id)->where('guardian_id', '<>', $guardian->id)
-                ->whereNull('unlinked_at')->where('is_primary', true)->update(['is_primary' => false, 'updated_at' => now()]);
-        }
-
-        $student->guardianLinks()->syncWithoutDetaching([$guardian->id => [
+        $this->links->linkGuardian($student, $guardian, [
             'relationship' => $data['relationship'],
-            'is_primary' => $primary,
-            'unlinked_at' => null,
-        ]]);
+            'is_primary' => (bool) ($data['is_primary'] ?? false),
+        ]);
     }
 }

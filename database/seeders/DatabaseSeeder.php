@@ -8,8 +8,15 @@ use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
+    use GuardsDemoDatabase;
+
+    // Creates the demo logins after checking the environment and database driver.
     public function run(): void
     {
+        if (! $this->maySeedDemoData()) {
+            return;
+        }
+
         User::create([
             'first_name' => 'Super',
             'last_name' => 'Admin',

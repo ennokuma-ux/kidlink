@@ -31,13 +31,10 @@
             {{ __('nav.games') }}
         </a>
         @if(session('parent_user_id'))
-        <form method="POST" action="{{ route('child-mode.exit') }}">
-            @csrf
-            <button type="submit" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/10 transition text-left">
+            <a href="{{ route('child-mode.exit-form') }}" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/10 transition text-left">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                 {{ __('nav.exit_child_mode') }}
-            </button>
-        </form>
+            </a>
         @endif
     </nav>
 </aside>

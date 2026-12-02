@@ -2,6 +2,7 @@
 
 namespace App\Modules\SchoolYear\Models;
 
+use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\SchoolYear\Enums\SchoolYearStatus;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
@@ -38,6 +39,12 @@ class SchoolYear extends Model
     public function calendarDays(): HasMany
     {
         return $this->hasMany(SchoolCalendarDay::class);
+    }
+
+    // Lists the enrollment records held under this school year.
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class);
     }
 
     // Tests whether a date falls within the year, including both endpoints.

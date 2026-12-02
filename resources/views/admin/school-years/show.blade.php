@@ -18,6 +18,7 @@
     <div class="flex flex-wrap gap-2">
         <x-ui.button variant="secondary" size="sm" :href="route('admin.school-years.index')">{{ __('school_year.back_to_years') }}</x-ui.button>
         <x-ui.button variant="secondary" size="sm" :href="route('admin.school-years.enrollments.index', $year)">{{ __('enrollment.enrollments') }}</x-ui.button>
+        <x-ui.button variant="secondary" size="sm" :href="route('admin.school-years.enrollments.unplaced', $year)">{{ __('hardening.unplaced_children') }}</x-ui.button>
     </div>
     <x-school-year.feedback />
     <x-ui.card class="flex flex-wrap items-center gap-3">
@@ -27,6 +28,10 @@
     @unless($year->isEditable())
         <x-ui.alert>{{ __('school_year.errors.closed_read_only') }}</x-ui.alert>
     @endunless
+
+    @if($draftSheets?->total() || $draftEvaluations?->total())
+        @include('admin.school-years.unfinished-work')
+    @endif
 
     <x-ui.card id="sections" class="space-y-4">
         <x-ui.page-header :title="__('school_year.sections')">

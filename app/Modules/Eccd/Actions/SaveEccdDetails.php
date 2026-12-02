@@ -32,7 +32,6 @@ class SaveEccdDetails
     // Creates one draft in the allowed age slot when the CDW saves the first form.
     public function start(User $actor, Student $student, array $details): EccdEvaluation
     {
-        // Locks the child so two simultaneous creates cannot pick the same slot.
         return DB::transaction(function () use ($actor, $student, $details): EccdEvaluation {
             $year = $this->years->lock();
             $child = Student::query()->lockForUpdate()->findOrFail($student->id);
@@ -48,6 +47,7 @@ class SaveEccdDetails
                 'student_id' => $child->id,
                 'school_year_id' => $year->id,
                 'enrollment_id' => $enrollment?->id,
+                'section_id' => $enrollment?->section_id,
                 'instrument' => $instrument,
                 'sequence' => $plan['sequence'],
                 'window_min_months' => $window?->minMonths,

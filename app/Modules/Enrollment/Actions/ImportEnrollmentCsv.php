@@ -14,7 +14,6 @@ use App\Modules\SchoolYear\CenterSettings;
 use App\Modules\SchoolYear\Models\SchoolYear;
 use App\Support\AcademicYear;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -161,7 +160,7 @@ class ImportEnrollmentCsv
         $student = $this->findChild($payload) ?? $this->profiles->create($payload['child']);
 
         $this->enroll->import($actor, $student, $year, $payload['enrollment'], $center);
-        $this->guardians->addIntakeGuardians($student, $payload['guardians'], reuseLinks: true);
+        $this->guardians->addIntakeGuardians($actor, $student, $payload['guardians'], reuseLinks: true);
 
         $ready->update(['status' => ImportRowStatus::Imported, 'payload' => null]);
     }
@@ -194,18 +193,32 @@ class ImportEnrollmentCsv
                 ?? throw ValidationException::withMessages(['student_id' => __('enrollment.csv.errors.student_id')]);
         }
 
-        foreach (['middle_name', 'name_extension'] as $field) {
-            if (isset($child[$field])) {
-                $query->where(fn (Builder $names) => $names->whereNull($field)->orWhereRaw("lower($field) = ?", [mb_strtolower($child[$field])]));
-            }
-        }
-
         $matches = $query->limit(2)->get();
         if ($matches->count() > 1) {
             throw ValidationException::withMessages(['student_id' => __('enrollment.csv.errors.ambiguous')]);
         }
 
-        return $matches->first();
+        $match = $matches->first();
+        if ($match !== null) {
+            $this->verifyImplicitMatch($match, $child, $payload['guardians'] !== []);
+        }
+
+        return $match;
+    }
+
+    // Requires an explicit child ID for identity conflicts and any new guardian links.
+    private function verifyImplicitMatch(Student $student, array $intake, bool $hasGuardians): void
+    {
+        foreach (['sex', 'middle_name', 'name_extension'] as $field) {
+            if (filled($intake[$field] ?? null) && filled($student->{$field})
+                && mb_strtolower($intake[$field]) !== mb_strtolower($student->{$field})) {
+                throw ValidationException::withMessages(['student_id' => __('hardening.csv_identity_conflict')]);
+            }
+        }
+
+        if ($hasGuardians) {
+            throw ValidationException::withMessages(['student_id' => __('hardening.csv_guardian_id_required')]);
+        }
     }
 
     // Makes a stable key for detecting repeated new children within a file.

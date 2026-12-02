@@ -50,6 +50,7 @@
             @csrf
             @method('PUT')
             <input type="hidden" name="section_id" value="{{ $section->id }}">
+            <input type="hidden" name="revision" value="{{ $sheet?->revision ?? 0 }}">
             <input type="hidden" name="date" value="{{ $date->toDateString() }}">
             <input type="hidden" name="search" value="{{ $search }}">
             <input type="hidden" name="page" value="{{ $children->currentPage() }}">
@@ -68,8 +69,9 @@
                 @php
                     $draft = $draftMarks->get($child->id);
                     $key = 'marks.'.$child->id;
-                    $status = old($key.'.status', $draft?->status->value);
-                    $reason = old($key.'.reason', $draft?->reason);
+                    $status = $errors->has('revision') ? $draft?->status->value : old($key.'.status', $draft?->status->value);
+                    $reason = $errors->has('revision') ? $draft?->reason : old($key.'.reason', $draft?->reason);
+                    $arrival = substr($draft?->arrival_time ?? '', 0, 5);
                 @endphp
                 <x-ui.card data-attendance-row :data-child-id="$child->id">
                     <fieldset class="min-w-0 space-y-3">
@@ -95,7 +97,7 @@
                         <div class="max-w-xs" data-attendance-detail="{{ \App\Modules\Attendance\Enums\AttendanceStatus::Late->value }}">
                             <x-ui.field type="time" name="marks[{{ $child->id }}][arrival_time]" :label="__('attendance.arrival_time')"
                                 :error-key="$key.'.arrival_time'" :help="__('attendance.cutoff_hint', ['time' => $settings['attendance_late_cutoff']])"
-                                :value="old($key.'.arrival_time', substr($draft?->arrival_time ?? '', 0, 5))" />
+                                :value="$errors->has('revision') ? $arrival : old($key.'.arrival_time', $arrival)" />
                         </div>
                         <div data-attendance-detail="{{ \App\Modules\Attendance\Enums\AttendanceStatus::Excused->value }}">
                             <x-ui.field as="textarea" name="marks[{{ $child->id }}][reason]" :label="__('attendance.excuse_reason')"

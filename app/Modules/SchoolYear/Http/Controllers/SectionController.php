@@ -44,9 +44,12 @@ class SectionController
     // Saves a section and returns to the school-year detail page.
     public function save(SaveSectionRequest $request, ManageSections $action, SchoolYear $schoolYear, ?Section $section = null): RedirectResponse
     {
-        $action->save($request->user(), $schoolYear, $request->validated(), $section);
+        $placed = $action->save($request->user(), $schoolYear, $request->validated(), $section);
 
-        return $this->toSections($schoolYear, __('school_year.messages.section_saved'));
+        $message = $request->boolean('place_matching') && $section === null
+            ? trans_choice('hardening.section_saved_and_placed', $placed) : __('school_year.messages.section_saved');
+
+        return $this->toSections($schoolYear, $message);
     }
 
     // Removes a section and returns to the school-year detail page.

@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Middleware\EnsureParentHasSetPassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+// Returns the profile only after any required parent password change.
+Route::middleware(['auth:sanctum', EnsureParentHasSetPassword::class])->get('/user', function (Request $request) {
     return $request->user();
 });

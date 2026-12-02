@@ -61,4 +61,13 @@ trait CreatesPhaseThreeFixtures
             'enrollment' => $enrollment + ['session' => 'morning'],
         ];
     }
+
+    // Supplies a child account form with a valid enrollment date for the active year.
+    protected function adminChildAccountForm(SchoolYear $year, array $overrides = []): array
+    {
+        return $overrides + [
+            'role' => 'student', 'first_name' => 'Mia', 'last_name' => 'Reyes', 'email' => 'mia@test.local',
+            'sex' => 'Female', 'date_of_birth' => '2022-04-15', 'enrolled_on' => $year->starts_on,
+        ];
+    }
 }
