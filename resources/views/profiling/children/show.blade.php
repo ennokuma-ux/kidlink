@@ -54,5 +54,6 @@
     @if($parentView && $student->is_active)
         @include('profiling.children.parent-photo-form')
     @endif
+    @include('eccd.partials.child-progress')
 </div>
 @endsection

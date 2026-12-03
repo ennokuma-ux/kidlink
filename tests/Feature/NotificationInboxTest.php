@@ -277,44 +277,51 @@ class NotificationInboxTest extends TestCase
         $this->get(route('announcements.show', $family))->assertOk()->assertSee('Family picnic');
     }
 
-    // Delivers a due reminder once, then a separate overdue notice for the same assessment cycle.
+    // Delivers one due reminder and one overdue notice per term at the term boundary.
     public function test_eccd_daily_reminders_deduplicate_across_days_and_status_changes(): void
     {
         $this->startAttendanceDay();
         $child = $this->enrolledChild(attributes: ['date_of_birth' => '2022-07-03']);
         $other = $this->account('teacher');
         $this->artisan('kidlink:notify-eccd-due')->assertSuccessful();
-        $this->travelTo(CarbonImmutable::parse('2026-06-11 10:00'));
+        $term = $this->year->assessmentTerms()->firstOrFail();
+        $this->travelTo($term->ends_on->setHour(10));
         $this->artisan('kidlink:notify-eccd-due')->assertSuccessful();
         $this->assertSame([Type::EccdDue->notificationClass()], $this->worker->notifications()->pluck('type')->all());
 
-        $this->travelTo(CarbonImmutable::parse('2026-07-03 10:00'));
+        $this->travelTo($term->ends_on->addDay()->setHour(10));
         $this->artisan('kidlink:notify-eccd-due')->assertSuccessful();
         $this->artisan('kidlink:notify-eccd-due')->assertSuccessful();
         $this->assertEqualsCanonicalizing(
-            [Type::EccdDue->notificationClass(), Type::EccdOverdue->notificationClass()],
+            [Type::EccdDue->notificationClass(), Type::EccdOverdue->notificationClass(), Type::EccdDue->notificationClass()],
             $this->worker->notifications()->pluck('type')->all(),
         );
         $this->assertSame(0, $other->notifications()->count());
-        $this->assertSame(2, DB::table('eccd_due_notices')->where('student_id', $child->id)->where('window_key', '1')->count());
+        $this->assertSame(2, DB::table('eccd_due_notices')->where('student_id', $child->id)->where('instrument', 'term')
+            ->where('window_key', (string) $term->id)->count());
+        $notice = $this->worker->notifications()->where('type', Type::EccdOverdue->notificationClass())->sole();
+        $this->assertSame($term->ends_on->toDateString(), $notice->data['parameters']['date']);
+        $this->assertSame(route('children.eccd', $child, absolute: false), app(\App\Modules\Notifications\Services\NotificationDestination::class)->path($this->worker, $notice));
     }
 
-    // Records the last Record 1 window as overdue when the child moves to Record 2.
-    public function test_last_record_one_window_turns_overdue_even_when_the_instrument_changes(): void
+    // Keeps the overdue term and reminder preference when the child moves to Record 2.
+    public function test_term_turns_overdue_even_when_the_instrument_changes(): void
     {
         $this->startAttendanceDay();
         $child = $this->enrolledChild(attributes: ['date_of_birth' => '2023-06-01']);
         $this->artisan('kidlink:notify-eccd-due')->assertSuccessful();
-        $this->assertDatabaseHas('eccd_due_notices', ['student_id' => $child->id, 'window_key' => '6', 'status' => 'due']);
+        $term = $this->year->assessmentTerms()->firstOrFail();
+        $key = ['student_id' => $child->id, 'instrument' => 'term', 'window_key' => (string) $term->id];
+        $this->assertDatabaseHas('eccd_due_notices', $key + ['status' => 'due']);
 
-        $this->travelTo(CarbonImmutable::parse('2026-07-01 10:00'));
+        $this->travelTo($term->ends_on->addDay()->setHour(10));
         $this->put(route('notifications.settings.update'), ['enabled' => ['eccd_overdue' => 0]])->assertRedirect();
         $this->artisan('kidlink:notify-eccd-due')->assertSuccessful();
-        $this->assertDatabaseMissing('eccd_due_notices', ['student_id' => $child->id, 'window_key' => '6', 'status' => 'overdue']);
+        $this->assertDatabaseMissing('eccd_due_notices', $key + ['status' => 'overdue']);
 
         $this->put(route('notifications.settings.update'), ['enabled' => ['eccd_overdue' => 1]])->assertRedirect();
         $this->artisan('kidlink:notify-eccd-due')->assertSuccessful();
-        $this->assertDatabaseHas('eccd_due_notices', ['student_id' => $child->id, 'window_key' => '6', 'status' => 'overdue']);
+        $this->assertDatabaseHas('eccd_due_notices', $key + ['status' => 'overdue']);
     }
 
     // Retains recent read notifications and old unread ones when pruning.

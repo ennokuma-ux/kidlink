@@ -12,7 +12,6 @@ use App\Modules\Eccd\Enums\StartPoint;
 use App\Modules\Eccd\Models\EccdEvaluation;
 use App\Modules\Eccd\Services\EccdAssessmentPlan;
 use App\Modules\Eccd\Services\EccdSchoolYear;
-use App\Modules\Enrollment\EnrollmentPlacement;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -25,31 +24,35 @@ class SaveEccdDetails
     public function __construct(
         private EccdAssessmentPlan $plans,
         private EccdSchoolYear $years,
-        private EnrollmentPlacement $placements,
         private ChangeEccdDraft $drafts,
     ) {}
 
-    // Creates one draft in the allowed age slot when the CDW saves the first form.
+    // Creates one draft in the selected term with the official age-based booklet slot.
     public function start(User $actor, Student $student, array $details): EccdEvaluation
     {
-        return DB::transaction(function () use ($actor, $student, $details): EccdEvaluation {
+        return DB::transaction(
+            // Serializes assessment creation for this child and preserves legacy storage sequences.
+            function () use ($actor, $student, $details): EccdEvaluation {
             $year = $this->years->lock();
             $child = Student::query()->lockForUpdate()->findOrFail($student->id);
             Gate::forUser($actor)->authorize('start', [EccdEvaluation::class, $child]);
             $date = CarbonImmutable::parse($details['tested_on']);
-            $plan = $this->plans->forDate($child, $date, $year);
+            $plan = $this->plans->forDate($child, $date, $year, isset($details['term_id']) ? (int) $details['term_id'] : null);
             $age = $plan['age'];
             $window = $plan['window'];
             $instrument = $plan['booklet']->code;
             $start = $this->startPoint($instrument, $age->totalMonths(), $details['start_point'] ?? null);
-            $enrollment = $this->placements->assessmentEnrollment($child, $year, $date->toDateString());
+            $enrollment = $plan['enrollment'];
             $draft = EccdEvaluation::create($this->details($details) + [
                 'student_id' => $child->id,
                 'school_year_id' => $year->id,
                 'enrollment_id' => $enrollment?->id,
                 'section_id' => $enrollment?->section_id,
                 'instrument' => $instrument,
-                'sequence' => $plan['sequence'],
+                'sequence' => $this->storageSequence($child, $instrument, $plan['sequence']),
+                'booklet_sequence' => $plan['sequence'],
+                'assessment_term_id' => $plan['term']->id,
+                'is_term_recheck' => $plan['recheck'],
                 'window_min_months' => $window?->minMonths,
                 'window_max_months' => $window?->maxMonths,
                 'tested_on' => $date,
@@ -68,7 +71,15 @@ class SaveEccdDetails
             }
 
             return $draft;
-        }, config('kidlink.eccd.transaction_attempts'));
+            }, config('kidlink.eccd.transaction_attempts'));
+    }
+
+    // Keeps the original unique sequence constraint while allowing a booklet slot to recur in later terms.
+    private function storageSequence(Student $child, Instrument $instrument, int $slot): int
+    {
+        $evaluations = EccdEvaluation::query()->where('student_id', $child->id)->where('instrument', $instrument);
+
+        return (clone $evaluations)->where('sequence', $slot)->exists() ? (int) $evaluations->max('sequence') + 1 : $slot;
     }
 
     // Updates the snapshot and notes and permits a start-point change before any manual mark.

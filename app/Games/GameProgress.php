@@ -36,6 +36,44 @@ final class GameProgress
             ?? ['level' => 0, 'score' => 0];
     }
 
+    // Reports average scored accuracy and the highest unlocked tier for each game topic.
+    public function byTopic(Student $student): array
+    {
+        $catalog = GameCatalog::all();
+        $slugs = array_column($catalog, 'slug');
+        $progress = $this->forStudents([$student->id], $slugs)[$student->id] ?? [];
+        $tiers = array_flip(array_column(DifficultyTier::cases(), 'value'));
+        $cases = implode(' ', array_fill(0, count($catalog), 'WHEN ? THEN CAST(? AS VARCHAR)'));
+        $bindings = [];
+        foreach ($catalog as $game) {
+            array_push($bindings, $game['slug'], $game['topic']);
+        }
+
+        $scores = DB::table('game_scores')->where('student_id', $student->id)->whereIn('game_type', $slugs)
+            ->selectRaw("CASE game_type {$cases} END AS topic", $bindings)
+            ->selectRaw('ROUND('.AnalyticsService::ACCURACY_SQL.') AS accuracy')->groupBy('topic')->pluck('accuracy', 'topic');
+
+        $topics = array_fill_keys(GameCatalog::TOPICS, ['accuracy' => null, 'tier' => null]);
+        foreach ($topics as $topic => &$row) {
+            $row['accuracy'] = $scores->get($topic) === null ? null : (int) $scores->get($topic);
+        }
+        unset($row);
+        foreach ($catalog as $game) {
+            $level = $progress[$game['slug']]['level'] ?? 0;
+            if ($level === 0) {
+                continue;
+            }
+
+            $tier = $this->levels->level($game['slug'], $level)->tier;
+            $current = $topics[$game['topic']]['tier'];
+            if ($current === null || $tiers[$tier->value] > $tiers[$current->value]) {
+                $topics[$game['topic']]['tier'] = $tier;
+            }
+        }
+
+        return $topics;
+    }
+
     // Aggregates scored progress and Practice access for a page of children in SQL.
     public function forStudents(array $studentIds, array $slugs): array
     {

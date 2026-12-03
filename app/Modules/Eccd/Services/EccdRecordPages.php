@@ -2,16 +2,18 @@
 
 namespace App\Modules\Eccd\Services;
 
+use App\Modules\Eccd\Enums\Instrument;
 use App\Modules\Eccd\Models\EccdEvaluation;
 use App\Modules\Profiling\Enums\GuardianRelationship;
 use App\Modules\Profiling\Enums\StudentSex;
+use Illuminate\Support\Facades\DB;
 
 class EccdRecordPages
 {
     // Receives the source pages and the server-rendered chart data builder.
     public function __construct(private EccdReference $reference, private EccdCharts $charts) {}
 
-    // Loads finalized results for the selected booklet and prepares its two charts.
+    // Loads the latest finalized result for each printed slot and charts the booklet.
     public function results(EccdEvaluation $evaluation, bool $print = false): array
     {
         $booklet = $this->reference->booklet($evaluation->instrument);
@@ -21,15 +23,22 @@ class EccdRecordPages
         }
         $domains = $domainsQuery->get();
 
-        $query = EccdEvaluation::query()->finalized()->where('student_id', $evaluation->student_id)
-            ->where('instrument', $evaluation->instrument->value)->with(['scores', 'interpretation'])->orderBy('sequence');
+        $ranked = EccdEvaluation::query()->finalized()->where('student_id', $evaluation->student_id)
+            ->where('instrument', $evaluation->instrument->value)
+            ->selectRaw('id, ROW_NUMBER() OVER (PARTITION BY COALESCE(booklet_sequence, sequence) ORDER BY tested_on DESC, id DESC) AS position');
+        if ($evaluation->instrument === Instrument::RecordTwo) {
+            $ranked->where('school_year_id', $evaluation->school_year_id);
+        }
+        $latest = DB::query()->fromSub($ranked->toBase(), 'booklet_slots')->where('position', 1)->select('id');
+        $query = EccdEvaluation::query()->whereIn('id', $latest)->with(['scores', 'interpretation'])
+            ->orderByRaw('COALESCE(booklet_sequence, sequence)');
         if ($print) {
             $query->with('marks');
         }
         $assessments = $query->get()->keyBy('id');
 
         return [
-            'evaluation' => $assessments->get($evaluation->id) ?? abort(404),
+            'evaluation' => $evaluation->loadMissing(['scores', 'interpretation', 'term']),
             'student' => $evaluation->student,
             'booklet' => $booklet,
             'domains' => $domains,
@@ -84,6 +93,8 @@ class EccdRecordPages
             $marks[$assessment->id] = $assessment->marks->keyBy('item_id');
         }
 
-        return $record + ['profile' => $this->profile($evaluation), 'notes' => $this->reference->metadata('examiner-notes'), 'marks' => $marks];
+        $ranked = $record['assessments']->firstWhere('booklet_sequence', $evaluation->bookletSequence());
+
+        return $record + ['profile' => $this->profile($ranked ?? $evaluation), 'notes' => $this->reference->metadata('examiner-notes'), 'marks' => $marks];
     }
 }

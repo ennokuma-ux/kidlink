@@ -17,7 +17,7 @@
         <x-ui.card>
             <div class="overflow-x-auto">
                 <x-ui.table :caption="__('eccd_checklist.staff_overview')" :is-empty="$roster->isEmpty()"
-                    :columns="[__('profiling.child_profile'), __('eccd_checklist.instrument'), __('eccd_checklist.status'), __('eccd_checklist.due_by'), __('eccd_checklist.referral_status')]">
+                    :columns="[__('profiling.child_profile'), __('eccd_checklist.instrument'), __('eccd_terms.title'), __('eccd_checklist.referral_status')]">
                     <x-slot:empty><x-ui.empty-state :message="__('eccd_checklist.no_enrollments')" /></x-slot:empty>
                     @foreach($roster as $entry)
                         <tr>
@@ -27,18 +27,9 @@
                                 </a>
                             </x-ui.table-cell>
                             <x-ui.table-cell :label="__('eccd_checklist.instrument')">{{ $entry['instrument']?->label() }}</x-ui.table-cell>
-                            <x-ui.table-cell :label="__('eccd_checklist.status')">
-                                <x-ui.badge :variant="match ($entry['status']) {
-                                    \App\Modules\Eccd\Enums\DueStatus::Overdue => 'danger',
-                                    \App\Modules\Eccd\Enums\DueStatus::Due => 'warning',
-                                    \App\Modules\Eccd\Enums\DueStatus::Current => 'success',
-                                    default => 'neutral',
-                                }">{{ $entry['status']->label() }}</x-ui.badge>
-                                @if($entry['missedWindow'])
-                                    <p class="mt-1 text-xs text-kl-ink-muted">{{ __('eccd_checklist.missed_window') }}</p>
-                                @endif
+                            <x-ui.table-cell :label="__('eccd_terms.title')">
+                                @include('eccd.partials.term-statuses', ['entries' => $entry['terms']])
                             </x-ui.table-cell>
-                            <x-ui.table-cell :label="__('eccd_checklist.due_by')">{{ $entry['dueBy']?->toDateString() }}</x-ui.table-cell>
                             <x-ui.table-cell :label="__('eccd_checklist.referral_status')">
                                 @if($entry['referral'])
                                     <x-ui.button size="sm" variant="danger" :href="route('eccd.evaluations.results', $entry['referral'])">{{ __('eccd_checklist.referral') }}</x-ui.button>

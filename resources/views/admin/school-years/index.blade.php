@@ -43,9 +43,7 @@
                                 :consequence="__('school_year.confirm.activate_consequence', ['label' => $year->label])"
                                 :verb="__('school_year.activate')" :action="route('admin.school-years.activate', $year)" />
                         @elseif($year->status === SchoolYearStatus::Active)
-                            <x-ui.confirm :title="__('school_year.confirm.close_title', ['label' => $year->label])"
-                                :consequence="__('school_year.confirm.close_consequence', ['label' => $year->label])"
-                                :verb="__('school_year.close')" :action="route('admin.school-years.close', $year)" />
+                            <x-ui.button variant="secondary" :href="route('admin.school-years.show', $year).'#unfinished-work'">{{ __('eccd_terms.review_closure') }}</x-ui.button>
                         @endif
                     </x-ui.table-cell>
                 </tr>

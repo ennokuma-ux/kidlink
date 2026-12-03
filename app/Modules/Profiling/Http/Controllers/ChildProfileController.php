@@ -4,6 +4,7 @@ namespace App\Modules\Profiling\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Student;
+use App\Modules\Eccd\Services\EccdChildProgress;
 use App\Modules\Profiling\Actions\BrowseProfiles;
 use App\Modules\Profiling\Actions\SaveChildProfile;
 use App\Modules\Profiling\Http\Requests\ProfileSearchRequest;
@@ -35,14 +36,16 @@ class ChildProfileController extends Controller
         ]);
     }
 
-    // Shows the profile and links the assigned CDW to any pending photo review.
-    public function show(Student $student): View
+    // Shows the authorized child's profile, published progress, and any CDW photo review.
+    public function show(Student $student, EccdChildProgress $progress): View
     {
         $pendingReview = request()->user()->role === 'teacher'
             ? ChildPhotoReview::query()->where('student_id', $student->id)->pending()->first()
             : null;
 
-        return view('profiling.children.show', compact('student', 'pendingReview'));
+        return view('profiling.children.show', [
+            'student' => $student, 'pendingReview' => $pendingReview, 'progress' => $progress->forChild($student),
+        ]);
     }
 
     // Opens the basic profile and consent-based photo forms.

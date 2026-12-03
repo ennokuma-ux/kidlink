@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\DB;
 
 class SendEccdReminders
 {
+    private const TERM_SCOPE = 'term';
+
     // Reuses the current school year and the checklist schedule shown to staff.
     public function __construct(private ActiveSchoolYear $years, private EccdSchedule $schedule, private NotificationDelivery $delivery) {}
 
@@ -46,14 +48,16 @@ class SendEccdReminders
         }
 
         return DB::transaction(
-            // Prevents concurrent runs from sending the same window or cycle twice.
+            // Prevents concurrent runs from sending the same term notice twice.
             function () use ($section, $roster): int {
                 $section = Section::query()->lockForUpdate()->find($section->id);
                 if ($section?->teacher_id === null) {
                     return 0;
                 }
 
-                $seen = DB::table('eccd_due_notices')->whereIn('student_id', $roster->pluck('student.id'))
+                $seen = DB::table('eccd_due_notices')->where('instrument', self::TERM_SCOPE)
+                    ->whereIn('student_id', $roster->pluck('student.id'))
+                    ->whereIn('window_key', $this->termKeys($roster->first()['terms']))
                     ->get(['student_id', 'instrument', 'window_key', 'status'])->keyBy($this->key(...));
                 $eligible = $this->eligibleTypes($section->teacher_id);
 
@@ -73,25 +77,29 @@ class SendEccdReminders
         ];
     }
 
-    // Converts unseen schedule windows into inbox rows and their durable deduplication records.
+    // Delivers each due and overdue term once even if the child changes booklets.
     private function writePage(int $cdw, Collection $roster, Collection $seen, array $eligible): int
     {
         $sent = 0;
         foreach ($roster as $entry) {
             $child = $entry['student'];
-            foreach ($entry['notices'] as [$instrument, $status, $window]) {
+            foreach ($entry['terms'] as ['term' => $term, 'status' => $status, 'dueBy' => $due]) {
+                if (! ($eligible[$status->value] ?? false)) {
+                    continue;
+                }
+
                 $row = [
-                    'student_id' => $child->id, 'instrument' => $instrument->value,
-                    'window_key' => $window, 'status' => $status->value, 'notified_at' => now(),
+                    'student_id' => $child->id, 'instrument' => self::TERM_SCOPE,
+                    'window_key' => (string) $term->id, 'status' => $status->value, 'notified_at' => now(),
                 ];
                 $key = $this->key((object) $row);
-                if (! $eligible[$status->value] || $seen->has($key)
-                    || DB::table('eccd_due_notices')->insertOrIgnore($row) === 0) {
+                if ($seen->has($key) || DB::table('eccd_due_notices')->insertOrIgnore($row) === 0) {
                     continue;
                 }
 
                 $type = $status === DueStatus::Due ? Type::EccdDue : Type::EccdOverdue;
-                $notice = $type->notice(['child' => $child->first_name], 'children.eccd.show', ['student' => $child->id],
+                $notice = $type->notice(['child' => $child->first_name, 'term' => $term->number, 'date' => $due->toDateString()],
+                    'children.eccd', ['student' => $child->id],
                     'calendar', Student::class, $child->id, $key);
                 $sent += $this->delivery->insert([$this->delivery->row($notice, $cdw)]);
             }
@@ -100,7 +108,17 @@ class SendEccdReminders
         return $sent;
     }
 
-    // Identifies one child, instrument, cycle or window and reminder state.
+    // Returns the durable notice keys for the current school's terms.
+    private function termKeys(array $entries): array
+    {
+        return array_map(
+            // Converts the term ID to the existing notice key type.
+            static fn (array $entry): string => (string) $entry['term']->id,
+            $entries
+        );
+    }
+
+    // Identifies one child, term, and reminder state.
     private function key(object $notice): string
     {
         return implode(':', [$notice->student_id, $notice->instrument, $notice->window_key, $notice->status]);

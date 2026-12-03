@@ -153,7 +153,7 @@ class ParentResultsMilestonesAttendanceTest extends TestCase
             ->assertSeeInOrder(['<details', 'Legacy observations (before the official checklist)', 'Walks backwards'], false)
             ->assertDontSee('Examiner Draft')->assertDontSee('Evaluation 2')
             ->assertDontSee(route('eccd.evaluations.results', $draft));
-        $this->assertSame([$published->id], $response->viewData('evaluations')->modelKeys());
+        $this->assertSame([$published->id], $response->viewData('progress')['evaluations']->getCollection()->modelKeys());
     }
 
     // Limits the parent picker and evaluation lookup to currently linked children.

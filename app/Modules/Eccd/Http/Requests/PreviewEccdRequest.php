@@ -12,9 +12,9 @@ class PreviewEccdRequest extends EccdRequest
         return $this->user()->can('start', [EccdEvaluation::class, $this->route('student')]);
     }
 
-    // Accepts a date for the read-only plan preview.
+    // Accepts a test date and optional term for the read-only plan preview.
     public function rules(): array
     {
-        return ['tested_on' => ['nullable', 'date_format:Y-m-d']];
+        return ['tested_on' => ['nullable', 'date_format:Y-m-d'], 'term_id' => ['nullable', 'integer', 'min:1']];
     }
 }

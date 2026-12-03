@@ -14,6 +14,8 @@ use App\Modules\Eccd\Enums\EvaluationStatus;
 use App\Modules\Eccd\Enums\Mark;
 use App\Modules\Eccd\Enums\ScoreType;
 use App\Modules\Eccd\Models\EccdEvaluation;
+use App\Modules\Eccd\Enums\DueStatus;
+use App\Modules\Eccd\Services\EccdSchedule;
 use App\Modules\Eccd\Models\EccdItem;
 use App\Modules\Eccd\Services\EccdChecklist;
 use App\Modules\Eccd\Services\EccdScoring;
@@ -168,12 +170,13 @@ final class ExpertSystemTest extends TestCase
         $this->assertSame([], app(InferenceEngine::class)->infer($facts, $rules, 5));
     }
 
-    // Tests due dates through the shared roster logic and the no-key snooze.
+    // Uses the overdue term end in EVAL-01 evidence and preserves the snooze.
     public function test_overdue_boundary_and_snooze(): void
     {
         $this->startAttendanceDay();
         $child = $this->enrolledChild();
-        $due = CarbonImmutable::parse('2026-06-01')->addMonthsNoOverflow(config('kidlink.eccd.first_enrollment_months'));
+        $term = $this->year->assessmentTerms()->firstOrFail();
+        $due = $term->ends_on;
         $this->travelTo($due->addDays(13));
         $this->runRules();
         $this->assertNotContains('EVAL-01', $this->pending($child));
@@ -181,6 +184,10 @@ final class ExpertSystemTest extends TestCase
         $this->travelTo($due->addDays(14));
         $this->runRules();
         $row = $this->recommendation($child, 'EVAL-01');
+        $fact = $row->facts_snapshot['conditions']['evaluation.days_overdue'];
+        $this->assertSame(14, $fact['value']);
+        $this->assertSame($due->toDateString(), $fact['evidence']['date']);
+        $this->assertSame($term->id, $fact['evidence']['assessment_term_id']);
         $this->post(route('teacher.recommendations.dismiss', $row), ['review_note' => 'Family already scheduled a visit'])->assertRedirect();
         $this->travelTo($due->addDays(14 + config('kidlink.expert.snooze_days') - 1));
         $this->runRules();
@@ -296,7 +303,7 @@ final class ExpertSystemTest extends TestCase
         }
     }
 
-    // Runs the guarded demo in SQLite and checks official follow-up and attendance findings.
+    // Checks the guarded demo's score, attendance, and assessment term examples.
     public function test_demo_seeds_real_scores_and_follow_up_rules(): void
     {
         if (DB::connection()->getDriverName() !== 'sqlite') {
@@ -308,10 +315,16 @@ final class ExpertSystemTest extends TestCase
 
         $lia = Student::where('first_name', 'Lia')->sole();
         $miguel = Student::where('first_name', 'Miguel')->sole();
+        $andrea = Student::where('first_name', 'Andrea')->sole();
         $this->assertContains('ECCD-03', $this->pending($lia));
         $this->assertContains('ATT-01', $this->pending($lia));
         $this->assertNotContains('ECCD-01', $this->pending($miguel));
-        $this->assertSame(3, EccdEvaluation::query()->finalized()->count());
+        $this->assertSame(6, EccdEvaluation::query()->finalized()->count());
+        $year = \App\Modules\SchoolYear\Models\SchoolYear::query()->where('label', '2026-2027')->sole();
+        $terms = app(EccdSchedule::class)->forStudents($lia->newCollection([$lia, $miguel, $andrea]), $year);
+        $this->assertSame([DueStatus::Done, DueStatus::Done, DueStatus::Done], array_column($terms[$lia->id], 'status'));
+        $this->assertSame([DueStatus::Done, DueStatus::Done, DueStatus::Due], array_column($terms[$miguel->id], 'status'));
+        $this->assertSame([DueStatus::Done, DueStatus::Overdue, DueStatus::Due], array_column($terms[$andrea->id], 'status'));
         $this->assertDemoNotices('admin@kidlink.test', NotificationType::CorrectionRequested, NotificationType::RecommendationCreated);
         $this->assertDemoNotices('teacher@kidlink.test', NotificationType::RecommendationCreated, NotificationType::EccdDue);
         $this->assertDemoNotices('parent@kidlink.test', NotificationType::ChildAbsent, NotificationType::AnnouncementPosted);

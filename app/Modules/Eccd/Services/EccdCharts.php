@@ -3,6 +3,7 @@
 namespace App\Modules\Eccd\Services;
 
 use App\Modules\Eccd\Enums\ScoreType;
+use App\Modules\Eccd\Models\EccdEvaluation;
 use App\Modules\Eccd\Models\EccdInstrument;
 use Illuminate\Support\Collection;
 
@@ -34,7 +35,10 @@ class EccdCharts
     // Places each standard score in its assessment column and leaves printed gaps empty.
     public function standard(EccdInstrument $booklet, Collection $assessments): array
     {
-        $assessments = $assessments->keyBy('sequence');
+        $assessments = $assessments->keyBy(
+            // Uses the displayed booklet column, including Record 1 term re-checks.
+            static fn (EccdEvaluation $evaluation): int => $evaluation->bookletSequence()
+        );
         $columns = [];
         for ($sequence = 1; $sequence <= $booklet->max_evaluations; $sequence++) {
             $evaluation = $assessments->get($sequence);
@@ -48,6 +52,29 @@ class EccdCharts
             ];
         }
 
+        return $this->standardPlot($columns);
+    }
+
+    // Charts a school year's published standard scores and leaves missing terms empty.
+    public function terms(Collection $terms, Collection $assessments): array
+    {
+        $columns = [];
+        $assessments = $assessments->keyBy('assessment_term_id');
+        foreach ($terms as $term) {
+            $evaluation = $assessments->get($term->id);
+            $columns[] = [
+                'label' => __('eccd_terms.term', ['number' => $term->number]),
+                'date' => $evaluation?->tested_on->toDateString(),
+                'score' => $evaluation?->standard_score,
+            ];
+        }
+
+        return $this->standardPlot($columns);
+    }
+
+    // Applies the existing standard-score axis to the selected columns.
+    private function standardPlot(array $columns): array
+    {
         $scale = config('kidlink.eccd.chart');
 
         return $this->plot(range($scale['minimum_standard'], $scale['maximum_standard'], $scale['standard_step']), $columns);

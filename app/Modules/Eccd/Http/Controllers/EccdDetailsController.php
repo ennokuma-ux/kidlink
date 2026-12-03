@@ -19,16 +19,20 @@ use Illuminate\Http\RedirectResponse;
 
 class EccdDetailsController extends Controller
 {
-    // Previews the age and instrument before opening the draft details form.
+    // Previews the term, age, and instrument before opening the draft details form.
     public function create(PreviewEccdRequest $request, Student $student, ActiveSchoolYear $years, EccdAssessmentPlan $plans, EccdReference $reference): View
     {
         $year = $years->get();
         $date = CarbonImmutable::parse($request->validated('tested_on') ?? CarbonImmutable::today());
 
-        return view('eccd.start', $plans->preview($student, $date, $year) + [
+        $termId = $request->validated('term_id');
+
+        return view('eccd.start', $plans->preview($student, $date, $year, $termId === null ? null : (int) $termId) + [
             'student' => $student,
             'date' => $date,
             'year' => $year,
+            'terms' => $year?->assessmentTerms()->get() ?? collect(),
+            'termId' => $termId,
             'noteFields' => $reference->noteFields(),
         ]);
     }

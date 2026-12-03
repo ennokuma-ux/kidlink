@@ -23,6 +23,8 @@ use App\Modules\Enrollment\Enums\EnrollmentStatus;
 use App\Modules\Expert\Actions\RunExpertSystem;
 use App\Modules\Expert\Enums\Trigger;
 use App\Modules\Notifications\Actions\SendEccdReminders;
+use App\Modules\SchoolYear\Actions\SaveAssessmentTerms;
+use App\Modules\SchoolYear\AssessmentTermDates;
 use App\Modules\Notifications\Events\AnnouncementPublished;
 use App\Games\Events\GameAssigned;
 use App\Modules\Profiling\Models\Guardian;
@@ -112,7 +114,7 @@ class DemoSeeder extends Seeder
         $this->attendanceHistory($year, $sections['Rainbows'], $children['Rainbows'], $maria, $admin);
         $this->assignGames($maria, array_merge($children['Sunflowers'], $children['Rainbows']));
         $this->announcements($admin, $maria);
-        $this->expertDemo($year, $maria, $children['Sunflowers'][0], $children['Sunflowers'][1]);
+        $this->expertDemo($year, $maria, $lia, $children['Sunflowers'][1], $children['Sunflowers'][2]);
         app(RunExpertSystem::class)->execute(Trigger::Manual);
         app(SendEccdReminders::class)->execute();
     }
@@ -153,15 +155,23 @@ class DemoSeeder extends Seeder
     // Creates last year (closed) and this year (active) with the national holidays as calendar exceptions.
     private function schoolYears(User $admin): SchoolYear
     {
-        SchoolYear::updateOrCreate(['label' => '2025-2026'], [
+        $prior = SchoolYear::updateOrCreate(['label' => '2025-2026'], [
             'starts_on' => '2025-06-01', 'ends_on' => '2026-05-31', 'status' => SchoolYearStatus::Closed,
             'activated_at' => '2025-06-01 08:00', 'activated_by' => $admin->id,
             'closed_at' => '2026-05-31 17:00', 'closed_by' => $admin->id,
         ]);
+        foreach (AssessmentTermDates::defaults($prior->starts_on, $prior->ends_on) as $dates) {
+            $prior->assessmentTerms()->firstOrCreate(['number' => $dates['number']], $dates);
+        }
         SchoolYear::where('status', SchoolYearStatus::Active)->where('label', '!=', '2026-2027')->update(['status' => SchoolYearStatus::Closed]);
         $year = SchoolYear::updateOrCreate(['label' => '2026-2027'], [
             'starts_on' => '2026-06-01', 'ends_on' => '2027-05-31', 'status' => SchoolYearStatus::Active,
             'activated_at' => '2026-06-01 08:00', 'activated_by' => $admin->id,
+        ]);
+        app(SaveAssessmentTerms::class)->execute($admin, $year, [
+            ['starts_on' => '2026-06-01', 'ends_on' => '2026-08-31'],
+            ['starts_on' => '2026-09-01', 'ends_on' => '2026-11-30'],
+            ['starts_on' => '2026-12-01', 'ends_on' => '2027-05-31'],
         ]);
 
         $days = [
@@ -290,28 +300,30 @@ class DemoSeeder extends Seeder
         }
     }
 
-    // Records one monitoring case, an average result, and a low follow-up three months later.
-    private function expertDemo(SchoolYear $year, User $cdw, Student $low, Student $average): void
+    // Shows a completed series, a third term due, and a missed second term in the demo.
+    private function expertDemo(SchoolYear $year, User $cdw, Student $complete, Student $due, Student $overdue): void
     {
-        $first = CarbonImmutable::parse($year->starts_on)->addWeek();
-        foreach ([[$low, $first, true], [$average, $first, false], [$low, $first->addMonthsNoOverflow(3), true]] as [$child, $date, $lowScore]) {
+        $cohorts = [1 => [$complete, $due, $overdue], 2 => [$complete, $due], 3 => [$complete]];
+        foreach ($year->assessmentTerms as $term) {
+            $date = $term->starts_on;
             if ($date->lte(CarbonImmutable::today())) {
-                $this->demoAssessment($year, $cdw, $child, $date, $lowScore);
+                foreach ($cohorts[$term->number] as $child) {
+                    $this->demoAssessment($term->id, $cdw, $child, $date, $child->is($complete));
+                }
             }
         }
     }
 
     // Creates a real checklist draft and lets the official finalization action convert its marks.
-    private function demoAssessment(SchoolYear $year, User $cdw, Student $child, CarbonImmutable $date, bool $low): void
+    private function demoAssessment(int $termId, User $cdw, Student $child, CarbonImmutable $date, bool $low): void
     {
-        $draft = EccdEvaluation::query()->where('student_id', $child->id)->where('school_year_id', $year->id)
-            ->whereDate('tested_on', $date->toDateString())->orderBy('id')->first();
+        $draft = EccdEvaluation::query()->where('student_id', $child->id)->where('assessment_term_id', $termId)->first();
         if ($draft?->finalized_at !== null) {
             return;
         }
 
         $draft ??= app(SaveEccdDetails::class)->start($cdw, $child, [
-            'tested_on' => $date->toDateString(), 'place' => 'Igmaya-an Child Development Center',
+            'term_id' => $termId, 'tested_on' => $date->toDateString(), 'place' => 'Igmaya-an Child Development Center',
             'siblings_count' => 1, 'birth_order' => 1, 'presently_studying' => true,
             'school_name' => 'Igmaya-an Child Development Center',
         ]);

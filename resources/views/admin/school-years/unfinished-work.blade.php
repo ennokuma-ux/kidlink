@@ -32,4 +32,22 @@
             <x-school-year.pagination :paginator="$draftEvaluations" />
         </div>
     @endif
+    @if($missingTermEvaluations->total())
+        <x-ui.alert variant="warning">{{ trans_choice('eccd_terms.missing_warning', $missingTermEvaluations->total()) }}</x-ui.alert>
+        <x-ui.table :caption="__('eccd_terms.missing')" :columns="[__('attendance.child'), __('eccd_terms.assessment_term'), __('eccd_checklist.due_by')]">
+            @foreach($missingTermEvaluations as $entry)
+                <tr>
+                    <x-ui.table-cell :label="__('attendance.child')">
+                        <a class="kl-focus underline" href="{{ route('children.eccd', $entry->student) }}">{{ $entry->student->name }}</a>
+                    </x-ui.table-cell>
+                    <x-ui.table-cell :label="__('eccd_terms.assessment_term')">{{ __('eccd_terms.term', ['number' => $entry->term_number]) }}</x-ui.table-cell>
+                    <x-ui.table-cell :label="__('eccd_checklist.due_by')">{{ $entry->term_due }}</x-ui.table-cell>
+                </tr>
+            @endforeach
+        </x-ui.table>
+        <x-school-year.pagination :paginator="$missingTermEvaluations" />
+    @endif
+    <x-ui.confirm :title="__('school_year.confirm.close_title', ['label' => $year->label])"
+        :consequence="__('school_year.confirm.close_consequence', ['label' => $year->label])"
+        :verb="__('school_year.close')" :action="route('admin.school-years.close', $year)" />
 </x-ui.card>

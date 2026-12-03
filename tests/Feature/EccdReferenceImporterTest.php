@@ -11,7 +11,7 @@ class EccdReferenceImporterTest extends TestCase
 {
     use RefreshDatabase;
 
-    // Checks each booklet count, all domain counts, and the source fingerprints.
+    // Checks the official booklet counts and fingerprints independently of the wording migration.
     public function test_deployment_imports_the_official_booklets(): void
     {
         foreach (['record-1' => 115, 'record-2' => 109] as $instrument => $total) {
@@ -34,6 +34,9 @@ class EccdReferenceImporterTest extends TestCase
         $this->assertDatabaseCount('eccd_interpretation_bands', 10);
         $this->assertDatabaseCount('eccd_reference_versions', 8);
         foreach (glob(database_path('data/eccd/*.json')) as $file) {
+            if (basename($file) === 'interpretation-texts.json') {
+                continue;
+            }
             $this->assertDatabaseHas('eccd_reference_versions', ['file' => basename($file), 'sha256' => hash_file('sha256', $file)]);
         }
     }
@@ -50,10 +53,12 @@ class EccdReferenceImporterTest extends TestCase
         $this->assertSame($before, $this->snapshot($tables));
     }
 
-    // Reverses imported rows while retaining unrelated rows and restoring a matching prior row.
+    // Rolls back the dependent wording before testing the older official reference migration.
     public function test_migration_down_only_reverses_its_import(): void
     {
         $migration = require database_path('migrations/2026_12_02_000014_import_eccd_reference.php');
+        $wording = require database_path('migrations/2026_12_03_000014_add_eccd_interpretation_texts.php');
+        $wording->down();
         $outside = [
             'type' => 'scaled', 'range_label' => 'Separate reference', 'label' => 'Unaffected',
             'source_page' => 1, 'printed_page' => 1,
@@ -77,6 +82,9 @@ class EccdReferenceImporterTest extends TestCase
         $this->assertDatabaseCount('eccd_standard_scores', 0);
         $this->assertDatabaseCount('eccd_domains', 0);
         $this->assertDatabaseCount('eccd_instruments', 0);
+
+        $migration->up();
+        $wording->up();
     }
 
     // Captures all small reference tables in stable identifier order.

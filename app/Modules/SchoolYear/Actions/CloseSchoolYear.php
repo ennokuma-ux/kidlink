@@ -10,6 +10,7 @@ use App\Modules\Audit\Enums\AuditAction;
 use App\Modules\Audit\RecordAudit;
 use App\Modules\Eccd\Enums\EvaluationStatus;
 use App\Modules\Eccd\Models\EccdEvaluation;
+use App\Modules\Eccd\Services\EccdTermEvaluations;
 use App\Modules\SchoolYear\Enums\SchoolYearStatus;
 use App\Modules\SchoolYear\Models\SchoolYear;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,8 +19,8 @@ use Illuminate\Validation\ValidationException;
 
 class CloseSchoolYear
 {
-    // Receives the service that records closure.
-    public function __construct(private RecordAudit $audit) {}
+    // Receives the audit recorder and the ECCD term completion query.
+    public function __construct(private RecordAudit $audit, private EccdTermEvaluations $terms) {}
 
     // Closes the active year and records who closed it and when.
     public function execute(User $actor, SchoolYear $schoolYear): void
@@ -44,16 +45,17 @@ class CloseSchoolYear
         }, config('kidlink.school_year.transaction_attempts'));
     }
 
-    // Pages the draft records that staff need to complete before closing the year.
+    // Pages existing draft blockers and the term assessments still missing at closure.
     public function pending(SchoolYear $year): array
     {
         if ($year->status !== SchoolYearStatus::Active) {
-            return ['draftSheets' => null, 'draftEvaluations' => null];
+            return ['draftSheets' => null, 'draftEvaluations' => null, 'missingTermEvaluations' => null];
         }
 
         $size = config('kidlink.school_year.page_size');
 
         return [
+            'missingTermEvaluations' => $this->terms->missing($year),
             'draftSheets' => $this->draftSheets($year)->with('section.teacher')->orderBy('date')->orderBy('id')
                 ->paginate($size, pageName: 'draft_sheets_page')->withQueryString()->fragment('unfinished-work'),
             'draftEvaluations' => $this->draftEvaluations($year)->with('student')->orderBy('tested_on')->orderBy('id')
@@ -85,9 +87,10 @@ class CloseSchoolYear
         return AttendanceSheet::query()->where('school_year_id', $year->id)->where('status', SheetStatus::Draft);
     }
 
-    // Selects only unfinished ECCD evaluations in the specified year.
+    // Selects unfinished pre-term evaluations still subject to the original closure rule.
     private function draftEvaluations(SchoolYear $year): Builder
     {
-        return EccdEvaluation::query()->where('school_year_id', $year->id)->where('status', EvaluationStatus::Draft);
+        return EccdEvaluation::query()->where('school_year_id', $year->id)
+            ->whereNull('assessment_term_id')->where('status', EvaluationStatus::Draft);
     }
 }

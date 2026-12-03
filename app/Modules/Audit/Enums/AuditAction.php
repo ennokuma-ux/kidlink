@@ -7,6 +7,7 @@ enum AuditAction: string
     case SchoolYearCreated = 'school_year.created';
     case SchoolYearActivated = 'school_year.activated';
     case SchoolYearClosed = 'school_year.closed';
+    case AssessmentTermsUpdated = 'school_year.assessment_terms_updated';
     case SectionCreated = 'section.created';
     case SectionUpdated = 'section.updated';
     case SectionDeleted = 'section.deleted';

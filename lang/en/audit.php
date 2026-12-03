@@ -37,6 +37,7 @@ return [
         ],
         'eccd' => ['finalized' => 'Finalized ECCD evaluation', 'reopened' => 'Reopened ECCD evaluation'],
         'school_year' => [
+            'assessment_terms_updated' => 'Updated ECCD assessment terms',
             'created' => 'Created school year',
             'activated' => 'Activated school year',
             'closed' => 'Closed school year',

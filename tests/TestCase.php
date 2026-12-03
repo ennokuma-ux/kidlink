@@ -5,6 +5,7 @@ namespace Tests;
 use App\Games\GameCatalog;
 use App\Models\Student;
 use App\Models\StudentGameAssignment;
+use App\Modules\SchoolYear\AssessmentTermDates;
 use App\Modules\SchoolYear\Enums\SchoolYearStatus;
 use App\Modules\SchoolYear\Models\SchoolYear;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
@@ -29,11 +30,14 @@ abstract class TestCase extends BaseTestCase
     // Creates an active school year for tests that exercise CDW recording.
     protected function createActiveSchoolYear(): SchoolYear
     {
-        return SchoolYear::create([
+        $year = SchoolYear::create([
             'label' => '2026-2027',
             'starts_on' => '2026-06-01',
             'ends_on' => '2027-05-31',
             'status' => SchoolYearStatus::Active,
         ]);
+        $year->assessmentTerms()->createMany(AssessmentTermDates::defaults($year->starts_on, $year->ends_on));
+
+        return $year;
     }
 }

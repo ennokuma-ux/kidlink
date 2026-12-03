@@ -11,4 +11,10 @@ final class EccdOverdue extends DatabaseNotice
     {
         return NotificationType::EccdOverdue;
     }
+
+    // Uses the term deadline message when the reminder carries term information.
+    protected function messageKey(): string
+    {
+        return isset($this->parameters['term']) ? 'eccd_terms.reminders.overdue' : parent::messageKey();
+    }
 }

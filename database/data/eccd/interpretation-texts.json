@@ -1,0 +1,944 @@
+{
+  "placeholder_locales": [
+    "fil",
+    "hil"
+  ],
+  "domains": {
+    "gross_motor": {
+      "1 - 3": {
+        "en": {
+          "meaning": "Balance and large movements are just beginning to develop.",
+          "activities": [
+            "Try rolling a large soft ball back and forth on the floor.",
+            "Offer a steady hand while your child steps over a line on the floor."
+          ]
+        },
+        "fil": {
+          "meaning": "Balance and large movements are just beginning to develop.",
+          "activities": [
+            "Try rolling a large soft ball back and forth on the floor.",
+            "Offer a steady hand while your child steps over a line on the floor."
+          ]
+        },
+        "hil": {
+          "meaning": "Balance and large movements are just beginning to develop.",
+          "activities": [
+            "Try rolling a large soft ball back and forth on the floor.",
+            "Offer a steady hand while your child steps over a line on the floor."
+          ]
+        }
+      },
+      "4 - 6": {
+        "en": {
+          "meaning": "Large movements are becoming steadier with practice.",
+          "activities": [
+            "Walk together along a line marked on the floor.",
+            "Take turns kicking a soft ball toward a wide target."
+          ]
+        },
+        "fil": {
+          "meaning": "Large movements are becoming steadier with practice.",
+          "activities": [
+            "Walk together along a line marked on the floor.",
+            "Take turns kicking a soft ball toward a wide target."
+          ]
+        },
+        "hil": {
+          "meaning": "Large movements are becoming steadier with practice.",
+          "activities": [
+            "Walk together along a line marked on the floor.",
+            "Take turns kicking a soft ball toward a wide target."
+          ]
+        }
+      },
+      "7 - 13": {
+        "en": {
+          "meaning": "Gross Motor skills such as balance and movement are developing as expected.",
+          "activities": [
+            "Make a short obstacle path with low cushions.",
+            "Play a game of stop and go using claps."
+          ]
+        },
+        "fil": {
+          "meaning": "Gross Motor skills such as balance and movement are developing as expected.",
+          "activities": [
+            "Make a short obstacle path with low cushions.",
+            "Play a game of stop and go using claps."
+          ]
+        },
+        "hil": {
+          "meaning": "Gross Motor skills such as balance and movement are developing as expected.",
+          "activities": [
+            "Make a short obstacle path with low cushions.",
+            "Play a game of stop and go using claps."
+          ]
+        }
+      },
+      "14 - 16": {
+        "en": {
+          "meaning": "Your child is showing slightly advanced balance and movement skills.",
+          "activities": [
+            "Try hopping between floor markers at a comfortable distance.",
+            "Take turns copying simple dance moves."
+          ]
+        },
+        "fil": {
+          "meaning": "Your child is showing slightly advanced balance and movement skills.",
+          "activities": [
+            "Try hopping between floor markers at a comfortable distance.",
+            "Take turns copying simple dance moves."
+          ]
+        },
+        "hil": {
+          "meaning": "Your child is showing slightly advanced balance and movement skills.",
+          "activities": [
+            "Try hopping between floor markers at a comfortable distance.",
+            "Take turns copying simple dance moves."
+          ]
+        }
+      },
+      "17 - 19": {
+        "en": {
+          "meaning": "Your child is showing highly advanced control of large movements.",
+          "activities": [
+            "Build a safe path with turns and low steps.",
+            "Let your child invent a movement pattern for everyone to copy."
+          ]
+        },
+        "fil": {
+          "meaning": "Your child is showing highly advanced control of large movements.",
+          "activities": [
+            "Build a safe path with turns and low steps.",
+            "Let your child invent a movement pattern for everyone to copy."
+          ]
+        },
+        "hil": {
+          "meaning": "Your child is showing highly advanced control of large movements.",
+          "activities": [
+            "Build a safe path with turns and low steps.",
+            "Let your child invent a movement pattern for everyone to copy."
+          ]
+        }
+      }
+    },
+    "fine_motor": {
+      "1 - 3": {
+        "en": {
+          "meaning": "Controlled hand and finger movements are just beginning to develop.",
+          "activities": [
+            "Offer a large washable crayon for free marks on paper.",
+            "Practice placing large soft blocks in a wide container."
+          ]
+        },
+        "fil": {
+          "meaning": "Controlled hand and finger movements are just beginning to develop.",
+          "activities": [
+            "Offer a large washable crayon for free marks on paper.",
+            "Practice placing large soft blocks in a wide container."
+          ]
+        },
+        "hil": {
+          "meaning": "Controlled hand and finger movements are just beginning to develop.",
+          "activities": [
+            "Offer a large washable crayon for free marks on paper.",
+            "Practice placing large soft blocks in a wide container."
+          ]
+        }
+      },
+      "4 - 6": {
+        "en": {
+          "meaning": "Hand and finger control is growing with everyday practice.",
+          "activities": [
+            "Tear wide strips of paper together.",
+            "Play with squeezing and rolling age-appropriate dough."
+          ]
+        },
+        "fil": {
+          "meaning": "Hand and finger control is growing with everyday practice.",
+          "activities": [
+            "Tear wide strips of paper together.",
+            "Play with squeezing and rolling age-appropriate dough."
+          ]
+        },
+        "hil": {
+          "meaning": "Hand and finger control is growing with everyday practice.",
+          "activities": [
+            "Tear wide strips of paper together.",
+            "Play with squeezing and rolling age-appropriate dough."
+          ]
+        }
+      },
+      "7 - 13": {
+        "en": {
+          "meaning": "Fine Motor skills for using hands and fingers are developing as expected.",
+          "activities": [
+            "Draw curves together using thick crayons.",
+            "Build and unstack a small tower of large blocks."
+          ]
+        },
+        "fil": {
+          "meaning": "Fine Motor skills for using hands and fingers are developing as expected.",
+          "activities": [
+            "Draw curves together using thick crayons.",
+            "Build and unstack a small tower of large blocks."
+          ]
+        },
+        "hil": {
+          "meaning": "Fine Motor skills for using hands and fingers are developing as expected.",
+          "activities": [
+            "Draw curves together using thick crayons.",
+            "Build and unstack a small tower of large blocks."
+          ]
+        }
+      },
+      "14 - 16": {
+        "en": {
+          "meaning": "Your child is showing slightly advanced hand and finger control.",
+          "activities": [
+            "Fold paper together and press along the crease.",
+            "Draw a simple path and take turns tracing it."
+          ]
+        },
+        "fil": {
+          "meaning": "Your child is showing slightly advanced hand and finger control.",
+          "activities": [
+            "Fold paper together and press along the crease.",
+            "Draw a simple path and take turns tracing it."
+          ]
+        },
+        "hil": {
+          "meaning": "Your child is showing slightly advanced hand and finger control.",
+          "activities": [
+            "Fold paper together and press along the crease.",
+            "Draw a simple path and take turns tracing it."
+          ]
+        }
+      },
+      "17 - 19": {
+        "en": {
+          "meaning": "Your child is showing highly advanced precision in hand movements.",
+          "activities": [
+            "Make a paper collage with shapes your child draws.",
+            "Ask your child to build and explain a simple block design."
+          ]
+        },
+        "fil": {
+          "meaning": "Your child is showing highly advanced precision in hand movements.",
+          "activities": [
+            "Make a paper collage with shapes your child draws.",
+            "Ask your child to build and explain a simple block design."
+          ]
+        },
+        "hil": {
+          "meaning": "Your child is showing highly advanced precision in hand movements.",
+          "activities": [
+            "Make a paper collage with shapes your child draws.",
+            "Ask your child to build and explain a simple block design."
+          ]
+        }
+      }
+    },
+    "self_help": {
+      "1 - 3": {
+        "en": {
+          "meaning": "Everyday self-care routines still need a lot of adult help.",
+          "activities": [
+            "Show one handwashing step at a time and practice together.",
+            "Let your child practice holding a spoon during a meal."
+          ]
+        },
+        "fil": {
+          "meaning": "Everyday self-care routines still need a lot of adult help.",
+          "activities": [
+            "Show one handwashing step at a time and practice together.",
+            "Let your child practice holding a spoon during a meal."
+          ]
+        },
+        "hil": {
+          "meaning": "Everyday self-care routines still need a lot of adult help.",
+          "activities": [
+            "Show one handwashing step at a time and practice together.",
+            "Let your child practice holding a spoon during a meal."
+          ]
+        }
+      },
+      "4 - 6": {
+        "en": {
+          "meaning": "Your child is learning parts of everyday routines and still benefits from prompts.",
+          "activities": [
+            "Lay out clothing and let your child try putting on one item.",
+            "Use pictures to show the steps for putting toys away."
+          ]
+        },
+        "fil": {
+          "meaning": "Your child is learning parts of everyday routines and still benefits from prompts.",
+          "activities": [
+            "Lay out clothing and let your child try putting on one item.",
+            "Use pictures to show the steps for putting toys away."
+          ]
+        },
+        "hil": {
+          "meaning": "Your child is learning parts of everyday routines and still benefits from prompts.",
+          "activities": [
+            "Lay out clothing and let your child try putting on one item.",
+            "Use pictures to show the steps for putting toys away."
+          ]
+        }
+      },
+      "7 - 13": {
+        "en": {
+          "meaning": "Self-Help skills for daily routines are developing as expected.",
+          "activities": [
+            "Let your child choose clothes and try dressing with help nearby.",
+            "Invite your child to clear a safe item from the table."
+          ]
+        },
+        "fil": {
+          "meaning": "Self-Help skills for daily routines are developing as expected.",
+          "activities": [
+            "Let your child choose clothes and try dressing with help nearby.",
+            "Invite your child to clear a safe item from the table."
+          ]
+        },
+        "hil": {
+          "meaning": "Self-Help skills for daily routines are developing as expected.",
+          "activities": [
+            "Let your child choose clothes and try dressing with help nearby.",
+            "Invite your child to clear a safe item from the table."
+          ]
+        }
+      },
+      "14 - 16": {
+        "en": {
+          "meaning": "Your child is showing slightly advanced independence in daily routines.",
+          "activities": [
+            "Give your child time to start a familiar routine on their own.",
+            "Arrange a simple shelf so your child can put belongings away."
+          ]
+        },
+        "fil": {
+          "meaning": "Your child is showing slightly advanced independence in daily routines.",
+          "activities": [
+            "Give your child time to start a familiar routine on their own.",
+            "Arrange a simple shelf so your child can put belongings away."
+          ]
+        },
+        "hil": {
+          "meaning": "Your child is showing slightly advanced independence in daily routines.",
+          "activities": [
+            "Give your child time to start a familiar routine on their own.",
+            "Arrange a simple shelf so your child can put belongings away."
+          ]
+        }
+      },
+      "17 - 19": {
+        "en": {
+          "meaning": "Your child is showing highly advanced independence in familiar routines.",
+          "activities": [
+            "Let your child plan what to pack for a short outing.",
+            "Ask your child to show you the steps of a routine they know well."
+          ]
+        },
+        "fil": {
+          "meaning": "Your child is showing highly advanced independence in familiar routines.",
+          "activities": [
+            "Let your child plan what to pack for a short outing.",
+            "Ask your child to show you the steps of a routine they know well."
+          ]
+        },
+        "hil": {
+          "meaning": "Your child is showing highly advanced independence in familiar routines.",
+          "activities": [
+            "Let your child plan what to pack for a short outing.",
+            "Ask your child to show you the steps of a routine they know well."
+          ]
+        }
+      }
+    },
+    "receptive": {
+      "1 - 3": {
+        "en": {
+          "meaning": "Understanding familiar words and directions is just beginning to develop.",
+          "activities": [
+            "Name objects as your child touches or looks at them.",
+            "Pair a short direction with a gesture, such as pointing to a cup."
+          ]
+        },
+        "fil": {
+          "meaning": "Understanding familiar words and directions is just beginning to develop.",
+          "activities": [
+            "Name objects as your child touches or looks at them.",
+            "Pair a short direction with a gesture, such as pointing to a cup."
+          ]
+        },
+        "hil": {
+          "meaning": "Understanding familiar words and directions is just beginning to develop.",
+          "activities": [
+            "Name objects as your child touches or looks at them.",
+            "Pair a short direction with a gesture, such as pointing to a cup."
+          ]
+        }
+      },
+      "4 - 6": {
+        "en": {
+          "meaning": "Understanding spoken words and directions is growing with practice.",
+          "activities": [
+            "Play a game of pointing to familiar pictures as you name them.",
+            "Give a simple direction during a routine, then pause for a response."
+          ]
+        },
+        "fil": {
+          "meaning": "Understanding spoken words and directions is growing with practice.",
+          "activities": [
+            "Play a game of pointing to familiar pictures as you name them.",
+            "Give a simple direction during a routine, then pause for a response."
+          ]
+        },
+        "hil": {
+          "meaning": "Understanding spoken words and directions is growing with practice.",
+          "activities": [
+            "Play a game of pointing to familiar pictures as you name them.",
+            "Give a simple direction during a routine, then pause for a response."
+          ]
+        }
+      },
+      "7 - 13": {
+        "en": {
+          "meaning": "Receptive Language skills for understanding words and directions are developing as expected.",
+          "activities": [
+            "Ask your child to find something named during a picture book.",
+            "Use two short steps during a familiar cleanup game."
+          ]
+        },
+        "fil": {
+          "meaning": "Receptive Language skills for understanding words and directions are developing as expected.",
+          "activities": [
+            "Ask your child to find something named during a picture book.",
+            "Use two short steps during a familiar cleanup game."
+          ]
+        },
+        "hil": {
+          "meaning": "Receptive Language skills for understanding words and directions are developing as expected.",
+          "activities": [
+            "Ask your child to find something named during a picture book.",
+            "Use two short steps during a familiar cleanup game."
+          ]
+        }
+      },
+      "14 - 16": {
+        "en": {
+          "meaning": "Your child is showing slightly advanced understanding of spoken language.",
+          "activities": [
+            "Read a short story and ask where characters went.",
+            "Play a game using directions such as beside and under."
+          ]
+        },
+        "fil": {
+          "meaning": "Your child is showing slightly advanced understanding of spoken language.",
+          "activities": [
+            "Read a short story and ask where characters went.",
+            "Play a game using directions such as beside and under."
+          ]
+        },
+        "hil": {
+          "meaning": "Your child is showing slightly advanced understanding of spoken language.",
+          "activities": [
+            "Read a short story and ask where characters went.",
+            "Play a game using directions such as beside and under."
+          ]
+        }
+      },
+      "17 - 19": {
+        "en": {
+          "meaning": "Your child is showing highly advanced understanding of spoken language.",
+          "activities": [
+            "Read a story and ask your child to predict what might happen next.",
+            "Take turns following a short series of directions in a pretend game."
+          ]
+        },
+        "fil": {
+          "meaning": "Your child is showing highly advanced understanding of spoken language.",
+          "activities": [
+            "Read a story and ask your child to predict what might happen next.",
+            "Take turns following a short series of directions in a pretend game."
+          ]
+        },
+        "hil": {
+          "meaning": "Your child is showing highly advanced understanding of spoken language.",
+          "activities": [
+            "Read a story and ask your child to predict what might happen next.",
+            "Take turns following a short series of directions in a pretend game."
+          ]
+        }
+      }
+    },
+    "expressive": {
+      "1 - 3": {
+        "en": {
+          "meaning": "Using sounds, gestures, or words to share needs and ideas is just beginning to develop.",
+          "activities": [
+            "Offer two familiar choices and pause for a look, gesture, or word.",
+            "Copy a sound your child makes and wait for their turn."
+          ]
+        },
+        "fil": {
+          "meaning": "Using sounds, gestures, or words to share needs and ideas is just beginning to develop.",
+          "activities": [
+            "Offer two familiar choices and pause for a look, gesture, or word.",
+            "Copy a sound your child makes and wait for their turn."
+          ]
+        },
+        "hil": {
+          "meaning": "Using sounds, gestures, or words to share needs and ideas is just beginning to develop.",
+          "activities": [
+            "Offer two familiar choices and pause for a look, gesture, or word.",
+            "Copy a sound your child makes and wait for their turn."
+          ]
+        }
+      },
+      "4 - 6": {
+        "en": {
+          "meaning": "Your child is learning to share more needs and ideas through gestures or words.",
+          "activities": [
+            "Add one word to something your child says or points to.",
+            "Invite your child to name or show a favorite part of a picture."
+          ]
+        },
+        "fil": {
+          "meaning": "Your child is learning to share more needs and ideas through gestures or words.",
+          "activities": [
+            "Add one word to something your child says or points to.",
+            "Invite your child to name or show a favorite part of a picture."
+          ]
+        },
+        "hil": {
+          "meaning": "Your child is learning to share more needs and ideas through gestures or words.",
+          "activities": [
+            "Add one word to something your child says or points to.",
+            "Invite your child to name or show a favorite part of a picture."
+          ]
+        }
+      },
+      "7 - 13": {
+        "en": {
+          "meaning": "Expressive Language skills for sharing ideas are developing as expected.",
+          "activities": [
+            "Talk about what happened during a familiar activity.",
+            "Take turns describing a picture in a book."
+          ]
+        },
+        "fil": {
+          "meaning": "Expressive Language skills for sharing ideas are developing as expected.",
+          "activities": [
+            "Talk about what happened during a familiar activity.",
+            "Take turns describing a picture in a book."
+          ]
+        },
+        "hil": {
+          "meaning": "Expressive Language skills for sharing ideas are developing as expected.",
+          "activities": [
+            "Talk about what happened during a familiar activity.",
+            "Take turns describing a picture in a book."
+          ]
+        }
+      },
+      "14 - 16": {
+        "en": {
+          "meaning": "Your child is showing slightly advanced skills in expressing ideas.",
+          "activities": [
+            "Invite your child to describe how they made something.",
+            "Use pretend play to take turns asking and answering questions."
+          ]
+        },
+        "fil": {
+          "meaning": "Your child is showing slightly advanced skills in expressing ideas.",
+          "activities": [
+            "Invite your child to describe how they made something.",
+            "Use pretend play to take turns asking and answering questions."
+          ]
+        },
+        "hil": {
+          "meaning": "Your child is showing slightly advanced skills in expressing ideas.",
+          "activities": [
+            "Invite your child to describe how they made something.",
+            "Use pretend play to take turns asking and answering questions."
+          ]
+        }
+      },
+      "17 - 19": {
+        "en": {
+          "meaning": "Your child is showing highly advanced skills in expressing ideas.",
+          "activities": [
+            "Make up a story together and let your child choose the ending.",
+            "Ask your child to explain the rules of a game they invented."
+          ]
+        },
+        "fil": {
+          "meaning": "Your child is showing highly advanced skills in expressing ideas.",
+          "activities": [
+            "Make up a story together and let your child choose the ending.",
+            "Ask your child to explain the rules of a game they invented."
+          ]
+        },
+        "hil": {
+          "meaning": "Your child is showing highly advanced skills in expressing ideas.",
+          "activities": [
+            "Make up a story together and let your child choose the ending.",
+            "Ask your child to explain the rules of a game they invented."
+          ]
+        }
+      }
+    },
+    "cognitive": {
+      "1 - 3": {
+        "en": {
+          "meaning": "Skills such as noticing patterns and solving simple problems are just beginning to develop.",
+          "activities": [
+            "Hide a familiar toy under a cloth and look for it together.",
+            "Show how two matching large objects go together."
+          ]
+        },
+        "fil": {
+          "meaning": "Skills such as noticing patterns and solving simple problems are just beginning to develop.",
+          "activities": [
+            "Hide a familiar toy under a cloth and look for it together.",
+            "Show how two matching large objects go together."
+          ]
+        },
+        "hil": {
+          "meaning": "Skills such as noticing patterns and solving simple problems are just beginning to develop.",
+          "activities": [
+            "Hide a familiar toy under a cloth and look for it together.",
+            "Show how two matching large objects go together."
+          ]
+        }
+      },
+      "4 - 6": {
+        "en": {
+          "meaning": "Thinking and problem-solving skills are growing with practice.",
+          "activities": [
+            "Sort familiar toys into two groups together.",
+            "Make a simple block pattern and invite your child to copy it."
+          ]
+        },
+        "fil": {
+          "meaning": "Thinking and problem-solving skills are growing with practice.",
+          "activities": [
+            "Sort familiar toys into two groups together.",
+            "Make a simple block pattern and invite your child to copy it."
+          ]
+        },
+        "hil": {
+          "meaning": "Thinking and problem-solving skills are growing with practice.",
+          "activities": [
+            "Sort familiar toys into two groups together.",
+            "Make a simple block pattern and invite your child to copy it."
+          ]
+        }
+      },
+      "7 - 13": {
+        "en": {
+          "meaning": "Cognitive skills such as remembering and solving everyday problems are developing as expected.",
+          "activities": [
+            "Try a simple puzzle together and discuss which piece might fit.",
+            "Compare two objects and talk about what makes them alike."
+          ]
+        },
+        "fil": {
+          "meaning": "Cognitive skills such as remembering and solving everyday problems are developing as expected.",
+          "activities": [
+            "Try a simple puzzle together and discuss which piece might fit.",
+            "Compare two objects and talk about what makes them alike."
+          ]
+        },
+        "hil": {
+          "meaning": "Cognitive skills such as remembering and solving everyday problems are developing as expected.",
+          "activities": [
+            "Try a simple puzzle together and discuss which piece might fit.",
+            "Compare two objects and talk about what makes them alike."
+          ]
+        }
+      },
+      "14 - 16": {
+        "en": {
+          "meaning": "Your child is showing slightly advanced thinking and problem-solving skills.",
+          "activities": [
+            "Ask your child to continue a color or shape pattern.",
+            "Plan a simple pretend shop and talk about what it needs."
+          ]
+        },
+        "fil": {
+          "meaning": "Your child is showing slightly advanced thinking and problem-solving skills.",
+          "activities": [
+            "Ask your child to continue a color or shape pattern.",
+            "Plan a simple pretend shop and talk about what it needs."
+          ]
+        },
+        "hil": {
+          "meaning": "Your child is showing slightly advanced thinking and problem-solving skills.",
+          "activities": [
+            "Ask your child to continue a color or shape pattern.",
+            "Plan a simple pretend shop and talk about what it needs."
+          ]
+        }
+      },
+      "17 - 19": {
+        "en": {
+          "meaning": "Your child is showing highly advanced thinking and problem-solving skills.",
+          "activities": [
+            "Invite your child to invent a sorting rule and explain it.",
+            "Build something together, test it, and discuss what to change."
+          ]
+        },
+        "fil": {
+          "meaning": "Your child is showing highly advanced thinking and problem-solving skills.",
+          "activities": [
+            "Invite your child to invent a sorting rule and explain it.",
+            "Build something together, test it, and discuss what to change."
+          ]
+        },
+        "hil": {
+          "meaning": "Your child is showing highly advanced thinking and problem-solving skills.",
+          "activities": [
+            "Invite your child to invent a sorting rule and explain it.",
+            "Build something together, test it, and discuss what to change."
+          ]
+        }
+      }
+    },
+    "social_emotional": {
+      "1 - 3": {
+        "en": {
+          "meaning": "Sharing feelings and joining interactions still need steady adult support.",
+          "activities": [
+            "Name feelings you see while staying close and calm.",
+            "Practice one short turn-taking game with a familiar adult."
+          ]
+        },
+        "fil": {
+          "meaning": "Sharing feelings and joining interactions still need steady adult support.",
+          "activities": [
+            "Name feelings you see while staying close and calm.",
+            "Practice one short turn-taking game with a familiar adult."
+          ]
+        },
+        "hil": {
+          "meaning": "Sharing feelings and joining interactions still need steady adult support.",
+          "activities": [
+            "Name feelings you see while staying close and calm.",
+            "Practice one short turn-taking game with a familiar adult."
+          ]
+        }
+      },
+      "4 - 6": {
+        "en": {
+          "meaning": "Social and emotional skills are growing with familiar routines and support.",
+          "activities": [
+            "Use a picture book to name how a character might feel.",
+            "Take turns choosing a toy or choosing the next song."
+          ]
+        },
+        "fil": {
+          "meaning": "Social and emotional skills are growing with familiar routines and support.",
+          "activities": [
+            "Use a picture book to name how a character might feel.",
+            "Take turns choosing a toy or choosing the next song."
+          ]
+        },
+        "hil": {
+          "meaning": "Social and emotional skills are growing with familiar routines and support.",
+          "activities": [
+            "Use a picture book to name how a character might feel.",
+            "Take turns choosing a toy or choosing the next song."
+          ]
+        }
+      },
+      "7 - 13": {
+        "en": {
+          "meaning": "Social-Emotional skills for relating to others and expressing feelings are developing as expected.",
+          "activities": [
+            "Talk about one happy moment and one hard moment from the day.",
+            "Play a short game that involves sharing and waiting for a turn."
+          ]
+        },
+        "fil": {
+          "meaning": "Social-Emotional skills for relating to others and expressing feelings are developing as expected.",
+          "activities": [
+            "Talk about one happy moment and one hard moment from the day.",
+            "Play a short game that involves sharing and waiting for a turn."
+          ]
+        },
+        "hil": {
+          "meaning": "Social-Emotional skills for relating to others and expressing feelings are developing as expected.",
+          "activities": [
+            "Talk about one happy moment and one hard moment from the day.",
+            "Play a short game that involves sharing and waiting for a turn."
+          ]
+        }
+      },
+      "14 - 16": {
+        "en": {
+          "meaning": "Your child is showing slightly advanced social and emotional skills.",
+          "activities": [
+            "Act out how to invite someone into a game.",
+            "Talk together about ways to help when someone feels upset."
+          ]
+        },
+        "fil": {
+          "meaning": "Your child is showing slightly advanced social and emotional skills.",
+          "activities": [
+            "Act out how to invite someone into a game.",
+            "Talk together about ways to help when someone feels upset."
+          ]
+        },
+        "hil": {
+          "meaning": "Your child is showing slightly advanced social and emotional skills.",
+          "activities": [
+            "Act out how to invite someone into a game.",
+            "Talk together about ways to help when someone feels upset."
+          ]
+        }
+      },
+      "17 - 19": {
+        "en": {
+          "meaning": "Your child is showing highly advanced social and emotional skills.",
+          "activities": [
+            "Plan a cooperative game that gives everyone a role.",
+            "Make up a story about a disagreement and explore different ways to solve it."
+          ]
+        },
+        "fil": {
+          "meaning": "Your child is showing highly advanced social and emotional skills.",
+          "activities": [
+            "Plan a cooperative game that gives everyone a role.",
+            "Make up a story about a disagreement and explore different ways to solve it."
+          ]
+        },
+        "hil": {
+          "meaning": "Your child is showing highly advanced social and emotional skills.",
+          "activities": [
+            "Plan a cooperative game that gives everyone a role.",
+            "Make up a story about a disagreement and explore different ways to solve it."
+          ]
+        }
+      }
+    }
+  },
+  "standard": {
+    "69 and below": {
+      "en": {
+        "meaning": ":child is still building several skills covered by the checklist. The official band calls for monitoring after three months.",
+        "activities": [
+          "Choose one short, enjoyable activity to repeat during a familiar routine.",
+          "Share observations with your Child Development Worker during the follow-up."
+        ]
+      },
+      "fil": {
+        "meaning": ":child is still building several skills covered by the checklist. The official band calls for monitoring after three months.",
+        "activities": [
+          "Choose one short, enjoyable activity to repeat during a familiar routine.",
+          "Share observations with your Child Development Worker during the follow-up."
+        ]
+      },
+      "hil": {
+        "meaning": ":child is still building several skills covered by the checklist. The official band calls for monitoring after three months.",
+        "activities": [
+          "Choose one short, enjoyable activity to repeat during a familiar routine.",
+          "Share observations with your Child Development Worker during the follow-up."
+        ]
+      }
+    },
+    "70 - 79": {
+      "en": {
+        "meaning": ":child is gaining skills across the checklist and may need more practice in some areas. The official band calls for monitoring after six months.",
+        "activities": [
+          "Practice one developing skill through a short daily game.",
+          "Keep a note of new skills to discuss with your Child Development Worker."
+        ]
+      },
+      "fil": {
+        "meaning": ":child is gaining skills across the checklist and may need more practice in some areas. The official band calls for monitoring after six months.",
+        "activities": [
+          "Practice one developing skill through a short daily game.",
+          "Keep a note of new skills to discuss with your Child Development Worker."
+        ]
+      },
+      "hil": {
+        "meaning": ":child is gaining skills across the checklist and may need more practice in some areas. The official band calls for monitoring after six months.",
+        "activities": [
+          "Practice one developing skill through a short daily game.",
+          "Keep a note of new skills to discuss with your Child Development Worker."
+        ]
+      }
+    },
+    "80 - 119": {
+      "en": {
+        "meaning": ":child's overall development is in the expected range for this assessment.",
+        "activities": [
+          "Read or look at a picture book together and talk about it.",
+          "Make time for movement, conversation, and small everyday tasks."
+        ]
+      },
+      "fil": {
+        "meaning": ":child's overall development is in the expected range for this assessment.",
+        "activities": [
+          "Read or look at a picture book together and talk about it.",
+          "Make time for movement, conversation, and small everyday tasks."
+        ]
+      },
+      "hil": {
+        "meaning": ":child's overall development is in the expected range for this assessment.",
+        "activities": [
+          "Read or look at a picture book together and talk about it.",
+          "Make time for movement, conversation, and small everyday tasks."
+        ]
+      }
+    },
+    "120 - 129": {
+      "en": {
+        "meaning": ":child is showing slightly advanced overall development in the skills assessed.",
+        "activities": [
+          "Offer a familiar activity with one extra step your child can try.",
+          "Let your child choose how to solve a simple everyday problem."
+        ]
+      },
+      "fil": {
+        "meaning": ":child is showing slightly advanced overall development in the skills assessed.",
+        "activities": [
+          "Offer a familiar activity with one extra step your child can try.",
+          "Let your child choose how to solve a simple everyday problem."
+        ]
+      },
+      "hil": {
+        "meaning": ":child is showing slightly advanced overall development in the skills assessed.",
+        "activities": [
+          "Offer a familiar activity with one extra step your child can try.",
+          "Let your child choose how to solve a simple everyday problem."
+        ]
+      }
+    },
+    "130 and above": {
+      "en": {
+        "meaning": ":child is showing highly advanced overall development in the skills assessed.",
+        "activities": [
+          "Plan an age-appropriate project together and let your child make some choices.",
+          "Try a cooperative game that combines movement, thinking, and conversation."
+        ]
+      },
+      "fil": {
+        "meaning": ":child is showing highly advanced overall development in the skills assessed.",
+        "activities": [
+          "Plan an age-appropriate project together and let your child make some choices.",
+          "Try a cooperative game that combines movement, thinking, and conversation."
+        ]
+      },
+      "hil": {
+        "meaning": ":child is showing highly advanced overall development in the skills assessed.",
+        "activities": [
+          "Plan an age-appropriate project together and let your child make some choices.",
+          "Try a cooperative game that combines movement, thinking, and conversation."
+        ]
+      }
+    }
+  }
+}

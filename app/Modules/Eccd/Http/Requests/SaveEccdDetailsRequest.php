@@ -26,7 +26,7 @@ class SaveEccdDetailsRequest extends EccdRequest
         $noteLength = config('kidlink.eccd.max_note_length');
         $maxCount = config('kidlink.eccd.max_snapshot_count');
         $fields = $this->route('evaluation') === null
-            ? ['tested_on' => ['required', 'date_format:Y-m-d']]
+            ? ['tested_on' => ['required', 'date_format:Y-m-d'], 'term_id' => ['nullable', 'integer', 'min:1']]
             : ['revision' => ['required', 'integer', 'min:0']];
         $noteKeys = array_keys($reference->noteFields());
 

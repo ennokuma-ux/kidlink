@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Modules\Eccd\Enums\EvaluationStatus;
 use App\Modules\Eccd\Enums\Instrument;
 use App\Modules\Eccd\Enums\StartPoint;
+use App\Modules\SchoolYear\Models\AssessmentTerm;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,6 +21,7 @@ class EccdEvaluation extends Model
         'examiner_name', 'place', 'start_point', 'status', 'revision', 'finalized_at', 'finalized_by',
         'siblings_count', 'birth_order', 'presently_studying', 'school_name', 'examiner_notes',
         'sum_scaled', 'standard_score', 'interpretation_band', 'needs_referral',
+        'assessment_term_id', 'booklet_sequence', 'is_term_recheck',
     ];
 
     protected $casts = [
@@ -31,7 +33,20 @@ class EccdEvaluation extends Model
         'presently_studying' => 'boolean',
         'examiner_notes' => 'array',
         'needs_referral' => 'boolean',
+        'is_term_recheck' => 'boolean',
     ];
+
+    // Finds the term this assessment fulfills, if it was assigned to one.
+    public function term(): BelongsTo
+    {
+        return $this->belongsTo(AssessmentTerm::class, 'assessment_term_id');
+    }
+
+    // Returns the official booklet column while preserving the stored legacy sequence.
+    public function bookletSequence(): int
+    {
+        return $this->booklet_sequence ?? $this->sequence;
+    }
 
     // Limits a query to assessments that are published and locked.
     public function scopeFinalized(Builder $query): Builder

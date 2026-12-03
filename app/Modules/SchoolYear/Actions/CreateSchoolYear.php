@@ -5,6 +5,7 @@ namespace App\Modules\SchoolYear\Actions;
 use App\Models\User;
 use App\Modules\Audit\Enums\AuditAction;
 use App\Modules\Audit\RecordAudit;
+use App\Modules\SchoolYear\AssessmentTermDates;
 use App\Modules\SchoolYear\Models\SchoolYear;
 use App\Support\AcademicYear;
 use Illuminate\Support\Facades\DB;
@@ -26,8 +27,14 @@ class CreateSchoolYear
             throw ValidationException::withMessages(['ends_on' => __('school_year.errors.date_order')]);
         }
 
-        // Serializes the overlap check and insert, including when no years exist yet.
-        return DB::transaction(function () use ($actor, $data): SchoolYear {
+        $terms = AssessmentTermDates::defaults($data['starts_on'], $data['ends_on']);
+        if ($terms === []) {
+            throw ValidationException::withMessages(['ends_on' => __('eccd_terms.errors.short_year')]);
+        }
+
+        return DB::transaction(
+            // Creates the year and its default calendar together after checking for overlaps.
+            function () use ($actor, $data, $terms): SchoolYear {
             if (DB::getDriverName() === 'pgsql') {
                 DB::statement('LOCK TABLE school_years IN SHARE ROW EXCLUSIVE MODE');
             }
@@ -41,9 +48,10 @@ class CreateSchoolYear
             }
 
             $year = SchoolYear::create($data);
+            $year->assessmentTerms()->createMany($terms);
             $this->audit->record($actor, AuditAction::SchoolYearCreated, SchoolYear::class, $year->id, null, $year->attributesToArray());
 
             return $year;
-        }, config('kidlink.school_year.transaction_attempts'));
+            }, config('kidlink.school_year.transaction_attempts'));
     }
 }

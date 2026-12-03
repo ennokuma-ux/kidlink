@@ -41,6 +41,12 @@ class SchoolYear extends Model
         return $this->hasMany(SchoolCalendarDay::class);
     }
 
+    // Lists the school's ECCD assessment terms in their numbered order.
+    public function assessmentTerms(): HasMany
+    {
+        return $this->hasMany(AssessmentTerm::class)->orderBy('number');
+    }
+
     // Lists the enrollment records held under this school year.
     public function enrollments(): HasMany
     {

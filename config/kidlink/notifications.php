@@ -19,7 +19,7 @@ return [
         'parent.milestones.index',
         'admin.attendance.corrections.index',
         'teacher.attendance.corrections.show',
-        'children.eccd.show',
+        'children.eccd',
         'teacher.recommendations.index',
         'admin.recommendations.index',
         'teacher.accounts.index',

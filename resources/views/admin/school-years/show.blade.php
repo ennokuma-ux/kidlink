@@ -29,9 +29,10 @@
         <x-ui.alert>{{ __('school_year.errors.closed_read_only') }}</x-ui.alert>
     @endunless
 
-    @if($draftSheets?->total() || $draftEvaluations?->total())
+    @if($year->status === \App\Modules\SchoolYear\Enums\SchoolYearStatus::Active)
         @include('admin.school-years.unfinished-work')
     @endif
+    @include('admin.school-years.assessment-terms')
 
     <x-ui.card id="sections" class="space-y-4">
         <x-ui.page-header :title="__('school_year.sections')">

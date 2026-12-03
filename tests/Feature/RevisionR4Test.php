@@ -189,7 +189,7 @@ class RevisionR4Test extends TestCase
     public function test_form_choices_match_server_validation(): void
     {
         $this->startAttendanceDay();
-        $oldYear = SchoolYear::create(['label' => 'Previous year', 'starts_on' => '2025-06-01', 'ends_on' => '2026-05-31']);
+        $oldYear = SchoolYear::create(['label' => '2025-2026', 'starts_on' => '2025-06-01', 'ends_on' => '2026-05-31']);
         [$younger, $older] = array_keys(SectionPlacement::ranges());
         $admin = $this->account('super_admin');
         $child = $this->child($this->worker, attributes: ['date_of_birth' => '2023-06-02']);

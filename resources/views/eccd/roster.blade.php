@@ -23,7 +23,10 @@
                 <li>
                     <a href="{{ route('children.eccd', $student) }}" class="kl-focus flex min-h-16 items-center gap-3 rounded-lg px-3 py-2 hover:bg-kl-surface-muted">
                         <x-ui.avatar :student="$student" />
-                        <span class="flex-1 font-semibold">{{ $student->name }}</span>
+                        <div class="flex-1 space-y-1">
+                            <p class="font-semibold">{{ $student->name }}</p>
+                            @include('eccd.partials.term-statuses', ['entries' => $termStatuses[$student->id] ?? []])
+                        </div>
                         <x-records.label :token="$student->section_token">{{ $student->section_display }}</x-records.label>
                         <x-icon name="arrow-forward" class="size-5" />
                     </a>

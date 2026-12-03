@@ -9,6 +9,7 @@ use App\Modules\Eccd\Enums\EvaluationStatus;
 use App\Modules\Eccd\Enums\ScoreType;
 use App\Modules\Eccd\Events\EccdEvaluationFinalized;
 use App\Modules\Eccd\Models\EccdEvaluation;
+use App\Modules\Eccd\Services\EccdAssessmentPlan;
 use App\Modules\Eccd\Services\EccdChecklist;
 use App\Modules\Eccd\Services\EccdScoring;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +23,7 @@ class FinalizeEccdEvaluation
         private EccdChecklist $checklist,
         private EccdScoring $scoring,
         private RecordAudit $audit,
+        private EccdAssessmentPlan $plans,
     ) {}
 
     // Publishes the reviewed draft with the official scores and its audit entry.
@@ -51,6 +53,7 @@ class FinalizeEccdEvaluation
                     'standard_score' => $standard,
                     'interpretation_band' => $band?->id,
                     'needs_referral' => $this->scoring->needsReferral($scaled, $standard),
+                    'is_term_recheck' => $this->plans->isRecheck($draft->student_id, $draft->term, $draft->window_min_months),
                 ];
 
                 $rows = [];
@@ -61,7 +64,9 @@ class FinalizeEccdEvaluation
                 DB::table('eccd_domain_scores')->insert($rows);
                 $draft->update($results);
                 $this->audit->record($actor, AuditAction::EccdFinalized, EccdEvaluation::class, $draft->id,
-                    ['status' => EvaluationStatus::Draft->value], $results + ['domain_scores' => $scores->all()]);
+                    ['status' => EvaluationStatus::Draft->value], $results + [
+                        'assessment_term_id' => $draft->assessment_term_id, 'domain_scores' => $scores->all(),
+                    ]);
                 EccdEvaluationFinalized::dispatch($draft);
             });
     }

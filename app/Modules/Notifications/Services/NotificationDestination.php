@@ -22,6 +22,7 @@ class NotificationDestination
     public function path(User $user, DatabaseNotification $item): ?string
     {
         $route = $item->data['route'] ?? null;
+        $route = $route === 'children.eccd.show' ? 'children.eccd' : $route;
         $parameters = $item->data['route_parameters'] ?? [];
         if (! is_array($parameters) || ! is_string($route) || ! in_array($route, config('kidlink.notifications.allowed_routes'), true) || ! Route::has($route)) {
             return null;
@@ -51,7 +52,7 @@ class NotificationDestination
             'admin.attendance.corrections.index' => $user->role === 'super_admin',
             'teacher.attendance.corrections.show' => ($record = Attendance::find($this->id($parameters, 'attendance'))) !== null
                 && $user->can('requestCorrection', $record),
-            'children.eccd.show' => ($child = Student::find($this->id($parameters, 'student'))) !== null
+            'children.eccd' => ($child = Student::find($this->id($parameters, 'student'))) !== null
                 && $child->is_active && $user->can('view', $child),
             'teacher.recommendations.index', 'admin.recommendations.index' => $this->canSeeRecommendation($user, $item, $route),
             'teacher.accounts.index' => $user->role === 'teacher' && AccountRequest::query()

@@ -35,6 +35,7 @@ class SchoolYearController
 
         return view('admin.school-years.show', [
             'year' => $schoolYear,
+            'terms' => $schoolYear->assessmentTerms()->get(),
             'sections' => $schoolYear->sections()->with('teacher:id,first_name,last_name,is_active')->orderBy('name')
                 ->paginate($pageSize, pageName: 'sections_page')->withQueryString()->fragment('sections'),
             'calendar' => $schoolYear->calendarDays()->orderBy('date')->orderBy('title')

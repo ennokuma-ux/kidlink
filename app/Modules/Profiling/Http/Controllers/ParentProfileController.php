@@ -4,6 +4,7 @@ namespace App\Modules\Profiling\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Student;
+use App\Modules\Eccd\Services\EccdChildProgress;
 use App\Modules\Profiling\Actions\ManageGuardians;
 use App\Modules\Profiling\Http\Requests\OwnGuardianDetailsRequest;
 use App\Modules\Profiling\Models\ChildPhotoReview;
@@ -24,12 +25,13 @@ class ParentProfileController extends Controller
         return view('profiling.children.index', ['students' => $students, 'search' => '']);
     }
 
-    // Shows the linked child's profile and whether a photo is awaiting review.
-    public function child(Student $student): View
+    // Shows the linked child's profile, published results, and pending photo status.
+    public function child(Student $student, EccdChildProgress $progress): View
     {
         return view('profiling.children.show', [
             'student' => $student,
             'pendingPhoto' => ChildPhotoReview::query()->where('student_id', $student->id)->pending()->exists(),
+            'progress' => $progress->forChild($student),
         ]);
     }
 

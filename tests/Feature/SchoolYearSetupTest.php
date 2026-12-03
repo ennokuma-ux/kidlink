@@ -93,7 +93,9 @@ class SchoolYearSetupTest extends TestCase
         $this->assertSame('active', $activated->after['status']);
         $this->assertSame($admin->id, $activated->after['activated_by']);
 
-        $this->get($index)->assertOk()->assertSee(__('school_year.confirm.close_consequence', ['label' => $year->label]));
+        $this->get($index)->assertOk()->assertSee(route('admin.school-years.show', $year).'#unfinished-work');
+        $this->get(route('admin.school-years.show', $year))->assertOk()
+            ->assertSee(__('school_year.confirm.close_consequence', ['label' => $year->label]));
         $this->post(route('admin.school-years.close', $year))->assertRedirect($index)->assertSessionHasNoErrors();
         $this->assertSame(SchoolYearStatus::Closed, $year->refresh()->status);
         $this->assertNotNull($year->closed_at);

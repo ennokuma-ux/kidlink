@@ -50,3 +50,6 @@ storage/framework/cache/data/*
 storage/framework/sessions/*
 storage/framework/views/*
 storage/logs/*
+
+# Fake disks created by tests
+storage/framework/testing/

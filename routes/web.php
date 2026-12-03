@@ -267,6 +267,7 @@ Route::middleware(['auth', 'active', 'role:super_admin', PreventDuplicateSubmiss
         Route::post('/{schoolYear}/enrollments/unplaced', [AdminEnrollmentController::class, 'place'])->name('enrollments.place');
         Route::post('/{schoolYear}/activate', [SchoolYearController::class, 'activate'])->name('activate');
         Route::post('/{schoolYear}/close', [SchoolYearController::class, 'close'])->name('close');
+        Route::put('/{schoolYear}/assessment-terms', \App\Modules\SchoolYear\Http\Controllers\AssessmentTermController::class)->name('assessment-terms.update');
 
         Route::get('/{schoolYear}/sections/create', [SectionController::class, 'form'])->name('sections.create');
         Route::get('/{schoolYear}/sections/{section}/edit', [SectionController::class, 'form'])->name('sections.edit');

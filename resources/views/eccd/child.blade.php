@@ -15,21 +15,33 @@
     </div>
     <x-profiling.child-nav :student="$student" />
     @include('eccd.partials.feedback')
+    @if($termStatuses !== [])
+        <x-ui.card class="space-y-3">
+            <x-ui.page-header :title="__('eccd_terms.title')" />
+            @include('eccd.partials.term-statuses', ['entries' => $termStatuses])
+        </x-ui.card>
+    @endif
     <x-ui.card>
         <div class="overflow-x-auto">
             <x-ui.table :caption="__('eccd_checklist.title')" :is-empty="$evaluations->isEmpty()"
-                :columns="[__('eccd_checklist.instrument'), __('eccd_checklist.evaluation'), __('eccd_checklist.date'), __('eccd_checklist.age'), __('eccd_checklist.status'), __('eccd_checklist.standard'), __('eccd_checklist.interpretation')]">
+                :columns="[__('eccd_checklist.instrument'), __('eccd_terms.assessment_term'), __('eccd_checklist.evaluation'), __('eccd_checklist.date'), __('eccd_checklist.age'), __('eccd_checklist.status'), __('eccd_checklist.standard'), __('eccd_checklist.interpretation')]">
                 <x-slot:empty><x-ui.empty-state :message="__('eccd_checklist.no_evaluations')" /></x-slot:empty>
                 @foreach($evaluations as $evaluation)
                     <tr>
                         <x-ui.table-cell :label="__('eccd_checklist.instrument')">{{ $evaluation->instrument->label() }}</x-ui.table-cell>
+                        <x-ui.table-cell :label="__('eccd_terms.assessment_term')">
+                            {{ $evaluation->term?->label() ?? __('eccd_terms.legacy') }}
+                            @if($evaluation->is_term_recheck)
+                                <x-ui.badge variant="info">{{ __('eccd_terms.recheck') }}</x-ui.badge>
+                            @endif
+                        </x-ui.table-cell>
                         <x-ui.table-cell :label="__('eccd_checklist.evaluation')">
                             @can('results', $evaluation)
-                                <a class="kl-focus font-semibold underline" href="{{ route('eccd.evaluations.results', $evaluation) }}">{{ $evaluation->sequence }}</a>
+                                <a class="kl-focus font-semibold underline" href="{{ route('eccd.evaluations.results', $evaluation) }}">{{ $evaluation->bookletSequence() }}</a>
                             @elsecan('update', $evaluation)
-                                <a class="kl-focus font-semibold underline" href="{{ route('eccd.evaluations.checklist', $evaluation) }}">{{ $evaluation->sequence }}</a>
+                                <a class="kl-focus font-semibold underline" href="{{ route('eccd.evaluations.checklist', $evaluation) }}">{{ $evaluation->bookletSequence() }}</a>
                             @else
-                                {{ $evaluation->sequence }}
+                                {{ $evaluation->bookletSequence() }}
                             @endcan
                         </x-ui.table-cell>
                         <x-ui.table-cell :label="__('eccd_checklist.date')">{{ $evaluation->tested_on->toDateString() }}</x-ui.table-cell>
@@ -51,7 +63,9 @@
                 @endforeach
             </x-ui.table>
         </div>
+        <x-school-year.pagination :paginator="$evaluations" />
     </x-ui.card>
+    @include('eccd.partials.child-progress')
     <section class="space-y-3">
         <x-ui.page-header :title="__('expert.title')">
             <x-slot:actions>

@@ -8,7 +8,6 @@ return [
     'max_detail_length' => 255,
     'max_note_length' => 4000,
     'max_snapshot_count' => 32767,
-    'first_enrollment_months' => 1,
     'chart' => ['minimum_standard' => 20, 'maximum_standard' => 160, 'standard_step' => 10],
     'score_domain_aliases' => [
         'receptive_language' => 'receptive',

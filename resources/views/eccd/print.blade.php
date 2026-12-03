@@ -63,7 +63,7 @@
                             <th scope="col">{{ __('eccd_checklist.observation') }}</th>
                             @foreach($assessments as $assessment)
                                 <th scope="col">
-                                    {{ __('eccd_checklist.evaluation_number', ['number' => $assessment->sequence]) }}
+                                    {{ __('eccd_checklist.evaluation_number', ['number' => $assessment->bookletSequence()]) }}
                                     <br><time datetime="{{ $assessment->tested_on->toDateString() }}">{{ $assessment->tested_on->toDateString() }}</time>
                                     <br>{{ __('eccd_checklist.age_value', ['years' => $assessment->age_years, 'months' => $assessment->age_months, 'days' => $assessment->age_days]) }}
                                 </th>
@@ -100,7 +100,7 @@
         <h2 id="notes-title" class="text-xl font-bold">{{ __('eccd_checklist.source_text', ['text' => $notes['title']]) }}</h2>
         @foreach($assessments as $assessment)
             <article class="eccd-note">
-                <h3 class="mb-3 font-bold">{{ __('eccd_checklist.evaluation_number', ['number' => $assessment->sequence]) }}</h3>
+                <h3 class="mb-3 font-bold">{{ __('eccd_checklist.evaluation_number', ['number' => $assessment->bookletSequence()]) }}</h3>
                 <dl class="grid grid-cols-2 gap-x-6">
                     @foreach($notes['fields'] as $field)
                         <div>
@@ -122,7 +122,7 @@
         <h2 id="results-title" class="text-xl font-bold">{{ __('eccd_checklist.results') }}</h2>
         @foreach($assessments as $assessment)
             <article class="eccd-note">
-                <h3 class="mb-2 font-bold">{{ __('eccd_checklist.evaluation_number', ['number' => $assessment->sequence]) }}</h3>
+                <h3 class="mb-2 font-bold">{{ __('eccd_checklist.evaluation_number', ['number' => $assessment->bookletSequence()]) }}</h3>
                 @include('eccd.partials.score-table')
                 @if($assessment->needs_referral)
                     <p class="mt-2 font-semibold">{{ __('eccd_checklist.referral') }}</p>

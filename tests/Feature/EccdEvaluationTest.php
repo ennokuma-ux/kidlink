@@ -46,8 +46,8 @@ class EccdEvaluationTest extends TestCase
         $this->actingAs($this->worker);
     }
 
-    // Confirms selection and claims only the appropriate window when the worker saves.
-    public function test_opening_is_read_only_and_record_one_has_one_evaluation_per_window(): void
+    // Confirms selection and prevents a second Record 1 draft in the same term.
+    public function test_opening_is_read_only_and_record_one_has_one_evaluation_per_term(): void
     {
         $child = $this->child($this->worker, attributes: ['date_of_birth' => '2025-06-20']);
         $this->get(route('teacher.eccd.index', ['student_id' => $child->id, 'age_group' => '3-5', 'evaluation' => 3]))
@@ -66,6 +66,7 @@ class EccdEvaluationTest extends TestCase
         $evaluation = $this->start($child);
         $this->assertSame(Instrument::RecordOne, $evaluation->instrument);
         $this->assertSame([4, 13, 18], [$evaluation->sequence, $evaluation->window_min_months, $evaluation->window_max_months]);
+        $this->assertSame(2, $evaluation->term->number);
         $this->assertSame([1, 5, 20, 17], [$evaluation->age_years, $evaluation->age_months, $evaluation->age_days, $evaluation->age_total_months]);
         $this->assertSame($enrollment->id, $evaluation->enrollment_id);
         $this->get(route('eccd.evaluations.checklist', $evaluation))->assertOk()
@@ -77,14 +78,15 @@ class EccdEvaluationTest extends TestCase
         $this->assertDatabaseCount('eccd_evaluations', 1);
     }
 
-    // Allocates three distinct Record 2 evaluations and refuses a fourth or a child aged six.
+    // Maps the three Record 2 columns to the terms and refuses a duplicate or a child aged six.
     public function test_record_two_uses_three_separate_slots_and_enforces_the_age_limit(): void
     {
         $child = $this->child($this->worker, attributes: ['date_of_birth' => '2022-08-20']);
-        $first = $this->start($child, ['tested_on' => '2026-12-08']);
-        $second = $this->start($child, ['tested_on' => '2026-12-09']);
-        $third = $this->start($child);
-        $this->assertSame([1, 2, 3], [$first->sequence, $second->sequence, $third->sequence]);
+        $this->travelTo(CarbonImmutable::parse('2027-02-10 10:00'));
+        $first = $this->start($child, ['tested_on' => '2026-08-10']);
+        $second = $this->start($child, ['tested_on' => '2026-12-10']);
+        $third = $this->start($child, ['tested_on' => '2027-02-10']);
+        $this->assertSame([1, 2, 3], [$first->bookletSequence(), $second->bookletSequence(), $third->bookletSequence()]);
         $this->assertSame(Instrument::RecordTwo, $third->instrument);
         $this->assertNull($first->window_min_months);
         $this->assertNull($first->start_point);
@@ -337,7 +339,7 @@ class EccdEvaluationTest extends TestCase
             'occupation' => 'Carpenter', 'educational_attainment' => 'high_school_graduate',
         ]);
         $child->guardians()->attach($father->id, ['relationship' => 'father', 'is_primary' => true]);
-        $first = $this->start($child, ['tested_on' => '2026-12-05']);
+        $first = $this->start($child, ['tested_on' => '2026-09-20']);
         $this->completeRecordTwo($first);
         $this->publish($first);
         $second = $this->start($child);

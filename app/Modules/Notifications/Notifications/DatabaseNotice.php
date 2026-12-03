@@ -33,11 +33,17 @@ abstract class DatabaseNotice extends Notification
     {
         return [
             'type' => $this->type()->value,
-            'message_key' => 'notifications.messages.'.$this->type()->value,
+            'message_key' => $this->messageKey(),
             'parameters' => $this->parameters,
             'icon' => $this->icon,
             'route' => $this->route,
             'route_parameters' => $this->routeParameters,
         ];
+    }
+
+    // Returns the inbox message key for this notification.
+    protected function messageKey(): string
+    {
+        return 'notifications.messages.'.$this->type()->value;
     }
 }
