@@ -12,6 +12,7 @@ use App\Modules\Audit\Enums\AuditAction;
 use App\Modules\Audit\RecordAudit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class ReviewAttendanceCorrection
 {
@@ -42,17 +43,24 @@ class ReviewAttendanceCorrection
         }, config('kidlink.school_year.transaction_attempts'));
     }
 
-    // Updates only the approved fields and records the original and replacement values.
+    // Applies the proposed values and records the old and new proof references.
     private function apply(User $admin, Attendance $record, AttendanceCorrection $correction): void
     {
-        abort_if($record->recordedStatus() !== $correction->from_status || $record->arrival_time !== $correction->from_arrival_time,
+        abort_if($record->recordedStatus() !== $correction->from_status || $record->arrival_time !== $correction->from_arrival_time
+            || $record->proof_path !== $correction->from_proof_path,
             409, __('attendance.errors.stale_correction'));
+
+        if ($correction->to_status === AttendanceStatus::Excused && $correction->proof_path === null
+            && config('kidlink.attendance.excused_proof_required')) {
+            throw ValidationException::withMessages(['proof' => __('attendance.errors.proof_required')]);
+        }
 
         $before = $record->correctionSnapshot();
         $record->update([
             'status' => $correction->to_status->value,
             'arrival_time' => $correction->to_arrival_time,
             'reason' => $correction->to_status === AttendanceStatus::Excused ? $correction->reason : null,
+            'proof_path' => $correction->proof_path,
             'corrected_at' => now(),
         ]);
         $this->audit->record($admin, AuditAction::AttendanceCorrected, Attendance::class, $record->id,

@@ -34,6 +34,9 @@
                     <li class="flex flex-wrap items-center gap-3 py-2">
                         <span class="font-semibold">{{ $mark->student->name }}</span>
                         <x-attendance.mark :status="$mark->status" />
+                        @if($mark->proof_path)
+                            <x-attendance.proof :url="route('attendance.proof.draft', $mark)" />
+                        @endif
                         @if($mark->arrival_time)
                             <span class="text-sm text-kl-ink-muted">{{ substr($mark->arrival_time, 0, 5) }}</span>
                         @endif

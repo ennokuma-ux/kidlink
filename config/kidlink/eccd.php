@@ -2,6 +2,7 @@
 
 return [
     'page_size' => 20,
+    'items_per_page' => (int) env('KIDLINK_ECCD_ITEMS_PER_PAGE', 10),
     'import_chunk_size' => 60,
     'transaction_attempts' => 3,
     'max_detail_length' => 255,

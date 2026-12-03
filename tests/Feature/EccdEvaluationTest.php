@@ -121,9 +121,40 @@ class EccdEvaluationTest extends TestCase
         $this->assertDatabaseCount('eccd_evaluation_items', 0);
     }
 
-    // Requires an absent comment and applies and reverses the consecutive-hyphen rule.
+    // Shows the active domain page, advances to the correct page after saving and retains the full review.
+    public function test_checklist_tabs_paginate_only_the_selected_domain_and_keep_progress(): void
+    {
+        config(['kidlink.eccd.items_per_page' => 2]);
+        $evaluation = $this->start($this->child($this->worker, attributes: ['date_of_birth' => '2026-01-01']));
+        $items = $this->items(Instrument::RecordOne);
+        $other = EccdDomain::query()->where('instrument', Instrument::RecordOne->value)
+            ->where('key', 'fine_motor')->sole()->items()->firstOrFail();
+        $url = route('eccd.evaluations.checklist', [$evaluation, 'gross_motor']);
+
+        $this->get($url)->assertOk()
+            ->assertSee('id="item-'.$items[0]->id.'"', false)
+            ->assertDontSee('id="item-'.$items[2]->id.'"', false)
+            ->assertDontSee('id="item-'.$other->id.'"', false)
+            ->assertSee(__('eccd_checklist.progress', ['done' => 0, 'total' => $items->count()]))
+            ->assertSee(__('school_year.pagination.next'));
+        $this->mark($evaluation, $items[0], Mark::Present)->assertSessionHasNoErrors();
+        $this->mark($evaluation, $items[1], Mark::Present)
+            ->assertRedirect($url.'?page=2#item-'.$items[2]->id)->assertSessionHasNoErrors();
+
+        $this->get($url.'?page=2')->assertOk()->assertSee('id="item-'.$items[2]->id.'"', false)
+            ->assertDontSee('id="item-'.$items[0]->id.'"', false)
+            ->assertSee(__('school_year.pagination.previous'))
+            ->assertSee(__('eccd_checklist.progress', ['done' => 2, 'total' => $items->count()]));
+        $this->get(route('eccd.evaluations.checklist', [$evaluation, 'fine_motor']))->assertOk()
+            ->assertSee('id="item-'.$other->id.'"', false)->assertDontSee('id="item-'.$items[0]->id.'"', false);
+        $this->get(route('eccd.evaluations.review', $evaluation))->assertOk()
+            ->assertSee($items[0]->text)->assertSee($items[2]->text)->assertSee($other->text);
+    }
+
+    // Requires an absent comment and applies and reverses the consecutive-hyphen rule across pages.
     public function test_record_one_stops_a_domain_and_undo_restores_the_remaining_items(): void
     {
+        config(['kidlink.eccd.items_per_page' => 2]);
         $child = $this->child($this->worker, attributes: ['date_of_birth' => '2026-01-01']);
         $evaluation = $this->start($child);
         $items = $this->items(Instrument::RecordOne);
@@ -139,7 +170,7 @@ class EccdEvaluationTest extends TestCase
             $this->mark($evaluation, $item, Mark::Absent, 'Skill was not demonstrated.')->assertRedirect()->assertSessionHasNoErrors();
         }
 
-        $this->get(route('eccd.evaluations.checklist', [$evaluation, 'gross_motor']))->assertOk()
+        $this->get(route('eccd.evaluations.checklist', [$evaluation, 'gross_motor', 'page' => 3]))->assertOk()
             ->assertSee('stopped after 5 consecutive hyphens')->assertSee('Undo last mark');
         $this->assertSame($items->count() - $limit, $evaluation->marks()->where('mark', Mark::NotAdministered->value)->count());
         $this->putJson(route('eccd.evaluations.mark', [$evaluation, $items[$limit]]), [

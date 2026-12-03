@@ -6,6 +6,9 @@ use App\Modules\Eccd\Enums\Instrument;
 use App\Modules\Eccd\Enums\Mark;
 use App\Modules\Eccd\Models\EccdDomain;
 use App\Modules\Eccd\Models\EccdEvaluation;
+use App\Modules\Eccd\Models\EccdItem;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Crypt;
@@ -32,6 +35,45 @@ class EccdChecklist
         }
 
         return $progress;
+    }
+
+    // Counts saved responses across the instrument without loading the other domains' items.
+    public function tabs(EccdEvaluation $evaluation): Collection
+    {
+        return EccdDomain::query()->where('instrument', $evaluation->instrument->value)->orderBy('position')
+            ->withCount(['items as completed' =>
+                // Counts all resolved items for this draft, including booklet-authorized skips.
+                fn (Builder $items) => $items->whereIn('eccd_items.id', $evaluation->marks()->select('item_id')),
+            ])->get()->keyBy('key');
+    }
+
+    // Builds the active domain's booklet state from its official items and the saved marks.
+    public function state(EccdEvaluation $evaluation, EccdDomain $domain): array
+    {
+        $items = $domain->items;
+        $marks = $evaluation->marks()->whereIn('item_id', $items->modelKeys())->get()->keyBy('item_id');
+
+        return $this->domain($evaluation, $items, $marks);
+    }
+
+    // Loads the requested page in the official item order.
+    public function page(EccdDomain $domain): LengthAwarePaginator
+    {
+        return $domain->items()->paginate($this->pageSize());
+    }
+
+    // Finds the page containing an item using its position in the domain.
+    public function pageFor(EccdItem $item): int
+    {
+        $preceding = EccdItem::query()->where('domain_id', $item->domain_id)->where('number', '<', $item->number)->count();
+
+        return intdiv($preceding, $this->pageSize()) + 1;
+    }
+
+    // Keeps pagination valid when the configured page size is too small.
+    public function pageSize(): int
+    {
+        return max(1, config('kidlink.eccd.items_per_page'));
     }
 
     // Follows the booklet order to find unmarked items, missing comments, and the current stop state.

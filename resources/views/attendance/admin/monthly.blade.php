@@ -26,7 +26,7 @@
                 <dl class="flex flex-wrap justify-center gap-5">
                     @foreach(\App\Modules\Attendance\Enums\AttendanceStatus::cases() as $status)
                         <div class="text-center">
-                            <dt class="text-sm font-semibold">{{ $status->label() }}</dt>
+                            <dt class="text-sm font-semibold"><x-attendance.mark :status="$status" /></dt>
                             <dd class="text-xl font-bold">{{ $totals->{strtolower($status->value)} }}</dd>
                         </div>
                     @endforeach
@@ -50,7 +50,7 @@
                     <tr>
                         <x-ui.table-cell :label="__('attendance.child')">{{ $child->full_name ?? ($child->first_name.' '.$child->last_name) }}</x-ui.table-cell>
                         @foreach($statuses as $status)
-                            <x-ui.table-cell :label="$status->label()">{{ $child->{strtolower($status->value)} }}</x-ui.table-cell>
+                            <x-ui.table-cell :label="$status->label()"><x-attendance.mark :status="$status" /> {{ $child->{strtolower($status->value)} }}</x-ui.table-cell>
                         @endforeach
                         <x-ui.table-cell :label="__('attendance.recorded')">{{ $child->recorded }}</x-ui.table-cell>
                         @isset($child->rate)

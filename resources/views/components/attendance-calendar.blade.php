@@ -2,10 +2,13 @@
 
 @php
     $labels = [
-        'present' => __('teacher.present'), 'late' => __('teacher.late'), 'absent' => __('teacher.absent'),
+        'present' => __('attendance.marks.Present'), 'late' => __('attendance.marks.Late'),
+        'absent' => __('attendance.marks.Absent'), 'excused' => __('attendance.marks.Excused'),
         'none' => __('teacher.calendar_no_register'), 'today' => __('teacher.calendar_today'),
     ];
-    $extra = array_filter(['search' => $search, 'section' => $section, 'year' => $year], fn ($v) => $v !== '' && $v !== null);
+    $extra = array_filter(['search' => $search, 'section' => $section, 'year' => $year],
+        // Retains only the selected calendar filters.
+        fn (mixed $value): bool => $value !== '' && $value !== null);
 @endphp
 
 <div class="bg-white rounded-xl shadow-sm p-4 mt-6 w-full"
@@ -31,15 +34,20 @@
             <button type="button" @click="go(cell.date)" @mouseenter="hover = cell.date; prefetch(cell.date)" @mouseleave="hover = null" :title="describe(cell.date)"
                     class="relative h-10 md:h-14 rounded-md border text-sm transition flex flex-col items-center justify-start pt-0.5"
                     :class="{
-                        'border-[#ff8555] bg-[#fff0e6] font-bold': cell.selected,
-                        'border-transparent hover:bg-[#fbf0d6]': !cell.selected,
+                        'border-kl-accent bg-kl-accent/10 font-bold': cell.selected,
+                        'border-transparent hover:bg-kl-surface-muted': !cell.selected,
                         'text-[#c9ced6]': !cell.inMonth,
                         'text-[#182438]': cell.inMonth && !cell.weekend,
                         'text-[#6b7280]': cell.inMonth && cell.weekend
                     }">
                 <span class="inline-flex items-center justify-center w-6 h-6 rounded-full" :class="cell.today ? 'ring-2 ring-[#ff8555] font-bold' : ''" x-text="cell.day"></span>
-                <span x-show="days[cell.date]" class="mt-0.5 flex items-center gap-1">
-                    <span class="block w-2 h-2 rounded-full" :class="dotClass(cell.date)"></span>
+                <span x-show="days[cell.date]" class="mt-0.5 flex flex-wrap items-center justify-center gap-1">
+                    @foreach(\App\Modules\Attendance\Enums\AttendanceStatus::cases() as $status)
+                        <span x-show="(days[cell.date]?.[@js(strtolower($status->value))] ?? 0) > 0"
+                            class="{{ $status->appearance() }} inline-flex rounded p-0.5">
+                            <x-icon :name="$status->icon()" class="size-3" />
+                        </span>
+                    @endforeach
                     <span class="hidden md:inline text-xs text-[#5f6873]" x-text="rateText(cell.date)"></span>
                 </span>
             </button>
@@ -47,11 +55,7 @@
     </div>
 
     <div class="mt-3 pt-2 border-t border-[#f1e7cc] flex flex-wrap items-center justify-between gap-2 text-xs text-[#5f6873]">
-        <div class="flex flex-wrap items-center gap-3">
-            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#8ac926]"></span>{{ __('teacher.calendar_legend_good') }}</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#ffca3a]"></span>{{ __('teacher.calendar_legend_mid') }}</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#ff595e]"></span>{{ __('teacher.calendar_legend_low') }}</span>
-        </div>
+        <x-attendance.legend />
         <span class="min-h-[1rem] font-medium text-[#182438]" x-text="hover ? describe(hover) : ''"></span>
     </div>
 </div>
@@ -62,7 +66,8 @@ window.attendanceCalendar = function (days, selected, baseUrl, extra, labels) {
     const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
     const sel = parse(selected);
-    const rate = e => { const t = e.present + e.late + e.absent; return t ? Math.round(((e.present + e.late) / t) * 100) : null; };
+    const rate = e => { const t = e.present + e.late + e.absent
+                + ' · ' + this.labels.excused + ' ' + (e.excused ?? 0); return t ? Math.round(((e.present + e.late) / t) * 100) : null; };
     return {
         days: days, labels: labels, hover: null, prefetched: new Set(),
         view: new Date(sel.getFullYear(), sel.getMonth(), 1),
@@ -81,17 +86,14 @@ window.attendanceCalendar = function (days, selected, baseUrl, extra, labels) {
             return out;
         },
         shift(n) { this.view = new Date(this.view.getFullYear(), this.view.getMonth() + n, 1); },
-        dotClass(date) {
-            const e = this.days[date]; const r = e ? rate(e) : null;
-            if (r === null) return 'bg-[#c9ced6]';
-            return r >= 85 ? 'bg-[#8ac926]' : (r >= 60 ? 'bg-[#ffca3a]' : 'bg-[#ff595e]');
-        },
         rateText(date) { const e = this.days[date]; const r = e ? rate(e) : null; return r === null ? '' : r + '%'; },
+        // Names every recorded status in the tooltip and calendar summary.
         describe(date) {
             const label = parse(date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
             const e = this.days[date];
             if (!e) return label + ' · ' + this.labels.none;
-            return label + ' · ' + this.labels.present + ' ' + e.present + ' · ' + this.labels.late + ' ' + e.late + ' · ' + this.labels.absent + ' ' + e.absent;
+            return label + ' · ' + this.labels.present + ' ' + e.present + ' · ' + this.labels.late + ' ' + e.late + ' · ' + this.labels.absent + ' ' + e.absent
+                + ' · ' + this.labels.excused + ' ' + (e.excused ?? 0);
         },
         prefetch(date) {
             if (this.prefetched.has(date) || date === selected) return;

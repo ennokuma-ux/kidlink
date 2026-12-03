@@ -8,7 +8,12 @@
 <div class="space-y-4">
     <x-school-year.feedback />
     @if($parentView)
-        <x-ui.button size="sm" variant="secondary" :href="route('parent.children.index')">{{ __('profiling.my_child') }}</x-ui.button>
+        <div class="flex flex-wrap gap-2">
+            <x-ui.button size="sm" variant="secondary" :href="route('parent.children.index')">{{ __('profiling.my_child') }}</x-ui.button>
+            @if($student->is_active)
+                <x-ui.button size="sm" variant="secondary" :href="route('parent.interventions.index', ['child_id' => $student->id])">{{ __('interventions.title') }}</x-ui.button>
+            @endif
+        </div>
     @else
         <x-profiling.child-nav :student="$student" />
     @endif
@@ -20,6 +25,9 @@
                 @unless($parentView)
                     <x-slot:actions>
                         <x-ui.button size="sm" variant="secondary" :href="route('children.edit', $student)">{{ __('profiling.edit_child') }}</x-ui.button>
+                        @if($pendingReview)
+                            <x-ui.button size="sm" :href="route('teacher.photo-reviews.show', $pendingReview)">{{ __('photo_reviews.title') }}</x-ui.button>
+                        @endif
                     </x-slot:actions>
                 @endunless
             </x-ui.page-header>
@@ -43,5 +51,8 @@
             @endif
         </div>
     </x-ui.card>
+    @if($parentView && $student->is_active)
+        @include('profiling.children.parent-photo-form')
+    @endif
 </div>
 @endsection

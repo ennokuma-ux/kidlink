@@ -25,7 +25,7 @@ final class RecommendationQueries
     // Applies staff scope and gives pending recommendations the highest display priority.
     public function visible(User $actor): Builder
     {
-        $query = ExpertRecommendation::query()->with(['student', 'section', 'schoolYear'])
+        $query = ExpertRecommendation::query()->with(['student', 'section', 'schoolYear'])->withExists('interventionShare')
             ->orderByRaw('CASE status WHEN ? THEN 0 ELSE 1 END', [RecommendationStatus::Pending->value])
             ->orderByRaw("CASE severity WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END")
             ->orderByDesc('id');

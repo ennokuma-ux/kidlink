@@ -17,7 +17,7 @@
     @if(!empty($evidence['marks']) || !empty($evidence['levels']))
         <ul class="list-disc pl-5">
             @foreach($evidence['marks'] ?? [] as $mark)
-                <li>{{ $mark['date'] }} · {{ \App\Modules\Attendance\Enums\AttendanceStatus::from($mark['status'])->label() }} · {{ __('expert.record', ['id' => $mark['sheet_id']]) }}</li>
+                <li>{{ $mark['date'] }} · <x-attendance.mark :status="\App\Modules\Attendance\Enums\AttendanceStatus::from($mark['status'])" /> · {{ __('expert.record', ['id' => $mark['sheet_id']]) }}</li>
             @endforeach
             @foreach($evidence['levels'] ?? [] as $level)
                 <li>{{ substr($level['created_at'], 0, 10) }} · {{ __('expert.record', ['id' => $level['id']]) }} · {{ $level['score'] }}/{{ $level['total'] + $level['mistakes'] }}</li>

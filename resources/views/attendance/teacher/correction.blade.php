@@ -21,6 +21,9 @@
         <h3 class="font-bold">{{ __('attendance.current') }}</h3>
         <div class="flex flex-wrap items-center gap-2">
             <x-attendance.mark :status="$record->recordedStatus()" />
+            @if($record->proof_path)
+                <x-attendance.proof :url="route('attendance.proof.record', $record)" />
+            @endif
             @if($record->arrival_time)
                 <span class="text-sm">{{ __('attendance.arrival_time') }} {{ substr($record->arrival_time, 0, 5) }}</span>
             @endif
@@ -38,16 +41,24 @@
     @else
         <x-ui.card class="space-y-3">
             <h3 class="font-bold">{{ __('attendance.request_correction') }}</h3>
-            <form method="POST" action="{{ route('teacher.attendance.corrections.store', $record) }}" class="space-y-4"
-                x-data="{ status: @js(old('status', $record->status)), late: @js(\App\Modules\Attendance\Enums\AttendanceStatus::Late->value) }">
+            <form method="POST" enctype="multipart/form-data" action="{{ route('teacher.attendance.corrections.store', $record) }}" class="space-y-4"
+                x-data="{ status: @js(old('status', $record->status)), late: @js(\App\Modules\Attendance\Enums\AttendanceStatus::Late->value), excused: @js(\App\Modules\Attendance\Enums\AttendanceStatus::Excused->value) }">
                 @csrf
-                <x-ui.field as="select" name="status" :label="__('attendance.new_status')" x-model="status" required>
-                    @foreach(\App\Modules\Attendance\Enums\AttendanceStatus::cases() as $choice)
-                        <option value="{{ $choice->value }}" @selected(old('status', $record->status) === $choice->value)>{{ $choice->label() }}</option>
-                    @endforeach
-                </x-ui.field>
+                <fieldset class="min-w-0 space-y-2">
+                    <legend class="text-sm font-semibold">{{ __('attendance.new_status') }}</legend>
+                    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        @foreach(\App\Modules\Attendance\Enums\AttendanceStatus::cases() as $choice)
+                            <x-attendance.choice :status="$choice" name="status" :current="old('status', $record->status)" x-model="status" required />
+                        @endforeach
+                    </div>
+                    @error('status') <p class="text-sm font-semibold text-kl-danger">{{ $message }}</p> @enderror
+                </fieldset>
                 <div x-show="status === late">
                     <x-ui.field type="time" name="arrival_time" :label="__('attendance.arrival_time')" :value="old('arrival_time', substr($record->arrival_time ?? '', 0, 5))" />
+                </div>
+                <div x-show="status === excused">
+                    <x-ui.field type="file" name="proof" :label="__('attendance.proof')" accept=".jpg,.jpeg,.png"
+                        :help="__('attendance.proof_hint', ['kb' => config('kidlink.attendance.proof_max_kb')])" />
                 </div>
                 <x-ui.field as="textarea" name="reason" :label="__('attendance.change_reason')" rows="3" :maxlength="config('kidlink.attendance.reason_limit')" required>{{ is_string(old('reason')) ? old('reason') : '' }}</x-ui.field>
                 <x-ui.button type="submit">{{ __('attendance.request_correction') }}</x-ui.button>

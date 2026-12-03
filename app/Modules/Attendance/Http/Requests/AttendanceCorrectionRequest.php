@@ -2,6 +2,7 @@
 
 namespace App\Modules\Attendance\Http\Requests;
 
+use App\Modules\Attendance\Actions\AttendanceProof;
 use App\Modules\Attendance\Enums\AttendanceStatus;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
@@ -20,6 +21,7 @@ class AttendanceCorrectionRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'proof' => AttendanceProof::rules(),
             'status' => ['required', Rule::enum(AttendanceStatus::class)],
             'arrival_time' => ['nullable', 'date_format:H:i'],
             'reason' => ['required', 'string', 'max:'.config('kidlink.attendance.reason_limit')],

@@ -16,6 +16,7 @@ final class ReviewRecommendationRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'share' => ['sometimes', 'boolean'],
             'review_note' => [$this->routeIs('teacher.recommendations.dismiss') ? 'required' : 'nullable', 'string',
                 'max:'.config('kidlink.expert.review_note_max')],
         ];

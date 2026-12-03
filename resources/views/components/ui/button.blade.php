@@ -11,6 +11,7 @@
     $appearance = match ($variant) {
         'secondary' => 'border-kl-border bg-kl-surface text-kl-ink hover:bg-kl-surface-muted',
         'success' => 'border-transparent bg-kl-success text-kl-surface hover:brightness-90',
+        'warning' => 'border-transparent bg-kl-warning text-kl-surface hover:brightness-90',
         'danger' => 'border-transparent bg-kl-danger text-kl-surface hover:brightness-90',
         'ghost' => 'border-transparent text-kl-ink hover:bg-kl-surface-muted',
         default => 'border-transparent bg-kl-primary text-kl-on-primary hover:brightness-110',

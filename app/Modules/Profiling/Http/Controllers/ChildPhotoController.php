@@ -18,20 +18,8 @@ class ChildPhotoController extends Controller
     public function show(Student $student, ChildPhotoStorage $storage): Response
     {
         $headers = ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff'];
-        if ($student->photo_path !== null) {
-            $disk = $storage->disk();
-            $stream = $disk->exists($student->photo_path) ? $disk->readStream($student->photo_path) : null;
-            if (is_resource($stream)) {
-                $headers['Content-Type'] = str_ends_with($student->photo_path, '.png') ? 'image/png' : 'image/jpeg';
-
-                return response()->stream(function () use ($stream): void {
-                    try {
-                        fpassthru($stream);
-                    } finally {
-                        fclose($stream);
-                    }
-                }, headers: $headers);
-            }
+        if ($student->photo_path !== null && ($image = $storage->image($student->photo_path)) !== null) {
+            return $image;
         }
 
         return response()->file(public_path(Mascot::path(Mascot::forSex($student->sex), 'main')), $headers)->setPrivate();

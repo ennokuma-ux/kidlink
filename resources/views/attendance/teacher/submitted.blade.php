@@ -37,7 +37,11 @@
                         @endif
                     </x-ui.table-cell>
                     <x-ui.table-cell :label="__('attendance.arrival_time')">{{ $record->arrival_time ? substr($record->arrival_time, 0, 5) : '' }}</x-ui.table-cell>
-                    <x-ui.table-cell :label="__('attendance.reason')" class="break-words">{{ $record->reason }}</x-ui.table-cell>
+                    <x-ui.table-cell :label="__('attendance.reason')" class="break-words">{{ $record->reason }}
+                        @if($record->proof_path)
+                            <x-attendance.proof :url="route('attendance.proof.record', $record)" />
+                        @endif
+                    </x-ui.table-cell>
                     <x-ui.table-cell :label="__('attendance.actions')">
                         @if($record->latestCorrection)
                             <x-ui.badge>{{ $record->latestCorrection->status->label() }}</x-ui.badge>

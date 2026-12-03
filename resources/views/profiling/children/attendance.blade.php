@@ -13,7 +13,7 @@
             @foreach($records as $record)
                 <tr>
                     <x-ui.table-cell :label="__('profiling.date')">{{ $record->date?->toDateString() }}</x-ui.table-cell>
-                    <x-ui.table-cell :label="__('profiling.status')">{{ __('teacher.'.strtolower($record->status)) }}</x-ui.table-cell>
+                    <x-ui.table-cell :label="__('profiling.status')"><x-attendance.mark :status="$record->recordedStatus()" /></x-ui.table-cell>
                 </tr>
             @endforeach
         </x-ui.table>

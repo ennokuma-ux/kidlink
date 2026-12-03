@@ -44,6 +44,7 @@
 .ico-flag              { --ico: url('../assets/icons/flag.svg'); }
 .ico-checkmark         { --ico: url('../assets/icons/checkmark.svg'); }
 .ico-calendar          { --ico: url('../assets/icons/calendar.svg'); }
+.ico-notepad           { --ico: url('../assets/icons/notepad.svg'); }
 .ico-clipboard         { --ico: url('../assets/icons/clipboard.svg'); }
 
 /* Default colours for the floating celebration / spark effects in the games */

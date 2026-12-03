@@ -9,6 +9,7 @@ use App\Models\GameScore;
 use App\Models\Point;
 use App\Models\Student;
 use App\Models\User;
+use App\Modules\Attendance\Enums\AttendanceStatus;
 use App\Modules\Eccd\Services\EccdAnalytics;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -78,6 +79,7 @@ class AnalyticsService
                 'present' => $present,
                 'absent' => (int) ($rows['Absent'] ?? 0),
                 'late' => (int) ($rows['Late'] ?? 0),
+                'excused' => (int) ($rows[AttendanceStatus::Excused->value] ?? 0),
                 'rate' => Attendance::rate($present, $late, $absent),
             ];
         }
@@ -110,6 +112,7 @@ class AnalyticsService
                 'present' => (int) ($rows['Present'] ?? 0),
                 'absent' => (int) ($rows['Absent'] ?? 0),
                 'late' => (int) ($rows['Late'] ?? 0),
+                'excused' => (int) ($rows[AttendanceStatus::Excused->value] ?? 0),
             ];
         }
 
@@ -158,12 +161,13 @@ class AnalyticsService
 
         // Totals the grouped attendance rows within the supplied dates.
         $sum = function (Carbon $from, Carbon $to) use ($byDate): array {
-            $totals = ['present' => 0, 'absent' => 0, 'late' => 0];
+            $totals = ['present' => 0, 'absent' => 0, 'late' => 0, 'excused' => 0];
             for ($d = $from->copy(); $d->lte($to); $d->addDay()) {
                 $counts = $byDate[$d->toDateString()] ?? [];
                 $totals['present'] += $counts['Present'] ?? 0;
                 $totals['absent'] += $counts['Absent'] ?? 0;
                 $totals['late'] += $counts['Late'] ?? 0;
+                $totals['excused'] += $counts[AttendanceStatus::Excused->value] ?? 0;
             }
 
             return $totals;

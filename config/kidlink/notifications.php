@@ -13,6 +13,9 @@ return [
     'allowed_routes' => [
         'announcements.show',
         'parent.attendance.index',
+        'parent.interventions.index',
+        'parent.children.show',
+        'teacher.photo-reviews.show',
         'parent.milestones.index',
         'admin.attendance.corrections.index',
         'teacher.attendance.corrections.show',

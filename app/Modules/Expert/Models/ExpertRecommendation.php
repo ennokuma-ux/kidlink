@@ -11,6 +11,7 @@ use App\Modules\SchoolYear\Models\SchoolYear;
 use App\Modules\SchoolYear\Models\Section;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ExpertRecommendation extends Model
 {
@@ -44,6 +45,12 @@ class ExpertRecommendation extends Model
     public function section(): BelongsTo
     {
         return $this->belongsTo(Section::class);
+    }
+
+    // Finds the family-facing message sent for this recommendation.
+    public function interventionShare(): HasOne
+    {
+        return $this->hasOne(InterventionShare::class);
     }
 
     // Finds the CDW who reviewed this recommendation.

@@ -38,11 +38,11 @@
                     <x-ui.button size="sm" variant="secondary" :href="route('children.guardians.edit', [$student, $guardian])">{{ __('profiling.edit') }}</x-ui.button>
                     <x-ui.confirm :action="route('children.guardians.destroy', [$student, $guardian])" method="DELETE"
                         :title="__('profiling.archive_guardian')" :trigger="__('profiling.archive_guardian')"
-                        :verb="__('profiling.archive_guardian')" :consequence="__('profiling.archive_confirm')" />
+                        :verb="__('profiling.archive_guardian')" variant="danger" icon="file-tray-stacked" :consequence="__('profiling.archive_confirm')" />
                 @endcan
                 <x-ui.confirm :action="route('children.guardians.unlink', [$student, $guardian])" method="DELETE"
                     :title="__('profiling.unlink_guardian')" :trigger="__('profiling.unlink_guardian')"
-                    :verb="__('profiling.unlink_guardian')" :consequence="__('profiling.unlink_confirm')" />
+                    :verb="__('profiling.unlink_guardian')" variant="warning" icon="remove-circle" :consequence="__('profiling.unlink_confirm')" />
             </div>
         </x-ui.card>
     @empty

@@ -149,6 +149,7 @@
         <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.centre_attendance_title') }}</h3>
         <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.centre_attendance_subtitle') }}</p>
         <div class="chart-box"><canvas id="attendanceChart"></canvas></div>
+        <x-attendance.legend class="mt-3" />
     </div>
     <div class="bg-white rounded-xl shadow-sm p-6">
         <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.weekly_trend_title') }}</h3>
@@ -162,6 +163,7 @@
     <x-attendance-period-header :period="$attendancePeriod" :keep="$attendanceKeep" />
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <div class="chart-box"><canvas id="weeklyBreakdownChart"></canvas></div>
+        <x-attendance.legend class="mt-3" />
         <x-week-attendance :days="$weeklyBreakdown" :unit="$attendancePeriod['mode'] === 'month' ? 'week' : 'day'" />
     </div>
 </div>
@@ -397,9 +399,6 @@ const L = {
     'teachers': @json(__('analytics.chart_teachers')),
     'parents': @json(__('analytics.chart_parents')),
     'students': @json(__('analytics.chart_students')),
-    'present': @json(__('analytics.chart_present')),
-    'absent': @json(__('analytics.chart_absent')),
-    'late': @json(__('analytics.chart_late')),
     'present_rate': @json(__('expert.attendance_rate')),
     'levels_played': @json(__('analytics.chart_levels_played')),
     'avg_accuracy': @json(__('analytics.chart_avg_accuracy')),
@@ -427,49 +426,63 @@ chartIfPresent('roleGrowthChart', {
     }
 });
 
-// Each day's present / absent / late as a share of that day
-const dayTotals = weeklyBreakdown.map(r => (+r.present || 0) + (+r.absent || 0) + (+r.late || 0));
-const dayShare = key => weeklyBreakdown.map((r, i) => dayTotals[i] ? Math.round(((+r[key] || 0) / dayTotals[i]) * 1000) / 10 : 0);
+@include('components.attendance.chart-colors')
+
+// Builds chart series with both the displayed share and the underlying count.
+const attendanceDatasets = (rows, stack) => {
+    // Totals the recorded marks used as the denominator in each bar.
+    const totals = rows.map(row => row.present + row.late + row.absent + row.excused);
+    return Object.entries(attendanceStatuses).map(
+        // Adds one labeled bar series for each attendance status.
+        ([key, status]) => ({
+            type: 'bar',
+            label: status.label,
+            data: rows.map((row, index) => totals[index] ? Math.round((row[key] / totals[index]) * 1000) / 10 : 0),
+            counts: rows.map(row => row[key]),
+            backgroundColor: attendanceColor(status.token),
+            maxBarThickness: 36,
+            borderRadius: 4,
+            stack
+        })
+    );
+};
+
+// Includes the recorded count in a status tooltip alongside the percentage.
+const attendanceTooltip = context => context.dataset.label + ': ' + context.raw + '%'
+    + (context.dataset.counts ? ' (' + context.dataset.counts[context.dataIndex] + ')' : '');
+
 new Chart(document.getElementById('weeklyBreakdownChart'), {
     type: 'bar',
     data: {
         labels: weeklyBreakdown.map(r => r.day),
-        datasets: [
-            { label: L.present, data: dayShare('present'), backgroundColor: '#8ac926', borderRadius: 4, maxBarThickness: 36 },
-            { label: L.absent, data: dayShare('absent'), backgroundColor: '#ff595e', borderRadius: 4, maxBarThickness: 36 },
-            { label: L.late, data: dayShare('late'), backgroundColor: '#ffca3a', borderRadius: 4, maxBarThickness: 36 }
-        ]
+        datasets: attendanceDatasets(weeklyBreakdown)
     },
     options: {
         responsive: true,
-        plugins: {
-            legend: { position: 'bottom' },
-            tooltip: withCounts([weeklyBreakdown.map(r => r.present), weeklyBreakdown.map(r => r.absent), weeklyBreakdown.map(r => r.late)])
-        },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: attendanceTooltip } } },
         scales: { y: { min: 0, max: 100, ticks: pctTicks, grid: { color: gridColor } }, x: { grid: { display: false } } }
     }
 });
 
-// Monthly attendance: present / absent / late as stacked shares of the month (always 100%)
-const monthTotals = attendanceRate.map(r => (+r.present || 0) + (+r.absent || 0) + (+r.late || 0));
-const monthShare = key => attendanceRate.map((r, i) => monthTotals[i] ? Math.round(((+r[key] || 0) / monthTotals[i]) * 1000) / 10 : 0);
 new Chart(document.getElementById('attendanceChart'), {
     data: {
         labels: attendanceRate.map(r => r.month),
         datasets: [
-            { type: 'bar', label: L.present, data: monthShare('present'), backgroundColor: 'rgba(104, 184, 47, 0.6)', borderRadius: 4, stack: 'a', maxBarThickness: 36 },
-            { type: 'bar', label: L.absent, data: monthShare('absent'), backgroundColor: 'rgba(240, 93, 86, 0.6)', borderRadius: 4, stack: 'a', maxBarThickness: 36 },
-            { type: 'bar', label: L.late, data: monthShare('late'), backgroundColor: 'rgba(217, 179, 72, 0.6)', borderRadius: 4, stack: 'a', maxBarThickness: 36 },
-            { type: 'line', label: L.present_rate, data: attendanceRate.map(r => r.rate), borderColor: '#182438', borderWidth: 2, tension: 0.35, pointRadius: 3 }
+            ...attendanceDatasets(attendanceRate, 'a'),
+            { type: 'line', label: L.present_rate, data: attendanceRate.map(r => r.rate), borderColor: attendanceColor('primary'), borderWidth: 2, tension: 0.35, pointRadius: 3 }
         ]
     },
     options: {
         responsive: true,
         plugins: {
-            legend: { position: 'bottom' },
-            tooltip: { callbacks: { label: ctx => ctx.datasetIndex < 3
-                ? ctx.dataset.label + ': ' + ctx.raw + '% (' + [attendanceRate.map(r => r.present), attendanceRate.map(r => r.absent), attendanceRate.map(r => r.late)][ctx.datasetIndex][ctx.dataIndex] + ')'
-                : ctx.dataset.label + ': ' + ctx.raw + '%' } }
+            legend: {
+                position: 'bottom',
+                labels: {
+                    // Identifies only the rate line here, with status icons in the adjacent legend.
+                    filter: item => item.datasetIndex === Object.keys(attendanceStatuses).length
+                }
+            },
+            tooltip: { callbacks: { label: attendanceTooltip } }
         },
         scales: {
             y: { min: 0, max: 100, stacked: true, ticks: pctTicks, grid: { color: gridColor } },

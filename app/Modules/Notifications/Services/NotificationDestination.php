@@ -10,6 +10,7 @@ use App\Models\Student;
 use App\Models\User;
 use App\Modules\Eccd\Models\EccdEvaluation;
 use App\Modules\Expert\Models\ExpertRecommendation;
+use App\Modules\Profiling\Models\ChildPhotoReview;
 use App\Modules\SchoolYear\Models\SchoolYear;
 use App\Support\GameAssignmentAccess;
 use Illuminate\Notifications\DatabaseNotification;
@@ -40,6 +41,10 @@ class NotificationDestination
     {
         return match ($route) {
             'announcements.show' => ($post = Announcement::find($this->id($parameters, 'announcement'))) !== null && $user->can('view', $post),
+            'parent.interventions.index' => $this->parentHasChild($user, $parameters),
+            'parent.children.show' => $this->parentHasChild($user, ['child_id' => $parameters['student'] ?? null]),
+            'teacher.photo-reviews.show' => ($review = ChildPhotoReview::find($this->id($parameters, 'photoReview'))) !== null
+                && $user->can('review', $review),
             'parent.attendance.index' => $this->parentHasChild($user, $parameters),
             'parent.milestones.index' => $this->parentHasChild($user, $parameters) && EccdEvaluation::query()->finalized()
                 ->where('student_id', $this->id($parameters, 'child_id'))->whereKey($this->id($parameters, 'evaluation_id'))->exists(),

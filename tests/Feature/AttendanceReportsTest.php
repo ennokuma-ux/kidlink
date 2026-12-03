@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Concerns\CreatesAttendanceFixtures;
 use Tests\TestCase;
 
@@ -15,6 +17,8 @@ class AttendanceReportsTest extends TestCase
     public function test_daily_register_and_monthly_totals_match_the_published_rows(): void
     {
         $this->startAttendanceDay();
+        config(['kidlink.media.disk' => 'local']);
+        Storage::fake('local');
         $this->centerSetting('attendance_grace_days', 1);
         $one = $this->enrolledChild(attributes: ['first_name' => 'Ava']);
         $two = $this->enrolledChild(attributes: ['first_name' => 'Bea']);
@@ -22,7 +26,7 @@ class AttendanceReportsTest extends TestCase
         $other = $this->enrolledChild($otherSection, ['first_name' => 'Nora']);
 
         $this->publish([$one->id => ['status' => 'Present'], $two->id => ['status' => 'Absent']]);
-        $this->publish([$one->id => ['status' => 'Late', 'arrival_time' => '08:45'], $two->id => ['status' => 'Excused', 'reason' => 'Appointment']], '2026-06-09');
+        $this->publish([$one->id => ['status' => 'Late', 'arrival_time' => '08:45'], $two->id => ['status' => 'Excused', 'reason' => 'Appointment', 'proof' => UploadedFile::fake()->image('proof.jpg')]], '2026-06-09');
         $this->put(route('teacher.attendance.draft.save'), $this->draft([$other->id => ['status' => 'Absent']], $otherSection))->assertRedirect();
         $this->legacy($one, 'Present', '2026-06-01');
         $this->legacy($one, 'Excused', '2026-07-01');

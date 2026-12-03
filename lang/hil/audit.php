@@ -26,6 +26,10 @@ return [
         'user_id.min' => 'Enter a positive user ID.',
     ],
     'actions' => [
+        'child_photo' => [
+            'approved' => 'Approved a guardian photo upload', // TODO translate
+            'rejected' => 'Rejected a guardian photo upload', // TODO translate
+        ],
         // TODO translate
         'expert' => [
             'accepted' => 'Accepted expert recommendation',

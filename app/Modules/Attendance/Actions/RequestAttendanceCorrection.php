@@ -17,35 +17,50 @@ use Illuminate\Validation\ValidationException;
 class RequestAttendanceCorrection
 {
     // Receives the validation, center settings and audit services for a proposal.
-    public function __construct(private AttendanceMarks $marks, private CenterSettings $settings, private RecordAudit $audit) {}
+    public function __construct(private AttendanceMarks $marks, private CenterSettings $settings, private RecordAudit $audit, private AttendanceProof $proofs) {}
 
     // Files a pending correction with the current mark and the worker's proposed values.
     public function execute(User $worker, Attendance $attendance, array $input): void
     {
-        // Locks and modifies the domain record as one transaction.
-        DB::transaction(function () use ($worker, $attendance, $input): void {
-            $record = Attendance::query()->lockForUpdate()->findOrFail($attendance->id);
-            Gate::forUser($worker)->authorize('requestCorrection', $record);
-            abort_if($record->corrections()->pending()->exists(), 409, __('attendance.errors.pending'));
+        $status = AttendanceStatus::from($input['status']);
+        $uploads = $status === AttendanceStatus::Excused && isset($input['proof']) ? ['proof' => $input['proof']] : [];
+        $correction = $this->proofs->withUploads($uploads,
+            // Files the proposal only after any supplied image is stored privately.
+            fn (array $paths): AttendanceCorrection => $this->save($worker, $attendance, $status, $input, $paths['proof'] ?? null));
 
-            $status = AttendanceStatus::from($input['status']);
-            $proposal = $this->marks->values($status, $input, $this->settings->values()['attendance_late_cutoff']);
-            if ($proposal == $record->only(['status', 'arrival_time', 'reason'])) {
-                throw ValidationException::withMessages(['status' => __('attendance.errors.no_change')]);
-            }
+        CorrectionRequested::dispatch($correction);
+    }
 
-            $correction = $record->corrections()->create([
-                'requested_by' => $worker->id,
-                'from_status' => $record->recordedStatus(),
-                'to_status' => $status,
-                'from_arrival_time' => $record->arrival_time,
-                'to_arrival_time' => $proposal['arrival_time'],
-                'reason' => $input['reason'],
-            ]);
-            $this->audit->record($worker, AuditAction::AttendanceCorrectionRequested, AttendanceCorrection::class, $correction->id,
-                $record->correctionSnapshot(), $proposal + ['correction_status' => $correction->status->value,
-                    'attendance_id' => $record->id, 'request_reason' => $correction->reason]);
-            CorrectionRequested::dispatch($correction);
-        }, config('kidlink.school_year.transaction_attempts'));
+    // Locks the published mark while validating and recording the proposed correction.
+    private function save(User $worker, Attendance $attendance, AttendanceStatus $status, array $input, ?string $proof): AttendanceCorrection
+    {
+        return DB::transaction(
+            // Records the proposal, original proof reference and audit entry together.
+            function () use ($worker, $attendance, $status, $input, $proof): AttendanceCorrection {
+                $record = Attendance::query()->lockForUpdate()->findOrFail($attendance->id);
+                Gate::forUser($worker)->authorize('requestCorrection', $record);
+                abort_if($record->corrections()->pending()->exists(), 409, __('attendance.errors.pending'));
+
+                $proposal = $this->marks->values($status, $input, $this->settings->values()['attendance_late_cutoff'],
+                    proof: $proof ?? $record->proof_path);
+                if ($proposal == $record->only(['status', 'arrival_time', 'reason', 'proof_path'])) {
+                    throw ValidationException::withMessages(['status' => __('attendance.errors.no_change')]);
+                }
+
+                $correction = $record->corrections()->create([
+                    'requested_by' => $worker->id,
+                    'from_status' => $record->recordedStatus(),
+                    'to_status' => $status,
+                    'from_arrival_time' => $record->arrival_time,
+                    'to_arrival_time' => $proposal['arrival_time'],
+                    'reason' => $input['reason'],
+                    'from_proof_path' => $record->proof_path,
+                    'proof_path' => $proposal['proof_path'],
+                ]);
+                $this->audit->record($worker, AuditAction::AttendanceCorrectionRequested, AttendanceCorrection::class, $correction->id,
+                    $record->correctionSnapshot(), $proposal + ['correction_status' => $correction->status->value,
+                        'attendance_id' => $record->id, 'request_reason' => $correction->reason]);
+                return $correction;
+            }, config('kidlink.school_year.transaction_attempts'));
     }
 }

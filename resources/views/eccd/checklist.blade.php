@@ -11,31 +11,31 @@
 <div class="mx-auto max-w-6xl space-y-5">
     @include('eccd.partials.assessment-heading')
     @include('eccd.partials.feedback')
-    <div class="grid items-start gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        <x-ui.card class="space-y-3 lg:sticky lg:top-0">
-            <nav aria-label="{{ __('eccd_checklist.domain') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-1">
-                @foreach($progress as $key => $group)
+    <div class="space-y-5">
+        <x-ui.card class="space-y-3">
+            <nav aria-label="{{ __('eccd_checklist.domain') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                @foreach($tabs as $key => $group)
                     @php
-                        $active = $current['domain']->key === $key;
-                        $progressLabel = __('eccd_checklist.progress', ['done' => $group['completed'], 'total' => $group['domain']->item_count]);
+                        $selected = $active->key === $key;
+                        $progressLabel = __('eccd_checklist.progress', ['done' => $group->completed, 'total' => $group->item_count]);
                     @endphp
                     <a href="{{ route('eccd.evaluations.checklist', [$evaluation, $key]) }}"
-                        class="kl-focus min-w-0 rounded-lg border px-3 py-2 {{ $active ? 'border-kl-accent bg-kl-accent/10' : 'border-kl-border/40 hover:bg-kl-surface-muted' }}"
-                        @if($active) aria-current="page" @endif>
+                        class="kl-focus min-w-0 rounded-lg border px-3 py-2 {{ $selected ? 'border-kl-accent bg-kl-accent/10' : 'border-kl-border/40 hover:bg-kl-surface-muted' }}"
+                        @if($selected) aria-current="page" @endif>
                         <span class="block text-sm font-semibold">{{ __('eccd.domain_'.$key) }}</span>
-                        <progress class="mt-2 block h-2 w-full accent-kl-accent" max="{{ $group['domain']->item_count }}" value="{{ $group['completed'] }}" aria-label="{{ $progressLabel }}"></progress>
-                        <span class="mt-1 block text-xs text-kl-ink-muted">{{ $group['completed'] }}/{{ $group['domain']->item_count }}</span>
+                        <progress class="mt-2 block h-2 w-full accent-kl-accent" max="{{ $group->item_count }}" value="{{ $group->completed }}" aria-label="{{ $progressLabel }}"></progress>
+                        <span class="mt-1 block text-xs text-kl-ink-muted">{{ $progressLabel }}</span>
                     </a>
                 @endforeach
             </nav>
-            <div class="grid gap-2">
+            <div class="flex flex-wrap gap-2">
                 <x-ui.button variant="secondary" size="sm" :href="route('eccd.evaluations.edit', $evaluation)">{{ __('eccd_checklist.edit_details') }}</x-ui.button>
                 <x-ui.button size="sm" :href="route('eccd.evaluations.review', $evaluation)">{{ __('eccd_checklist.review') }}</x-ui.button>
             </div>
         </x-ui.card>
 
         <div class="min-w-0 space-y-4">
-            <x-ui.page-header :title="__('eccd.domain_'.$current['domain']->key)" />
+            <x-ui.page-header :title="__('eccd.domain_'.$active->key)" />
             @if($recordOne)
                 @if($canChooseStart)
                     <x-ui.card>
@@ -70,9 +70,10 @@
                 <x-ui.alert variant="success">{{ __('eccd_checklist.complete') }}</x-ui.alert>
             @endif
 
+            <x-school-year.pagination :paginator="$items" />
             <ol class="space-y-3">
-                @foreach($current['domain']->items as $item)
-                    @if($item->section && ($loop->first || $item->section !== $current['domain']->items[$loop->index - 1]->section))
+                @foreach($items as $item)
+                    @if($item->section && ($loop->first || $item->section !== $items[$loop->index - 1]->section))
                         <li class="pt-2"><h3 class="font-bold text-kl-ink">{{ $item->section->label() }}</h3></li>
                     @endif
                     <li id="item-{{ $item->id }}" class="scroll-mt-4">
@@ -84,7 +85,7 @@
                     </li>
                 @endforeach
             </ol>
-            <x-ui.button :href="route('eccd.evaluations.review', $evaluation)">{{ __('eccd_checklist.review') }}</x-ui.button>
+            <x-school-year.pagination :paginator="$items" />
         </div>
     </div>
 </div>

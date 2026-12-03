@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AttendanceDraftMark extends Model
 {
-    protected $fillable = ['student_id', 'status', 'arrival_time', 'reason'];
+    protected $fillable = ['student_id', 'status', 'arrival_time', 'reason', 'proof_path'];
 
     protected $casts = ['status' => AttendanceStatus::class];
 

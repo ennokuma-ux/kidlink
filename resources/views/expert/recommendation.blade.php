@@ -39,9 +39,24 @@
                             :action="route('teacher.recommendations.'.$verb, $row)">
                             <x-ui.field :id="$verb.'-note-'.$row->id" name="review_note" :label="__('expert.note')" as="textarea"
                                 :maxlength="config('kidlink.expert.review_note_max')" :required="$required" />
+                            @unless($required)
+                                <input type="hidden" name="share" value="0">
+                                <label class="flex items-center gap-2 text-sm font-semibold">
+                                    <input type="checkbox" name="share" value="1" class="kl-focus accent-kl-accent" @checked(old('share', '1'))>
+                                    {{ __('interventions.tell_guardians') }}
+                                </label>
+                                <p class="text-sm text-kl-ink-muted">{{ __('interventions.note_help') }}</p>
+                            @endunless
                         </x-ui.confirm>
                     @endforeach
                 </div>
+            @elseif(($reviewable ?? false) && $row->status === \App\Modules\Expert\Enums\RecommendationStatus::Accepted)
+                @if($row->intervention_share_exists)
+                    <x-ui.badge variant="success">{{ __('interventions.shared') }}</x-ui.badge>
+                @else
+                    <x-ui.confirm variant="primary" :title="__('interventions.tell_guardians')" :verb="__('interventions.tell_guardians')"
+                        :consequence="__('interventions.note_help')" :action="route('teacher.recommendations.share', $row)" />
+                @endif
             @endif
         </div>
     </div>

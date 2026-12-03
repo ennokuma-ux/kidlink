@@ -18,27 +18,37 @@
         </x-ui.confirm>
     @else
         <x-ui.alert variant="warning">{{ __('eccd_checklist.errors.incomplete') }}</x-ui.alert>
-        @foreach($progress as $key => $group)
-            @if($group['unmarked'] || $group['missingComments'])
-                <x-ui.card class="space-y-3">
-                    <x-ui.page-header :title="__('eccd.domain_'.$key)">
-                        <x-slot:actions>
-                            <x-ui.button variant="secondary" size="sm" :href="route('eccd.evaluations.checklist', [$evaluation, $key])">{{ __('eccd_checklist.checklist') }}</x-ui.button>
-                        </x-slot:actions>
-                    </x-ui.page-header>
-                    @foreach(['unmarked' => 'unmarked', 'missingComments' => 'needs_comment'] as $field => $label)
-                        @if($group[$field])
-                            <h3 class="font-semibold">{{ __('eccd_checklist.'.$label) }}</h3>
-                            <ul class="grid gap-1 pl-4 text-sm text-kl-ink-muted">
-                                @foreach($group[$field] as $item)
-                                    <li><a class="kl-focus underline" href="{{ route('eccd.evaluations.checklist', [$evaluation, $key]) }}#item-{{ $item->id }}">{{ $item->number }}. {{ __('eccd_checklist.source_text', ['text' => $item->text]) }}</a></li>
-                                @endforeach
-                            </ul>
-                        @endif
-                    @endforeach
-                </x-ui.card>
-            @endif
-        @endforeach
     @endif
+    @foreach($progress as $key => $group)
+        <x-ui.card class="space-y-3">
+            <x-ui.page-header :title="__('eccd.domain_'.$key)">
+                <x-slot:actions>
+                    <x-ui.button variant="secondary" size="sm" :href="route('eccd.evaluations.checklist', [$evaluation, $key])">{{ __('eccd_checklist.checklist') }}</x-ui.button>
+                </x-slot:actions>
+            </x-ui.page-header>
+            @foreach(['unmarked' => 'unmarked', 'missingComments' => 'needs_comment'] as $field => $label)
+                @if($group[$field])
+                    <h3 class="font-semibold">{{ __('eccd_checklist.'.$label) }}</h3>
+                    <ul class="grid gap-1 pl-4 text-sm text-kl-ink-muted">
+                        @foreach($group[$field] as $item)
+                            <li><a class="kl-focus underline" href="{{ route('eccd.evaluations.checklist', [$evaluation, $key, 'page' => intdiv($group['domain']->items->search($item), $pageSize) + 1]) }}#item-{{ $item->id }}">{{ $item->number }}. {{ __('eccd_checklist.source_text', ['text' => $item->text]) }}</a></li>
+                        @endforeach
+                    </ul>
+                @endif
+            @endforeach
+            <ol class="space-y-2 text-sm">
+                @foreach($group['domain']->items as $item)
+                    @php($saved = $group['marks'][$item->id] ?? null)
+                    @if($saved)
+                        <li class="flex flex-wrap items-baseline gap-2">
+                            <span>{{ $item->number }}. {{ __('eccd_checklist.source_text', ['text' => $item->text]) }}</span>
+                            <x-ui.badge>{{ $saved->mark->label() }}</x-ui.badge>
+                            @if($saved->comment)<p class="w-full whitespace-pre-line text-kl-ink-muted">{{ $saved->comment }}</p>@endif
+                        </li>
+                    @endif
+                @endforeach
+            </ol>
+        </x-ui.card>
+    @endforeach
 </div>
 @endsection

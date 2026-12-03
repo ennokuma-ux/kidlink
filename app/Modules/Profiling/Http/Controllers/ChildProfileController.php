@@ -8,6 +8,7 @@ use App\Modules\Profiling\Actions\BrowseProfiles;
 use App\Modules\Profiling\Actions\SaveChildProfile;
 use App\Modules\Profiling\Http\Requests\ProfileSearchRequest;
 use App\Modules\Profiling\Http\Requests\UpdateChildRequest;
+use App\Modules\Profiling\Models\ChildPhotoReview;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -21,10 +22,14 @@ class ChildProfileController extends Controller
         return view('profiling.children.index', ['students' => $profiles->children($search), 'search' => $search]);
     }
 
-    // Shows only the child's photo and identifying information.
+    // Shows the profile and links the assigned CDW to any pending photo review.
     public function show(Student $student): View
     {
-        return view('profiling.children.show', ['student' => $student]);
+        $pendingReview = request()->user()->role === 'teacher'
+            ? ChildPhotoReview::query()->where('student_id', $student->id)->pending()->first()
+            : null;
+
+        return view('profiling.children.show', compact('student', 'pendingReview'));
     }
 
     // Opens the basic profile and consent-based photo forms.

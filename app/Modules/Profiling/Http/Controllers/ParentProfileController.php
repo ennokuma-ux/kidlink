@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Student;
 use App\Modules\Profiling\Actions\ManageGuardians;
 use App\Modules\Profiling\Http\Requests\OwnGuardianDetailsRequest;
+use App\Modules\Profiling\Models\ChildPhotoReview;
 use App\Modules\Profiling\Models\Guardian;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -23,10 +24,13 @@ class ParentProfileController extends Controller
         return view('profiling.children.index', ['students' => $students, 'search' => '']);
     }
 
-    // Shows the authorized child's read-only parent profile.
+    // Shows the linked child's profile and whether a photo is awaiting review.
     public function child(Student $student): View
     {
-        return view('profiling.children.show', ['student' => $student]);
+        return view('profiling.children.show', [
+            'student' => $student,
+            'pendingPhoto' => ChildPhotoReview::query()->where('student_id', $student->id)->pending()->exists(),
+        ]);
     }
 
     // Opens the parent login's details without changing the personal name or email.

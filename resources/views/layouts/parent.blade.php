@@ -41,7 +41,7 @@
     }
 </style>
 </head>
-<body class="bg-kl-surface-muted font-sans text-kl-ink antialiased">
+<body class="bg-kl-surface font-sans text-kl-ink antialiased">
     <div class="flex h-screen h-[100dvh]" x-data="{ navOpen: false }" @keydown.escape.window="navOpen = false">
         @include('components.parent_sidebar')
         <div x-show="navOpen" x-cloak style="display:none;" @click="navOpen = false" class="fixed inset-0 bg-black/50 z-30 md:hidden" aria-hidden="true"></div>

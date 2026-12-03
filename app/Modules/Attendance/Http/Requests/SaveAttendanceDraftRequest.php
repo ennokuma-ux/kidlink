@@ -2,6 +2,7 @@
 
 namespace App\Modules\Attendance\Http\Requests;
 
+use App\Modules\Attendance\Actions\AttendanceProof;
 use App\Modules\Attendance\Enums\AttendanceStatus;
 use App\Modules\Attendance\Models\AttendanceSheet;
 use App\Modules\SchoolYear\Models\Section;
@@ -35,7 +36,8 @@ class SaveAttendanceDraftRequest extends FormRequest
             'date' => ['required', 'date_format:Y-m-d'],
             'revision' => ['required', 'integer', 'min:0'],
             'marks' => ['present', 'array', 'max:'.config('kidlink.attendance.roster_page_size')],
-            'marks.*' => ['array:status,arrival_time,reason'],
+            'marks.*' => ['array:status,arrival_time,reason,proof'],
+            'marks.*.proof' => AttendanceProof::rules(),
             'marks.*.status' => ['nullable', Rule::enum(AttendanceStatus::class)],
             'marks.*.arrival_time' => ['nullable', 'date_format:H:i'],
             'marks.*.reason' => ['nullable', 'string', 'max:'.config('kidlink.attendance.reason_limit')],

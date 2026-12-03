@@ -15,9 +15,9 @@
         <thead>
             <tr class="text-left text-xs font-semibold uppercase tracking-wide text-[#6b7280]">
                 <th class="py-2 pr-3">{{ $unit === 'week' ? __('analytics.period_column_week') : __('analytics.week_day') }}</th>
-                <th class="py-2 px-2 text-center">{{ __('analytics.week_present') }}</th>
-                <th class="py-2 px-2 text-center">{{ __('analytics.week_late') }}</th>
-                <th class="py-2 px-2 text-center">{{ __('analytics.week_absent') }}</th>
+                @foreach(\App\Modules\Attendance\Enums\AttendanceStatus::cases() as $status)
+                    <th class="px-2 py-2 text-center"><x-attendance.mark :status="$status" /></th>
+                @endforeach
                 <th class="py-2 pl-3 w-40">{{ __('analytics.week_rate') }}</th>
             </tr>
         </thead>
@@ -33,16 +33,18 @@
                         {{ $day['day'] }}
                         @if($isToday)<span class="ml-1 px-1.5 py-0.5 rounded bg-[#ff8555] text-white text-xs font-semibold">{{ __('analytics.week_today') }}</span>@endif
                     </td>
-                    <td class="py-2 px-2 text-center font-semibold text-[#8ac926]">{{ $marks ? $day['present'] : '–' }}</td>
-                    <td class="py-2 px-2 text-center font-semibold text-[#ffca3a]">{{ $marks ? $day['late'] : '–' }}</td>
-                    <td class="py-2 px-2 text-center font-semibold text-[#ff595e]">{{ $marks ? $day['absent'] : '–' }}</td>
+                    @foreach(\App\Modules\Attendance\Enums\AttendanceStatus::cases() as $status)
+                        <td class="px-2 py-2 text-center font-semibold">
+                            {{ ($marks || ! empty($day['excused'])) ? ($day[strtolower($status->value)] ?? 0) : __('attendance.unavailable') }}
+                        </td>
+                    @endforeach
                     <td class="py-2 pl-3">
                         @if($rate === null)
                             <span class="text-xs text-[#6b7280]">{{ __('analytics.week_none') }}</span>
                         @else
                             <div class="flex items-center gap-2">
                                 <div class="flex-1 h-2 rounded-full bg-[#e6ebf3] overflow-hidden">
-                                    <div class="h-2 rounded-full {{ $rate >= 85 ? 'bg-[#8ac926]' : ($rate >= 60 ? 'bg-[#ffca3a]' : 'bg-[#ff595e]') }}" style="width: {{ $rate }}%"></div>
+                                    <div class="h-2 rounded-full {{ $rate >= 85 ? 'bg-kl-success' : ($rate >= 60 ? 'bg-kl-warning' : 'bg-kl-danger') }}" style="width: {{ $rate }}%"></div>
                                 </div>
                                 <span class="w-10 text-right text-xs font-semibold text-[#182438]">{{ $rate }}%</span>
                             </div>
@@ -54,9 +56,9 @@
         <tfoot>
             <tr class="border-t-2 border-[#f1e7cc] font-bold text-[#182438]">
                 <td class="py-2 pr-3">{{ __('analytics.week_total') }}</td>
-                <td class="py-2 px-2 text-center text-[#8ac926]">{{ $sumPresent }}</td>
-                <td class="py-2 px-2 text-center text-[#ffca3a]">{{ $sumLate }}</td>
-                <td class="py-2 px-2 text-center text-[#ff595e]">{{ $sumAbsent }}</td>
+                @foreach(\App\Modules\Attendance\Enums\AttendanceStatus::cases() as $status)
+                    <td class="px-2 py-2 text-center">{{ $days->sum(strtolower($status->value)) }}</td>
+                @endforeach
                 <td class="py-2 pl-3 text-right text-xs">{{ $sumRate === null ? '' : $sumRate.'%' }}</td>
             </tr>
         </tfoot>

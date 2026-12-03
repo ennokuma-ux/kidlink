@@ -6,6 +6,7 @@ use App\Models\Announcement;
 use App\Models\Student;
 use App\Models\StudentGameAssignment;
 use App\Models\User;
+use App\Modules\Expert\Models\InterventionShare;
 use App\Modules\Notifications\Enums\NotificationType as Type;
 use App\Support\GameAssignmentAccess;
 use Illuminate\Database\Eloquent\Builder;
@@ -36,6 +37,17 @@ class NotificationInbox
                     ->orWhere(fn (Builder $gamesQuery) => $gamesQuery->where('type', Type::GameAssigned->notificationClass())
                         ->where('subject_type', StudentGameAssignment::class)->whereIn('subject_id', $games))
             );
+        }
+
+        if ($user->role === 'parent') {
+            $children = Student::forGuardianLogin($user->id)->where('students.is_active', true);
+            $query->where(
+                // Hides a family message from the inbox once the guardian loses access to its child.
+                fn (Builder $items) => $items->where('type', '!=', Type::InterventionShared->notificationClass())
+                    ->orWhere(
+                        // Keeps only shared messages for currently linked children.
+                        fn (Builder $shared) => $shared->where('subject_type', InterventionShare::class)
+                            ->whereIn('subject_id', $children->selectRaw('CAST(students.id AS TEXT)'))));
         }
 
         return $query;
@@ -80,6 +92,14 @@ class NotificationInbox
             fn (mixed $value) => is_array($value) ? __($value['key'], [], $locale) : $value,
             $item->data['parameters'] ?? []
         );
+
+        if (($item->data['type'] ?? null) === Type::InterventionShared->value) {
+            $key = filled($parameters['area'] ?? null) ? 'interventions.message_area' : 'interventions.message';
+            $note = $parameters['note'] ?? null;
+            unset($parameters['note']);
+
+            return __($key, array_filter($parameters), $locale).($note === null ? '' : ' '.$note);
+        }
 
         return __($item->data['message_key'] ?? 'notifications.title', $parameters, $locale);
     }

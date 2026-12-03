@@ -35,7 +35,7 @@ class PublishAttendanceSheet
             [$current, $draft, $total, $cutoff] = $this->lockDraft($actor, $sheet);
             $counts = (clone $draft)->selectRaw('status, count(*) as total')->groupBy('status')->toBase()->pluck('total', 'status');
             $problem = $this->submissionIssue($draft, $total, $cutoff);
-            $exceptions = (clone $draft)->whereIn('status', [AttendanceStatus::Absent->value, AttendanceStatus::Late->value])
+            $exceptions = (clone $draft)->whereIn('status', [AttendanceStatus::Absent->value, AttendanceStatus::Late->value, AttendanceStatus::Excused->value])
                 ->with('student')->orderBy('student_id')->paginate(config('kidlink.attendance.roster_page_size'));
 
             return [
@@ -94,7 +94,13 @@ class PublishAttendanceSheet
             return $total === 0 ? __('attendance.empty_roster') : trans_choice('attendance.errors.unmarked', $unmarked);
         }
 
+        if (config('kidlink.attendance.excused_proof_required') && (clone $draft)
+            ->where('status', AttendanceStatus::Excused->value)->whereNull('proof_path')->exists()) {
+            return __('attendance.errors.proof_required');
+        }
+
         $invalidLate = (clone $draft)->where('status', AttendanceStatus::Late->value)->where(
+            // Checks the cutoff against every saved late arrival.
             fn (Builder $late) => $late->whereNull('arrival_time')->orWhere('arrival_time', '<=', $cutoff.':00')
         )->exists();
         return $invalidLate ? __('attendance.errors.saved_cutoff', ['time' => $cutoff]) : null;
@@ -106,7 +112,7 @@ class PublishAttendanceSheet
         $hash = hash_init('sha256');
         hash_update($hash, (string) $sheet->id);
 
-        $rows = (clone $marks)->select(['student_id', 'status', 'arrival_time', 'reason']);
+        $rows = (clone $marks)->select(['student_id', 'status', 'arrival_time', 'reason', 'proof_path']);
         foreach ($rows->lazyById(config('kidlink.attendance.snapshot_chunk_size'), 'student_id') as $mark) {
             hash_update($hash, "\n".json_encode($mark->getAttributes(), JSON_THROW_ON_ERROR));
         }
@@ -135,11 +141,11 @@ class PublishAttendanceSheet
             ->select([
                 'attendance_draft_marks.student_id', 'attendance_sheets.date', 'attendance_draft_marks.status',
                 'attendance_sheets.submitted_by', 'attendance_sheets.id', 'attendance_draft_marks.arrival_time',
-                'attendance_draft_marks.reason', 'attendance_sheets.submitted_at', 'attendance_sheets.submitted_at',
+                'attendance_draft_marks.reason', 'attendance_draft_marks.proof_path', 'attendance_sheets.submitted_at', 'attendance_sheets.submitted_at',
             ]);
 
         return DB::table('attendance')->insertUsing([
-            'student_id', 'date', 'status', 'marked_by', 'attendance_sheet_id', 'arrival_time', 'reason', 'created_at', 'updated_at',
+            'student_id', 'date', 'status', 'marked_by', 'attendance_sheet_id', 'arrival_time', 'reason', 'proof_path', 'created_at', 'updated_at',
         ], $source);
     }
 }

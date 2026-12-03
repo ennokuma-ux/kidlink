@@ -22,7 +22,6 @@
             ['admin.dashboard', 'admin.dashboard', 'nav.dashboard', 'grid'],
             ['admin.school-years.index', 'admin.school-years.*', 'school_year.years', 'flag'],
             ['admin.children.index', 'admin.children.index', 'profiling.children', 'graduation-cap'],
-            ['admin.center-settings.edit', 'admin.center-settings.*', 'school_year.settings', 'target'],
             ['admin.audit-logs.index', 'admin.audit-logs.*', 'audit.title', 'checkmark-circle'],
             ['admin.attendance.corrections.index', 'admin.attendance.corrections.*', 'attendance.corrections_title', 'checkmark-circle'],
             ['admin.attendance.reports.daily', 'admin.attendance.reports.*', 'attendance.reports_title', 'calendar'],
@@ -56,6 +55,12 @@
         <a href="{{ route('announcements.index') }}" class="kl-focus flex items-center gap-3 px-4 py-3 rounded-lg transition {{ request()->routeIs('announcements.*') ? 'bg-kl-accent text-kl-on-accent' : 'hover:bg-kl-surface-muted' }}">
             <i class="ico ico-megaphone w-5 h-5" aria-hidden="true"></i>
             <span class="flex-1">{{ __('nav.announcements') }}</span>
+        </a>
+        <hr class="border-kl-border/40">
+        <a href="{{ route('admin.center-settings.edit') }}" @if(request()->routeIs('admin.center-settings.*')) aria-current="page" @endif
+            class="kl-focus flex items-center gap-3 rounded-lg px-4 py-3 transition {{ request()->routeIs('admin.center-settings.*') ? 'bg-kl-accent text-kl-on-accent' : 'hover:bg-kl-surface-muted' }}">
+            <x-icon name="target" class="size-5" />
+            {{ __('school_year.settings') }}
         </a>
     </nav>
 </aside>

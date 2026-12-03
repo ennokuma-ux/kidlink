@@ -42,8 +42,8 @@ return [
     'cutoff_hint' => 'Late arrivals must be after :time.',
     'reason' => 'Reason',
     'excuse_reason' => 'Reason for excused absence',
-    'review_exceptions' => 'Children marked absent or late',
-    'no_exceptions' => 'No children were marked absent or late.',
+    'review_exceptions' => 'Late arrivals and absences', // TODO translate
+    'no_exceptions' => 'No children were marked Late, Absent or Excused.', // TODO translate
     'empty_roster' => 'No children are enrolled in this section for this day.',
     'already_marked' => '{1} One child already has published attendance for this date.|[2,*] :count children already have published attendance for this date.',
     'no_remaining' => 'Every child on this roster already has published attendance for this date.',
@@ -79,10 +79,13 @@ return [
     'weekend' => 'Weekend',
     'upcoming' => 'Upcoming day',
     'calendar_hint' => 'Tap a day to see its status.',
+    'proof' => 'Excused attendance proof', // TODO translate
+    'proof_hint' => 'Use a JPG or PNG file up to :kb KB.', // TODO translate
     'marks' => ['Present' => 'Present', 'Late' => 'Late', 'Absent' => 'Absent', 'Excused' => 'Excused'],
     'sheets' => ['draft' => 'Draft', 'submitted' => 'Submitted'],
     'corrections' => ['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected'],
     'errors' => [
+        'proof_required' => 'Upload a photo of the proof for each Excused mark.', // TODO translate
         'assignment' => 'Only the assigned Child Development Worker can access this attendance.',
         'section_year' => 'Select a section in the active school year.',
         'future' => 'Attendance cannot be recorded for a future date.',
@@ -104,6 +107,14 @@ return [
         'stale_correction' => 'The current attendance values have changed since this correction was requested.',
     ],
     'validation' => [
+        'marks.*.proof.image' => 'Upload a valid JPG or PNG image.', // TODO translate
+        'marks.*.proof.mimetypes' => 'Upload a valid JPG or PNG image.', // TODO translate
+        'marks.*.proof.extensions' => 'Use a .jpg, .jpeg or .png file.', // TODO translate
+        'marks.*.proof.max' => 'The proof photo must be at most :max KB.', // TODO translate
+        'proof.image' => 'Upload a valid JPG or PNG image.', // TODO translate
+        'proof.mimetypes' => 'Upload a valid JPG or PNG image.', // TODO translate
+        'proof.extensions' => 'Use a .jpg, .jpeg or .png file.', // TODO translate
+        'proof.max' => 'The proof photo must be at most :max KB.', // TODO translate
         'section_id.required' => 'Select a section.',
         'section_id.integer' => 'Select a valid section.',
         'section_id.min' => 'Select a valid section.',

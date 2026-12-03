@@ -115,6 +115,7 @@
         <p class="text-xs text-gray-500 mb-4">{{ __('analytics.last_8_weeks') }}</p>
         @if($attendanceTrend->count())
         <div class="chart-box"><canvas id="attendanceTrendChart"></canvas></div>
+        <x-attendance.legend class="mt-3" />
         @else
         <div class="h-[240px] flex items-center justify-center text-sm text-gray-500 bg-gray-50 rounded-lg">{{ __('analytics.no_attendance_recent') }}</div>
         @endif
@@ -157,9 +158,6 @@ const L = {
     'average': @json(__('analytics.chart_average')),
     'avg_score_pct': @json(__('analytics.chart_avg_score_pct')),
     'sessions': @json(__('analytics.chart_sessions')),
-    'present': @json(__('analytics.chart_present')),
-    'late': @json(__('analytics.chart_late')),
-    'absent': @json(__('analytics.chart_absent')),
     'achieved': @json(__('analytics.status_achieved')),
     'in_progress': @json(__('analytics.status_in_progress')),
     'not_yet': @json(__('analytics.status_not_yet')),
@@ -221,18 +219,23 @@ if (has('gamePerformanceChart') && gamePerformance.length) {
     });
 }
 
+@include('components.attendance.chart-colors')
 if (has('attendanceTrendChart') && attendanceTrend.length) {
     new Chart(document.getElementById('attendanceTrendChart'), {
         type: 'bar',
         data: {
             labels: attendanceTrend.map(r => new Date(r.week).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })),
-            datasets: [
-                { label: L.present, data: attendanceTrend.map(r => Number(r.present)), backgroundColor: '#8ac926', borderRadius: 4 },
-                { label: L.late, data: attendanceTrend.map(r => Number(r.late)), backgroundColor: '#ffca3a', borderRadius: 4 },
-                { label: L.absent, data: attendanceTrend.map(r => Number(r.absent)), backgroundColor: '#ff595e', borderRadius: 4 }
-            ]
+            datasets: Object.entries(attendanceStatuses).map(
+                // Uses the same labels and colors as the attendance calendar.
+                ([key, status]) => ({
+                    label: status.label,
+                    data: attendanceTrend.map(row => Number(row[key])),
+                    backgroundColor: attendanceColor(status.token),
+                    borderRadius: 4
+                })
+            )
         },
-        options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
     });
 }
 </script>

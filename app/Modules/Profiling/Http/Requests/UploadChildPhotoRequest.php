@@ -2,14 +2,19 @@
 
 namespace App\Modules\Profiling\Http\Requests;
 
+use App\Modules\Profiling\Models\ChildPhotoReview;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UploadChildPhotoRequest extends FormRequest
 {
-    // Checks that the staff member can manage photos for this child.
+    // Allows staff maintenance and limits parent submissions to the child's own guardians.
     public function authorize(): bool
     {
-        return $this->user()->can('update', $this->route('student'));
+        $student = $this->route('student');
+
+        return $this->routeIs('parent.children.photo.store')
+            ? $this->user()->can('requestUpload', [ChildPhotoReview::class, $student])
+            : $this->user()->can('update', $student);
     }
 
     // Requires a bounded JPEG or PNG upload and an explicit guardian consent statement.

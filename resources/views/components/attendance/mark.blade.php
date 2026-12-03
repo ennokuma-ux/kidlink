@@ -1,15 +1,6 @@
 @props(['status'])
 
-@php
-    $variant = match ($status) {
-        \App\Modules\Attendance\Enums\AttendanceStatus::Present => 'success',
-        \App\Modules\Attendance\Enums\AttendanceStatus::Late => 'warning',
-        \App\Modules\Attendance\Enums\AttendanceStatus::Absent => 'danger',
-        \App\Modules\Attendance\Enums\AttendanceStatus::Excused => 'info',
-    };
-@endphp
-
-<x-ui.badge :variant="$variant" class="gap-1.5">
-    <x-icon :name="$status->icon()" />
+<span {{ $attributes->class(['inline-flex max-w-full items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold', $status->appearance()]) }}>
+    <x-icon :name="$status->icon()" class="shrink-0" />
     {{ $status->label() }}
-</x-ui.badge>
+</span>

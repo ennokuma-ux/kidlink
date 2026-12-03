@@ -22,13 +22,8 @@ class StoreChildPhoto
     // Persists a clean square image and replaces the previous file after the profile is saved.
     public function execute(Student $student, User $actor, UploadedFile $upload): void
     {
-        [$contents, $extension] = $this->square($upload->getPathname());
+        $path = $this->prepare($student, $upload);
         $disk = $this->storage->disk();
-        $path = 'children/photos/'.$student->id.'/'.Str::uuid().'.'.$extension;
-
-        if (! $disk->put($path, $contents, 'private')) {
-            throw new RuntimeException('Saving the child photo failed.');
-        }
 
         try {
             $previous = $this->swap($student, $path, $actor);
@@ -40,6 +35,19 @@ class StoreChildPhoto
         if ($previous !== null) {
             $disk->delete($previous);
         }
+    }
+
+    // Stores a cleaned image privately without changing the child's active photo.
+    public function prepare(Student $student, UploadedFile $upload): string
+    {
+        [$contents, $extension] = $this->square($upload->getPathname());
+        $path = 'children/photos/'.$student->id.'/'.Str::uuid().'.'.$extension;
+
+        if (! $this->storage->disk()->put($path, $contents, 'private')) {
+            throw new RuntimeException('Saving the child photo failed.');
+        }
+
+        return $path;
     }
 
     // Clears the stored photo and consent before deleting the previous file.

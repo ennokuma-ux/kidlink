@@ -5,6 +5,7 @@ namespace App\Modules\Profiling;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Storage;
 use LogicException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ChildPhotoStorage
 {
@@ -27,6 +28,31 @@ class ChildPhotoStorage
         }
 
         return Storage::disk($name);
+    }
+
+    // Streams a private JPEG or PNG with fixed image headers and no browser caching.
+    public function image(string $path): ?StreamedResponse
+    {
+        $disk = $this->disk();
+        $stream = $disk->exists($path) ? $disk->readStream($path) : null;
+
+        if (! is_resource($stream)) {
+            return null;
+        }
+
+        return response()->stream(
+            // Closes the private stream after sending the image.
+            function () use ($stream): void {
+                try {
+                    fpassthru($stream);
+                } finally {
+                    fclose($stream);
+                }
+            }, headers: [
+                'Cache-Control' => 'private, no-store',
+                'X-Content-Type-Options' => 'nosniff',
+                'Content-Type' => str_ends_with($path, '.png') ? 'image/png' : 'image/jpeg',
+            ]);
     }
 
     // Normalizes an existing local path or its nearest real parent for comparison.

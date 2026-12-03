@@ -26,6 +26,7 @@ class Attendance extends Model
         'attendance_sheet_id',
         'arrival_time',
         'reason',
+        'proof_path',
         'corrected_at',
     ];
 
@@ -91,6 +92,6 @@ class Attendance extends Model
     // Captures the attendance values preserved in correction audit entries.
     public function correctionSnapshot(): array
     {
-        return $this->only(['status', 'arrival_time', 'reason', 'corrected_at']);
+        return $this->only(['status', 'arrival_time', 'reason', 'proof_path', 'corrected_at']);
     }
 }

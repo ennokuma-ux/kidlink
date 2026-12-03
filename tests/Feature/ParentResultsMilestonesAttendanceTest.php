@@ -85,10 +85,9 @@ class ParentResultsMilestonesAttendanceTest extends TestCase
 
         $html = $this->actingAs($this->parent)->get('/parent/attendance')->assertOk()->getContent();
 
-        $this->assertStringContainsString(
-            'bg-[#fff0bf] text-[#8a6500]" title="'.$day->toDateString().' · '.__('parent_ui.stat_late').'"',
-            $html,
-        );
+        $this->assertStringContainsString('kl-attendance-late', $html);
+        $this->assertStringContainsString('ico-calendar', $html);
+        $this->assertStringContainsString('aria-label="'.$day->translatedFormat('l, F j, Y').', '.__('attendance.marks.Late').'"', $html);
     }
 
     // Checks the rate across submitted present, late, absent, and excused marks.

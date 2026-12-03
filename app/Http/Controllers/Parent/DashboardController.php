@@ -93,19 +93,19 @@ class DashboardController extends Controller
         $buckets = [];
         foreach (Attendance::submitted()->where('student_id', $studentId)
             ->where('date', '>=', $weekStart->toDateString())
-            ->select(['date', 'status'])
-            ->cursor() as $row) {
+            ->selectRaw('date, status, count(*) as total')
+            ->groupBy('date', 'status')->toBase()->cursor() as $row) {
             $key = Carbon::parse($row->date)->startOfWeek()->format('Y-m-d');
-            $buckets[$key] ??= ['week' => $key, 'present' => 0, 'absent' => 0, 'late' => 0];
+            $buckets[$key] ??= ['week' => $key, 'present' => 0, 'absent' => 0, 'late' => 0, 'excused' => 0];
             $field = strtolower($row->status);
             if (isset($buckets[$key][$field])) {
-                $buckets[$key][$field]++;
+                $buckets[$key][$field] += (int) $row->total;
             }
         }
         $attendanceTrend = collect();
         for ($i = 0; $i < 8; $i++) {
             $week = $weekStart->copy()->addWeeks($i)->format('Y-m-d');
-            $attendanceTrend->push($buckets[$week] ?? ['week' => $week, 'present' => 0, 'absent' => 0, 'late' => 0]);
+            $attendanceTrend->push($buckets[$week] ?? ['week' => $week, 'present' => 0, 'absent' => 0, 'late' => 0, 'excused' => 0]);
         }
 
         $rankedAreas = $areaScores->sortDesc();

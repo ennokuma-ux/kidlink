@@ -3,6 +3,8 @@
 namespace App\Modules\Expert\Http\Controllers;
 
 use App\Modules\Expert\Actions\ReviewRecommendation;
+use App\Modules\Expert\Actions\ShareRecommendation;
+use Illuminate\Http\Request;
 use App\Modules\Expert\Enums\RecommendationStatus;
 use App\Modules\Expert\Http\Requests\RecommendationFilterRequest;
 use App\Modules\Expert\Http\Requests\ReviewRecommendationRequest;
@@ -22,9 +24,18 @@ final class RecommendationController
     // Accepts a pending recommendation with an optional note.
     public function accept(ReviewRecommendationRequest $request, ExpertRecommendation $recommendation, ReviewRecommendation $review): RedirectResponse
     {
-        $review->execute($request->user(), $recommendation, RecommendationStatus::Accepted, $request->validated('review_note'));
+        $review->execute($request->user(), $recommendation, RecommendationStatus::Accepted, $request->validated('review_note'),
+            $request->boolean('share', true));
 
         return back()->with('success', __('expert.review_saved'));
+    }
+
+    // Sends an accepted recommendation to the guardians when the CDW chooses to share it later.
+    public function share(Request $request, ExpertRecommendation $recommendation, ShareRecommendation $share): RedirectResponse
+    {
+        $sent = $share->execute($request->user(), $recommendation);
+
+        return $sent ? back()->with('success', __('interventions.shared')) : back()->withErrors(['share' => __('interventions.no_guardians')]);
     }
 
     // Dismisses a pending recommendation with a required explanation.

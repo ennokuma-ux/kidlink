@@ -84,7 +84,7 @@
     </div>
 @endif
 
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
     @foreach($days as $offset => $day)
         @php($date = $weekStart->copy()->addDays($offset))
         <div class="bg-white rounded-xl shadow-sm overflow-hidden {{ $date->isToday() ? 'ring-2 ring-[#ff8555]' : '' }}">
@@ -105,7 +105,7 @@
                      data-mode="{{ $activity->target_mode ?? 'section' }}"
                      data-students='@json(array_map("intval", $activity->target_student_ids ?? []))'
                      data-update-url="{{ route('teacher.activities.update', $activity) }}">
-                    <div class="flex items-center justify-between mb-1">
+                    <div class="mb-1 flex flex-wrap items-start justify-between gap-1">
                         <span class="font-semibold text-[#182438]">{{ $activity->title }}</span>
                         <span class="px-2 py-0.5 rounded text-xs font-medium
                             {{ $activity->type === 'Lesson' ? 'bg-[#d3e8f6] text-[#0f5483]' : '' }}
@@ -123,15 +123,15 @@
                     @elseif($activity->group_name)
                         <p class="text-[#6b7280] text-xs mt-1">{{ __('teacher.group_label') }} {{ $activity->group_name }}</p>
                     @endif
-                    <div class="flex items-center justify-between mt-2 pt-2 border-t">
+                    <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 border-t pt-2">
                         <form method="POST" action="{{ route('teacher.activities.toggle', $activity) }}" class="inline">
                             @csrf @method('PUT')
                             <button type="submit" class="text-xs {{ $activity->is_completed ? 'text-[#8ac926]' : 'text-[#6b7280]' }}">
                                 {{ $activity->is_completed ? __('teacher.completed') : __('teacher.mark_done') }}
                             </button>
                         </form>
-                        <div class="flex items-center gap-3">
-                            <a href="{{ route('teacher.activities.participation', $activity) }}" class="text-xs text-[#1982c4] hover:underline">{{ __('teacher.record') }}</a>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                            <a href="{{ route('teacher.activities.participation', $activity) }}" class="shrink-0 whitespace-nowrap text-xs text-kl-info hover:underline">{{ __('teacher.record') }}</a>
                             <button type="button" onclick="openEditModal(this)" class="text-xs text-[#6b7280] hover:text-[#182438]">{{ __('teacher.edit') }}</button>
                             <form method="POST" action="{{ route('teacher.activities.destroy', $activity) }}" class="inline" data-confirm="{{ __('teacher.delete_activity_confirm') }}" data-confirm-title="{{ __('teacher.delete_activity_title') }}" data-confirm-yes="{{ __('teacher.delete') }}" data-confirm-no="{{ __('teacher.cancel') }}">
                                 @csrf @method('DELETE')

@@ -43,7 +43,7 @@
             @endif
         </x-ui.card>
     @else
-        <form method="POST" action="{{ route('teacher.attendance.draft.save') }}" class="space-y-4" data-attendance-draft
+        <form method="POST" action="{{ route('teacher.attendance.draft.save') }}" class="min-w-0 space-y-4" enctype="multipart/form-data" data-attendance-draft
             data-marked-elsewhere="{{ $marked - $draftMarks->count() }}" data-total="{{ $total }}"
             data-progress-label="{{ __('attendance.progress', ['marked' => ':marked', 'total' => ':total']) }}"
             data-present-value="{{ \App\Modules\Attendance\Enums\AttendanceStatus::Present->value }}">
@@ -65,6 +65,8 @@
                 </div>
             </div>
 
+            <x-attendance.legend />
+
             @foreach($children as $child)
                 @php
                     $draft = $draftMarks->get($child->id);
@@ -84,14 +86,7 @@
                         <input type="hidden" name="marks[{{ $child->id }}][status]" value="">
                         <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
                             @foreach(\App\Modules\Attendance\Enums\AttendanceStatus::cases() as $choice)
-                                <label class="cursor-pointer">
-                                    <input type="radio" class="peer sr-only" name="marks[{{ $child->id }}][status]" value="{{ $choice->value }}"
-                                        @checked($status === $choice->value)>
-                                    <span class="kl-touch flex items-center justify-center gap-2 rounded-xl border border-kl-border px-2 text-sm font-semibold text-kl-ink hover:bg-kl-surface-muted peer-checked:border-kl-accent peer-checked:bg-kl-accent peer-checked:text-kl-on-accent peer-focus-visible:ring-2 peer-focus-visible:ring-kl-info">
-                                        <x-icon :name="$choice->icon()" class="size-5" />
-                                        {{ $choice->label() }}
-                                    </span>
-                                </label>
+                                <x-attendance.choice :status="$choice" name="marks[{{ $child->id }}][status]" :current="$status" />
                             @endforeach
                         </div>
                         <div class="max-w-xs" data-attendance-detail="{{ \App\Modules\Attendance\Enums\AttendanceStatus::Late->value }}">
@@ -102,6 +97,15 @@
                         <div data-attendance-detail="{{ \App\Modules\Attendance\Enums\AttendanceStatus::Excused->value }}">
                             <x-ui.field as="textarea" name="marks[{{ $child->id }}][reason]" :label="__('attendance.excuse_reason')"
                                 :error-key="$key.'.reason'" rows="2" :maxlength="config('kidlink.attendance.reason_limit')">{{ is_string($reason) ? $reason : '' }}</x-ui.field>
+                            <div class="mt-3 flex flex-wrap items-end gap-3">
+                                @if($draft?->proof_path)
+                                    <x-attendance.proof :url="route('attendance.proof.draft', $draft)" />
+                                @endif
+                                <x-ui.field type="file" name="marks[{{ $child->id }}][proof]" :label="__('attendance.proof')"
+                                    :error-key="$key.'.proof'" accept=".jpg,.jpeg,.png"
+                                    :help="__('attendance.proof_hint', ['kb' => config('kidlink.attendance.proof_max_kb')])"
+                                    :data-proof-required="config('kidlink.attendance.excused_proof_required') && ! $draft?->proof_path ? 'true' : 'false'" />
+                            </div>
                         </div>
                         <div class="hidden" data-attendance-js>
                             <x-ui.button variant="ghost" size="sm" data-attendance-clear>{{ __('attendance.clear_mark') }}</x-ui.button>
@@ -110,12 +114,11 @@
                 </x-ui.card>
             @endforeach
 
-            <div class="flex flex-wrap items-center justify-end gap-2">
-                <x-ui.button type="submit" variant="secondary">{{ __('attendance.save') }}</x-ui.button>
-                <x-ui.button type="submit" name="review" value="1">{{ __('attendance.review') }}</x-ui.button>
-            </div>
+            @include('attendance.partials.draft-actions')
         </form>
-        <x-school-year.pagination :paginator="$children" />
+        <div class="pb-4">
+            <x-school-year.pagination :paginator="$children" />
+        </div>
         @push('scripts')
             <script src="{{ \App\Support\Asset::v('js/attendance-sheet.js') }}"></script>
         @endpush

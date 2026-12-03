@@ -18,6 +18,16 @@ class ChildAccess
         return $worker->role === 'teacher' && $this->forCdw($worker)->whereKey($child->id)->exists();
     }
 
+    // Identifies the worker to notify using the same current assignment and legacy fallback.
+    public function assignedWorkerId(Student $child): ?int
+    {
+        $year = $this->years->get();
+        $enrollment = $year === null ? null : $child->enrollments()->where('school_year_id', $year->id)->with('section')->first();
+        $worker = $enrollment === null ? $child->teacher_id : $enrollment->section?->teacher_id;
+
+        return $worker === null ? null : (int) $worker;
+    }
+
     // Resolves current assignment from enrollment with a fallback for children who lack one.
     public function forCdw(User $worker): Builder
     {

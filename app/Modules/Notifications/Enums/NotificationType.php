@@ -18,6 +18,9 @@ enum NotificationType: string
     case AccountRequestReviewed = 'account_request_reviewed';
     case SchoolYearActivated = 'school_year_activated';
     case SchoolYearClosed = 'school_year_closed';
+    case InterventionShared = 'intervention_shared';
+    case PhotoReview = 'photo_review';
+    case PhotoRejected = 'photo_rejected';
     case GameAssigned = 'game_assigned';
 
     // Resolves the Laravel database notification class for this type.
@@ -36,6 +39,9 @@ enum NotificationType: string
             self::AccountRequestReviewed => Notifications\AccountRequestReviewed::class,
             self::SchoolYearActivated => Notifications\SchoolYearActivated::class,
             self::SchoolYearClosed => Notifications\SchoolYearClosed::class,
+            self::InterventionShared => Notifications\InterventionShared::class,
+            self::PhotoReview => Notifications\PhotoReview::class,
+            self::PhotoRejected => Notifications\PhotoRejected::class,
             self::GameAssigned => Notifications\GameAssigned::class,
         };
     }

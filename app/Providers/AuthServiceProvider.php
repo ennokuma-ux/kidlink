@@ -17,9 +17,11 @@ use App\Modules\Eccd\Models\EccdEvaluation;
 use App\Modules\Eccd\Policies\EccdEvaluationPolicy;
 use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\Enrollment\Policies\EnrollmentPolicy;
+use App\Modules\Profiling\Models\ChildPhotoReview;
 use App\Modules\Profiling\Models\Guardian;
 use App\Modules\Profiling\Policies\AccountRequestPolicy;
 use App\Modules\Profiling\Policies\ChildPolicy;
+use App\Modules\Profiling\Policies\ChildPhotoReviewPolicy;
 use App\Modules\Profiling\Policies\GuardianPolicy;
 use App\Modules\Profiling\Policies\ParentAccountPolicy;
 use App\Modules\SchoolYear\Models\CenterSetting;
@@ -35,6 +37,7 @@ class AuthServiceProvider extends ServiceProvider
         CenterSetting::class => CenterSettingPolicy::class,
         AuditLog::class => AuditLogPolicy::class,
         Student::class => ChildPolicy::class,
+        ChildPhotoReview::class => ChildPhotoReviewPolicy::class,
         User::class => ParentAccountPolicy::class,
         Guardian::class => GuardianPolicy::class,
         Enrollment::class => EnrollmentPolicy::class,

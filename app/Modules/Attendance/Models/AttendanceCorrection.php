@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class AttendanceCorrection extends Model
 {
     protected $fillable = [
-        'requested_by', 'from_status', 'to_status', 'from_arrival_time', 'to_arrival_time', 'reason',
+        'requested_by', 'from_status', 'to_status', 'from_arrival_time', 'to_arrival_time', 'reason', 'from_proof_path', 'proof_path',
         'status', 'reviewed_by', 'reviewed_at', 'review_note',
     ];
 

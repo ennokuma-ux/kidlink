@@ -55,6 +55,8 @@ return [
         'poll_closes_at_after' => 'The poll must close at a time in the future.',
     ],
     'messages' => [
+        'photo_review' => 'A guardian sent a new photo of :child for your review.',
+        'photo_rejected' => 'Your child’s CDW could not approve the new photo of :child. :reason',
         'announcement_posted' => 'Announcement: :title',
         'child_absent' => ':child was absent on :date.',
         'child_late' => ':child arrived late on :date.',

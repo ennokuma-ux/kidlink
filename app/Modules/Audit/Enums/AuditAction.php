@@ -24,6 +24,8 @@ enum AuditAction: string
     case AttendanceCorrected = 'attendance.corrected';
     case EccdFinalized = 'eccd.finalized';
     case EccdReopened = 'eccd.reopened';
+    case ChildPhotoApproved = 'child_photo.approved';
+    case ChildPhotoRejected = 'child_photo.rejected';
     case ExpertAccepted = 'expert.accepted';
     case ExpertDismissed = 'expert.dismissed';
     case ExpertRun = 'expert.run';

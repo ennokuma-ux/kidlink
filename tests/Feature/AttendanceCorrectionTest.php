@@ -10,6 +10,8 @@ use App\Modules\Audit\Models\AuditLog;
 use App\Modules\SchoolYear\Enums\SchoolYearStatus;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Concerns\CreatesAttendanceFixtures;
 use Tests\TestCase;
@@ -23,6 +25,8 @@ class AttendanceCorrectionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['kidlink.media.disk' => 'local']);
+        Storage::fake('local');
         $this->startAttendanceDay();
     }
 
@@ -92,7 +96,7 @@ class AttendanceCorrectionTest extends TestCase
         $child = $this->enrolledChild();
         $row = $this->publish([$child->id => ['status' => 'Present']])->records()->sole();
         $before = $row->getAttributes();
-        $request = ['status' => 'Excused', 'reason' => 'Medical appointment'];
+        $request = ['status' => 'Excused', 'reason' => 'Medical appointment', 'proof' => UploadedFile::fake()->image('proof.jpg')];
         $this->post(route('teacher.attendance.corrections.store', $row), $request)->assertRedirect();
         $correction = AttendanceCorrection::sole();
 

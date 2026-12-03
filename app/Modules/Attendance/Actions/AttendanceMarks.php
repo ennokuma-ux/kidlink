@@ -27,7 +27,7 @@ class AttendanceMarks
     }
 
     // Validates the supporting details and keeps only the values that apply to the selected mark.
-    public function values(AttendanceStatus $status, array $input, string $cutoff, string $prefix = ''): array
+    public function values(AttendanceStatus $status, array $input, string $cutoff, string $prefix = '', ?string $proof = null): array
     {
         $arrival = $status === AttendanceStatus::Late ? ($input['arrival_time'] ?? null) : null;
         $reason = $status === AttendanceStatus::Excused ? ($input['reason'] ?? null) : null;
@@ -44,7 +44,12 @@ class AttendanceMarks
             throw ValidationException::withMessages([$prefix.'reason' => __('attendance.errors.reason_required')]);
         }
 
+        if ($status === AttendanceStatus::Excused && $proof === null && config('kidlink.attendance.excused_proof_required')) {
+            throw ValidationException::withMessages([$prefix.'proof' => __('attendance.errors.proof_required')]);
+        }
+
         return [
+            'proof_path' => $status === AttendanceStatus::Excused ? $proof : null,
             'status' => $status->value,
             'arrival_time' => $arrival !== null ? $arrival.':00' : null,
             'reason' => $reason,

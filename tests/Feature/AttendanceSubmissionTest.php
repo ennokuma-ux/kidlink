@@ -12,6 +12,8 @@ use App\Modules\Enrollment\Enums\EnrollmentStatus;
 use App\Modules\SchoolYear\Enums\SchoolYearStatus;
 use App\Services\AnalyticsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Event;
 use Tests\Feature\Concerns\CreatesAttendanceFixtures;
 use Tests\TestCase;
@@ -25,6 +27,8 @@ class AttendanceSubmissionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['kidlink.media.disk' => 'local']);
+        Storage::fake('local');
         $this->startAttendanceDay();
     }
 
@@ -41,7 +45,7 @@ class AttendanceSubmissionTest extends TestCase
             $present->id => ['status' => 'Present'],
             $late->id => ['status' => 'Late', 'arrival_time' => '08:45'],
             $absent->id => ['status' => 'Absent'],
-            $excused->id => ['status' => 'Excused', 'reason' => 'Medical visit'],
+            $excused->id => ['status' => 'Excused', 'reason' => 'Medical visit', 'proof' => UploadedFile::fake()->image('proof.jpg')],
         ];
         $this->put(route('teacher.attendance.draft.save'), $this->draft($marks) + ['review' => true])->assertRedirect();
         $sheet = AttendanceSheet::sole();

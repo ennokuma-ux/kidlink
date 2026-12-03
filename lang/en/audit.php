@@ -25,6 +25,10 @@ return [
         'user_id.min' => 'Enter a positive user ID.',
     ],
     'actions' => [
+        'child_photo' => [
+            'approved' => 'Approved a guardian photo upload',
+            'rejected' => 'Rejected a guardian photo upload',
+        ],
         'expert' => [
             'accepted' => 'Accepted expert recommendation',
             'dismissed' => 'Dismissed expert recommendation',

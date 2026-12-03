@@ -39,6 +39,7 @@ use App\Models\AccountRequest;
 use App\Models\Student;
 use App\Modules\Attendance\Http\Controllers\AdminCorrectionController;
 use App\Modules\Attendance\Http\Controllers\AttendanceReportController;
+use App\Modules\Attendance\Http\Controllers\AttendanceProofController;
 use App\Modules\Attendance\Http\Controllers\TeacherAttendanceController;
 use App\Modules\Attendance\Http\Controllers\TeacherCorrectionController;
 use App\Modules\Attendance\Models\AttendanceCorrection;
@@ -53,6 +54,7 @@ use App\Modules\Eccd\Http\Controllers\EccdResultsController;
 use App\Modules\Eccd\Http\Controllers\ParentMilestonesController;
 use App\Modules\Eccd\Models\EccdEvaluation;
 use App\Modules\Expert\Http\Controllers\ExpertRuleController;
+use App\Modules\Expert\Http\Controllers\ParentInterventionController;
 use App\Modules\Expert\Http\Controllers\RecommendationController;
 use App\Modules\Enrollment\Http\Controllers\AdminEnrollmentController;
 use App\Modules\Enrollment\Http\Controllers\EnrollmentController;
@@ -60,6 +62,7 @@ use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\Profiling\Http\Controllers\AccountIntakeController;
 use App\Modules\Profiling\Http\Controllers\ChildHistoryController;
 use App\Modules\Profiling\Http\Controllers\ChildPhotoController;
+use App\Modules\Profiling\Http\Controllers\ChildPhotoReviewController;
 use App\Modules\Profiling\Http\Controllers\ChildProfileController;
 use App\Modules\Profiling\Http\Controllers\GuardianController;
 use App\Modules\Profiling\Http\Controllers\ParentProfileController;
@@ -92,6 +95,22 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [LogoutController::class, 'logout'])->name('logout');
 
 Route::get('/children/{student}/photo', [ChildPhotoController::class, 'show'])->can('viewPhoto', 'student')->name('children.photo');
+
+// Streams attendance proof only for the assigned CDW or Super Admin.
+Route::middleware(['auth', 'active', 'role:teacher,super_admin'])->prefix('attendance/proofs')->name('attendance.proof.')->group(function (): void {
+    Route::get('/draft/{mark}', [AttendanceProofController::class, 'draft'])->name('draft');
+    Route::get('/record/{attendance}', [AttendanceProofController::class, 'record'])->name('record');
+    Route::get('/correction/{correction}/{version}', [AttendanceProofController::class, 'correction'])
+        ->whereIn('version', ['original', 'proposed'])->name('correction');
+});
+
+// Registers the assigned CDW's review and private preview of parent uploads.
+Route::middleware(['auth', 'active', 'role:teacher'])->prefix('teacher/photo-reviews/{photoReview}')->name('teacher.photo-reviews.')->group(function (): void {
+    Route::get('/', [ChildPhotoReviewController::class, 'show'])->can('review', 'photoReview')->name('show');
+    Route::get('/photo', [ChildPhotoReviewController::class, 'photo'])->can('review', 'photoReview')->name('photo');
+    Route::post('/approve', [ChildPhotoReviewController::class, 'approve'])->name('approve');
+    Route::post('/reject', [ChildPhotoReviewController::class, 'reject'])->name('reject');
+});
 
 // Registers staff profiles, private photo management, guardians and intake history.
 Route::middleware(['auth', 'active', 'role:teacher,super_admin'])->prefix('children/{student}')->name('children.')->group(function (): void {
@@ -143,6 +162,7 @@ Route::middleware(['auth', 'active', 'role:teacher'])->prefix('teacher/recommend
     Route::get('/', [RecommendationController::class, 'index'])->name('index');
     Route::post('/{recommendation}/accept', [RecommendationController::class, 'accept'])->name('accept');
     Route::post('/{recommendation}/dismiss', [RecommendationController::class, 'dismiss'])->name('dismiss');
+    Route::post('/{recommendation}/share', [RecommendationController::class, 'share'])->name('share');
 });
 
 // Registers the Super Admin's read-only recommendations and rule controls.
@@ -379,6 +399,8 @@ Route::middleware(['auth', 'active', 'role:parent'])->prefix('parent/password')-
 Route::middleware(['auth', 'active', 'role:parent', PreventConcurrentActivityAccess::class])->prefix('parent')->name('parent.')->group(function () {
     Route::post('/page-lock/heartbeat', fn () => response()->json(['ok' => true]))->name('page-lock.heartbeat');
     Route::post('/page-lock/release', fn () => response()->json(['ok' => true]))->name('page-lock.release');
+    Route::get('/child-updates', [ParentInterventionController::class, 'index'])->name('interventions.index');
+    Route::post('/children/{student}/photo', [ChildPhotoReviewController::class, 'store'])->name('children.photo.store');
     Route::get('/dashboard', [ParentDashboardController::class, 'index'])->name('dashboard');
     Route::get('/analytics', [ParentDashboardController::class, 'index'])->name('analytics.index');
     Route::get('/results', [ParentResultsController::class, 'index'])->name('results.index');

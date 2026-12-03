@@ -18,7 +18,12 @@
                 for (const details of row.querySelectorAll('[data-attendance-detail]')) {
                     const applicable = details.dataset.attendanceDetail === status;
                     details.classList.toggle('hidden', !applicable);
-                    details.querySelector('input, textarea').disabled = !applicable;
+                    for (const input of details.querySelectorAll('input, textarea')) {
+                        input.disabled = !applicable;
+                        if (input.dataset.proofRequired !== undefined) {
+                            input.required = applicable && input.dataset.proofRequired === 'true';
+                        }
+                    }
                 }
             }
 
