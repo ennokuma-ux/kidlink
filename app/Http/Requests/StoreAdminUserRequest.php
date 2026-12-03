@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 
 class StoreAdminUserRequest extends FormRequest
 {
-    // Validates account details and requires a recorded sex and birth date for children.
+    // Validates creatable roles, the contact number and child profile fields.
     public function rules(): array
     {
         $role = $this->input('role');
@@ -23,8 +23,8 @@ class StoreAdminUserRequest extends FormRequest
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:'.config('kidlink.profiling.text_limit'), 'unique:users,email'],
             'password' => $password,
-            'role' => ['required', Rule::in(['super_admin', 'teacher', 'parent', 'student'])],
-            'contact' => ['nullable', 'string', 'max:255'],
+            'role' => ['required', Rule::in(config('kidlink.ui.creatable_account_roles'))],
+            'contact' => ['required', 'string', 'max:'.config('kidlink.ui.contact_limit')],
             'sex' => ['exclude_unless:role,student', 'required', Rule::enum(StudentSex::class)],
             'date_of_birth' => ['exclude_unless:role,student', 'required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'dominant_hand' => ['exclude_unless:role,student', 'nullable', Rule::enum(Handedness::class)],
@@ -32,6 +32,12 @@ class StoreAdminUserRequest extends FormRequest
             'parent_ids' => ['exclude_unless:role,student', 'nullable', 'array', 'list'],
             'parent_ids.*' => ['integer'],
         ] + array_map(fn (array $rules) => ['exclude_unless:role,student', ...$rules], $enrollment);
+    }
+
+    // Names the required contact field in validation messages.
+    public function attributes(): array
+    {
+        return ['contact' => __('admin_ui.contact_number')];
     }
 
     // Provides translated validation messages for the new child profile fields.

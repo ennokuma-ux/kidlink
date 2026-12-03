@@ -69,14 +69,14 @@ class HardeningSchoolRecordsTest extends TestCase
         $this->assertNull($older->enrollments()->sole()->section_id);
     }
 
-    // Creates a real enrollment for an admin-made login and ignores legacy labels in setup counts.
-    public function test_admin_student_accounts_use_enrollments_for_placement_and_setup_counts(): void
+    // Creates a real enrollment for a child login made by the Super Admin.
+    public function test_admin_student_accounts_use_enrollments_for_placement(): void
     {
         $this->startAttendanceDay();
         $this->child($this->worker, attributes: ['academic_year' => $this->year->label]);
         $form = [
             'role' => 'student', 'first_name' => 'New', 'last_name' => 'Student',
-            'email' => 'admin-child@example.test', 'sex' => 'Female', 'date_of_birth' => '2022-07-03',
+            'email' => 'admin-child@example.test', 'contact' => '09170000000', 'sex' => 'Female', 'date_of_birth' => '2022-07-03',
             'section_id' => $this->section->id, 'enrolled_on' => '2026-06-01', 'teacher_id' => $this->worker->id,
         ];
 
@@ -87,13 +87,13 @@ class HardeningSchoolRecordsTest extends TestCase
         $this->assertSame($this->section->id, $enrollment->section_id);
         $this->assertSame($form['email'], $enrollment->student->user->email);
         $this->assertSame($this->section->name, $enrollment->student->class_name);
-        $this->get(route('admin.dashboard'))->assertOk()->assertViewHas('studentCount', 1);
     }
 
     // Protects the year prerequisite and rolls back the login when there is no active year.
     public function test_admin_cannot_create_a_student_login_without_an_active_year(): void
     {
         $this->actingAs($this->account('super_admin'))->post(route('admin.users.store'), [
+            'contact' => '09170000000',
             'role' => 'student', 'first_name' => 'Unenrolled', 'last_name' => 'Child',
             'email' => 'no-year@example.test', 'sex' => 'Female', 'date_of_birth' => '2022-07-03',
         ])->assertSessionHasErrors('school_year');

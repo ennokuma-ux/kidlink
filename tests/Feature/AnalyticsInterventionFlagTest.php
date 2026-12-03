@@ -27,7 +27,7 @@ final class AnalyticsInterventionFlagTest extends TestCase
     public function test_missing_records_do_not_create_an_intervention(): void
     {
         $this->startAttendanceDay();
-        $child = $this->enrolledChild(attributes: ['first_name' => 'Blank', 'class_name' => '1-3 years old']);
+        $child = $this->enrolledChild(attributes: ['first_name' => 'Blank', 'class_name' => '2-3 years old']);
         $archived = $this->enrolledChild(attributes: ['first_name' => 'Archived', 'is_active' => false]);
         app(RunExpertSystem::class)->execute(Trigger::Nightly);
 

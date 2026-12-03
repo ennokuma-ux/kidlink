@@ -45,7 +45,7 @@
             <x-slot:empty><x-ui.empty-state :message="__('school_year.empty_sections')" icon="grid" /></x-slot:empty>
             @foreach($sections as $section)
                 <tr role="row">
-                    <x-ui.table-cell :label="$sectionColumns[0]">{{ $section->name }}</x-ui.table-cell>
+                    <x-ui.table-cell :label="$sectionColumns[0]">{{ $section->display_name }}</x-ui.table-cell>
                     <x-ui.table-cell :label="$sectionColumns[1]">{{ __('school_year.age_range', ['min' => $section->age_min_months, 'max' => $section->age_max_months]) }}</x-ui.table-cell>
                     <x-ui.table-cell :label="$sectionColumns[2]">{{ $section->session ? __('school_year.sessions.'.$section->session->value) : __('school_year.unspecified') }}</x-ui.table-cell>
                     <x-ui.table-cell :label="$sectionColumns[3]">{{ $section->capacity ?? __('school_year.unspecified') }}</x-ui.table-cell>
@@ -59,7 +59,7 @@
                         <x-ui.table-cell :label="$sectionColumns[5]">
                             <div class="flex flex-wrap gap-2">
                                 <x-ui.button size="sm" variant="secondary" :href="route('admin.school-years.sections.edit', [$year, $section])">{{ __('school_year.edit') }}</x-ui.button>
-                                <x-ui.confirm variant="secondary" :title="__('school_year.confirm.section_title', ['name' => $section->name])"
+                                <x-ui.confirm variant="secondary" :title="__('school_year.confirm.section_title', ['name' => $section->display_name])"
                                     :consequence="__('school_year.confirm.section_consequence')" :verb="__('school_year.delete_section')"
                                     :action="route('admin.school-years.sections.destroy', [$year, $section])" method="DELETE" />
                             </div>

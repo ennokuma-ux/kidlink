@@ -270,20 +270,17 @@
                     <input type="password" name="password" id="addPassword" required minlength="{{ config('kidlink.ui.password_min_length') }}" autocomplete="off" class="password-entry kl-control">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.role') }}</label>
-                    <select name="role" required class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
-                        <option value="super_admin" @selected(old('role') === 'super_admin')>{{ __('admin_ui.super_admin') }}</option>
-                        <option value="teacher" @selected(old('role') === 'teacher')>{{ __('admin_ui.teacher') }}</option>
-                        <option value="parent" @selected(old('role') === 'parent')>{{ __('admin_ui.parent') }}</option>
-                        <option value="student" @selected(old('role') === 'student')>{{ __('admin_ui.student') }}</option>
+                    <label for="addRole" class="block text-sm font-medium text-kl-ink mb-2">{{ __('admin_ui.role') }}</label>
+                    <select id="addRole" name="role" required class="kl-control">
+                        @foreach(config('kidlink.ui.creatable_account_roles') as $role)
+                            <option value="{{ $role }}" @selected(old('role') === $role)>{{ __('admin_ui.'.$role) }}</option>
+                        @endforeach
                     </select>
                 </div>
             </div>
             <p id="addPasswordHelp" class="hidden text-sm text-kl-ink-muted">{{ __('hardening.parent_password_generated') }}</p>
-            <div>
-                <label class="block text-sm font-medium text-[#182438] mb-2">Contact (optional)</label>
-                <input type="text" name="contact" class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
-            </div>
+            <x-ui.field id="addContact" name="contact" type="tel" :label="__('admin_ui.contact_number')"
+                :value="old('contact')" :maxlength="config('kidlink.ui.contact_limit')" autocomplete="tel" required />
             <fieldset id="addStudentProfile" class="hidden space-y-4" disabled>
                 <div class="grid gap-3 sm:grid-cols-2">
                     <x-ui.field as="select" name="sex" :label="__('school_year.child_form.sex')" required>
@@ -301,7 +298,7 @@
                         <x-ui.field as="select" name="section_id" id="addStudentClassName" :label="__('admin_ui.section_class')">
                             <option value="">{{ __('school_year.child_form.automatic_section') }}</option>
                             @foreach($sections as $section)
-                                <option value="{{ $section->id }}" @selected((string) old('section_id') === (string) $section->id)>{{ $section->name }}</option>
+                                <option value="{{ $section->id }}" @selected((string) old('section_id') === (string) $section->id)>{{ $section->display_name }}</option>
                             @endforeach
                         </x-ui.field>
                         <x-ui.field name="enrolled_on" type="date" :label="__('enrollment.fields.enrolled_on')" required

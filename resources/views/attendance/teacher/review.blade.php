@@ -6,7 +6,7 @@
 
 @section('content')
 <div class="mx-auto max-w-5xl space-y-5">
-    <x-ui.page-header :title="__('attendance.review_title')" :subtitle="$sheet->section->name.' | '.$sheet->date->translatedFormat('l, F j, Y')">
+    <x-ui.page-header :title="__('attendance.review_title')" :subtitle="$sheet->section->display_name.' | '.$sheet->date->translatedFormat('l, F j, Y')">
         <x-slot:actions>
             <x-ui.button variant="secondary" :href="route('teacher.attendance.index', ['section' => $sheet->section_id, 'date' => $sheet->date->toDateString()])">
                 {{ __('attendance.back_to_draft') }}

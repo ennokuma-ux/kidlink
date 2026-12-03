@@ -86,7 +86,7 @@ a.kidlink-student-option:focus,
 
 /* Keyboard focus. */
 :where(button, a, input[type="submit"], [role="button"]):focus-visible {
-  outline: 3px solid var(--kidlink-orange-ring);
+  outline: 3px solid rgb(var(--kl-focus));
   outline-offset: 2px;
 }
 .kidlink-brand-orange { color: var(--kidlink-orange) !important; }

@@ -22,7 +22,7 @@
     );
 
     $canonicalUrl = url()->current();
-    $ogImage = asset('assets/images/og-kidlink.png');
+    $ogImage = asset('assets/images/kidlink-logo.png');
 
     $versioned = static function (string $path): string {
         $full = public_path($path);
@@ -61,8 +61,7 @@
     <meta name="twitter:image" content="{{ $ogImage }}">
 @endif
 
-<link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
-<link rel="icon" href="{{ asset('favicon-32.png') }}" sizes="32x32" type="image/png">
+<x-brand-icon />
 <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 <link rel="manifest" href="{{ asset('site.webmanifest') }}">
 

@@ -2,7 +2,6 @@
     $manageAccountsUrl = match (auth()->user()->role) {
         'teacher' => route('teacher.accounts.index'),
         'parent' => route('parent.dashboard'),
-        'super_admin' => route('admin.users.index'),
         default => null,
     };
 @endphp

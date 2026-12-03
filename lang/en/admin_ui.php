@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'contact_number' => 'Contact number',
     'manage_users' => 'Manage Users',
     'manage_accounts' => 'Manage Accounts',
     'student_login_created' => 'Student login created',

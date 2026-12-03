@@ -1,6 +1,7 @@
 <?php
 
 return array (
+    'game_assignments' => 'Game Assignments',
   'dashboard' => 'Dashboard',
   'accounts' => 'Accounts',
   'attendance' => 'Attendance',

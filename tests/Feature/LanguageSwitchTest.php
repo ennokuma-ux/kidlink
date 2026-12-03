@@ -38,12 +38,13 @@ class LanguageSwitchTest extends TestCase
         ]);
     }
 
+    // Checks that makeStudent.
     private function makeStudent(string $first): Student
     {
         return Student::create([
             'first_name' => $first, 'last_name' => 'Test',
-            'sex' => 'Female', 'date_of_birth' => Student::dateOfBirthForSection('1-3 years old'),
-            'class_name' => '1-3 years old',
+            'sex' => 'Female', 'date_of_birth' => Student::dateOfBirthForSection('2-3 years old'),
+            'class_name' => '2-3 years old',
             'teacher_id' => $this->teacher->id,
             'enrolled_date' => now()->subMonths(3), 'is_active' => true,
         ]);

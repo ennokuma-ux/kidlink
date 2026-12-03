@@ -15,7 +15,7 @@
       (location.href after a level), form posts and entering child mode, which
       cannot be intercepted on the way out. The old page leaves a note in
       sessionStorage ("klTransition") for the new one.
-    - Message and colours come from the destination: home, a game's level map,
+    - The message and game icon come from the destination: home, a game's level map,
       a level, or coming back after finishing one.
     - A refresh, the back button and any note older than 10 seconds show
       nothing. A CSS animation hides the screen by itself after 8 seconds, so a
@@ -29,17 +29,13 @@
     $games = collect(\App\Games\GameCatalog::all())
         ->mapWithKeys(fn ($game) => [$game['slug'] => [
             'name' => $game['name'],
-            'gradient' => $game['gradient'],
             'icon' => $game['icon'],
-            // First colour of the gradient, used to tint the badge icon.
-            'accent' => preg_match('/#[0-9a-fA-F]{3,8}/', $game['gradient'], $hex) ? $hex[0] : '#ff8555',
         ]])
         ->all();
 
     $transitionConfig = [
         'base' => rtrim((string) parse_url(url('/student'), PHP_URL_PATH), '/'),
         'name' => $student?->first_name ?? '',
-        'gradient' => 'linear-gradient(135deg, #1982c4 0%, #ff8555 100%)',
         'mascot' => [
             'wave' => asset(\App\Support\Mascot::path($mascot, 'start')),
             'cheer' => asset(\App\Support\Mascot::path($mascot, 'correct')),
@@ -54,13 +50,13 @@
     ];
 @endphp
 <style>
-    #kl-transition{position:fixed;inset:0;z-index:2147483200;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--klt-bg,linear-gradient(135deg,#1982c4,#ff8555));color:#fff;text-align:center;font-family:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;visibility:hidden;pointer-events:none;clip-path:circle(0% at 50% 50%);opacity:0;transition:clip-path .38s cubic-bezier(.65,0,.35,1),opacity .2s ease-out}
+    #kl-transition{position:fixed;inset:0;z-index:2147483200;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgb(var(--kl-surface-muted));color:rgb(var(--kl-ink));text-align:center;font-family:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;visibility:hidden;pointer-events:none;clip-path:circle(0% at 50% 50%);opacity:0;transition:clip-path .38s cubic-bezier(.65,0,.35,1),opacity .2s ease-out}
     /* last resort on .is-in: never stay up longer than 8 seconds (klt-failsafe) */
     #kl-transition.is-in{visibility:visible;pointer-events:auto;clip-path:circle(150% at 50% 50%);opacity:1;animation:klt-failsafe 0s linear 8s forwards}
     #kl-transition.is-instant{transition:none}
     #kl-transition.is-out{visibility:visible;pointer-events:none;clip-path:circle(0% at 50% 50%);opacity:0;transition:clip-path .45s cubic-bezier(.65,0,.35,1),opacity .45s ease-in}
-    #kl-transition .klt-shade{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.28),rgba(255,255,255,0) 55%)}
-    #kl-transition .klt-star{position:absolute;color:rgba(255,255,255,.75);font-size:28px;line-height:1;animation:klt-twinkle 2.4s ease-in-out infinite}
+    #kl-transition .klt-shade{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgb(var(--kl-surface)),rgb(var(--kl-surface) / 0) 55%)}
+    #kl-transition .klt-star{position:absolute;color:rgb(var(--kl-primary) / .30);font-size:28px;line-height:1;animation:klt-twinkle 2.4s ease-in-out infinite}
     #kl-transition .klt-star:nth-child(2){left:8%;top:18%;font-size:34px}
     #kl-transition .klt-star:nth-child(3){right:10%;top:14%;animation-delay:.5s}
     #kl-transition .klt-star:nth-child(4){left:14%;bottom:20%;animation-delay:1s;font-size:22px}
@@ -68,14 +64,14 @@
     #kl-transition .klt-star:nth-child(6){left:46%;top:8%;animation-delay:.9s;font-size:20px}
     #kl-transition .klt-body{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px;max-width:92vw}
     /* The mascot always sits in a white circle with outlines */
-    #kl-transition .klt-figure{position:relative;box-sizing:border-box;width:min(44vw,190px);height:min(44vw,190px);display:flex;align-items:center;justify-content:center;border-radius:50%;background:#fff;border:6px solid #ff8555;box-shadow:0 0 0 6px #fff,0 0 0 11px #ffd9a0,0 14px 30px rgba(0,0,0,.28)}
+    #kl-transition .klt-figure{position:relative;box-sizing:border-box;width:min(44vw,190px);height:min(44vw,190px);display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgb(var(--kl-surface));border:6px solid rgb(var(--kl-accent));box-shadow:0 0 0 6px rgb(var(--kl-surface)),0 0 0 11px rgb(var(--kl-accent) / .4),0 14px 30px rgb(var(--kl-identity-navy) / .13)}
     #kl-transition .klt-mascot{position:relative;width:84%;height:84%;object-fit:contain;animation:klt-bounce .9s ease-in-out infinite}
-    #kl-transition .klt-badge{position:absolute;right:-6%;bottom:2%;width:34%;height:34%;border-radius:22%;background:#fff;box-shadow:0 6px 14px rgba(0,0,0,.25);display:none;align-items:center;justify-content:center;transform:rotate(8deg);animation:klt-pop .5s cubic-bezier(.3,1.6,.5,1) .15s both}
-    #kl-transition .klt-badge .ico{font-size:clamp(26px,7vw,46px);color:var(--klt-accent,#ff8555)}
-    #kl-transition .klt-title{margin:10px 0 0;font-family:'Fredoka One',cursive,sans-serif;font-weight:400;font-size:clamp(30px,7vw,52px);line-height:1.1;text-shadow:0 3px 0 rgba(0,0,0,.18)}
-    #kl-transition .klt-sub{margin:0;font-size:clamp(16px,3.4vw,22px);font-weight:700;opacity:.95}
+    #kl-transition .klt-badge{position:absolute;right:-6%;bottom:2%;width:34%;height:34%;border-radius:22%;background:rgb(var(--kl-surface));box-shadow:0 6px 14px rgb(var(--kl-identity-navy) / .15);display:none;align-items:center;justify-content:center;transform:rotate(8deg);animation:klt-pop .5s cubic-bezier(.3,1.6,.5,1) .15s both}
+    #kl-transition .klt-badge .ico{font-size:clamp(26px,7vw,46px);color:rgb(var(--kl-primary))}
+    #kl-transition .klt-title{margin:10px 0 0;font-family:'Fredoka One',cursive,sans-serif;font-weight:400;font-size:clamp(30px,7vw,52px);line-height:1.1}
+    #kl-transition .klt-sub{margin:0;font-size:clamp(16px,3.4vw,22px);font-weight:700;color:rgb(var(--kl-ink-muted))}
     #kl-transition .klt-dots{display:flex;gap:10px;margin-top:14px}
-    #kl-transition .klt-dots i{width:14px;height:14px;border-radius:50%;background:#fff;animation:klt-dot .9s ease-in-out infinite}
+    #kl-transition .klt-dots i{width:14px;height:14px;border-radius:50%;background:rgb(var(--kl-primary));animation:klt-dot .9s ease-in-out infinite}
     #kl-transition .klt-dots i:nth-child(2){animation-delay:.15s}
     #kl-transition .klt-dots i:nth-child(3){animation-delay:.3s}
     #kl-transition.is-in .klt-body{animation:klt-rise .45s cubic-bezier(.3,1.4,.5,1) .12s both}
@@ -177,13 +173,12 @@
         return { title: T.default_title, sub: T.default_sub, mascot: 'wave' };
     }
 
+    // Updates the message, mascot and icon for the destination.
     function render(info) {
         var game = info.game ? cfg.games[info.game] : null;
         titleEl.textContent = info.title;
         subEl.textContent = info.sub;
         mascotEl.src = cfg.mascot[info.mascot] || cfg.mascot.wave;
-        root.style.setProperty('--klt-bg', game ? game.gradient : cfg.gradient);
-        root.style.setProperty('--klt-accent', game ? game.accent : '#ff8555');
         if (game) {
             badgeIcon.className = 'ico ico-' + game.icon;
             badgeEl.style.display = 'flex';

@@ -40,7 +40,7 @@
                     class="flex flex-wrap items-center gap-4 border-t border-kl-border pt-4">
                     @csrf
                     @method('PUT')
-                    <h3 class="font-bold text-kl-ink">{{ $section->name }} ({{ $section->schoolYear->label }})</h3>
+                    <h3 class="font-bold text-kl-ink">{{ $section->display_name }} ({{ $section->schoolYear->label }})</h3>
                     <x-game-audio-fields :section="$section" :use-old="false" />
                     <x-ui.button type="submit">{{ __('game_audio.save') }}</x-ui.button>
                 </form>

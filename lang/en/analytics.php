@@ -41,7 +41,6 @@ return [
     'arrival_word' => '{1} late arrival|[2,*] late arrivals',
     'student_word' => '{1} student|[2,*] students',
     'active_word' => '{1} active|[2,*] active',
-    'enrolment_word' => '{1} enrolment|[2,*] enrolments',
     'teacher_word' => '{1} teacher|[2,*] teachers',
     'admin_word' => '{1} super admin|[2,*] super admins',
     'point_word' => '{1} point|[2,*] points',
@@ -65,7 +64,7 @@ return [
 
     // Admin narratives
     'admin_student_narr' => ':name (:section, :age :ageword) has completed :games :gamelevels at :pct% accuracy and earned :points :pointword, with attendance at :rate%.',
-    'system_head' => 'KidLink currently serves :active :actword (:students total, average age :age years) across :teachers :teacherword, with :parents registered parents and :admins :adminword. Students have completed :levels game levels and earned :points :pointword, with system-wide game accuracy at :pct% and attendance at :rate%.',
+    'system_head' => 'KidLink has :students child profiles (average age :age years), :teachers :teacherword, with :parents registered parents and :admins :adminword. Students have completed :levels game levels and earned :points :pointword, with system-wide game accuracy at :pct% and attendance at :rate%.',
     'system_lowest' => 'The lowest-performing students currently average :pct%.',
     'system_interventions' => '{1} :count enrolment requires intervention because attendance is unconfirmed or a topic has no scores recorded|[2,*] :count enrolments require intervention because attendance is unconfirmed or a topic has no scores recorded',
 
@@ -84,8 +83,6 @@ return [
     'stat_age' => 'Age',
     'stat_total_accounts' => 'Total Accounts',
     'stat_inactive' => ':count inactive',
-    'stat_active_enrolments' => 'Active Enrolments',
-    'stat_of_students' => 'of :count students',
     'stat_overall_average' => 'Overall Average',
     'stat_domain_mastery' => 'Domain Mastery',
     'stat_activities_scored' => 'Activities Scored',
@@ -101,9 +98,6 @@ return [
     // Growth
     'growth_title' => 'Account Growth by Role',
     'growth_subtitle' => 'New accounts created per month over the last 6 months.',
-    'enrolment_trend_title' => 'Enrolment Trend',
-    'enrolment_trend_subtitle_teacher' => 'New students enrolled per month.',
-    'enrolment_trend_subtitle_admin' => 'Students enrolled per month across the whole centre.',
     'centre_attendance_title' => 'Centre Attendance Rate',
     'centre_attendance_subtitle' => 'Percentage of attendance records marked present, last 6 months.',
     'weekly_trend_title' => 'Weekly Gameplay Trend',
@@ -143,7 +137,7 @@ return [
     'th_interpretation' => 'Interpretation',
     'interp_confident' => 'Students are confident with this game.',
     'interp_progress' => 'Progress is steady but review is advised.',
-    'interp_reteach' => 'Most attempts are failing — reteach this area.',
+    'interp_reteach' => 'Most attempts are failing. Reteach this area.',
     'not_started' => 'Not started yet.',
     'no_game_data' => 'No game data yet.',
 
@@ -261,15 +255,15 @@ return [
     'no_attendance_recent' => 'No attendance recorded in the last 8 weeks',
     'insights' => 'Insights',
     'no_data_recorded' => 'No data recorded yet.',
-    'insight_mastery_high' => ':name has mastered :pct% of assessed developmental indicators — strong overall progress.',
+    'insight_mastery_high' => ':name has mastered :pct% of assessed developmental indicators. This shows strong overall progress.',
     'insight_mastery_some' => ':pct% of assessed developmental indicators are marked Achieved. :count indicators are on record.',
     'insight_strongest' => 'Strongest domain: :domain (:pct% achieved).',
     'insight_weakest' => 'Domain needing more practice: :domain (:pct% achieved).',
     'insight_best_area' => 'Best-performing activity area: :area at :pct%.',
     'insight_focus_area' => 'Activity area to focus on: :area at :pct%.',
-    'insight_attendance_low' => 'Attendance is :rate% over :days recorded days — below the 85% target.',
+    'insight_attendance_low' => 'Attendance is :rate% over :days recorded days, below the 85% target.',
     'insight_attendance_ok' => 'Attendance is healthy at :rate% over :days recorded days.',
-    'insight_no_games' => 'No game sessions recorded yet — play a game to start building a score trend.',
+    'insight_no_games' => 'No game sessions recorded yet. Play a game to start building a score trend.',
 
     // Chart labels
     'chart_present_rate' => 'Present rate %',
@@ -281,7 +275,6 @@ return [
     'chart_levels_played' => 'Levels played',
     'chart_avg_accuracy' => 'Avg. accuracy %',
     'chart_levels' => 'Levels',
-    'chart_new_enrolments' => 'New enrolments',
     'chart_avg_score' => 'Avg. score',
     'chart_attempts' => 'Attempts',
     'chart_teachers' => 'Teachers',

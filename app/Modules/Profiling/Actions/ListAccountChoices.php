@@ -4,7 +4,6 @@ namespace App\Modules\Profiling\Actions;
 
 use App\Models\Student;
 use App\Models\User;
-use App\Modules\ChildMode\Actions\ListPlayableChildren;
 use App\Modules\Profiling\Enums\AccountPickerKind;
 use App\Modules\Profiling\ParentChildLinks;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -12,15 +11,15 @@ use Illuminate\Support\Facades\DB;
 
 class ListAccountChoices
 {
-    // Reuses the child-mode roster search and the authoritative family links.
-    public function __construct(private ListPlayableChildren $children, private ParentChildLinks $links) {}
+    // Reuses the shared child account search and the authoritative family links.
+    public function __construct(private SearchChildAccounts $children, private ParentChildLinks $links) {}
 
     // Returns one page of assignable accounts with the labels used by the account form.
-    public function search(User $admin, AccountPickerKind $kind, string $search, int $page): LengthAwarePaginator
+    public function search(AccountPickerKind $kind, string $search, int $page): LengthAwarePaginator
     {
         if ($kind === AccountPickerKind::Children) {
-            return ($this->children)($admin, $search, $page)
-                ->through(fn (array $child) => ['id' => $child['id'], 'name' => $child['name']])->withQueryString();
+            return $this->children->page(Student::query(), $search, $page, config('kidlink.profiling.account_picker_page_size'))
+                ->through(fn (Student $child) => ['id' => $child->id, 'name' => $child->name])->withQueryString();
         }
 
         $accounts = $kind === AccountPickerKind::Cdws

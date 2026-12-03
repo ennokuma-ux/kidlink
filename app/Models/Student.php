@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\Profiling\Enums\Handedness;
 use App\Modules\Profiling\Models\Guardian;
+use App\Support\SectionPlacement;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,10 +21,11 @@ class Student extends Model
      * The only sections a child can be enrolled in. Validation and every
      * form read from here so the list cannot drift between screens.
      */
-    public const SECTIONS = [
-        '1-3 years old',
-        '4-5 years old',
-    ];
+    public const SECTION_YOUNGER = '2-3 years old';
+
+    public const SECTION_OLDER = '4 years to 4 years 11 months';
+
+    public const SECTIONS = [self::SECTION_YOUNGER, self::SECTION_OLDER];
 
     /**
      * One colour per section, used everywhere a section is visualised so the
@@ -31,8 +33,8 @@ class Student extends Model
      * existing analytics palette.
      */
     public const SECTION_COLORS = [
-        '1-3 years old' => '#1982c4',
-        '4-5 years old' => '#ff8555',
+        self::SECTION_YOUNGER => '#1982c4',
+        self::SECTION_OLDER => '#ff8555',
     ];
 
     /**
@@ -75,12 +77,14 @@ class Student extends Model
         return self::handLabels()[$value] ?? ($value ?: __('student.hand_not_established'));
     }
 
-    /**
-     * The display label for a stored section, or the neutral "Unassigned" one.
-     */
+    // Localizes the standard age groups and preserves custom section names.
     public static function sectionLabel(?string $section): string
     {
-        return $section ?: self::UNASSIGNED_SECTION;
+        return match ($section) {
+            self::SECTION_YOUNGER => __('age_groups.younger'),
+            self::SECTION_OLDER => __('age_groups.older'),
+            default => $section ?: self::UNASSIGNED_SECTION,
+        };
     }
 
     /**
@@ -92,23 +96,12 @@ class Student extends Model
         return self::SECTION_COLORS[$section] ?? self::UNASSIGNED_COLOR;
     }
 
-    /**
-     * A date of birth that keeps a child's age inside the range their section
-     * is named for, so an assigned birthday can never contradict the section.
-     * The middle of the range is used: "1-3 years old" yields a 2-year-old and
-     * "4-5 years old" a 4-year-old. Deriving it from the label means a new
-     * entry in SECTIONS needs no change here.
-     */
+    // Picks a birthday near the midpoint of the configured section age range.
     public static function dateOfBirthForSection(?string $section): ?Carbon
     {
-        if (! $section || ! preg_match('/(\d+)\s*(?:-\s*(\d+)\s*)?years?\s*old/i', $section, $matches)) {
-            return null;
-        }
+        $range = SectionPlacement::ranges()[$section] ?? null;
 
-        $from = (int) $matches[1];
-        $to = ($matches[2] ?? '') === '' ? $from : (int) $matches[2];
-
-        return now()->subYears($from)->subMonths((int) round(($to - $from) * 6));
+        return $range ? today()->subMonthsNoOverflow(intdiv($range['min'] + $range['max'], 2)) : null;
     }
 
     /**

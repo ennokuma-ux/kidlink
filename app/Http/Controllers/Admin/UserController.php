@@ -59,7 +59,7 @@ class UserController extends Controller
     // Returns a requested page of children, parents, or Child Development Workers.
     public function picker(ChildModeAccountsRequest $request, AccountPickerKind $kind, ListAccountChoices $choices): JsonResponse
     {
-        return response()->json($choices->search($request->user(), $kind, $request->validated('q') ?? '', $request->integer('page', 1)));
+        return response()->json($choices->search($kind, $request->validated('q') ?? '', $request->integer('page', 1)));
     }
 
     // Returns only the choices already attached to the account being opened.

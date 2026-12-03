@@ -43,12 +43,12 @@ class AccountMakerExcludesArchivedTest extends TestCase
 
         $activeStudent = Student::create([
             'first_name' => 'Kylie', 'last_name' => 'Bright', 'sex' => 'Female',
-            'date_of_birth' => now()->subYears(4), 'class_name' => '4-5 years old',
+            'date_of_birth' => now()->subYears(4), 'class_name' => '4 years to 4 years 11 months',
             'is_active' => true,
         ]);
         $archivedStudent = Student::create([
             'first_name' => 'Zaria', 'last_name' => 'Dimmed', 'sex' => 'Male',
-            'date_of_birth' => now()->subYears(4), 'class_name' => '4-5 years old',
+            'date_of_birth' => now()->subYears(4), 'class_name' => '4 years to 4 years 11 months',
             'is_active' => false,
         ]);
 
@@ -63,9 +63,10 @@ class AccountMakerExcludesArchivedTest extends TestCase
         $archivedTeacher = $this->makeUser('teacher', 'archived.teacher@test.local', false);
 
         $this->actingAs($admin)->post('/admin/users', [
+            'contact' => '09170000000',
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
-            'class_name' => '4-5 years old', 'teacher_id' => $archivedTeacher->id,
+            'class_name' => '4 years to 4 years 11 months', 'teacher_id' => $archivedTeacher->id,
             'sex' => 'Female', 'date_of_birth' => '2022-04-15',
         ])->assertSessionHasErrors('teacher_id');
 
@@ -79,9 +80,10 @@ class AccountMakerExcludesArchivedTest extends TestCase
         $archivedParent = $this->makeUser('parent', 'archived.parent@test.local', false);
 
         $this->actingAs($admin)->post('/admin/users', [
+            'contact' => '09170000000',
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
-            'class_name' => '4-5 years old', 'parent_ids' => [$archivedParent->id],
+            'class_name' => '4 years to 4 years 11 months', 'parent_ids' => [$archivedParent->id],
             'sex' => 'Female', 'date_of_birth' => '2022-04-15',
         ])->assertSessionHasErrors('parent_ids.0');
 
@@ -97,6 +99,7 @@ class AccountMakerExcludesArchivedTest extends TestCase
         $parent = $this->makeUser('parent', 'parent@test.local');
 
         $this->actingAs($admin)->post('/admin/users', [
+            'contact' => '09170000000',
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
             'enrolled_on' => $year->starts_on,

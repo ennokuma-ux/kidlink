@@ -18,7 +18,7 @@
     <x-ui.page-header :title="__('enrollment.intake')" :subtitle="$year->label" />
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <x-profiling.field namespace="enrollment" field="section_id" :values="$values" :prefix="$prefix" as="select"
-            :options="$sections->pluck('name', 'id')" :placeholder="__($editing ? 'enrollment.unknown_section' : 'enrollment.automatic_section')" />
+            :options="$sections->pluck('display_name', 'id')" :placeholder="__($editing ? 'enrollment.unknown_section' : 'enrollment.automatic_section')" />
         <x-profiling.field namespace="enrollment" field="session" :values="$values" :prefix="$prefix" as="select"
             :options="\App\Modules\SchoolYear\Enums\SectionSession::cases()" :placeholder="__('enrollment.section_session')" />
         <x-profiling.field namespace="enrollment" field="enrolled_on" :values="$values" :prefix="$prefix" type="date" />

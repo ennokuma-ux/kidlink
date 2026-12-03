@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'contact_number' => 'Contact number', // TODO translate
     'manage_users' => 'Mamahala sang mga User',
     'manage_accounts' => 'Mamahala sang mga Account',
     'student_login_created' => 'Naghimo na sang login ang estudyante',

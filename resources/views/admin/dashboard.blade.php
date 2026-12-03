@@ -27,10 +27,10 @@
         </x-ui.page-header>
         @if($year)
             <p class="mt-2 text-sm text-kl-ink-muted">{{ __('school_year.dates', ['start' => $year->starts_on, 'end' => $year->ends_on]) }}</p>
-            <div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
                 <x-ui.stat :label="__('school_year.sections')" :value="$sectionCount" />
                 <x-ui.stat :label="__('school_year.assigned_cdws')" :value="$assignedCdwCount" />
-                <x-ui.stat :label="__('school_year.enrolled_children')" :value="$studentCount" />
+\
                 <x-ui.stat :label="__('school_year.pending_requests')" :value="$pendingAccountRequests" />
             </div>
         @else

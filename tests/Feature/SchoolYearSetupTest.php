@@ -337,7 +337,7 @@ class SchoolYearSetupTest extends TestCase
 
         $this->get('/admin')->assertOk()->assertSee('SY 2026-2027')
             ->assertViewHas('checklist', array_fill_keys(['school_year', 'sections', 'calendar', 'settings', 'cdws'], true))
-            ->assertViewHasAll(['sectionCount' => 2, 'assignedCdwCount' => 1, 'studentCount' => 1, 'pendingAccountRequests' => 1]);
+            ->assertViewHasAll(['sectionCount' => 2, 'assignedCdwCount' => 1, 'pendingAccountRequests' => 1]);
 
         $cdw->update(['is_active' => false]);
         $this->get('/admin')->assertViewHas('checklist', [

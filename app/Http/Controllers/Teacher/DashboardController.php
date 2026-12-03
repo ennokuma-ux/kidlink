@@ -151,8 +151,7 @@ class DashboardController extends Controller
         $topicType = strtolower((string) $request->query('topic_type', 'all'));
         if (! in_array($topicType, ['all', 'game', 'eccd'], true)) $topicType = 'all';
 
-        $enrollmentTrend = $selectedStudent ? [] : $this->enrollmentTrend($teacherId, $section);
-        $ageDistribution = $selectedStudent ? [] : $this->ageDistribution($students);
+        $ageDistribution = $selectedStudent ? [] : $this->ageDistribution($studentIds);
         $sectionLegend = $this->analytics->sectionLegend($allStudents);
 
         return view('teacher.dashboard', $scores + compact(
@@ -169,7 +168,6 @@ class DashboardController extends Controller
             'attendancePeriod',
             'attendanceKeep',
             'eccdBands',
-            'enrollmentTrend',
             'ageDistribution',
             'gamePerformance',
             'gamePlayTrend',
@@ -192,52 +190,20 @@ class DashboardController extends Controller
         ));
     }
 
-    private function enrollmentTrend(int $teacherId, string $section = ''): array
+    // Counts children by calendar-month age in the selected analytics scope.
+    private function ageDistribution(array $studentIds): array
     {
-        $first = Carbon::today()->startOfMonth()->subMonths(5);
+        $children = Student::query()->whereIntegerInRaw('id', $studentIds);
+        $today = Carbon::today();
+        $buckets = [];
 
-        $query = Student::where('teacher_id', $teacherId)
-            ->whereBetween('enrolled_date', [$first, Carbon::today()->endOfMonth()]);
-
-        if ($section !== '') {
-            $query->where('class_name', $section);
-        }
-
-        $perMonth = [];
-        foreach ($query->toBase()->get(['enrolled_date']) as $row) {
-            $key = Carbon::parse($row->enrolled_date)->format('Y-m');
-            $perMonth[$key] = ($perMonth[$key] ?? 0) + 1;
-        }
-
-        $series = [];
-        for ($i = 5; $i >= 0; $i--) {
-            $month = Carbon::today()->startOfMonth()->subMonths($i);
-            $series[] = [
-                'month' => $month->format('M Y'),
-                'total' => $perMonth[$month->format('Y-m')] ?? 0,
-            ];
-        }
-
-        return $series;
-    }
-
-    private function ageDistribution($students): array
-    {
-        $buckets = ['2 years' => 0, '3 years' => 0, '4 years' => 0, '5 years' => 0, '6+ years' => 0];
-
-        foreach ($students as $student) {
-            $age = $student->age;
-            if ($age <= 2) {
-                $buckets['2 years']++;
-            } elseif ($age === 3) {
-                $buckets['3 years']++;
-            } elseif ($age === 4) {
-                $buckets['4 years']++;
-            } elseif ($age === 5) {
-                $buckets['5 years']++;
-            } else {
-                $buckets['6+ years']++;
-            }
+        foreach (config('kidlink.age_groups.chart') as $label => $range) {
+            $firstBirth = $today->copy()->subMonthsNoOverflow($range['max'] + 1)->addDay()->toDateString();
+            $endExclusive = $today->copy()->subMonthsNoOverflow($range['min'])->addDay()->toDateString();
+            $buckets[__('age_groups.'.$label)] = (clone $children)
+                ->where('date_of_birth', '>=', $firstBirth)
+                ->where('date_of_birth', '<', $endExclusive)
+                ->count();
         }
 
         return $buckets;

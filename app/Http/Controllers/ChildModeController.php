@@ -145,7 +145,6 @@ class ChildModeController extends Controller
         return match ($user->role) {
             'teacher' => $this->access->handles($user, $student),
             'parent' => Student::forGuardianLogin($user->id)->whereKey($student->id)->exists(),
-            'super_admin', 'admin' => true,
             default => false,
         };
     }

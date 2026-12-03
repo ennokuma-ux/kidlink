@@ -1,6 +1,7 @@
 <?php
 
 return array (
+    'game_assignments' => 'Game Assignments', // TODO translate
   'dashboard' => 'Dashboard',
   'accounts' => 'Mga Account',
   'attendance' => 'Pagdalo',

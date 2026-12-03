@@ -8,7 +8,7 @@
                 @foreach($draftSheets as $draftSheet)
                     <tr>
                         <x-ui.table-cell :label="$sheetColumns[0]">{{ $draftSheet->date->toDateString() }}</x-ui.table-cell>
-                        <x-ui.table-cell :label="$sheetColumns[1]">{{ $draftSheet->section->name }}</x-ui.table-cell>
+                        <x-ui.table-cell :label="$sheetColumns[1]">{{ $draftSheet->section->display_name }}</x-ui.table-cell>
                         <x-ui.table-cell :label="$sheetColumns[2]">{{ $draftSheet->section->teacher?->full_name ?? __('school_year.unassigned') }}</x-ui.table-cell>
                     </tr>
                 @endforeach

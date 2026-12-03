@@ -29,7 +29,6 @@ class GetSetupDashboard
             ],
             'sectionCount' => $sectionCount,
             'assignedCdwCount' => $year?->sections()->whereHas('activeTeacher')->distinct()->count('teacher_id') ?? 0,
-            'studentCount' => $year?->enrollments()->count() ?? 0,
             'pendingAccountRequests' => AccountRequest::query()->where('status', 'pending')->count(),
         ];
     }

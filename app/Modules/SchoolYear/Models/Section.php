@@ -2,6 +2,7 @@
 
 namespace App\Modules\SchoolYear\Models;
 
+use App\Models\Student;
 use App\Models\User;
 use App\Modules\Attendance\Models\AttendanceSheet;
 use App\Modules\Eccd\Models\EccdEvaluation;
@@ -26,6 +27,12 @@ class Section extends Model
         'game_music' => 'boolean',
         'game_sounds' => 'boolean',
     ];
+
+    // Shows standard age bands in the current language and preserves custom names.
+    public function getDisplayNameAttribute(): string
+    {
+        return Student::sectionLabel($this->name);
+    }
 
     // Finds the school year to which this section belongs.
     public function schoolYear(): BelongsTo

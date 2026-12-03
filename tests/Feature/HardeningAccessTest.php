@@ -27,16 +27,16 @@ class HardeningAccessTest extends TestCase
     {
         $this->freezeTime();
         config(['kidlink.child_mode.exit_attempts' => 2, 'kidlink.child_mode.exit_decay_seconds' => 60]);
-        $admin = $this->account('super_admin');
-        $child = $this->child();
-        $this->actingAs($admin)->post(route('child-mode.enter', $child))->assertRedirectToRoute('student.home');
+        $worker = $this->account('teacher');
+        $child = $this->child($worker);
+        $this->actingAs($worker)->post(route('child-mode.enter', $child))->assertRedirectToRoute('student.home');
         $login = $child->fresh()->user;
 
         $this->get(route('child-mode.exit-form'))->assertOk()->assertSee('theme-child', false)
-            ->assertSee('type="password"', false)->assertDontSee($admin->email)->assertDontSee('kidlink-test-password');
+            ->assertSee('type="password"', false)->assertDontSee($worker->email)->assertDontSee('kidlink-test-password');
         $this->post(route('child-mode.exit'))->assertRedirectToRoute('child-mode.exit-form')->assertSessionHasErrors('password');
         $this->assertAuthenticatedAs($login);
-        $this->get(route('admin.dashboard'))->assertForbidden();
+        $this->get(route('teacher.dashboard'))->assertForbidden();
 
         $this->postJson(route('child-mode.exit'), ['password' => 'wrong-one'])->assertUnprocessable();
         $this->postJson(route('child-mode.exit'), ['password' => 'wrong-two'])->assertUnprocessable();
@@ -46,8 +46,8 @@ class HardeningAccessTest extends TestCase
 
         $this->travel(61)->seconds();
         $this->post(route('child-mode.exit'), ['password' => 'kidlink-test-password'])
-            ->assertRedirectToRoute('admin.analytics.index')->assertSessionMissing('parent_user_id');
-        $this->assertAuthenticatedAs($admin);
+            ->assertRedirectToRoute('teacher.dashboard')->assertSessionMissing('parent_user_id');
+        $this->assertAuthenticatedAs($worker);
     }
 
     // Requires the password change even when a parent makes an authenticated API request.
@@ -82,6 +82,7 @@ class HardeningAccessTest extends TestCase
         $firstEmail = 'first-parent@example.test';
         $secondEmail = 'second-parent@example.test';
         $this->actingAs($admin)->post(route('admin.users.store'), [
+            'contact' => '09170000000',
             'role' => 'parent', 'first_name' => 'First', 'last_name' => 'Parent', 'email' => $firstEmail,
         ])->assertSessionHas('generated_credentials.email', $firstEmail);
         $firstPassword = session('generated_credentials.password');

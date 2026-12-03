@@ -4,7 +4,7 @@
 
 @push('styles')
 <style>
-.student-body { background: linear-gradient(135deg, #f9f3d5 0%, #e3f1f2 40%, #e3f2f4 70%, #f9e9ed 100%); min-height: 100vh; }
+.student-body { min-height: 100vh; }
 .glass { background: #ffffff; backdrop-filter: blur(10px); border: 1px solid #f1e7cc; }
 .option-btn { transition: all 0.3s ease; cursor: pointer; }
 .option-btn:hover { transform: scale(1.05); }

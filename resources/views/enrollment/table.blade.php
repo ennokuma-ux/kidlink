@@ -19,7 +19,7 @@
                     {{ $enrollment->schoolYear->label }}
                 @endif
             </x-ui.table-cell>
-            <x-ui.table-cell :label="$columns[1]">{{ $enrollment->section?->name ?? __('enrollment.unknown_section') }}</x-ui.table-cell>
+            <x-ui.table-cell :label="$columns[1]">{{ $enrollment->section?->display_name ?? __('enrollment.unknown_section') }}</x-ui.table-cell>
             <x-ui.table-cell :label="$columns[2]">{{ $enrollment->enrolled_on?->toDateString() }}</x-ui.table-cell>
             <x-ui.table-cell :label="$columns[3]"><x-ui.badge>{{ $enrollment->status->label() }}</x-ui.badge></x-ui.table-cell>
             <x-ui.table-cell :label="$columns[4]">

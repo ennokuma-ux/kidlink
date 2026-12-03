@@ -10,12 +10,11 @@
         <x-slot:actions>
             <x-ui.button size="sm" variant="secondary" :href="route('admin.school-years.enrollments.unplaced', $year)">{{ __('hardening.unplaced_children') }}</x-ui.button>
             <x-ui.button size="sm" variant="secondary" :href="route('admin.school-years.show', $year)">{{ __('enrollment.fields.school_year') }}</x-ui.button>
-            <x-ui.button size="sm" :href="route('admin.enrollment-imports.create')">{{ __('enrollment.csv.title') }}</x-ui.button>
         </x-slot:actions>
     </x-ui.page-header>
     <x-ui.card class="space-y-4">
         <form action="{{ route('admin.school-years.enrollments.index', $year) }}" method="GET" class="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <x-profiling.field namespace="enrollment" field="section_id" :values="$filters" as="select" :options="$sections->pluck('name', 'id')"
+            <x-profiling.field namespace="enrollment" field="section_id" :values="$filters" as="select" :options="$sections->pluck('display_name', 'id')"
                 :placeholder="__('enrollment.any_section')" />
             <x-profiling.field namespace="enrollment" field="status" :values="$filters" as="select" :options="\App\Modules\Enrollment\Enums\EnrollmentStatus::cases()"
                 :placeholder="__('enrollment.any_status')" />

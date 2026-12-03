@@ -13,39 +13,39 @@
 @endpush
 
 @section('content')
-<header class="navbar sticky top-0 z-20 h-[70px] bg-white border-b border-[#eeeeeb]">
+<header class="navbar sticky top-0 z-20 h-[70px] border-b border-kl-border/40 bg-kl-surface">
     <div class="max-w-[1120px] h-full mx-auto flex items-center px-6">
-        <a href="{{ url('/') }}" class="text-2xl font-extrabold tracking-tight whitespace-nowrap">
-            <span style="color: #1b2738;">Kid</span><strong style="color: #c2410c;">Link</strong>
+        <a href="{{ url('/') }}" class="kl-focus">
+            <x-brand-logo />
         </a>
 
         <nav class="hidden md:flex items-center gap-[30px] mx-auto">
-            <a href="#features" class="py-2 text-[13.5px] font-medium hover:text-[#182438] transition" style="color: #5f6873;">{{ __('landing.nav_features') }}</a>
-            <a href="#students" class="py-2 text-[13.5px] font-medium hover:text-[#182438] transition" style="color: #5f6873;">{{ __('landing.nav_students') }}</a>
-            <a href="#teachers" class="py-2 text-[13.5px] font-medium hover:text-[#182438] transition" style="color: #5f6873;">{{ __('landing.nav_teachers') }}</a>
-            <a href="#parents" class="py-2 text-[13.5px] font-medium hover:text-[#182438] transition" style="color: #5f6873;">{{ __('landing.nav_parents') }}</a>
-            <a href="#about" class="py-2 text-[13.5px] font-medium hover:text-[#182438] transition" style="color: #5f6873;">{{ __('landing.nav_about') }}</a>
+            <a href="#features" class="py-2 text-[13.5px] font-medium text-kl-ink-muted transition hover:text-kl-ink kl-focus">{{ __('landing.nav_features') }}</a>
+            <a href="#students" class="py-2 text-[13.5px] font-medium text-kl-ink-muted transition hover:text-kl-ink kl-focus">{{ __('landing.nav_students') }}</a>
+            <a href="#teachers" class="py-2 text-[13.5px] font-medium text-kl-ink-muted transition hover:text-kl-ink kl-focus">{{ __('landing.nav_teachers') }}</a>
+            <a href="#parents" class="py-2 text-[13.5px] font-medium text-kl-ink-muted transition hover:text-kl-ink kl-focus">{{ __('landing.nav_parents') }}</a>
+            <a href="#about" class="py-2 text-[13.5px] font-medium text-kl-ink-muted transition hover:text-kl-ink kl-focus">{{ __('landing.nav_about') }}</a>
         </nav>
 
         <div class="flex items-center gap-3 ml-auto md:ml-0">
             <x-lang_switcher />
-            <a href="{{ route('login') }}" class="flex items-center justify-center h-[34px] px-4 rounded-full font-semibold transition hover:brightness-95" style="background: #ff6b35; color: #ffffff; font-size: 13px;">{{ __('landing.login') }}</a>
+            <a href="{{ route('login') }}" class="flex items-center justify-center h-[34px] px-4 rounded-full bg-kl-accent text-sm font-semibold text-kl-on-accent kl-focus transition hover:brightness-95">{{ __('landing.login') }}</a>
         </div>
 
-        <button class="menu-button md:hidden ml-auto flex flex-col gap-[3px] w-[27px] h-[27px] items-center justify-center bg-transparent border-0" id="menuButton" aria-label="{{ __('Menu') }}" aria-expanded="false" aria-controls="mobileNav">
-            <span class="block w-4 h-[1.5px]" style="background: #182438;"></span>
-            <span class="block w-4 h-[1.5px]" style="background: #182438;"></span>
-            <span class="block w-4 h-[1.5px]" style="background: #182438;"></span>
+        <button class="menu-button md:hidden ml-auto flex flex-col gap-[3px] w-[27px] h-[27px] items-center justify-center bg-transparent border-0 kl-focus" id="menuButton" aria-label="{{ __('design.open_menu') }}" aria-expanded="false" aria-controls="mobileNav">
+            <span class="block w-4 h-[1.5px] bg-kl-ink"></span>
+            <span class="block w-4 h-[1.5px] bg-kl-ink"></span>
+            <span class="block w-4 h-[1.5px] bg-kl-ink"></span>
         </button>
     </div>
 
-    <div class="mobile-nav hidden flex-col md:hidden px-6 py-5 bg-white border-t border-[#eeeeeb]" id="mobileNav">
-        <a href="#features" class="text-[16px] font-medium" style="color: #182438;">{{ __('landing.nav_features') }}</a>
-        <a href="#students" class="text-[16px] font-medium" style="color: #182438;">{{ __('landing.nav_students') }}</a>
-        <a href="#teachers" class="text-[16px] font-medium" style="color: #182438;">{{ __('landing.nav_teachers') }}</a>
-        <a href="#parents" class="text-[16px] font-medium" style="color: #182438;">{{ __('landing.nav_parents') }}</a>
-        <a href="#about" class="text-[16px] font-medium" style="color: #182438;">{{ __('landing.nav_about') }}</a>
-        <a href="{{ route('login') }}" class="text-[16px] font-medium text-center rounded-full px-5 py-2.5" style="background: #ff6b35; color: #ffffff;">{{ __('landing.login') }}</a>
+    <div class="mobile-nav hidden flex-col md:hidden px-6 py-5 border-t border-kl-border/40 bg-kl-surface" id="mobileNav">
+        <a href="#features" class="text-[16px] font-medium text-kl-ink kl-focus">{{ __('landing.nav_features') }}</a>
+        <a href="#students" class="text-[16px] font-medium text-kl-ink kl-focus">{{ __('landing.nav_students') }}</a>
+        <a href="#teachers" class="text-[16px] font-medium text-kl-ink kl-focus">{{ __('landing.nav_teachers') }}</a>
+        <a href="#parents" class="text-[16px] font-medium text-kl-ink kl-focus">{{ __('landing.nav_parents') }}</a>
+        <a href="#about" class="text-[16px] font-medium text-kl-ink kl-focus">{{ __('landing.nav_about') }}</a>
+        <a href="{{ route('login') }}" class="text-[16px] rounded-full bg-kl-accent px-5 py-2.5 text-center font-medium text-kl-on-accent kl-focus">{{ __('landing.login') }}</a>
     </div>
 </header>
 

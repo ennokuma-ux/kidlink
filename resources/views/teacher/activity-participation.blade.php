@@ -75,7 +75,7 @@
                             <td class="px-4 py-3">
                                 <span class="font-medium text-[#182438]">{{ $student->first_name }} {{ $student->last_name }}</span>
                                 @if($student->class_name)
-                                    <span class="block text-xs text-[#6b7280]">{{ $student->class_name }}</span>
+                                    <span class="block text-xs text-[#6b7280]">{{ \App\Models\Student::sectionLabel($student->class_name) }}</span>
                                 @endif
                             </td>
                             <td class="px-4 py-3">

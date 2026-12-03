@@ -66,7 +66,7 @@ trait CreatesPhaseThreeFixtures
     protected function adminChildAccountForm(SchoolYear $year, array $overrides = []): array
     {
         return $overrides + [
-            'role' => 'student', 'first_name' => 'Mia', 'last_name' => 'Reyes', 'email' => 'mia@test.local',
+            'role' => 'student', 'first_name' => 'Mia', 'last_name' => 'Reyes', 'email' => 'mia@test.local', 'contact' => '09170000000',
             'sex' => 'Female', 'date_of_birth' => '2022-04-15', 'enrolled_on' => $year->starts_on,
         ];
     }

@@ -24,7 +24,6 @@
         --ss-edge: {{ $theme['edge'] }};
         --ss-road: {{ $theme['road'] }};
         min-height: 100vh;
-        background: {{ $theme['page'] }};
     }
     .ss-header {
         background: white;

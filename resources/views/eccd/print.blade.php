@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $evaluation->instrument->label() }} | {{ $student->name }}</title>
     <x-theme-tokens />
+    <x-brand-icon />
     <link rel="stylesheet" href="{{ \App\Support\Asset::v('css/tailwind.css') }}">
     <style>
         .eccd-print table { width: 100%; border-collapse: collapse; }

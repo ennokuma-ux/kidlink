@@ -82,7 +82,6 @@ class AnalyticsController extends Controller
         $summary = $this->analytics->summary($scopedIds);
 
         $roleGrowth = $this->analytics->roleGrowthTrend(6);
-        $enrollmentTrend = $this->analytics->enrollmentTrend(6, $scopedIds);
         $attendanceRate = $this->analytics->attendanceRateTrend($scopedIds, 6);
         $attendancePeriod = $this->analytics->attendancePeriod($scopedIds, (string) $request->query('att_mode', 'week'), $request->query('att_date'));
         $weeklyBreakdown = $attendancePeriod['rows'];
@@ -144,7 +143,6 @@ class AnalyticsController extends Controller
             'system',
             'summary',
             'roleGrowth',
-            'enrollmentTrend',
             'attendanceRate',
             'weeklyBreakdown',
             'attendancePeriod',

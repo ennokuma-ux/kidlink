@@ -41,7 +41,6 @@ return [
     'arrival_word' => 'na late na pagdating',
     'student_word' => 'na estudyante',
     'active_word' => 'aktibo',
-    'enrolment_word' => 'na enrolment',
     'teacher_word' => 'na guro',
     'admin_word' => 'na super admin',
     'point_word' => 'na puntos',
@@ -65,7 +64,7 @@ return [
 
     // Admin narratives
     'admin_student_narr' => ':name (:section, :age :ageword) ay nakakumpleto ng :games :gamelevels na may accuracy na :pct% at nakakuha ng :points :pointword, na may attendance na :rate%.',
-    'system_head' => 'Ang KidLink ay kasalukuyang naglilingkod sa :active :actword (:students kabuuan, average edad na :age taon) sa pamamagitan ng :teachers :teacherword, may :parents na rehistradong magulang at :admins :adminword. Nakakumpleto ang mga estudyante ng :levels na lebel ng laro at nakakuha ng :points :pointword, na may system-wide accuracy ng laro na :pct% at attendance na :rate%.',
+    'system_head' => 'May :students profile ng bata ang KidLink (average na edad na :age taon), :teachers :teacherword, may :parents na rehistradong magulang at :admins :adminword. Nakakumpleto ang mga estudyante ng :levels na lebel ng laro at nakakuha ng :points :pointword, na may system-wide accuracy ng laro na :pct% at attendance na :rate%.',
     'system_lowest' => 'Ang mga estudyanteng may pinakamababang performance ay kasalukuyang may average na :pct%.',
     'system_interventions' => ':count na enrolment ang nangangailangan ng interbensyon dahil hindi kumpirmado ang attendance o may paksa na walang recorded na score',
 
@@ -84,8 +83,6 @@ return [
     'stat_age' => 'Edad',
     'stat_total_accounts' => 'Kabuuang mga Account',
     'stat_inactive' => ':count na inactive',
-    'stat_active_enrolments' => 'Mga Aktibong Enrolment',
-    'stat_of_students' => 'sa :count na estudyante',
     'stat_overall_average' => 'Pangkalahatang Average',
     'stat_domain_mastery' => 'Pagkadalubhasa sa Domain',
     'stat_activities_scored' => 'Mga Activity na Na-score',
@@ -101,9 +98,6 @@ return [
     // Growth
     'growth_title' => 'Paglaki ng Account ayon sa Role',
     'growth_subtitle' => 'Mga bagong account na ginawa bawat buwan sa nakalipas na 6 na buwan.',
-    'enrolment_trend_title' => 'Trend ng Enrolment',
-    'enrolment_trend_subtitle_teacher' => 'Mga bagong estudyanteng naka-enroll bawat buwan.',
-    'enrolment_trend_subtitle_admin' => 'Mga estudyanteng naka-enroll bawat buwan sa buong centre.',
     'centre_attendance_title' => 'Rate ng Pagdalo ng Centre',
     'centre_attendance_subtitle' => 'Porsyento ng mga attendance record na naka-mark na present, sa nakalipas na 6 na buwan.',
     'weekly_trend_title' => 'Weekly Trend ng Gameplay',
@@ -281,7 +275,6 @@ return [
     'chart_levels_played' => 'Mga level na nilalaro',
     'chart_avg_accuracy' => 'Average accuracy %',
     'chart_levels' => 'Mga Level',
-    'chart_new_enrolments' => 'Mga bagong enrolment',
     'chart_avg_score' => 'Average na score',
     'chart_attempts' => 'Mga pagsubok',
     'chart_teachers' => 'Mga Guro',

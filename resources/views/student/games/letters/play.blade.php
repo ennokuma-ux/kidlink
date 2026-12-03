@@ -10,7 +10,6 @@
     h1, h2, h3, h4 { font-family: 'Fredoka One', cursive; }
 
     .game-bg {
-        background: linear-gradient(135deg, #fff8f0 0%, #ffe8dc 25%, #fff3e0 50%, #fef8f5 75%, #fff8f0 100%);
         min-height: 100vh;
     }
 

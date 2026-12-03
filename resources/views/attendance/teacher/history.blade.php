@@ -22,7 +22,7 @@
             @foreach($sheets as $sheet)
                 <tr>
                     <x-ui.table-cell :label="__('attendance.date')">{{ $sheet->date->translatedFormat('M j, Y') }}</x-ui.table-cell>
-                    <x-ui.table-cell :label="__('attendance.section')">{{ $sheet->section->name }}</x-ui.table-cell>
+                    <x-ui.table-cell :label="__('attendance.section')">{{ $sheet->section->display_name }}</x-ui.table-cell>
                     <x-ui.table-cell :label="__('attendance.status')">
                         <x-ui.badge>{{ $sheet->status->label() }}</x-ui.badge>
                     </x-ui.table-cell>

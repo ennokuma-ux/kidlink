@@ -75,7 +75,7 @@
                     <x-ui.button size="sm" variant="secondary" :href="route($target, $sectionFilters)">{{ __('expert.all') }}</x-ui.button>
                     @foreach($sections as $section)
                         <x-ui.button size="sm" :variant="(int) ($filters['section'] ?? 0) === $section->id ? 'primary' : 'secondary'"
-                            :href="route($target, ['section' => $section->id] + $sectionFilters)">{{ $section->name }} ({{ $section->schoolYear->label }})</x-ui.button>
+                            :href="route($target, ['section' => $section->id] + $sectionFilters)">{{ $section->display_name }} ({{ $section->schoolYear->label }})</x-ui.button>
                     @endforeach
                 </div>
                 <x-school-year.pagination :paginator="$sections" />

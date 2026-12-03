@@ -33,6 +33,7 @@ use App\Modules\SchoolYear\Enums\SectionSession;
 use App\Modules\SchoolYear\Models\CenterSetting;
 use App\Modules\SchoolYear\Models\SchoolYear;
 use App\Modules\SchoolYear\Models\Section;
+use App\Support\SectionPlacement;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -89,10 +90,13 @@ class DemoSeeder extends Seeder
 
         $this->centerSettings();
         $year = $this->schoolYears($admin);
+        $ranges = SectionPlacement::ranges();
+        $younger = $ranges[Student::SECTION_YOUNGER];
+        $older = $ranges[Student::SECTION_OLDER];
         $sections = [
-            'Sunflowers' => $this->section($year, 'Sunflowers', 24, 47, SectionSession::Morning, $maria),
-            'Rainbows' => $this->section($year, 'Rainbows', 48, 59, SectionSession::Afternoon, $maria),
-            'Stars' => $this->section($year, 'Stars', 36, 59, SectionSession::Morning, $jose),
+            'Sunflowers' => $this->section($year, 'Sunflowers', $younger['min'], $younger['max'], SectionSession::Morning, $maria),
+            'Rainbows' => $this->section($year, 'Rainbows', $older['min'], $older['max'], SectionSession::Afternoon, $maria),
+            'Stars' => $this->section($year, 'Stars', 36, $older['max'], SectionSession::Morning, $jose),
         ];
 
         $children = [];
@@ -191,7 +195,8 @@ class DemoSeeder extends Seeder
         [$first, $last, $sex, $born] = $row;
         $student = Student::firstOrCreate(['first_name' => $first, 'last_name' => $last], self::ADDRESS + [
             'sex' => $sex, 'date_of_birth' => $born, 'teacher_id' => $section->teacher_id, 'is_active' => true,
-            'class_name' => $section->age_max_months <= 47 ? Student::SECTIONS[0] : Student::SECTIONS[1],
+            'class_name' => $section->age_max_months === SectionPlacement::ranges()[Student::SECTION_YOUNGER]['max']
+                ? Student::SECTION_YOUNGER : Student::SECTION_OLDER,
             'academic_year' => $year->label, 'enrolled_date' => '2026-06-01',
             'dominant_hand' => $index % 5 === 3 ? 'Left' : 'Right', 'nickname' => $first,
             'address_street' => 'Purok '.(($index % 4) + 1),

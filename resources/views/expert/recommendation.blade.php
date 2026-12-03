@@ -14,7 +14,7 @@
                 <x-ui.badge>{{ __('expert.status.'.$row->status->value) }}</x-ui.badge>
             </div>
             <p>{{ \App\Modules\Expert\Services\RuleText::recommendation($row) }}</p>
-            <p class="text-sm text-kl-ink-muted">{{ $snapshot['source']['citation'] }} · {{ $row->schoolYear->label }} @if($row->section) · {{ $row->section->name }} @endif</p>
+            <p class="text-sm text-kl-ink-muted">{{ $snapshot['source']['citation'] }} · {{ $row->schoolYear->label }} @if($row->section) · {{ $row->section->display_name }} @endif</p>
             <details class="text-sm">
                 <summary class="kl-touch kl-focus cursor-pointer font-semibold">{{ __('expert.why') }}</summary>
                 <ul class="space-y-3">
@@ -35,7 +35,7 @@
                 <div class="flex flex-wrap gap-2">
                     @foreach(['accept' => false, 'dismiss' => true] as $verb => $required)
                         <x-ui.confirm :title="__('expert.'.$verb)" :consequence="__('expert.'.$verb.'_help')"
-                            :verb="__('expert.'.$verb)" :variant="$required ? 'danger' : 'primary'"
+                            :verb="__('expert.'.$verb)" :variant="$required ? 'danger' : 'success'"
                             :action="route('teacher.recommendations.'.$verb, $row)">
                             <x-ui.field :id="$verb.'-note-'.$row->id" name="review_note" :label="__('expert.note')" as="textarea"
                                 :maxlength="config('kidlink.expert.review_note_max')" :required="$required" />

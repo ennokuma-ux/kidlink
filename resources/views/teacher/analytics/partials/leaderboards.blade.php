@@ -2,7 +2,7 @@
     Leaderboards: one ranking per topic (each game, each ECCD domain, each activity
     type). All of the data is sent once and filtered in the browser, so changing a
     filter never reloads the page. Ranks are worked out inside the section filter, so
-    "Top 5 in 4-5 years old" is really that section's top five; searching for a name
+    the highest five scores are calculated within the chosen section. A name search
     only hides the other rows and keeps each child's true rank.
 
     Variables: $topicLeaderboards, $selectedStudent (optional, always shown even
@@ -14,7 +14,7 @@
         ->map(fn ($basis) => ['key' => $basis, 'label' => $lbBasisLabels[$basis] ?? $basis])->all();
     $lbSectionNames = collect($topicLeaderboards)->flatMap(fn ($board) => collect($board['rows'])->pluck('section'))->unique()->values();
     $lbSections = $lbSectionNames->filter()->sort()->values()
-        ->map(fn ($section) => ['key' => $section, 'label' => $section])->all();
+        ->map(fn ($section) => ['key' => $section, 'label' => \App\Models\Student::sectionLabel($section)])->all();
     if ($lbSectionNames->contains('')) {
         $lbSections[] = ['key' => '__none', 'label' => \App\Models\Student::UNASSIGNED_SECTION];
     }

@@ -61,8 +61,7 @@ class LegacyProfileBackfillTest extends TestCase
         ]);
         $this->assertSame('2025-06-18', Enrollment::sole()->enrolled_on->toDateString());
 
-        $this->actingAs($this->account('super_admin'))->get(route('admin.enrollments.needs-review'))
-            ->assertOk()->assertSee('Summer 2026')->assertSee('LegacyOnly')->assertDontSee('SY 2025/26');
+        $this->assertDatabaseMissing('enrollments', ['student_id' => $unmatched->id]);
         $preserved = $this->child(attributes: ['first_name' => 'Manual']);
         $newGuardian = Guardian::create(['first_name' => 'Manual', 'last_name' => 'Guardian']);
         $preserved->guardians()->attach($newGuardian, ['relationship' => 'guardian']);

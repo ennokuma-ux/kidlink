@@ -8,7 +8,7 @@
 <x-tutorial-stage :settings="$settings" game="shapes" />
 @if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
-<div class="min-h-screen p-4 md:p-8" style="background: linear-gradient(135deg, #f4fae6 0%, #e0f2fe 25%, #fefce8 50%, #ffedd5 75%, #f4fae6 100%);">
+<div class="min-h-screen p-4 md:p-8">
     <div class="mx-auto max-w-4xl">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>

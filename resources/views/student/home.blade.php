@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('title', __('student.home_title'))
-@section('theme-color', config('kidlink.theme.child.primary'))
 @section('body-class', 'theme-child bg-kl-surface-muted text-kl-ink')
 
 @section('content')
@@ -40,10 +39,9 @@
     }
 }" @focus.window="refresh()" @visibilitychange.document="refresh()">
     <header class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-2xl font-extrabold text-kl-primary">KidLink</p>
         <x-game-audio :student="$student" />
         <a href="{{ route('notifications.index') }}" data-child-notifications data-unread-count="{{ $notificationIndicators['unread'] }}"
-            class="kl-focus relative inline-flex size-16 shrink-0 items-center justify-center rounded-2xl bg-kl-primary text-kl-on-primary"
+            class="kl-focus relative inline-flex size-16 shrink-0 items-center justify-center rounded-2xl border border-kl-border bg-kl-surface text-kl-ink"
             @if(!$notificationIndicators['unread']) style="display:none" @endif
             x-show="notices.unread > 0" :data-unread-count="notices.unread"
             aria-label="{{ __('notifications.count', ['count' => $notificationIndicators['unread']]) }}" :aria-label="label.replace('{count}', notices.unread)">
@@ -132,7 +130,7 @@
 
     <x-ui.card>
         <h2 class="text-xl font-bold">{{ $student->first_name }} {{ $student->last_name }}</h2>
-        <p class="mt-1 text-sm text-kl-ink-muted">{{ __('student.age') }} {{ $student->age }} {{ __('student.years_word') }} | {{ __('student.class_label') }} {{ $student->class_name ?? __('design.not_available') }} | {{ __('student.hand_label') }} {{ $student->handLabel() }}</p>
+        <p class="mt-1 text-sm text-kl-ink-muted">{{ __('student.age') }} {{ $student->age }} {{ __('student.years_word') }} | {{ __('student.class_label') }} {{ $student->class_name ? \App\Models\Student::sectionLabel($student->class_name) : __('design.not_available') }} | {{ __('student.hand_label') }} {{ $student->handLabel() }}</p>
     </x-ui.card>
 
     @php

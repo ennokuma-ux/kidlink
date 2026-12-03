@@ -10,7 +10,7 @@
     $pickerStudents = $students->map(fn ($st) => [
         'id' => $st->id,
         'name' => $st->name,
-        'section' => $st->class_name ?: '',
+        'section' => $st->class_name ? \App\Models\Student::sectionLabel($st->class_name) : '',
         'year' => $st->academic_year ?: '',
         'age' => (int) $st->age,
     ])->values();

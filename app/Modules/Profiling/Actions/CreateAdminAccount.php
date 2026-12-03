@@ -25,6 +25,7 @@ class CreateAdminAccount
             default => null,
         };
 
+        // Saves the login, enrollment, and family links together.
         return DB::transaction(function () use ($actor, $data, $generatedPassword): ?array {
             $teacherId = $data['teacher_id'] ?? null;
 
@@ -41,7 +42,7 @@ class CreateAdminAccount
                 'password' => Hash::make($generatedPassword ?? $data['password']),
                 'must_change_password' => $data['role'] === 'parent',
                 'role' => $data['role'],
-                'contact' => $data['contact'] ?? null,
+                'contact' => $data['contact'],
                 'is_active' => true,
             ]);
 

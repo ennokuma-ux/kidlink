@@ -29,7 +29,7 @@
                     <h3 class="font-bold">{{ $correction->attendance->student->name }}</h3>
                     <p class="text-sm text-kl-ink-muted">
                         {{ $correction->attendance->date->translatedFormat('M j, Y') }} |
-                        {{ $correction->attendance->sheet?->section->name ?? __('attendance.legacy') }}
+                        {{ $correction->attendance->sheet?->section->display_name ?? __('attendance.legacy') }}
                     </p>
                 </div>
                 <x-ui.badge :variant="$correction->status === \App\Modules\Attendance\Enums\CorrectionStatus::Pending ? 'warning' : 'neutral'">
@@ -46,7 +46,7 @@
                         <x-ui.field as="textarea" name="review_note" :id="'reject-note-'.$correction->id"
                             :label="__('attendance.review_note')" rows="3" :maxlength="config('kidlink.attendance.reason_limit')" />
                     </x-ui.confirm>
-                    <x-ui.confirm variant="primary" :title="__('attendance.correction_title')" :verb="__('attendance.approve')"
+                    <x-ui.confirm variant="success" :title="__('attendance.correction_title')" :verb="__('attendance.approve')"
                         :consequence="__('attendance.approve_consequence')" :action="route('admin.attendance.corrections.approve', $correction)">
                         <x-ui.field as="textarea" name="review_note" :id="'approve-note-'.$correction->id"
                             :label="__('attendance.review_note')" rows="3" :maxlength="config('kidlink.attendance.reason_limit')" />

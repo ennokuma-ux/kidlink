@@ -26,12 +26,6 @@ class AdminEnrollmentController extends Controller
         ]);
     }
 
-    // Shows unresolved legacy enrollment labels without changing them.
-    public function needsReview(ListEnrollments $list): View
-    {
-        return view('enrollment.admin.needs-review', ['students' => $list->needsReview()]);
-    }
-
     // Shows unplaced enrollments and suggested sections for the selected year.
     public function unplaced(SchoolYear $schoolYear, PlaceUnassignedEnrollments $action): View
     {

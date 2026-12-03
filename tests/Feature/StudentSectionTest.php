@@ -16,9 +16,10 @@ class StudentSectionTest extends TestCase
     use CreatesPhaseThreeFixtures;
     use RefreshDatabase;
 
+    // Checks that only two sections are defined.
     public function test_only_two_sections_are_defined()
     {
-        $this->assertSame(['1-3 years old', '4-5 years old'], Student::SECTIONS);
+        $this->assertSame(['2-3 years old', '4 years to 4 years 11 months'], Student::SECTIONS);
     }
 
     private function makeUser(string $role, string $email): User

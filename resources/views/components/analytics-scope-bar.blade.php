@@ -46,7 +46,7 @@
             @foreach($legend as $item)
                 <span class="inline-flex items-center gap-2 text-sm text-[#5f6873]">
                     <span class="w-2.5 h-2.5 rounded-full" style="background-color: {{ $item['color'] }}"></span>
-                    <span class="text-[#182438]">{{ $item['label'] }}</span>
+                    <span class="text-kl-ink">{{ \App\Models\Student::sectionLabel($item['label']) }}</span>
                     <span class="text-[#6b7280]">{{ $item['total'] }}</span>
                 </span>
             @endforeach

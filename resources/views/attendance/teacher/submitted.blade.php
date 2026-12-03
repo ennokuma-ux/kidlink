@@ -6,7 +6,7 @@
 
 @section('content')
 <div class="mx-auto max-w-5xl space-y-5">
-    <x-ui.page-header :title="__('attendance.submitted_title')" :subtitle="$sheet->section->name.' | '.$sheet->date->translatedFormat('l, F j, Y')">
+    <x-ui.page-header :title="__('attendance.submitted_title')" :subtitle="$sheet->section->display_name.' | '.$sheet->date->translatedFormat('l, F j, Y')">
         <x-slot:actions>
             <x-ui.badge variant="success">{{ $sheet->status->label() }}</x-ui.badge>
             <x-ui.button variant="secondary" :href="route('teacher.attendance.history', ['month' => $sheet->date->format('Y-m')])">{{ __('attendance.history_title') }}</x-ui.button>

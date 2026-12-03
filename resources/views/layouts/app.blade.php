@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="{{ View::yieldContent('theme-color', config('kidlink.theme.identity.orange')) }}">
+    <meta name="theme-color" content="{{ config(auth()->user()?->role === 'student' ? 'kidlink.theme.child.surface' : 'kidlink.theme.adult.surface') }}">
     <x-theme-tokens />
-    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <x-brand-icon />
     <meta name="description" content="{{ __('KidLink: early childhood learning, attendance and progress for teachers, parents and children.') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>KidLink - @yield('title', __('misc.daycare_management'))</title>
@@ -28,17 +28,20 @@
     @stack('styles')
     <link href="{{ \App\Support\Asset::v('css/tailwind.css') }}" rel="stylesheet">
 </head>
-<body class="@yield('body-class', 'bg-[#fff8e7]') antialiased">
+<body @class(['theme-child' => auth()->user()?->role === 'student', 'bg-kl-surface-muted text-kl-ink antialiased', View::yieldContent('body-class')])>
     @if(auth()->check() && auth()->user()->role === 'student')
     <x-child-transition />
     @endif
     @auth
-        <div class="flex items-center justify-end gap-2 border-b border-kl-border/40 bg-kl-surface px-4 py-1.5">
-            <x-school-year.badge :year="$activeSchoolYear" />
-            @if(auth()->user()->role !== 'student')
-                <x-notifications.bell :user="auth()->user()" />
-            @endif
-        </div>
+        <header class="flex flex-wrap items-center justify-between gap-2 border-b border-kl-border/40 bg-kl-surface px-4 py-1.5">
+            <x-brand-logo />
+            <div class="flex flex-wrap items-center gap-2">
+                <x-school-year.badge :year="$activeSchoolYear" />
+                @if(auth()->user()->role !== 'student')
+                    <x-notifications.bell :user="auth()->user()" />
+                @endif
+            </div>
+        </header>
     @endauth
     @yield('content')
 

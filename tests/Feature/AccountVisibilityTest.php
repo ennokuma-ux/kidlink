@@ -27,65 +27,15 @@ class AccountVisibilityTest extends TestCase
         return $this->makeUser('super_admin', $email);
     }
 
-    public function test_admin_sees_child_mode_on_every_admin_page()
+    // Hides the Child Mode button and picker on every page using the Super Admin header.
+    public function test_admin_pages_do_not_show_child_mode(): void
     {
         $admin = $this->makeAdmin();
-
-        foreach (['/admin/analytics', '/admin/users'] as $path) {
-            $html = $this->actingAs($admin)->get($path)->assertOk()->getContent();
-
-            $this->assertStringContainsString('Child Mode', $html, "The Child Mode button is missing from {$path}.");
-            $this->assertStringContainsString('role="dialog"', $html, "The picker is missing from {$path}.");
+        foreach (['/admin', '/admin/analytics', '/admin/users', '/announcements'] as $path) {
+            $this->actingAs($admin)->get($path)->assertOk()
+                ->assertDontSee('data-accounts-url', false)
+                ->assertDontSee('id="child-mode-picker"', false);
         }
-    }
-
-    public function test_admin_sees_child_mode_on_announcements()
-    {
-        $admin = $this->makeAdmin();
-
-        $html = $this->actingAs($admin)->get('/announcements')->assertOk()->getContent();
-
-        $this->assertStringContainsString('Child Mode', $html, 'Admins should see Child Mode on announcements.');
-    }
-
-    public function test_admin_can_play_as_any_child()
-    {
-        $admin = $this->makeAdmin();
-        $teacher = $this->makeUser('teacher', 'teacher@test.local');
-        $this->makeStudent($teacher, 'Rivera');
-
-        // The admin oversees the whole centre, so every child is offered.
-        $accounts = $this->actingAs($admin)
-            ->getJson('/child-mode/accounts')
-            ->assertOk()
-            ->json('accounts');
-
-        $this->assertCount(1, $accounts);
-        $this->assertSame('Kid Rivera', $accounts[0]['name']);
-
-        $student = Student::first();
-        $this->actingAs($admin)
-            ->post('/child-mode/enter/'.$student->id)
-            ->assertRedirect(route('student.home'));
-    }
-
-    public function test_admin_cannot_play_as_an_archived_child()
-    {
-        $admin = $this->makeAdmin();
-        $teacher = $this->makeUser('teacher', 'teacher@test.local');
-        $archived = $this->makeStudent($teacher, 'Archived', false);
-
-        $accounts = $this->actingAs($admin)
-            ->getJson('/child-mode/accounts')
-            ->assertOk()
-            ->json('accounts');
-
-        $this->assertCount(0, $accounts, 'Archived children should never be offered to an admin.');
-
-        $this->actingAs($admin)
-            ->post('/child-mode/enter/'.$archived->id)
-            ->assertRedirect()
-            ->assertSessionHas('error');
     }
 
     public function test_teacher_cannot_play_as_another_teachers_child()
@@ -120,16 +70,15 @@ class AccountVisibilityTest extends TestCase
             ->assertSessionHas('error');
     }
 
-    // Returns a reauthenticated Super Admin to the admin area.
-    public function test_admin_returns_to_the_admin_area_after_exiting_child_mode(): void
+    // Lets a Super Admin finish a child session that was opened before access changed.
+    public function test_existing_admin_child_mode_session_can_still_exit(): void
     {
         $admin = $this->makeAdmin();
-        $teacher = $this->makeUser('teacher', 'teacher@test.local');
-        $student = $this->makeStudent($teacher, 'Rivera');
+        $student = $this->makeStudent($this->makeUser('teacher', 'teacher@test.local'), 'Rivera');
+        $login = $this->makeUser('student', 'student@test.local');
+        $student->update(['user_id' => $login->id]);
 
-        $this->actingAs($admin)->post('/child-mode/enter/'.$student->id);
-
-        $this->actingAs($student->refresh()->user)
+        $this->actingAs($login)->withSession(['parent_user_id' => $admin->id])
             ->post('/child-mode/exit', ['password' => 'password123'])
             ->assertRedirect(route('admin.analytics.index'));
     }
@@ -159,11 +108,12 @@ class AccountVisibilityTest extends TestCase
             ->assertForbidden();
     }
 
+    // Creates an active or archived child with the standard younger age label.
     private function makeStudent(?User $teacher, string $last, bool $active = true): Student
     {
         return Student::create([
             'first_name' => 'Kid', 'last_name' => $last, 'sex' => 'Male',
-            'date_of_birth' => '2020-01-01', 'class_name' => '1-3 years old',
+            'date_of_birth' => '2020-01-01', 'class_name' => '2-3 years old',
             'dominant_hand' => 'Right',
             'teacher_id' => $teacher?->id,
             'enrolled_date' => now(), 'is_active' => $active,
@@ -214,6 +164,7 @@ class AccountVisibilityTest extends TestCase
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
 
         $this->actingAs($admin)->post('/admin/users', [
+            'contact' => '09170000000',
             'first_name' => 'New', 'last_name' => 'Kid',
             'email' => 'newkid@test.local', 'password' => 'password123',
             'role' => 'student', 'teacher_id' => $teacher->id,
@@ -234,6 +185,7 @@ class AccountVisibilityTest extends TestCase
         $parent = $this->makeUser('parent', 'parent@test.local');
 
         $this->actingAs($admin)->post('/admin/users', [
+            'contact' => '09170000000',
             'first_name' => 'Bad', 'last_name' => 'Kid',
             'email' => 'badkid@test.local', 'password' => 'password123',
             'role' => 'student', 'teacher_id' => $parent->id,
@@ -329,8 +281,8 @@ class AccountVisibilityTest extends TestCase
         $this->makeStudent($teacher, 'Rivera');
 
         $byName = $this->actingAs($teacher)->getJson(route('child-mode.accounts', ['q' => 'rivera']))->assertOk()->json('accounts');
-        $bySection = $this->actingAs($teacher)->getJson(route('child-mode.accounts', ['q' => '1-3 years']))->assertOk()->json('accounts');
-        $noMatch = $this->actingAs($teacher)->getJson(route('child-mode.accounts', ['q' => '4-5 years']))->assertOk()->json('accounts');
+        $bySection = $this->actingAs($teacher)->getJson(route('child-mode.accounts', ['q' => '2-3 years']))->assertOk()->json('accounts');
+        $noMatch = $this->actingAs($teacher)->getJson(route('child-mode.accounts', ['q' => '4 years to 4 years 11 months']))->assertOk()->json('accounts');
 
         $this->assertCount(1, $byName, 'Search should match the name.');
         $this->assertCount(1, $bySection, 'Search should match the section.');

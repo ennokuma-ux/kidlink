@@ -8,7 +8,7 @@
 <x-tutorial-stage :settings="$settings" game="whats-missing" />
 @if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
-<div class="min-h-screen p-4 md:p-8" style="background: linear-gradient(135deg, #eaf4fb 0%, #d6eaf7 25%, #b3d6ee 50%, #fefce8 75%, #eaf4fb 100%);">
+<div class="min-h-screen p-4 md:p-8">
     <div class="mx-auto max-w-4xl">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>

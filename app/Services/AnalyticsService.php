@@ -353,10 +353,7 @@ public const ECCD_DOMAIN_SHORT = [
         return $rows;
     }
 
-    /**
-     * Section level rollup of the same category scores, for the "score per
-     * section" summary.
-     */
+    // Rolls up category scores by stored section key.
     public function sectionScoreBreakdown(array $studentIds): array
     {
         $rows = $this->studentCategoryBreakdown($studentIds);
@@ -372,7 +369,7 @@ public const ECCD_DOMAIN_SHORT = [
 
         $buckets = [];
         foreach ($rows as $row) {
-            $label = Student::sectionLabel($row['class_name']);
+            $label = $row['class_name'] ?: Student::UNASSIGNED_SECTION;
             $buckets[$label] ??= ['games' => [], 'domains' => [], 'points' => []];
 
             foreach ($row['games'] as $game => $pct) {
@@ -734,8 +731,6 @@ public const ECCD_DOMAIN_SHORT = [
             'admins' => User::where('role', 'super_admin')->count(),
             'inactive_users' => User::whereRaw('is_active = false')->count(),
             'students_enrolled' => Student::count(),
-            'active_enrollments' => Student::whereRaw('is_active = true')->count(),
-            'inactive_enrollments' => Student::whereRaw('is_active = false')->count(),
             'teachers_with_students' => Student::whereNotNull('teacher_id')->distinct()->count('teacher_id'),
             'unassigned_students' => Student::whereNull('teacher_id')->count(),
             'unlinked_students' => Student::whereDoesntHave('parents')->count(),
@@ -916,27 +911,6 @@ public const ECCD_DOMAIN_SHORT = [
     }
 
     /**
-     * Monthly enrolments across the centre.
-     */
-    public function enrollmentTrend(int $months = 6, ?array $studentIds = null): array
-    {
-        $series = [];
-
-        for ($i = $months - 1; $i >= 0; $i--) {
-            $month = Carbon::today()->startOfMonth()->subMonths($i);
-            $query = Student::whereBetween('enrolled_date', [$month, $month->copy()->endOfMonth()]);
-
-            if ($studentIds !== null) {
-                $query->whereIn('id', $studentIds);
-            }
-
-            $series[] = ['month' => $month->format('M Y'), 'total' => $query->count()];
-        }
-
-        return $series;
-    }
-
-    /**
      * Average age of enrolled students.
      */
     public function averageAge(?array $studentIds = null): float
@@ -1009,14 +983,11 @@ public const ECCD_DOMAIN_SHORT = [
             ->all();
     }
 
-    /**
-     * Label, colour and head count per section for the legend. Ordered
-     * canonically, with anything unassigned always last.
-     */
+    // Counts children by stored section key in canonical order.
     public function sectionLegend($students): array
     {
         $counts = $students
-            ->groupBy(fn (Student $student) => Student::sectionLabel($student->class_name))
+            ->groupBy(fn (Student $student) => $student->class_name ?: Student::UNASSIGNED_SECTION)
             ->map->count();
 
         $labels = collect(Student::SECTIONS)

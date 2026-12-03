@@ -80,7 +80,7 @@
                     <td class="px-6 py-4 text-[#5f6873]">{{ \App\Models\Student::ageLabel($student->age) }}</td>
                     <td class="px-6 py-4">
                         <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $student->class_name ? 'bg-[#fff0e6] text-[#ff8555]' : 'bg-[#f1e7cc] text-[#6b7280]' }}">
-                            {{ $student->class_name ?? __('teacher.unassigned') }}
+                            {{ $student->class_name ? \App\Models\Student::sectionLabel($student->class_name) : __('teacher.unassigned') }}
                         </span>
                     </td>
                     <td class="px-6 py-4 text-[#5f6873] whitespace-nowrap">{{ $student->academic_year ?? __('profiling.unspecified') }}</td>
@@ -218,7 +218,7 @@
                             @endif
                             </div>
                         </td>
-                        <td class="px-6 py-4 text-[#5f6873]">{{ $student->class_name ?? __('profiling.unspecified') }}</td>
+                        <td class="px-6 py-4 text-[#5f6873]">{{ $student->class_name ? \App\Models\Student::sectionLabel($student->class_name) : __('profiling.unspecified') }}</td>
                         <td class="px-6 py-4 text-[#5f6873] whitespace-nowrap">{{ $student->academic_year ?? __('profiling.unspecified') }}</td>
                         <td class="px-6 py-4 text-[#5f6873]">{{ $student->handLabel() }}</td>
                         <td class="px-6 py-4 text-[#5f6873]">{{ $student->guardians->pluck('name')->merge($student->parents->pluck('full_name'))->filter()->unique()->implode(', ') ?: __('profiling.unspecified') }}</td>

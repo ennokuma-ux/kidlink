@@ -26,11 +26,4 @@ class ListEnrollments
 
         return $query->orderByDesc('id')->paginate(config('kidlink.enrollment.page_size'))->withQueryString();
     }
-
-    // Lists profiles with a legacy label that still have no matched enrollment.
-    public function needsReview(): LengthAwarePaginator
-    {
-        return Student::query()->whereNotNull('academic_year')->whereDoesntHave('enrollments')
-            ->orderBy('last_name')->orderBy('first_name')->orderBy('id')->paginate(config('kidlink.enrollment.page_size'));
-    }
 }

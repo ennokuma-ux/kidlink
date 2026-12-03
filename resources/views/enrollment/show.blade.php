@@ -26,7 +26,7 @@
     <x-ui.card class="space-y-4">
         <x-ui.page-header :title="__('enrollment.intake')" />
         <x-profiling.facts namespace="enrollment" :facts="[
-            'school_year' => $enrollment->schoolYear->label, 'section_id' => $enrollment->section?->name,
+            'school_year' => $enrollment->schoolYear->label, 'section_id' => $enrollment->section?->display_name,
             'enrolled_on' => $enrollment->enrolled_on?->toDateString(), 'session' => $enrollment->session?->label(),
             'status' => $enrollment->status->label(), 'status_reason' => $enrollment->status_reason,
             'age_months_at_start' => $enrollment->age_months_at_start, 'eligibility' => $enrollment->eligibility->label(),

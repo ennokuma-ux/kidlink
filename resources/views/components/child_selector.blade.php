@@ -48,7 +48,7 @@ window.childSelector = function () {
             'name' => $c->first_name . ' ' . $c->last_name,
             'initials' => strtoupper(substr($c->first_name, 0, 1)) . strtoupper(substr($c->last_name, 0, 1)),
             'age' => $c->age,
-            'class_name' => $c->class_name ?? '',
+            'class_name' => $c->class_name ? \App\Models\Student::sectionLabel($c->class_name) : '',
         ])->values() !!},
         get filtered() {
             if (!this.search.trim()) return this.children;

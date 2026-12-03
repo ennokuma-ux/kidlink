@@ -56,9 +56,7 @@ use App\Modules\Expert\Http\Controllers\ExpertRuleController;
 use App\Modules\Expert\Http\Controllers\RecommendationController;
 use App\Modules\Enrollment\Http\Controllers\AdminEnrollmentController;
 use App\Modules\Enrollment\Http\Controllers\EnrollmentController;
-use App\Modules\Enrollment\Http\Controllers\EnrollmentCsvController;
 use App\Modules\Enrollment\Models\Enrollment;
-use App\Modules\Enrollment\Models\EnrollmentImport;
 use App\Modules\Profiling\Http\Controllers\AccountIntakeController;
 use App\Modules\Profiling\Http\Controllers\ChildHistoryController;
 use App\Modules\Profiling\Http\Controllers\ChildPhotoController;
@@ -235,12 +233,6 @@ Route::middleware(['auth', 'active', 'role:super_admin', PreventDuplicateSubmiss
     Route::post('/account-requests/{accountRequest}/reject', [AdminAccountRequestController::class, 'reject'])->can('review', AccountRequest::class)->name('account-requests.reject');
 
     Route::get('/children', [ChildProfileController::class, 'index'])->can('viewAny', Student::class)->name('children.index');
-    Route::get('/enrollments/needs-review', [AdminEnrollmentController::class, 'needsReview'])->can('viewAny', Enrollment::class)->name('enrollments.needs-review');
-    Route::get('/enrollments/import', [EnrollmentCsvController::class, 'create'])->can('create', EnrollmentImport::class)->name('enrollment-imports.create');
-    Route::get('/enrollments/import/template', [EnrollmentCsvController::class, 'template'])->can('create', EnrollmentImport::class)->name('enrollment-imports.template');
-    Route::post('/enrollments/import', [EnrollmentCsvController::class, 'store'])->name('enrollment-imports.store');
-    Route::get('/enrollments/import/{batch}', [EnrollmentCsvController::class, 'show'])->whereUuid('batch')->can('view', 'batch')->name('enrollment-imports.show');
-    Route::post('/enrollments/import/{batch}/confirm', [EnrollmentCsvController::class, 'confirm'])->whereUuid('batch')->can('view', 'batch')->name('enrollment-imports.confirm');
 
     // Registers the school-year lifecycle and year-scoped section and calendar routes.
     Route::middleware('can:manage,'.SchoolYear::class)->prefix('school-years')->name('school-years.')->scopeBindings()->group(function (): void {
@@ -398,7 +390,9 @@ Route::middleware(['auth', 'active', 'role:parent', PreventConcurrentActivityAcc
     Route::put('/details', [ParentProfileController::class, 'update'])->name('details.update');
 });
 
-Route::middleware(['auth', 'active', 'role:parent,teacher,admin,super_admin'])->prefix('child-mode')->name('child-mode.')->group(function () {
+// Registers the child picker and entry points for parents and CDWs.
+Route::middleware(['auth', 'active', 'role:'.implode(',', config('kidlink.child_mode.roles'))])->prefix('child-mode')->name('child-mode.')->group(function (): void {
+    Route::post('/set', [ChildModeController::class, 'set'])->name('set');
     Route::get('/accounts', [ChildModeController::class, 'accounts'])->name('accounts');
     Route::post('/enter/{student}', [ChildModeController::class, 'enter'])->name('enter');
 });
@@ -408,9 +402,6 @@ Route::middleware(['auth', 'role:student'])->prefix('child-mode')->name('child-m
     Route::get('/exit', [ChildModeController::class, 'exitForm'])->name('exit-form');
     Route::post('/exit', [ChildModeController::class, 'exit'])->name('exit');
 });
-
-Route::middleware(['auth', 'active', 'role:parent,teacher,admin,super_admin'])
-    ->post('/child-mode/set', [ChildModeController::class, 'set'])->name('child-mode.set');
 
 // Applies the student role and account checks to every game entry point.
 Route::middleware(['auth', 'active', 'role:student'])->prefix('student')->name('student.')->group(function () {

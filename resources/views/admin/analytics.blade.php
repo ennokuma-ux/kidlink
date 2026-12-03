@@ -43,14 +43,11 @@
             ]) }}
         @else
             @php
-                $systemActWord = trans_choice('analytics.enrolment_word', $system['active_enrollments']);
                 $systemTeacherWord = trans_choice('analytics.teacher_word', $system['teachers']);
                 $systemAdminWord = trans_choice('analytics.admin_word', $system['admins']);
                 $systemPointWord = trans_choice('analytics.point_word', $system['points_awarded']);
             @endphp
             {{ __('analytics.system_head', [
-                'active' => $system['active_enrollments'],
-                'actword' => $systemActWord,
                 'students' => $system['students_enrolled'],
                 'age' => $averageAge,
                 'teachers' => $system['teachers'],
@@ -107,11 +104,6 @@
         <p class="text-3xl font-bold text-[#182438]">{{ $system['total_users'] }}</p>
         <p class="text-xs text-[#6b7280] mt-1">{{ __('analytics.stat_inactive', ['count' => $system['inactive_users']]) }}</p>
     </div>
-    <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-[#8ac926]">
-        <p class="text-[#5f6873] text-sm">{{ __('analytics.stat_active_enrolments') }}</p>
-        <p class="text-3xl font-bold text-[#182438]">{{ $system['active_enrollments'] }}</p>
-        <p class="text-xs text-[#6b7280] mt-1">{{ __('analytics.stat_of_students', ['count' => $system['students_enrolled']]) }}</p>
-    </div>
     <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-[#ff8555]">
         <p class="text-[#5f6873] text-sm">{{ __('analytics.stat_game_levels_played') }}</p>
         <p class="text-3xl font-bold text-[#182438]">{{ number_format($system['game_levels_played']) }}</p>
@@ -142,16 +134,11 @@
 </div>
 
 {{-- Growth --}}
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+<div class="mb-8">
     <div class="bg-white rounded-xl shadow-sm p-6">
         <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.growth_title') }}</h3>
         <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.growth_subtitle') }}</p>
         <div class="chart-box"><canvas id="roleGrowthChart"></canvas></div>
-    </div>
-    <div class="bg-white rounded-xl shadow-sm p-6">
-        <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.enrolment_trend_title') }}</h3>
-        <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.enrolment_trend_subtitle_admin') }}</p>
-        <div class="chart-box"><canvas id="enrollmentChart"></canvas></div>
     </div>
 </div>
 @endunless
@@ -385,7 +372,6 @@
 Chart.defaults.maintainAspectRatio = false;
 const chartIfPresent = (id, config) => { const el = document.getElementById(id); if (el) new Chart(el, config); };
 const roleGrowth = @json($roleGrowth);
-const enrollmentTrend = @json($enrollmentTrend);
 const attendanceRate = @json($attendanceRate);
 const weeklyBreakdown = @json($weeklyBreakdown);
 const gamePerformance = @json($gamePerformance);
@@ -411,7 +397,6 @@ const L = {
     'teachers': @json(__('analytics.chart_teachers')),
     'parents': @json(__('analytics.chart_parents')),
     'students': @json(__('analytics.chart_students')),
-    'new_enrolments': @json(__('analytics.chart_new_enrolments')),
     'present': @json(__('analytics.chart_present')),
     'absent': @json(__('analytics.chart_absent')),
     'late': @json(__('analytics.chart_late')),
@@ -438,27 +423,6 @@ chartIfPresent('roleGrowthChart', {
     options: {
         responsive: true,
         plugins: { legend: { position: 'bottom' }, tooltip: withCounts([roleGrowth.map(r => r.teachers), roleGrowth.map(r => r.parents), roleGrowth.map(r => r.students)]) },
-        scales: { y: { min: 0, max: 100, ticks: pctTicks, grid: { color: gridColor } }, x: { grid: { display: false } } }
-    }
-});
-
-chartIfPresent('enrollmentChart', {
-    type: 'line',
-    data: {
-        labels: enrollmentTrend.map(r => r.month),
-        datasets: [{
-            label: L.new_enrolments,
-            data: shareOf(enrollmentTrend.map(r => r.total)),
-            borderColor: '#ff8555',
-            backgroundColor: 'rgba(255, 133, 85, 0.12)',
-            fill: true,
-            tension: 0.35,
-            pointRadius: 4
-        }]
-    },
-    options: {
-        responsive: true,
-        plugins: { legend: { position: 'bottom' }, tooltip: withCounts([enrollmentTrend.map(r => r.total)]) },
         scales: { y: { min: 0, max: 100, ticks: pctTicks, grid: { color: gridColor } }, x: { grid: { display: false } } }
     }
 });

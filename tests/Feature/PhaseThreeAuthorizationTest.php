@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\AccountRequest;
-use App\Modules\Enrollment\Models\EnrollmentImport;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Concerns\CreatesPhaseThreeFixtures;
 use Tests\TestCase;
@@ -61,38 +60,18 @@ class PhaseThreeAuthorizationTest extends TestCase
         $this->get(route('children.guardians.edit', [$unrelated, $guardian]))->assertForbidden();
     }
 
-    // Restricts center lists and import mutations to the Super Admin and preview owner.
-    public function test_admin_routes_require_the_admin_role_and_import_owner(): void
+    // Restricts the child and school-year enrollment lists to the Super Admin.
+    public function test_center_lists_require_the_super_admin_role(): void
     {
-        $owner = $this->account('super_admin');
-        $anotherAdmin = $this->account('super_admin');
         $year = $this->createActiveSchoolYear();
-        $batch = EnrollmentImport::create(['user_id' => $owner->id, 'expires_at' => now()->addHour()]);
-        $routes = [
-            ['GET', route('admin.children.index')],
-            ['GET', route('admin.school-years.enrollments.index', $year)],
-            ['GET', route('admin.enrollments.needs-review')],
-            ['GET', route('admin.enrollment-imports.create')],
-            ['GET', route('admin.enrollment-imports.template')],
-            ['POST', route('admin.enrollment-imports.store')],
-            ['GET', route('admin.enrollment-imports.show', $batch)],
-            ['POST', route('admin.enrollment-imports.confirm', $batch)],
-        ];
+        $routes = [route('admin.children.index'), route('admin.school-years.enrollments.index', $year)];
 
         foreach (['teacher', 'parent', 'student'] as $role) {
             $this->actingAs($this->account($role));
-            foreach ($routes as [$method, $url]) {
-                $this->json($method, $url)->assertForbidden();
+            foreach ($routes as $url) {
+                $this->getJson($url)->assertForbidden();
             }
         }
-
-        $this->actingAs($anotherAdmin)->get(route('admin.enrollment-imports.show', $batch))->assertForbidden();
-        $this->post(route('admin.enrollment-imports.confirm', $batch))->assertForbidden();
-        $this->actingAs($owner)->get(route('admin.enrollment-imports.show', $batch))->assertOk();
-
-        $batch->update(['expires_at' => now()->subMinute()]);
-        $this->get(route('admin.enrollment-imports.show', $batch))->assertForbidden();
-        $this->post(route('admin.enrollment-imports.confirm', $batch))->assertForbidden();
     }
 
     // Separates parent self-service from the Child Development Worker's request area.

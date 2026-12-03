@@ -73,7 +73,7 @@
                     <x-ui.table-cell :label="$columns['action']">
                         @if($accountRequest->status === 'pending')
                             <div class="flex flex-wrap gap-2">
-                                <x-ui.confirm variant="primary"
+                                <x-ui.confirm variant="success"
                                     :action="route('admin.account-requests.approve', $accountRequest)"
                                     :trigger="__('account_review.approve')" :title="__('account_review.approve_title')"
                                     :consequence="__('account_review.approve_consequence', ['name' => $name])"
@@ -108,7 +108,7 @@
                                         $details = [
                                             'sex' => $accountRequest->sex,
                                             'birth_date' => $accountRequest->date_of_birth,
-                                            'class' => $accountRequest->class_name,
+                                            'class' => $accountRequest->class_name ? \App\Models\Student::sectionLabel($accountRequest->class_name) : null,
                                             'academic_year' => $accountRequest->academic_year ?: __('account_review.default_year', ['year' => \App\Models\Student::currentAcademicYear()]),
                                             'address' => $accountRequest->address,
                                             'dominant_hand' => $accountRequest->dominant_hand ?: __('account_review.hand_unknown'),

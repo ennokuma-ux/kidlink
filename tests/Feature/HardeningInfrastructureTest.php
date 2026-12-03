@@ -73,8 +73,8 @@ class HardeningInfrastructureTest extends TestCase
         $this->assertTrue($connection->getPdo()->inTransaction());
     }
 
-    // Verifies the three sidebar links render glyph names that the icon stylesheet defines.
-    public function test_admin_profile_import_and_legacy_sidebar_icons_exist(): void
+    // Verifies the child profile sidebar link renders a glyph name that the icon stylesheet defines.
+    public function test_admin_child_profile_sidebar_icon_exists(): void
     {
         $html = $this->actingAs($this->account('super_admin'))->get(route('admin.dashboard'))->assertOk()->getContent();
         $document = new DOMDocument;
@@ -82,7 +82,7 @@ class HardeningInfrastructureTest extends TestCase
         $sidebar = new DOMXPath($document);
         $css = file_get_contents(public_path('css/icons.css'));
 
-        foreach (['admin.children.index', 'admin.enrollment-imports.create', 'admin.enrollments.needs-review'] as $name) {
+        foreach (['admin.children.index'] as $name) {
             $url = route($name);
             $icons = $sidebar->query("//*[@id='app-sidebar']//a[@href='$url']/i");
             $this->assertSame(1, $icons->length);

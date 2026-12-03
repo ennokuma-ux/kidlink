@@ -19,21 +19,23 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <x-brand-icon />
+    <x-theme-tokens />
     <title>{{ $title }}</title>
     <style>
-        :root { color-scheme: light dark; }
+        :root { color-scheme: light; }
         body {
             margin: 0;
             padding: 2.5rem 1.5rem;
             font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
             line-height: 1.6;
-            background: #f4f5f7;
-            color: #1f2430;
+            background: rgb(var(--kl-surface-muted));
+            color: rgb(var(--kl-ink));
         }
         .card {
             max-width: 40rem;
             margin: 0 auto;
-            background: #fff;
+            background: rgb(var(--kl-surface));
             border: 1px solid #e2e5ea;
             border-radius: 12px;
             padding: 2rem;
@@ -75,10 +77,11 @@
             padding: .65rem 1.1rem;
             cursor: pointer;
         }
-        .btn-primary { background: #ff8555; color: #fff; border: 1px solid #ff8555; }
-        .btn-primary:hover { background: #f47548; border-color: #f47548; }
-        .btn-quiet { background: #fff; color: #1f2430; border: 1px solid #d5d8de; }
-        .btn-quiet:hover { background: #f4f5f7; }
+        .btn-primary { background: rgb(var(--kl-accent)); color: rgb(var(--kl-on-accent)); border: 1px solid rgb(var(--kl-accent)); }
+        .btn-primary:hover { filter: brightness(.94); }
+        .btn:focus-visible { outline: 3px solid rgb(var(--kl-focus)); outline-offset: 2px; }
+        .btn-quiet { background: rgb(var(--kl-surface)); color: rgb(var(--kl-ink)); border: 1px solid #d5d8de; }
+        .btn-quiet:hover { background: rgb(var(--kl-surface-muted)); }
         .muted { color: #6b7280; font-size: .85rem; }
     </style>
 </head>

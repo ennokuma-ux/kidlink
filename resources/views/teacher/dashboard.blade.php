@@ -261,20 +261,10 @@
     </div>
 </div>
 
-{{-- Engagement + enrolment --}}
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
-    <div class="bg-white rounded-xl shadow-sm p-4 {{ $selectedStudent ? 'lg:col-span-3' : 'lg:col-span-2' }}">
+<div class="mb-6 rounded-xl bg-white p-4 shadow-sm">
         <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.weekly_trend_title') }}</h3>
         <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.weekly_subtitle_long') }}</p>
         <div class="chart-box chart-box--tall"><canvas id="gamePlayTrendChart"></canvas></div>
-    </div>
-    @unless($selectedStudent)
-    <div class="bg-white rounded-xl shadow-sm p-4">
-        <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.enrolment_trend_title') }}</h3>
-        <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.enrolment_trend_subtitle_teacher') }}</p>
-        <div class="chart-box"><canvas id="enrollTrendChart"></canvas></div>
-    </div>
-    @endunless
 </div>
 
 {{-- Per-student score for every category: games and ECCD domains. 8 students a page;
@@ -411,7 +401,6 @@ const chartIfPresent = (id, config) => { const el = document.getElementById(id);
 const attendanceRate = @json($attendanceRate);
 const weeklyBreakdown = @json($weeklyBreakdown);
 const ageDistribution = @json($ageDistribution);
-const enrollmentTrend = @json($enrollmentTrend);
 const gamePlayTrend = @json($gamePlayTrend);
 const gamePerformance = @json($gamePerformance);
 
@@ -441,7 +430,6 @@ const L = {
     'levels_played': @json(__('analytics.chart_levels_played')),
     'avg_accuracy': @json(__('analytics.chart_avg_accuracy')),
     'levels': @json(__('analytics.chart_levels')),
-    'new_enrolments': @json(__('analytics.chart_new_enrolments')),
     'avg_score': @json(__('analytics.chart_avg_score')),
     'attempts': @json(__('analytics.chart_attempts')),
 };
@@ -543,28 +531,6 @@ new Chart(document.getElementById('gamePlayTrendChart'), {
             y1: { min: 0, max: 100, position: 'right', ticks: { callback: v => v + '%' }, grid: { display: false } },
             x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 0, minRotation: 0 } }
         }
-    }
-});
-
-// Enrollment trend
-chartIfPresent('enrollTrendChart', {
-    type: 'line',
-    data: {
-        labels: enrollmentTrend.map(r => r.month),
-        datasets: [{
-            label: L.new_enrolments,
-            data: shareOf(enrollmentTrend.map(r => r.total)),
-            borderColor: '#16a085',
-            backgroundColor: 'rgba(22, 160, 133, 0.12)',
-            fill: true,
-            tension: 0.35,
-            pointRadius: 4
-        }]
-    },
-    options: {
-        responsive: true,
-        plugins: { legend: { position: 'bottom' }, tooltip: withCounts([enrollmentTrend.map(r => r.total)]) },
-        scales: { y: { min: 0, max: 100, ticks: pctTicks, grid: { color: gridColor } }, x: { grid: { display: false } } }
     }
 });
 

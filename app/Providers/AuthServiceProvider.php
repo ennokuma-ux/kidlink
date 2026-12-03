@@ -16,8 +16,6 @@ use App\Modules\Audit\Policies\AuditLogPolicy;
 use App\Modules\Eccd\Models\EccdEvaluation;
 use App\Modules\Eccd\Policies\EccdEvaluationPolicy;
 use App\Modules\Enrollment\Models\Enrollment;
-use App\Modules\Enrollment\Models\EnrollmentImport;
-use App\Modules\Enrollment\Policies\EnrollmentImportPolicy;
 use App\Modules\Enrollment\Policies\EnrollmentPolicy;
 use App\Modules\Profiling\Models\Guardian;
 use App\Modules\Profiling\Policies\AccountRequestPolicy;
@@ -40,7 +38,6 @@ class AuthServiceProvider extends ServiceProvider
         User::class => ParentAccountPolicy::class,
         Guardian::class => GuardianPolicy::class,
         Enrollment::class => EnrollmentPolicy::class,
-        EnrollmentImport::class => EnrollmentImportPolicy::class,
         AccountRequest::class => AccountRequestPolicy::class,
         Attendance::class => AttendancePolicy::class,
         AttendanceSheet::class => AttendanceSheetPolicy::class,
