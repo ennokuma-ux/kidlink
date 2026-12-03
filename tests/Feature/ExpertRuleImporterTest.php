@@ -67,6 +67,12 @@ final class ExpertRuleImporterTest extends TestCase
     {
         DB::table('legacy_expert_recommendations')->insert(['title' => 'Old', 'message' => 'Preserved']);
         $migration = require database_path('migrations/2026_12_03_000005_create_expert_system.php');
+        $files = array_filter(glob(database_path('migrations/*.php')), fn (string $path) => basename($path) > '2026_12_03_000005_create_expert_system.php');
+        rsort($files);
+        $later = array_map(fn (string $path) => require $path, $files);
+        foreach ($later as $step) {
+            $step->down();
+        }
         $migration->down();
 
         $this->assertFalse(Schema::hasTable('expert_rules'));
@@ -74,6 +80,9 @@ final class ExpertRuleImporterTest extends TestCase
         $this->assertSame('Preserved', DB::table('expert_recommendations')->where('title', 'Old')->value('message'));
 
         $migration->up();
+        foreach (array_reverse($later) as $step) {
+            $step->up();
+        }
         $this->assertDatabaseCount('expert_rules', 11);
         $this->assertDatabaseHas('legacy_expert_recommendations', ['message' => 'Preserved']);
     }
