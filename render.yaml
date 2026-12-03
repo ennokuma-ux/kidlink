@@ -39,3 +39,17 @@ services:
         value: file
       - key: QUEUE_CONNECTION
         value: sync
+      - key: KIDLINK_MEDIA_DISK
+        value: s3
+      - key: AWS_DEFAULT_REGION
+        value: ap-southeast-1
+      - key: AWS_BUCKET
+        value: kidlink-media
+      - key: AWS_USE_PATH_STYLE_ENDPOINT
+        value: "true"
+      - key: AWS_ENDPOINT
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
