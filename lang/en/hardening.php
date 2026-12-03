@@ -29,6 +29,7 @@ return [
     'account_restored' => ':name has been restored.',
     'account_archived_login' => 'This account has been archived. Please contact your administrator.',
     'login_failed' => 'The provided credentials do not match our records.',
+    'login_rate_limited' => '{1} Too many sign-in attempts. Try again in :seconds second.|[0,*] Too many sign-in attempts. Try again in :seconds seconds.',
     'account_updated' => 'Account updated.',
     'self_edit' => 'You cannot edit your own account.',
     'admin_edit' => 'Super Admin accounts cannot be edited here.',

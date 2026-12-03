@@ -29,6 +29,7 @@ return [
     'account_restored' => ':name has been restored.', // TODO translate
     'account_archived_login' => 'This account has been archived. Please contact your administrator.', // TODO translate
     'login_failed' => 'The provided credentials do not match our records.', // TODO translate
+    'login_rate_limited' => '{1} Too many sign-in attempts. Try again in :seconds second.|[0,*] Too many sign-in attempts. Try again in :seconds seconds.', // TODO translate
     'account_updated' => 'Account updated.', // TODO translate
     'self_edit' => 'You cannot edit your own account.', // TODO translate
     'admin_edit' => 'Super Admin accounts cannot be edited here.', // TODO translate
