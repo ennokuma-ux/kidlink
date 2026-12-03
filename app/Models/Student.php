@@ -12,39 +12,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Student extends Model
 {
     use HasFactory;
 
-    /**
-     * The only sections a child can be enrolled in. Validation and every
-     * form read from here so the list cannot drift between screens.
-     */
-    public const SECTION_YOUNGER = '2-3 years old';
-
-    public const SECTION_OLDER = '4 years to 4 years 11 months';
-
-    public const SECTIONS = [self::SECTION_YOUNGER, self::SECTION_OLDER];
-
-    /**
-     * One colour per section, used everywhere a section is visualised so the
-     * same group is never two different colours between screens. Taken from the
-     * existing analytics palette.
-     */
-    public const SECTION_COLORS = [
-        self::SECTION_YOUNGER => '#1982c4',
-        self::SECTION_OLDER => '#ff8555',
-    ];
-
-    /**
-     * Sections can be null in the database (legacy rows, and students created
-     * before a section was required), so anything unrecognised shares one
-     * neutral colour rather than being painted as a real section.
-     */
     public const UNASSIGNED_SECTION = 'Unassigned';
-
-    public const UNASSIGNED_COLOR = '#8b949d';
 
     /**
      * The handedness a child account can be recorded with. "Not yet
@@ -80,20 +54,21 @@ class Student extends Model
     // Localizes the standard age groups and preserves custom section names.
     public static function sectionLabel(?string $section): string
     {
-        return match ($section) {
-            self::SECTION_YOUNGER => __('age_groups.younger'),
-            self::SECTION_OLDER => __('age_groups.older'),
-            default => $section ?: self::UNASSIGNED_SECTION,
-        };
+        $group = SectionPlacement::ranges()[$section] ?? null;
+
+        return $group === null ? ($section ?: __('age_groups.unassigned')) : __('age_groups.'.$group['label']);
     }
 
-    /**
-     * The colour for a stored section, falling back to the neutral one so an
-     * unexpected value can never crash a chart or render as no colour at all.
-     */
+    // Supplies the shared theme color for an age group or an unclassified record.
     public static function colorForSection(?string $section): string
     {
-        return self::SECTION_COLORS[$section] ?? self::UNASSIGNED_COLOR;
+        return config('kidlink.theme.adult')[self::sectionColorToken($section)];
+    }
+
+    // Maps legacy class labels to their shared theme token.
+    public static function sectionColorToken(?string $section): string
+    {
+        return \App\Support\RecordColors::token('section', SectionPlacement::ranges()[$section]['label'] ?? null);
     }
 
     // Picks a birthday near the midpoint of the configured section age range.
@@ -221,6 +196,41 @@ class Student extends Model
     public function guardians(): BelongsToMany
     {
         return $this->guardianLinks()->wherePivotNull('unlinked_at');
+    }
+
+    // Filters children with a current guardian whose identity and contact are recorded.
+    public function scopeWithCompleteGuardian(Builder $query): Builder
+    {
+        return $query->whereHas('guardians',
+            // Ignores legacy guardian rows missing a name, relationship, or contact.
+            fn (Builder $guardians) => $guardians->whereRaw("trim(coalesce(guardians.first_name, '')) <> ''")
+                ->whereRaw("trim(coalesce(guardians.last_name, '')) <> ''")
+                ->whereRaw("trim(coalesce(guardians.contact, '')) <> ''")
+                ->whereIn('guardian_student.relationship', array_column(\App\Modules\Profiling\Enums\GuardianRelationship::cases(), 'value'))
+        );
+    }
+
+    // Looks up the child's placement for the active school year.
+    public function currentEnrollment(): HasOne
+    {
+        return $this->hasOne(Enrollment::class)
+            ->where('school_year_id', app(\App\Modules\SchoolYear\ActiveSchoolYear::class)->get()?->id);
+    }
+
+    // Displays the eager-loaded current section or the legacy class label.
+    public function getSectionDisplayAttribute(): string
+    {
+        $section = $this->relationLoaded('currentEnrollment') ? $this->currentEnrollment?->section : null;
+
+        return $section?->display_name ?? self::sectionLabel($this->class_name);
+    }
+
+    // Supplies the same section token as the teacher dashboard.
+    public function getSectionTokenAttribute(): string
+    {
+        $section = $this->relationLoaded('currentEnrollment') ? $this->currentEnrollment?->section : null;
+
+        return $section?->color_token ?? self::sectionColorToken($this->class_name);
     }
 
     // Lists the child's intake records across school years.

@@ -7,6 +7,7 @@ use App\Modules\Attendance\Enums\CorrectionStatus;
 use App\Modules\Attendance\Enums\SheetStatus;
 use App\Modules\Attendance\Models\AttendanceSheet;
 use App\Modules\Enrollment\EnrollmentPlacement;
+use App\Modules\Profiling\CdwRecordFilters;
 use App\Modules\SchoolYear\ActiveSchoolYear;
 use App\Modules\SchoolYear\CenterSettings;
 use App\Modules\SchoolYear\Models\Section;
@@ -75,12 +76,23 @@ class BrowseAttendance
     }
 
     // Lists a worker's sheet history and unlinked legacy marks for one month.
-    public function history(User $worker, CarbonImmutable $month): array
+    public function history(User $worker, CarbonImmutable $month, array $filters = []): array
     {
         $start = $month->toDateString();
         $end = $month->addMonth()->toDateString();
+        $matchingRecord =
+            // Filters sheet records by the child's age without materializing the roster.
+            fn (Builder $rows) => $rows->whereHas('student',
+                // Applies the shared birth-date bounds to the record's child.
+                fn (Builder $children) => CdwRecordFilters::age($children, $filters['age_group'] ?? null));
         $sheets = AttendanceSheet::query()->where('date', '>=', $start)->where('date', '<', $end)
             ->whereHas('section', fn (Builder $section) => $section->where('teacher_id', $worker->id))
+            ->when(isset($filters['section']),
+                // Limits sheets to the selected historical section.
+                fn (Builder $query) => $query->where('section_id', $filters['section']))
+            ->when(isset($filters['age_group']),
+                // Keeps sheets containing at least one record in the selected age group.
+                fn (Builder $query) => $query->whereHas('records', $matchingRecord))
             ->with('section')->withCount([
                 'records',
                 'records as pending_count' => fn (Builder $rows) => $rows->whereHas('latestCorrection',
@@ -88,21 +100,32 @@ class BrowseAttendance
                 'records as corrected_count' => fn (Builder $rows) => $rows->whereNotNull('corrected_at'),
                 'records as rejected_count' => fn (Builder $rows) => $rows->whereHas('latestCorrection',
                     fn (Builder $correction) => $correction->where('status', CorrectionStatus::Rejected->value)),
-            ])->orderByDesc('date')->orderByDesc('id')->paginate(config('kidlink.attendance.history_page_size'))->withQueryString();
+            ])->orderByDesc('date')->orderByDesc('id')->paginate(CdwRecordFilters::pageSize())->withQueryString();
 
         $legacy = $this->records->legacyFor($worker)->where('date', '>=', $start)->where('date', '<', $end)
+            ->when(isset($filters['section']),
+                // Matches a legacy mark to the placement in effect on its recorded date.
+                fn (Builder $rows) => $rows->where($this->placement->sectionAtDate('attendance.student_id', 'attendance.date'), '=', $filters['section']))
+            ->whereHas('student',
+                // Applies the age group independently of the record's historical section.
+                fn (Builder $children) => CdwRecordFilters::age($children, $filters['age_group'] ?? null))
             ->with(['student', 'latestCorrection'])->orderByDesc('date')->orderByDesc('id')
-            ->paginate(config('kidlink.attendance.history_page_size'), pageName: 'legacy_page')->withQueryString();
+            ->paginate(CdwRecordFilters::pageSize(), pageName: 'legacy_page')->withQueryString();
 
-        return compact('sheets', 'legacy', 'month');
+        $sections = CdwRecordFilters::sections($worker->id, historical: true);
+
+        return compact('sheets', 'legacy', 'month', 'sections');
     }
 
     // Lists the locked sheet's published records with their most recent correction states.
-    public function submitted(AttendanceSheet $sheet): LengthAwarePaginator
+    public function submitted(AttendanceSheet $sheet, ?string $ageGroup = null): LengthAwarePaginator
     {
         abort_unless($sheet->status === SheetStatus::Submitted, 404);
 
-        return $sheet->records()->with(['student', 'latestCorrection'])->orderBy('student_id')
-            ->paginate(config('kidlink.attendance.roster_page_size'));
+        return $sheet->records()->whereHas('student',
+            // Applies the age filter to the child on each locked record.
+            fn (Builder $children) => CdwRecordFilters::age($children, $ageGroup))
+            ->with(['student', 'latestCorrection'])->orderBy('student_id')
+            ->paginate(CdwRecordFilters::pageSize())->withQueryString();
     }
 }

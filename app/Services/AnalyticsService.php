@@ -970,18 +970,13 @@ public const ECCD_DOMAIN_SHORT = [
         return __('analytics.describe_critical');
     }
 
-    /**
-     * Sections that actually have students, canonical order first so a legacy
-     * value on an old row stays selectable instead of disappearing.
-     *
-     * @return array<int, string>
-     */
-    public function availableSections($students): array
+    // Lists occupied sections in configured age-group order, retaining legacy labels.
+    public function availableSections(Collection $students): array
     {
         $present = $students->pluck('class_name')->filter()->unique()->values();
 
-        return collect(Student::SECTIONS)
-            ->merge($present->reject(fn ($name) => in_array($name, Student::SECTIONS, true)))
+        return collect(array_keys(\App\Support\SectionPlacement::ranges()))
+            ->merge($present->reject(fn ($name) => in_array($name, array_keys(\App\Support\SectionPlacement::ranges()), true)))
             ->filter(fn ($name) => $present->contains($name))
             ->values()
             ->all();
@@ -994,8 +989,8 @@ public const ECCD_DOMAIN_SHORT = [
             ->groupBy(fn (Student $student) => $student->class_name ?: Student::UNASSIGNED_SECTION)
             ->map->count();
 
-        $labels = collect(Student::SECTIONS)
-            ->merge($counts->keys()->reject(fn ($label) => in_array($label, Student::SECTIONS, true)))
+        $labels = collect(array_keys(\App\Support\SectionPlacement::ranges()))
+            ->merge($counts->keys()->reject(fn ($label) => in_array($label, array_keys(\App\Support\SectionPlacement::ranges()), true)))
             ->reject(fn ($label) => $label === Student::UNASSIGNED_SECTION)
             ->push(Student::UNASSIGNED_SECTION)
             ->filter(fn ($label) => $counts->has($label))
@@ -1043,15 +1038,14 @@ public const ECCD_DOMAIN_SHORT = [
         return $rows;
     }
 
-    /**
-     * Canonical sections first, unassigned last, label A-Z inside each group.
-     */
+    // Sorts configured age groups first and unassigned children last.
     private function sectionSortKey(?string $section): array
     {
-        $index = array_search($section, Student::SECTIONS, true);
+        $groups = array_keys(\App\Support\SectionPlacement::ranges());
+        $index = array_search($section, $groups, true);
 
         return [
-            $index === false ? count(Student::SECTIONS) : $index,
+            $index === false ? count($groups) : $index,
             Student::sectionLabel($section),
         ];
     }
@@ -1072,6 +1066,45 @@ public const ECCD_DOMAIN_SHORT = [
         }
 
         return $byName;
+    }
+
+    // Orders a paginated child query consistently with the analytics sort options.
+    public function orderStudentQuery(\Illuminate\Database\Eloquent\Builder $students, string $sort): \Illuminate\Database\Eloquent\Builder
+    {
+        if ($sort === 'section') {
+            $groups = array_keys(\App\Support\SectionPlacement::ranges());
+            $cases = [];
+            foreach ($groups as $index => $group) {
+                $cases[] = 'WHEN ? THEN '.(int) $index;
+            }
+            $students->orderByRaw('CASE students.class_name '.implode(' ', $cases).' ELSE '.count($groups).' END', $groups)
+                ->orderByRaw("CASE WHEN students.class_name IS NULL OR students.class_name = '' THEN 1 ELSE 0 END")
+                ->orderByRaw('LOWER(students.class_name)');
+        }
+
+        return $students->orderByRaw('LOWER(students.first_name)')->orderByRaw('LOWER(students.last_name)')->orderBy('students.id');
+    }
+
+    // Pages the attendance roster in SQL and summarizes only the visible children.
+    public function attendancePage(\Illuminate\Database\Eloquent\Builder $students, string $sort): \Illuminate\Pagination\LengthAwarePaginator
+    {
+        $months = config('kidlink.records.attendance_chart_months');
+        if ($sort === 'performance') {
+            $marks = Attendance::submitted()->whereColumn('student_id', 'students.id')
+                ->where('date', '>=', today()->startOfMonth()->subMonths($months - 1)->toDateString())
+                ->where('date', '<', today()->startOfMonth()->addMonth()->toDateString())
+                ->selectRaw('CASE WHEN COUNT(*) = 0 THEN NULL ELSE COALESCE(ROUND(
+                    100.0 * SUM(CASE WHEN status IN (?, ?) THEN 1 ELSE 0 END)
+                    / NULLIF(SUM(CASE WHEN status IN (?, ?, ?) THEN 1 ELSE 0 END), 0)
+                ), 0) END', ['Present', 'Late', 'Present', 'Late', 'Absent'])->toBase();
+            $students->orderByRaw('('.$marks->toSql().') ASC NULLS LAST', $marks->getBindings())->orderBy('students.id');
+        } else {
+            $this->orderStudentQuery($students, $sort);
+        }
+
+        $page = $students->paginate(\App\Modules\Profiling\CdwRecordFilters::pageSize(), ['students.*'], 'att_page')->withQueryString();
+
+        return $page->setCollection(collect($this->attendanceByStudent($page->getCollection(), $months)));
     }
 
     // Reports submitted attendance counts and rates for the supplied children.

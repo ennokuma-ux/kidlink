@@ -53,6 +53,8 @@ class UpdateEnrollment
     private function changes(User $actor, SchoolYear $year, Enrollment $record, array $data): array
     {
         EnrollmentRules::requireDateInYear($year, $data['enrolled_on'] ?? $record->enrolled_on->toDateString());
+        EnrollmentRules::requireMatchingAgeGroup($data['age_group'] ?? null, $record->age_months_at_start);
+        unset($data['age_group']);
 
         if (isset($data['status']) && $data['status'] !== $record->status->value) {
             $data['status_reason'] ??= null;
@@ -79,6 +81,7 @@ class UpdateEnrollment
 
         if (array_key_exists('past_eccd_experience', $data)) {
             $data['past_eccd_experience'] = array_values(array_filter($data['past_eccd_experience'] ?? [],
+                // Keeps intake rows with a specified service.
                 fn (array $item) => filled($item['service'] ?? null)));
         }
 

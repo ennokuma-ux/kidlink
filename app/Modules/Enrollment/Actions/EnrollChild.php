@@ -82,6 +82,7 @@ class EnrollChild
         $settings ??= $this->settings->values();
         $range = $this->settings->enrollmentAgeRangeMonths($settings);
         $age = AgeAtSchoolStart::months($birthDate, $year->starts_on);
+        EnrollmentRules::requireMatchingAgeGroup($data['age_group'] ?? null, $age, $prefix);
         $eligibility = AgeAtSchoolStart::eligibility($birthDate, $year->starts_on, ...$range);
 
         if ($eligibility !== Eligibility::Eligible && blank($data['eligibility_reason'] ?? null)) {
@@ -105,6 +106,7 @@ class EnrollChild
     {
         $child = Student::query()->lockForUpdate()->findOrFail($student->id);
         Gate::forUser($actor)->authorize('create', [Enrollment::class, $child]);
+        $this->requireGuardian($child);
 
         if ($child->enrollments()->where('school_year_id', $year->id)->exists()) {
             throw ValidationException::withMessages(['school_year' => __('enrollment.errors.already_enrolled')]);
@@ -121,7 +123,7 @@ class EnrollChild
         }
         $data['status'] = $status;
 
-        $enrollment = $child->enrollments()->create($plan + Arr::except($data, ['section_name']) + ['school_year_id' => $year->id]);
+        $enrollment = $child->enrollments()->create($plan + Arr::except($data, ['section_name', 'age_group']) + ['school_year_id' => $year->id]);
         $enrollment->load('section.teacher');
         $provider = ($enrollment->section?->teacher ?? $child->teacher)?->full_name;
         if ($enrollment->service_provider === null && $provider !== null) {
@@ -138,6 +140,14 @@ class EnrollChild
         }
 
         return $enrollment;
+    }
+
+    // Requires a complete current guardian before a child can enter a school year.
+    public function requireGuardian(Student $child): void
+    {
+        if (Student::query()->whereKey($child->id)->withCompleteGuardian()->doesntExist()) {
+            throw ValidationException::withMessages(['guardians' => __('records.guardian_required')]);
+        }
     }
 
     // Keeps the active-year projection used by existing attendance and account screens up to date.

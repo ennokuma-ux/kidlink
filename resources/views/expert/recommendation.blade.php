@@ -9,12 +9,14 @@
             <p class="font-semibold">{{ $row->student->name }}</p>
             <h3 class="font-semibold">{{ $snapshot['code'] }} · {{ \App\Modules\Expert\Services\RuleText::localized($snapshot['name']) }}</h3>
             <div class="flex flex-wrap gap-2">
-                <x-ui.badge :variant="$row->severity->value === 'high' ? 'danger' : 'neutral'">{{ __('expert.severity.'.$row->severity->value) }}</x-ui.badge>
+                <x-records.label :token="\App\Support\RecordColors::token('severity', $row->severity->value)">{{ __('expert.severity.'.$row->severity->value) }}</x-records.label>
                 <x-ui.badge :variant="$snapshot['status'] === 'draft' ? 'warning' : 'info'">{{ __('expert.rule_status.'.$snapshot['status']) }}</x-ui.badge>
                 <x-ui.badge>{{ __('expert.status.'.$row->status->value) }}</x-ui.badge>
             </div>
             <p>{{ \App\Modules\Expert\Services\RuleText::recommendation($row) }}</p>
-            <p class="text-sm text-kl-ink-muted">{{ $snapshot['source']['citation'] }} · {{ $row->schoolYear->label }} @if($row->section) · {{ $row->section->display_name }} @endif</p>
+            @if($row->section)
+                <x-records.label :token="$row->section->color_token">{{ $row->section->display_name }}</x-records.label>
+            @endif
             <details class="text-sm">
                 <summary class="kl-touch kl-focus cursor-pointer font-semibold">{{ __('expert.why') }}</summary>
                 <ul class="space-y-3">

@@ -41,7 +41,7 @@
         @else
         <form method="POST" action="{{ route('teacher.game-assignments.class.update') }}" class="space-y-5">
             @csrf @method('PUT')
-            <div class="max-w-md"><label for="class_name" class="mb-1 block text-sm font-semibold text-gray-700">Class</label><select id="class_name" name="class_name" required class="w-full rounded-xl border-gray-300 focus:border-orange-400 focus:ring-orange-300"><option value="">Choose a class</option>@foreach($classNames as $className)<option value="{{ $className }}" @selected(old('class_name') === $className)>{{ \App\Models\Student::sectionLabel($className) }}</option>@endforeach</select></div>
+            <div class="max-w-md"><label for="class_name" class="mb-1 block text-sm font-semibold text-gray-700">Class</label><select id="class_name" name="class_name" required class="w-full rounded-xl border-gray-300 focus:border-orange-400 focus:ring-orange-300"><option value="">Choose a class</option>@foreach($classNames as $className)<option value="{{ $className }}" @selected(old('class_name') === $className)>{{ $sections->firstWhere('name', $className)?->display_name ?? \App\Models\Student::sectionLabel($className) }}</option>@endforeach</select></div>
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">@foreach($games as $game)
                 <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3 transition hover:border-orange-300 hover:bg-orange-50/40"><input type="checkbox" name="games[]" value="{{ $game['slug'] }}" class="mt-1 rounded border-gray-300 text-orange-500 focus:ring-orange-300"><span><span class="block font-bold text-gray-800">{{ $game['name'] }}</span><span class="mt-0.5 block text-xs text-gray-500">{{ $game['desc'] }}</span></span></label>
             @endforeach</div>
@@ -61,17 +61,20 @@
                     <span class="pointer-events-none absolute bottom-0 inset-y-auto flex h-[46px] items-center pl-4 text-gray-500"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>
                     <input id="gameAssignmentStudentSearch" name="search" value="{{ $search }}" type="search" placeholder="Search by student name..." autocomplete="off" class="w-full rounded-xl border border-gray-300 bg-white py-3 pl-11 pr-4 text-sm text-gray-800 shadow-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100">
                 </div>
+                <x-records.filters :sections="$sections" :section-field="$sections->isNotEmpty()" />
+                @if($sections->isEmpty())
                 <div>
                     <label for="gameAssignmentSectionFilter" class="mb-1 block text-sm font-semibold text-gray-700">Filter by section</label>
                     <select id="gameAssignmentSectionFilter" name="section" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm text-gray-800 shadow-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100">
                         <option value="">All sections</option>
                         @foreach($classNames as $className)
-                            <option value="{{ $className }}" @selected($section === $className)>{{ \App\Models\Student::sectionLabel($className) }}</option>
+                            <option value="{{ $className }}" @selected($section === $className)>{{ $sections->firstWhere('name', $className)?->display_name ?? \App\Models\Student::sectionLabel($className) }}</option>
                         @endforeach
                         <option value="__unassigned" @selected($section === '__unassigned')>Unassigned section</option>
                     </select>
                 </div>
-                <button type="submit" class="sr-only">{{ __('games_progress.search_students') }}</button>
+                @endif
+                <x-ui.button type="submit" variant="secondary">{{ __('audit.filter') }}</x-ui.button>
                 <p class="text-xs text-gray-500 sm:col-span-2">{{ __('games_progress.showing_students', ['count' => $students->count(), 'total' => $students->total()]) }}</p>
             </form>
         @endif
@@ -82,7 +85,7 @@
                 $classSlugs = ($classAssignments[$student->class_name] ?? collect())->pluck('game_slug')->all();
             @endphp
             <details class="group rounded-2xl border border-gray-200 bg-white shadow-sm" {{ $loop->first ? 'open' : '' }}>
-                <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-4 sm:p-5"><span><span class="block font-bold text-[#182438]">{{ $student->name }}</span><span class="mt-1 block text-xs text-gray-500">{{ \App\Models\Student::sectionLabel($student->class_name) }} · {{ count(array_unique(array_merge($directSlugs, $classSlugs))) }} game(s) available including class assignments</span></span><span class="rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-orange-700 group-open:hidden">Edit games</span><span class="hidden rounded-full bg-gray-100 px-3 py-1 text-xs font-bold text-gray-600 group-open:inline">Close</span></summary>
+                <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-4 sm:p-5"><span><span class="block font-bold text-[#182438]">{{ $student->name }}</span><span class="mt-1 block text-xs text-gray-500"><x-records.label :token="$student->section_token">{{ $student->section_display }}</x-records.label> · {{ count(array_unique(array_merge($directSlugs, $classSlugs))) }} game(s) available including class assignments</span></span><span class="rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-orange-700 group-open:hidden">Edit games</span><span class="hidden rounded-full bg-gray-100 px-3 py-1 text-xs font-bold text-gray-600 group-open:inline">Close</span></summary>
                 <div class="border-t border-gray-100 p-4 sm:p-5">
                     <form method="POST" action="{{ route('teacher.game-assignments.student.update', $student) }}" class="space-y-4">
                         @csrf @method('PUT')

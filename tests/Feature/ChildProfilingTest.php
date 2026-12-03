@@ -82,8 +82,10 @@ class ChildProfilingTest extends TestCase
         $this->assertDatabaseHas('guardian_student', ['guardian_id' => $guardian->id, 'student_id' => $sibling->id, 'relationship' => 'mother']);
 
         $this->assertDatabaseHas('parent_student', ['student_id' => $sibling->id, 'parent_id' => $parent->id]);
+        $this->addCompleteGuardian($sibling);
+        $this->addCompleteGuardian($child);
         $this->actingAs($worker)->delete(route('children.guardians.unlink', [$sibling, $guardian]))->assertSessionHasNoErrors();
-        $this->assertNotNull(DB::table('guardian_student')->where('student_id', $sibling->id)->value('unlinked_at'));
+        $this->assertNotNull(DB::table('guardian_student')->where('student_id', $sibling->id)->where('guardian_id', $guardian->id)->value('unlinked_at'));
         $this->actingAs($parent)->get(route('parent.children.show', $sibling))->assertForbidden();
 
         $this->actingAs($worker)->delete(route('children.guardians.destroy', [$child, $guardian]))->assertSessionHasNoErrors();
@@ -136,7 +138,7 @@ class ChildProfilingTest extends TestCase
     // Searches the assigned child's accounts across pages before rendering the avatar row.
     public function test_cdw_accounts_searches_before_paginating_and_shows_the_child_avatar(): void
     {
-        config(['kidlink.profiling.page_size' => 1]);
+        config(['kidlink.records.page_size' => 1]);
         $worker = $this->account('teacher');
         $target = $this->child($worker, attributes: ['first_name' => 'Older', 'created_at' => now()->subYear()]);
         $this->child($worker, attributes: ['first_name' => 'NewestMatchless']);

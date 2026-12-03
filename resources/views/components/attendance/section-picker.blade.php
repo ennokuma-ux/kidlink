@@ -3,7 +3,7 @@
 <details class="space-y-2" @if($sections->currentPage() > 1) open @endif>
     <summary class="kl-touch kl-focus inline-flex cursor-pointer items-center gap-2 rounded-xl border border-kl-border px-3 text-sm font-semibold">
         {{ __('attendance.section') }}
-        <span class="text-kl-ink-muted">{{ $current?->name ?? __('hardening.unplaced') }}</span>
+        <span class="text-kl-ink-muted">{{ $current?->display_name ?? __('hardening.unplaced') }}</span>
     </summary>
     <ul class="flex flex-wrap gap-2" aria-label="{{ __('attendance.section') }}">
         @foreach($sections as $option)
@@ -11,7 +11,7 @@
                 <x-ui.button :href="route($target, ['section' => $option->id] + $filters)" size="sm"
                     :variant="$option->is($current) ? 'primary' : 'secondary'"
                     :aria-current="$option->is($current) ? 'true' : null">
-                    {{ $option->name }}
+                    {{ $option->display_name }}
                     @if($showYear)
                         <span class="font-normal">({{ $option->schoolYear->label }})</span>
                     @endif

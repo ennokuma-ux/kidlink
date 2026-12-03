@@ -161,21 +161,22 @@ class RevisionR1Test extends TestCase
             ->assertSee('bg-kl-accent px-1.5 py-0.5 text-xs font-bold tabular-nums text-kl-on-accent">1</span>', false);
     }
 
-    // Verifies the exact month boundaries for both standard sections and the three CDW chart buckets.
+    // Verifies the exact R4 month boundaries for placement and the two analytics buckets.
     public function test_calendar_month_age_bounds_drive_placement_and_analytics(): void
     {
         $this->travelTo(today()->setDate(2026, 12, 3));
         $this->assertSame([24, 59], app(CenterSettings::class)->enrollmentAgeRangeMonths());
         $worker = $this->account('teacher');
-        foreach ([23 => null, 24 => Student::SECTION_YOUNGER, 36 => Student::SECTION_YOUNGER,
-            47 => Student::SECTION_YOUNGER, 48 => Student::SECTION_OLDER, 59 => Student::SECTION_OLDER, 60 => null] as $months => $group) {
+        [$youngerLabel, $olderLabel] = array_keys(SectionPlacement::ranges());
+        foreach ([23 => null, 24 => $youngerLabel, 35 => $youngerLabel, 36 => $olderLabel,
+            47 => $olderLabel, 48 => $olderLabel, 59 => $olderLabel, 60 => null] as $months => $group) {
             $birth = today()->subMonthsNoOverflow($months)->toDateString();
             $this->assertSame($group, SectionPlacement::forDateOfBirth($birth));
             $this->child($worker, attributes: ['date_of_birth' => $birth, 'class_name' => $group]);
         }
-        $this->child($worker, attributes: ['date_of_birth' => today()->subMonthsNoOverflow(48)->toDateString(), 'class_name' => Student::SECTION_OLDER]);
+        $this->child($worker, attributes: ['date_of_birth' => today()->subMonthsNoOverflow(48)->toDateString(), 'class_name' => $olderLabel]);
         $this->actingAs($worker)->get(route('teacher.dashboard', ['scope' => 'all']))->assertOk()
-            ->assertViewHas('ageDistribution', ['2 years old' => 1, '3 years old' => 2, Student::SECTION_OLDER => 3])
+            ->assertViewHas('ageDistribution', [$youngerLabel => 2, $olderLabel => 5])
             ->assertDontSee('enrollTrendChart', false);
         $this->actingAs($this->account('super_admin'))->get(route('admin.analytics.index', ['scope' => 'all']))->assertOk()
             ->assertDontSee('enrollmentChart', false)->assertDontSee('Active Enrolments');
@@ -197,9 +198,9 @@ class RevisionR1Test extends TestCase
         $year = $this->createActiveSchoolYear();
         $worker = $this->account('teacher');
         $younger = $this->child(attributes: ['class_name' => '1-3 years old']);
-        $existing = $this->child(attributes: ['class_name' => Student::SECTION_YOUNGER]);
+        $existing = $this->child(attributes: ['class_name' => '2-3 years old']);
         $legacySection = $this->section($year, $worker, ['name' => '1-3 years old', 'age_min_months' => 12, 'age_max_months' => 47]);
-        $existingSection = $this->section($year, $worker, ['name' => Student::SECTION_YOUNGER, 'age_min_months' => 24, 'age_max_months' => 47]);
+        $existingSection = $this->section($year, $worker, ['name' => '2-3 years old', 'age_min_months' => 24, 'age_max_months' => 47]);
         $request = AccountRequest::create([
             'requested_by' => $worker->id, 'role' => 'student', 'first_name' => 'Mia', 'last_name' => 'Reyes',
             'class_name' => '4-5 years old', 'status' => 'pending',
@@ -209,10 +210,10 @@ class RevisionR1Test extends TestCase
         ]);
 
         $migration->up();
-        $this->assertSame(Student::SECTION_YOUNGER, $younger->fresh()->class_name);
-        $this->assertSame(Student::SECTION_OLDER, $request->fresh()->class_name);
-        $this->assertSame(Student::SECTION_OLDER, $assignment->fresh()->class_name);
-        $this->assertSame(Student::SECTION_YOUNGER.' ('.$legacySection->id.')', $legacySection->fresh()->name);
+        $this->assertSame('2-3 years old', $younger->fresh()->class_name);
+        $this->assertSame('4 years to 4 years 11 months', $request->fresh()->class_name);
+        $this->assertSame('4 years to 4 years 11 months', $assignment->fresh()->class_name);
+        $this->assertSame('2-3 years old'.' ('.$legacySection->id.')', $legacySection->fresh()->name);
         $this->assertSame(24, $legacySection->fresh()->age_min_months);
 
         $migration->down();
@@ -221,8 +222,8 @@ class RevisionR1Test extends TestCase
         $this->assertSame('4-5 years old', $assignment->fresh()->class_name);
         $this->assertSame('1-3 years old', $legacySection->fresh()->name);
         $this->assertSame(12, $legacySection->fresh()->age_min_months);
-        $this->assertSame(Student::SECTION_YOUNGER, $existing->fresh()->class_name);
-        $this->assertSame(Student::SECTION_YOUNGER, $existingSection->fresh()->name);
+        $this->assertSame('2-3 years old', $existing->fresh()->class_name);
+        $this->assertSame('2-3 years old', $existingSection->fresh()->name);
         $this->assertFalse(Schema::hasTable('center_age_group_rename_backup'));
         $migration->up();
     }

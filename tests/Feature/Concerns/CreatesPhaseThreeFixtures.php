@@ -35,9 +35,18 @@ trait CreatesPhaseThreeFixtures
     {
         $guardian = Guardian::create([
             'user_id' => $parent->id, 'first_name' => 'Ana', 'last_name' => 'Rivera',
-            'date_of_birth' => '1994-04-10', 'occupation' => 'Baker',
+            'date_of_birth' => '1994-04-10', 'occupation' => 'Baker', 'contact' => '09170000001',
         ]);
         $child->guardians()->attach($guardian->id, ['relationship' => 'mother', 'is_primary' => true]);
+
+        return $guardian;
+    }
+
+    // Adds a complete guardian without granting access through an adult login.
+    protected function addCompleteGuardian(Student $child): Guardian
+    {
+        $guardian = Guardian::create(['first_name' => 'Ada', 'last_name' => 'Guardian', 'contact' => '09170000001']);
+        $child->guardians()->attach($guardian->id, ['relationship' => 'guardian']);
 
         return $guardian;
     }
@@ -57,7 +66,7 @@ trait CreatesPhaseThreeFixtures
         return [
             'role' => 'student',
             'child' => $child + ['first_name' => 'Mia', 'last_name' => 'Rivera', 'sex' => 'Female', 'date_of_birth' => '2022-07-03'],
-            'guardians' => $guardians ?: [['first_name' => 'Ana', 'last_name' => 'Rivera', 'relationship' => 'mother', 'is_primary' => true]],
+            'guardians' => $guardians ?: [['first_name' => 'Ana', 'last_name' => 'Rivera', 'relationship' => 'mother', 'is_primary' => true, 'contact' => '09170000001']],
             'enrollment' => $enrollment + ['session' => 'morning'],
         ];
     }
@@ -68,6 +77,7 @@ trait CreatesPhaseThreeFixtures
         return $overrides + [
             'role' => 'student', 'first_name' => 'Mia', 'last_name' => 'Reyes', 'email' => 'mia@test.local', 'contact' => '09170000000',
             'sex' => 'Female', 'date_of_birth' => '2022-04-15', 'enrolled_on' => $year->starts_on,
+            'guardians' => $this->intake()['guardians'],
         ];
     }
 }

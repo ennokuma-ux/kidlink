@@ -6,6 +6,7 @@ use App\Models\AccountRequest;
 use App\Models\Student;
 use App\Models\User;
 use App\Modules\Profiling\ChildAccess;
+use App\Modules\Profiling\CdwRecordFilters;
 use App\Modules\Profiling\Enums\AccountsTab;
 use App\Modules\Profiling\Enums\AccountRequestStatus;
 use App\Modules\Profiling\Enums\StudentAccountSort;
@@ -24,18 +25,24 @@ class ListCdwAccounts
     {
         $students = $this->access->forCdw($teacher);
         $assigned = (clone $students)->select('students.id');
+        $matched = CdwRecordFilters::children(clone $students, $filters);
+        $section = $filters['section'] ?? null;
+        if ($section !== null && ! ctype_digit((string) $section)) {
+            $matched->where('class_name', $section === '__none' ? null : $section);
+        }
+        $matchedIds = (clone $matched)->select('students.id');
         $family = Student::forGuardianLogin(DB::raw('users.id'))->selectRaw('1');
         $parents = User::query()->where('role', 'parent')
-            ->whereExists((clone $family)->whereIn('students.id', clone $assigned)->toBase())
+            ->whereExists((clone $family)->whereIn('students.id', $matchedIds)->toBase())
             ->addSelect(['has_other_children' => (clone $family)->whereNotIn('students.id', clone $assigned)->limit(1)]);
         $requests = AccountRequest::query()->where('requested_by', $teacher->id);
         $search = $filters['q'] ?? '';
-        $size = config('kidlink.profiling.page_size');
+        $size = CdwRecordFilters::pageSize();
 
         $sections = (clone $students)->whereNotNull('class_name')->distinct()->orderBy('class_name')->pluck('class_name');
-        $activeStudents = $this->studentFilters((clone $students)->where('is_active', true),
+        $activeStudents = $this->studentFilters((clone $matched)->where('is_active', true),
             $tab === AccountsTab::Students ? $filters : []);
-        $archivedStudents = $this->studentFilters((clone $students)->where('is_active', false),
+        $archivedStudents = $this->studentFilters((clone $matched)->where('is_active', false),
             $tab === AccountsTab::Archived ? ['q' => $search] : []);
 
         $requestCounts = (clone $requests)->toBase()->select('status', DB::raw('count(*) as total'))
@@ -45,21 +52,22 @@ class ListCdwAccounts
         return [
             'students' => $this->studentPage($activeStudents, AccountsTab::Students, 'students_page'),
             'archivedStudents' => $this->studentPage($archivedStudents, AccountsTab::Archived, 'archived_students_page'),
-            'activeParents' => $this->parentPage((clone $parents)->where('is_active', true), $students, AccountsTab::Parents,
+            'activeParents' => $this->parentPage((clone $parents)->where('is_active', true), $matched, AccountsTab::Parents,
                 $tab === AccountsTab::Parents ? $search : '', 'parents_page'),
-            'archivedParents' => $this->parentPage((clone $parents)->where('is_active', false), $students, AccountsTab::Archived,
+            'archivedParents' => $this->parentPage((clone $parents)->where('is_active', false), $matched, AccountsTab::Archived,
                 $tab === AccountsTab::Archived ? $search : '', 'archived_parents_page'),
             'accountRequests' => $requests->with(['reviewer', 'student'])->latest()->orderByDesc('id')
                 ->paginate($size, pageName: 'requests_page')->withQueryString()->appends(['view' => AccountsTab::Requests->value]),
             'requestCounts' => $requestCounts->all() + array_fill_keys(array_column(AccountRequestStatus::cases(), 'value'), 0),
             'sections' => $sections,
+            'sectionChoices' => CdwRecordFilters::sections($teacher->id),
         ];
     }
 
     // Applies the active child filters using stored values and birth date bounds.
     private function studentFilters(Builder $query, array $filters): Builder
     {
-        foreach (['section' => 'class_name', 'year' => 'academic_year', 'hand' => 'dominant_hand'] as $key => $column) {
+        foreach (['year' => 'academic_year', 'hand' => 'dominant_hand'] as $key => $column) {
             if (isset($filters[$key])) {
                 $query->where($column, $filters[$key] === '__none' ? null : $filters[$key]);
             }
@@ -97,20 +105,14 @@ class ListCdwAccounts
 
         $sort = StudentAccountSort::tryFrom($filters['sort'] ?? '') ?? StudentAccountSort::Newest;
 
-        return match ($sort) {
-            StudentAccountSort::Name => $query->orderBy('students.first_name')->orderBy('students.last_name'),
-            StudentAccountSort::Youngest => $query->orderByDesc('date_of_birth'),
-            StudentAccountSort::Oldest => $query->orderBy('date_of_birth'),
-            StudentAccountSort::RecentlyEnrolled => $query->orderByRaw('enrolled_date DESC NULLS LAST'),
-            StudentAccountSort::Newest => $query->orderByRaw('created_at DESC NULLS LAST'),
-        };
+        return $sort->apply($query);
     }
 
     // Pages child accounts with their legacy and normalized guardian names loaded.
     private function studentPage(Builder $query, AccountsTab $tab, string $page): LengthAwarePaginator
     {
-        return $query->with(['parents', 'guardians'])->orderByDesc('students.id')
-            ->paginate(config('kidlink.profiling.page_size'), pageName: $page)->withQueryString()->appends(['view' => $tab->value]);
+        return $query->with(['parents', 'guardians', 'currentEnrollment.section'])->orderByDesc('students.id')
+            ->paginate(CdwRecordFilters::pageSize(), pageName: $page)->withQueryString()->appends(['view' => $tab->value]);
     }
 
     // Pages parent accounts and loads children on the worker's roster.
@@ -118,7 +120,7 @@ class ListCdwAccounts
     {
         $parents = $query->when($search !== '', fn (Builder $parents) => $this->matchPerson($parents, $search))
             ->orderBy('first_name')->orderBy('last_name')->orderBy('id')
-            ->paginate(config('kidlink.profiling.page_size'), pageName: $page)->withQueryString()->appends(['view' => $tab->value]);
+            ->paginate(CdwRecordFilters::pageSize(), pageName: $page)->withQueryString()->appends(['view' => $tab->value]);
 
         $this->links->loadChildren($parents->getCollection(), $students);
 

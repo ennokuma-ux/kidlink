@@ -25,7 +25,7 @@ class GamePresentationTest extends TestCase
         ]);
         $student = Student::create([
             'first_name' => 'Mia', 'last_name' => 'Learner',
-            'sex' => 'Female', 'date_of_birth' => '2021-02-01', 'class_name' => '4-5 years old',
+            'sex' => 'Female', 'date_of_birth' => '2021-02-01', 'class_name' => '3 years to 4 years 11 months',
             'dominant_hand' => 'Right', 'teacher_id' => $teacher->id,
             'enrolled_date' => now(), 'is_active' => true,
         ]);
@@ -51,7 +51,8 @@ class GamePresentationTest extends TestCase
             $this->assertSame(3, substr_count($stage->getContent(), 'src="'.asset($image).'?v='));
             $stage->assertSee(str_replace('/', '\/', $image), false);
 
-            $this->get(route($prefix.'practice'))->assertOk()
+            $this->get(route($prefix.'practice'))->assertOk()->assertSee('data-game-map-link', false)
+                ->assertSeeInOrder([__('game.back_to_map'), 'window.KidLinkGameConfig'], false)
                 ->assertSee('bg-kl-surface-muted', false)
                 ->assertSee('background:rgb(var(--kl-surface-muted)', false)
                 ->assertSee('KidLinkGame.answer(false)', false)

@@ -32,6 +32,6 @@ final class RecommendationFilterRequest extends FormRequest
             'evaluation' => ['nullable', 'integer', 'min:1'],
             'rule' => $admin ? ['nullable', 'string', 'exists:expert_rules,code'] : ['prohibited'],
             'school_year' => $admin ? ['nullable', 'integer', 'min:1'] : ['prohibited'],
-        ];
+        ] + \App\Modules\Profiling\CdwRecordFilters::rules();
     }
 }

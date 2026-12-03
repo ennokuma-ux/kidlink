@@ -7,6 +7,7 @@
 <x-ui.card class="mb-4 space-y-4">
     <x-ui.page-header :title="__('teacher.manage_accounts')" :subtitle="__('teacher.manage_accounts_subtitle')">
         <x-slot:actions>
+            <x-ui.button variant="secondary" :href="route('children.needs-guardian')">{{ __('records.needs_guardian') }}</x-ui.button>
             <x-ui.button :href="route('teacher.account-requests.create')">{{ __('teacher.request_account') }}</x-ui.button>
         </x-slot:actions>
     </x-ui.page-header>
@@ -26,9 +27,14 @@
         <input type="hidden" name="view" value="{{ $tab->value }}">
         <div class="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <x-ui.field name="q" type="search" :label="__('teacher.search_accounts')" :value="$filters['q'] ?? ''" />
+            @if($tab->value !== 'requests')
+                <x-records.filters :sections="$sectionChoices" :section-field="$sectionChoices->isNotEmpty()" />
+                @if($sectionChoices->isEmpty())
+                    <x-profiling.field field="section" :label="__('records.section')" :values="$filters" as="select"
+                        :options="$sections->mapWithKeys(fn ($name) => [$name => \App\Models\Student::sectionLabel($name)])->all() + ['__none' => __('teacher.unassigned')]" :placeholder="__('records.all_sections')" />
+                @endif
+            @endif
             @if($tab->value === 'students')
-                <x-profiling.field field="section" :label="__('enrollment.fields.section_id')" :values="$filters" as="select"
-                    :options="$sections->mapWithKeys(fn ($name) => [$name => $name])->all() + ['__none' => __('teacher.unassigned')]" :placeholder="__('enrollment.any_section')" />
                 <x-profiling.field field="year" :label="__('enrollment.fields.school_year')" :values="$filters" />
                 <x-profiling.field field="age" :label="__('teacher.age')" :values="$filters" type="number" min="0" :max="config('kidlink.profiling.account_age_filter_limit')" />
                 <x-profiling.field field="hand" :label="__('student.hand_label')" :values="$filters" as="select"
@@ -79,9 +85,7 @@
                     </td>
                     <td class="px-6 py-4 text-[#5f6873]">{{ \App\Models\Student::ageLabel($student->age) }}</td>
                     <td class="px-6 py-4">
-                        <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $student->class_name ? 'bg-[#fff0e6] text-[#ff8555]' : 'bg-[#f1e7cc] text-[#6b7280]' }}">
-                            {{ $student->class_name ? \App\Models\Student::sectionLabel($student->class_name) : __('teacher.unassigned') }}
-                        </span>
+                        <x-records.label :token="$student->section_token">{{ $student->section_display }}</x-records.label>
                     </td>
                     <td class="px-6 py-4 text-[#5f6873] whitespace-nowrap">{{ $student->academic_year ?? __('profiling.unspecified') }}</td>
                     <td class="px-6 py-4 text-[#5f6873]">{{ $student->handLabel() }}</td>
@@ -218,7 +222,7 @@
                             @endif
                             </div>
                         </td>
-                        <td class="px-6 py-4 text-[#5f6873]">{{ $student->class_name ? \App\Models\Student::sectionLabel($student->class_name) : __('profiling.unspecified') }}</td>
+                        <td class="px-6 py-4 text-[#5f6873]"><x-records.label :token="$student->section_token">{{ $student->section_display }}</x-records.label></td>
                         <td class="px-6 py-4 text-[#5f6873] whitespace-nowrap">{{ $student->academic_year ?? __('profiling.unspecified') }}</td>
                         <td class="px-6 py-4 text-[#5f6873]">{{ $student->handLabel() }}</td>
                         <td class="px-6 py-4 text-[#5f6873]">{{ $student->guardians->pluck('name')->merge($student->parents->pluck('full_name'))->filter()->unique()->implode(', ') ?: __('profiling.unspecified') }}</td>

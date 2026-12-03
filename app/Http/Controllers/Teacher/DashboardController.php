@@ -12,9 +12,10 @@ use App\Models\Student;
 use App\Services\AnalyticsService;
 use App\Modules\Expert\Services\RecommendationQueries;
 use App\Modules\Profiling\ChildAccess;
+use App\Modules\Profiling\CdwRecordFilters;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 class DashboardController extends Controller
@@ -24,9 +25,6 @@ class DashboardController extends Controller
      * ranking the service already produced untouched.
      */
     public const SORT_OPTIONS = ['section', 'name', 'performance'];
-
-    /** Students per page in the "score by category per student" table. */
-    public const SCORES_PER_PAGE = 8;
 
     /** Fragments the dashboard can reload on their own, without recomputing the page. */
     public const PARTIALS = ['scores', 'levels'];
@@ -39,15 +37,18 @@ class DashboardController extends Controller
         $teacherId = auth()->id();
         $today = Carbon::today();
 
-        $allStudents = $access->forCdw($request->user())->where('is_active', true)->orderBy('id')->get();
+        $filters = $request->validate(['age_group' => \App\Modules\Enrollment\EnrollmentRules::ageGroupRule()]);
+        $roster = CdwRecordFilters::age($access->forCdw($request->user())->where('is_active', true), $filters['age_group'] ?? null);
+        $allStudents = $roster->with('currentEnrollment.section')->orderBy('id')->get();
+        $sectionLabels = $allStudents->keyBy('class_name');
 
         $totalStudents = $allStudents->count();
 
         $todayAttendance = Attendance::submitted()->whereDate('date', $today)
-            ->whereIn('student_id', $allStudents->pluck('id'))
-            ->get();
-        $presentToday = $todayAttendance->where('status', 'Present')->count();
-        $absentToday = $todayAttendance->where('status', 'Absent')->count();
+            ->whereIn('student_id', (clone $roster)->reorder()->select('students.id'))
+            ->selectRaw('status, COUNT(*) AS total')->groupBy('status')->pluck('total', 'status');
+        $presentToday = (int) ($todayAttendance['Present'] ?? 0);
+        $absentToday = (int) ($todayAttendance['Absent'] ?? 0);
 
         $weekStart = $today->copy()->startOfWeek(Carbon::MONDAY);
         $weekEnd = $weekStart->copy()->addDays(6);
@@ -87,7 +88,12 @@ class DashboardController extends Controller
                 'absentToday' => $absentToday,
                 'activitiesToday' => $activitiesToday,
                 'availableSections' => $availableSections,
-                'allStudents' => $allStudents->sortBy('name')->values(),
+                'allStudents' => app(\App\Modules\Profiling\Actions\SearchChildAccounts::class)->page(
+                    clone $roster, trim($request->string('q')->toString()), max(1, $request->integer('page', 1)),
+                    CdwRecordFilters::pageSize(), ['students.*'],
+                )->withQueryString(),
+                'sectionLabels' => $sectionLabels,
+                'sectionLegend' => $this->analytics->sectionLegend($allStudents),
             ]);
         }
 
@@ -95,15 +101,12 @@ class DashboardController extends Controller
             ? $allStudents->values()
             : $allStudents->where('class_name', $section)->values();
 
-        $allStudentIds = $allStudents->pluck('id')->all();
-
         $sectionStudentIds = $students->pluck('id')->all();
 
-        $studentOptions = $students;
         $selectedStudent = null;
         $studentId = $request->query('student');
         if ($studentId !== null && $studentId !== '') {
-            $selectedStudent = $studentOptions->firstWhere('id', (int) $studentId);
+            $selectedStudent = $students->firstWhere('id', (int) $studentId);
         }
 
         if ($selectedStudent) {
@@ -121,21 +124,21 @@ class DashboardController extends Controller
         $eccdBands = $this->analytics->eccdBands($studentIds);
         $attendanceRate = $this->analytics->attendanceRateTrend($studentIds, 6);
 
-        $attendanceStudents = $this->analytics->attendanceByStudent(
-            $this->analytics->orderStudents($students, $sort)
-        );
-        if ($sort === 'performance') {
-            // Orders rows by lowest recorded rate and then by child ID.
-            usort($attendanceStudents, fn ($a, $b) => [$a['rate'] === null, $a['rate'] ?? 0, $a['student_id']] <=> [$b['rate'] === null, $b['rate'] ?? 0, $b['student_id']]);
+        $attendanceRoster = (clone $roster)->reorder();
+        if ($section !== '') {
+            $attendanceRoster->where('class_name', $section);
         }
+        if ($selectedStudent !== null) {
+            $attendanceRoster->whereKey($selectedStudent->id);
+        }
+        $attendanceStudents = $this->analytics->attendancePage($attendanceRoster, $sort);
         $attendancePeriod = $this->analytics->attendancePeriod($studentIds, (string) $request->query('att_mode', 'week'), $request->query('att_date'));
         $weeklyBreakdown = $attendancePeriod['rows'];
         $attendanceKeep = collect($request->query())->except(['att_mode', 'att_date'])->filter(fn ($value) => is_scalar($value))->all();
         $gamePerformance = $this->analytics->gamePerformance($studentIds);
         $gamePlayTrend = $this->analytics->gamePlayTrend($studentIds, 8);
-        $scores = $this->scoreData($request, $allStudents, $availableSections, $section, $selectedStudent, $sort);
+        $scores = $this->scoreData($request, $roster, $sectionLabels, $availableSections, $section, $selectedStudent, $sort);
 
-        $levelStudentOptions = $allStudents->sortBy('name')->values();
         $levelStudentId = $request->query('level_student', $selectedStudent?->id);
         $levelStudent = $allStudents->firstWhere('id', (int) $levelStudentId);
         $levelProgress = $this->levelProgress($levelStudent ? [$levelStudent->id] : []);
@@ -152,15 +155,14 @@ class DashboardController extends Controller
         if (! in_array($topicType, ['all', 'game', 'eccd'], true)) $topicType = 'all';
 
         $ageDistribution = $selectedStudent ? [] : $this->ageDistribution($studentIds);
+        $ageColors = array_map([Student::class, 'colorForSection'], array_keys(\App\Support\SectionPlacement::ranges()));
         $sectionLegend = $this->analytics->sectionLegend($allStudents);
-
         return view('teacher.dashboard', $scores + compact(
             'totalStudents',
             'presentToday',
             'absentToday',
             'activitiesToday',
             'students',
-            'studentOptions',
             'selectedStudent',
             'summary',
             'attendanceRate',
@@ -169,13 +171,13 @@ class DashboardController extends Controller
             'attendanceKeep',
             'eccdBands',
             'ageDistribution',
+            'ageColors',
             'gamePerformance',
             'gamePlayTrend',
             'attendanceStudents',
             'levelProgress',
             'currentGameLevels',
             'levelStudent',
-            'levelStudentOptions',
             'topicType',
             'recommendations',
             'missingRecords',
@@ -186,7 +188,8 @@ class DashboardController extends Controller
             'sort',
             'availableSections',
             'sectionByStudent',
-            'sectionLegend'
+            'sectionLegend',
+            'sectionLabels'
         ));
     }
 
@@ -197,13 +200,10 @@ class DashboardController extends Controller
         $today = Carbon::today();
         $buckets = [];
 
-        foreach (config('kidlink.age_groups.chart') as $label => $range) {
-            $firstBirth = $today->copy()->subMonthsNoOverflow($range['max'] + 1)->addDay()->toDateString();
-            $endExclusive = $today->copy()->subMonthsNoOverflow($range['min'])->addDay()->toDateString();
-            $buckets[__('age_groups.'.$label)] = (clone $children)
-                ->where('date_of_birth', '>=', $firstBirth)
-                ->where('date_of_birth', '<', $endExclusive)
-                ->count();
+        foreach (\App\Support\SectionPlacement::ranges() as $range) {
+            [$oldest, $end] = \App\Support\SectionPlacement::birthDates($range['min'], $range['max'], $today);
+            $buckets[__('age_groups.'.$range['label'])] = (clone $children)
+                ->where('date_of_birth', '>=', $oldest)->where('date_of_birth', '<', $end)->count();
         }
 
         return $buckets;
@@ -265,7 +265,8 @@ class DashboardController extends Controller
     {
         abort_unless(in_array($name, self::PARTIALS, true), 404);
 
-        $children = $access->forCdw($request->user())->where('is_active', true);
+        $filters = $request->validate(['age_group' => \App\Modules\Enrollment\EnrollmentRules::ageGroupRule()]);
+        $children = CdwRecordFilters::age($access->forCdw($request->user())->where('is_active', true), $filters['age_group'] ?? null);
 
         if ($name === 'levels') {
             $levelId = $request->query('level_student', $request->query('student'));
@@ -281,9 +282,11 @@ class DashboardController extends Controller
             ]);
         }
 
-        $allStudents = $children
-            ->get(['id', 'first_name', 'last_name', 'full_name', 'class_name']);
-        $availableSections = $this->analytics->availableSections($allStudents);
+        $sectionLabels = CdwRecordFilters::sections($request->user()->id)->keyBy('name');
+        $classNames = (clone $children)->whereNotNull('class_name')->distinct()->pluck('class_name');
+        $availableSections = $this->analytics->availableSections($classNames->map(
+            // Adapts distinct class labels to the shared analytics ordering.
+            fn (string $name) => ['class_name' => $name]));
 
         $section = trim((string) $request->query('section', ''));
         if ($section !== '' && ! in_array($section, $availableSections, true)) {
@@ -297,22 +300,20 @@ class DashboardController extends Controller
 
         $studentParam = $request->query('student');
         $selectedStudent = ($studentParam !== null && $studentParam !== '')
-            ? ($section === '' ? $allStudents : $allStudents->where('class_name', $section))->firstWhere('id', (int) $studentParam)
+            ? ($section === '' ? clone $children : (clone $children)->where('class_name', $section))->find((int) $studentParam)
             : null;
 
         return view('teacher.dashboard.partials.scores',
-            $this->scoreData($request, $allStudents, $availableSections, $section, $selectedStudent, $sort)
+            $this->scoreData($request, $children, $sectionLabels, $availableSections, $section, $selectedStudent, $sort)
             + ['availableSections' => $availableSections]
         );
     }
 
-    /**
-     * Everything the category score table needs. Students are ordered and cut
-     * to the requested page first, so only that page's scores are ever loaded.
-     */
+    // Loads scores and placements for only the displayed category-score page.
     private function scoreData(
         Request $request,
-        Collection $allStudents,
+        Builder $roster,
+        Collection $sectionLabels,
         array $availableSections,
         string $section,
         ?Student $selectedStudent,
@@ -324,33 +325,30 @@ class DashboardController extends Controller
         }
 
         $scoreStudentId = $request->query('score_student', $selectedStudent?->id);
-        $scoreStudents = $scoreSection !== '' ? $allStudents->where('class_name', $scoreSection) : $allStudents;
-        $scoreStudent = $scoreStudents->firstWhere('id', (int) $scoreStudentId);
-
-        $ordered = $this->analytics->orderStudents(
-            $scoreStudent ? collect([$scoreStudent]) : $scoreStudents->values(),
-            $sort
-        );
-
-        $perPage = self::SCORES_PER_PAGE;
-        $total = $ordered->count();
-        $page = min(max(1, (int) $request->query('score_page', 1)), max(1, (int) ceil($total / $perPage)));
-        $pageStudents = $ordered->slice(($page - 1) * $perPage, $perPage)->values();
-
-        $rows = $this->analytics->studentCategoryBreakdown($pageStudents->pluck('id')->all(), $pageStudents);
-
-        $pager = new LengthAwarePaginator($rows, $total, $perPage, $page, [
-            'path' => route('teacher.dashboard'),
-            'pageName' => 'score_page',
-            'query' => $request->except('score_page'),
-        ]);
+        $children = (clone $roster)->reorder();
+        if ($scoreSection !== '') {
+            $children->where('class_name', $scoreSection);
+        }
+        $scoreStudent = $scoreStudentId ? (clone $children)->find((int) $scoreStudentId) : null;
+        if ($scoreStudent !== null) {
+            $children->whereKey($scoreStudent->id);
+        }
+        $size = CdwRecordFilters::pageSize();
+        $page = min(max(1, $request->integer('score_page', 1)), max(1, (int) ceil((clone $children)->count() / $size)));
+        $pager = $this->analytics->orderStudentQuery($children, $sort)
+            ->with('currentEnrollment.section')->paginate($size, ['students.*'], 'score_page', $page)
+            ->withPath(route('teacher.dashboard'))->withQueryString();
+        $pageStudents = $pager->getCollection();
+        $rows = $this->analytics->studentCategoryBreakdown($pageStudents->modelKeys(), $pageStudents);
+        $pager->setCollection(collect($rows));
 
         return [
             'scoreRows' => $rows,
             'scorePager' => $pager,
             'scoreSection' => $scoreSection,
             'scoreStudent' => $scoreStudent,
-            'scoreStudents' => $scoreStudents,
+            'scorePlacements' => $pageStudents->keyBy('id'),
+            'scoreSectionLabels' => $sectionLabels,
         ];
     }
 }

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 class SearchChildAccounts
 {
     // Filters and paginates active children within the caller's authorized roster.
-    public function page(Builder $students, string $search, int $page, int $size): LengthAwarePaginator
+    public function page(Builder $students, string $search, int $page, int $size, array $columns = ['students.id', 'students.first_name', 'students.last_name', 'students.full_name', 'students.class_name']): LengthAwarePaginator
     {
         if ($search !== '') {
             $students->whereAny([
@@ -23,6 +23,6 @@ class SearchChildAccounts
         return $students->where('students.is_active', true)
             ->orderBy('students.first_name')
             ->orderBy('students.id')
-            ->paginate($size, ['students.id', 'students.first_name', 'students.last_name', 'students.full_name', 'students.class_name'], page: $page);
+            ->paginate($size, $columns, page: $page);
     }
 }

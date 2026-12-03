@@ -8,6 +8,7 @@
     'required' => false,
     'errorBag' => 'default',
     'errorKey' => null,
+    'passwordToggle' => false,
 ])
 
 @php
@@ -61,7 +62,11 @@
             <x-ui.textarea :attributes="$controlAttributes">{{ $slot }}</x-ui.textarea>
             @break
         @default
-            <x-ui.input :attributes="$controlAttributes" />
+            @if($passwordToggle)
+                <x-ui.password-input :attributes="$controlAttributes->except('type')" />
+            @else
+                <x-ui.input :attributes="$controlAttributes" />
+            @endif
     @endswitch
     @if($error)
         <p id="{{ $id }}-error" class="text-sm font-semibold text-kl-danger">{{ $error }}</p>

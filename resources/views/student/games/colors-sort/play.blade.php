@@ -10,15 +10,15 @@
 
 <div class="min-h-screen bg-kl-surface-muted p-4 md:p-8">
     <div class="mx-auto max-w-4xl">
-        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="mb-5 flex flex-wrap items-center gap-3">
+            <x-game-map-link game="colors-sort" />
             <div>
                 <h1 class="text-2xl font-bold text-gray-800" style="font-family: 'Fredoka One', cursive;">{{ $levelData['title'] }}</h1>
                 <p class="text-sm text-gray-500 mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
                 @unless($practice)<x-game-stage-help game="colors-sort" />@endunless
             </div>
-            <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
+            <div class="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2">
                 <x-game-kit game="colors-sort" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
-                <a href="{{ route('student.games.colors-sort.stage-select') }}" class="bg-white text-gray-500 px-4 py-2 rounded-lg font-bold border border-gray-200 hover:border-[#ff595e] hover:text-[#ff595e] transition">{{ __('game.back') }}</a>
             </div>
         </div>
 

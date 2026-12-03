@@ -36,6 +36,11 @@
     </div>
 </div>
 
+<form method="GET" action="{{ route('teacher.activities.participation', $activity) }}" class="mb-4 flex flex-wrap items-end gap-3">
+    <x-records.filters :sections="$sections" />
+    <x-ui.button type="submit" variant="secondary">{{ __('audit.filter') }}</x-ui.button>
+</form>
+
 @if ($students->isEmpty())
     <div class="bg-white rounded-xl shadow-sm p-8 text-center">
         <p class="text-[#5f6873]">{{ __('teacher.no_students_to_record') }}</p>
@@ -51,7 +56,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('teacher.activities.participation.save', $activity) }}">
+    <form method="POST" action="{{ route('teacher.activities.participation.save', ['activity' => $activity] + request()->only('section', 'age_group', 'page')) }}">
         @csrf @method('PUT')
         <div class="bg-white rounded-xl shadow-sm overflow-hidden">
             <table class="w-full text-sm">
@@ -68,15 +73,14 @@
                         @php($record = $records->get($student->id))
                         <tr class="border-t border-[#f1e7cc] align-top">
                             <td class="px-4 py-3">
+                                <input type="hidden" name="shown[]" value="{{ $student->id }}">
                                 <input type="checkbox" name="participating[]" value="{{ $student->id }}"
                                        class="participation-toggle w-5 h-5 rounded border-[#f1e7cc] text-[#ff8555] focus:ring-[#ff8555]"
                                        @checked($record)>
                             </td>
                             <td class="px-4 py-3">
                                 <span class="font-medium text-[#182438]">{{ $student->first_name }} {{ $student->last_name }}</span>
-                                @if($student->class_name)
-                                    <span class="block text-xs text-[#6b7280]">{{ \App\Models\Student::sectionLabel($student->class_name) }}</span>
-                                @endif
+                                <x-records.label :token="$student->section_token">{{ $student->section_display }}</x-records.label>
                             </td>
                             <td class="px-4 py-3">
                                 <input type="number" name="score[{{ $student->id }}]" min="0" max="100"
@@ -100,6 +104,7 @@
             <button type="submit" class="px-6 py-2.5 bg-[#ff8555] text-white rounded-lg hover:bg-[#f47548] transition font-medium">{{ __('teacher.save_participation') }}</button>
         </div>
     </form>
+    <x-school-year.pagination :paginator="$students" />
 @endif
 @endsection
 

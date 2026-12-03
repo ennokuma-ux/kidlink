@@ -1,7 +1,7 @@
 {{--
     Score by category per student: heading, filters, one page of rows and the pager.
     Rendered inside the dashboard card and on its own by DashboardController::partial().
-    Needs: $scoreRows, $scorePager, $scoreSection, $scoreStudent, $scoreStudents, $availableSections
+    Needs: $scoreRows, $scorePager, $scoreSection, $scoreStudent, $scorePlacements, $availableSections
 --}}
 @php
     $gameTypes = \App\Services\AnalyticsService::GAME_TYPES;
@@ -28,15 +28,10 @@
     <label class="text-xs font-semibold text-[#5f6873]">Section
         <select name="score_section" class="block mt-1 rounded-lg border border-[#d8d2c5] px-3 py-2 text-sm" onchange="this.form.score_student.value='';this.form.requestSubmit()">
             <option value="">All sections</option>
-            @foreach($availableSections as $option)<option value="{{ $option }}" @selected($scoreSection === $option)>{{ \App\Models\Student::sectionLabel($option) }}</option>@endforeach
+            @foreach($availableSections as $option)<option value="{{ $option }}" @selected($scoreSection === $option)>{{ ($scoreSectionLabels[$option] ?? null)?->section_display ?? ($scoreSectionLabels[$option] ?? null)?->display_name ?? \App\Models\Student::sectionLabel($option) }}</option>@endforeach
         </select>
     </label>
-    <label class="text-xs font-semibold text-[#5f6873]">Individual student
-        <select name="score_student" class="block mt-1 rounded-lg border border-[#d8d2c5] px-3 py-2 text-sm" onchange="this.form.requestSubmit()">
-            <option value="">Show selected section</option>
-            @foreach($scoreStudents as $option)<option value="{{ $option->id }}" @selected($scoreStudent && $scoreStudent->id === $option->id)>{{ $option->name }}</option>@endforeach
-        </select>
-    </label>
+    <x-records.child-picker name="score_student" :selected="$scoreStudent" :section="$scoreSection" />
 </form>
 
 <div class="overflow-x-auto">
@@ -69,10 +64,8 @@
                 <tr class="hover:bg-[#fffbf0] transition">
                     <td class="px-3 py-2.5 whitespace-nowrap font-medium text-[#182438]">{{ $row['name'] }}</td>
                     <td class="px-3 py-2.5">
-                        <span class="inline-flex items-center gap-1.5 text-xs text-[#5f6873] whitespace-nowrap">
-                            <span class="w-2 h-2 rounded-full" style="background-color: {{ \App\Models\Student::colorForSection($row['class_name']) }}"></span>
-                            {{ \App\Models\Student::sectionLabel($row['class_name']) }}
-                        </span>
+                        @php($placement = $scorePlacements[$row['student_id']])
+                        <x-records.label :token="$placement->section_token">{{ $placement->section_display }}</x-records.label>
                     </td>
                     @foreach($gameTypes as $game)
                         <td class="px-2 py-2.5 text-center text-sm"><x-score-cell :value="$row['games'][$game] ?? null" /></td>

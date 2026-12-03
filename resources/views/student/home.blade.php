@@ -130,7 +130,7 @@
 
     <x-ui.card>
         <h2 class="text-xl font-bold">{{ $student->first_name }} {{ $student->last_name }}</h2>
-        <p class="mt-1 text-sm text-kl-ink-muted">{{ __('student.age') }} {{ $student->age }} {{ __('student.years_word') }} | {{ __('student.class_label') }} {{ $student->class_name ? \App\Models\Student::sectionLabel($student->class_name) : __('design.not_available') }} | {{ __('student.hand_label') }} {{ $student->handLabel() }}</p>
+        <p class="mt-1 text-sm text-kl-ink-muted">{{ __('student.age') }} {{ $student->age }} {{ __('student.years_word') }} | {{ __('student.class_label') }} {{ $student->class_name ? $student->section_display : __('design.not_available') }} | {{ __('student.hand_label') }} {{ $student->handLabel() }}</p>
     </x-ui.card>
 
     @php

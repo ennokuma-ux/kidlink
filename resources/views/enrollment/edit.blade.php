@@ -30,9 +30,9 @@
             @csrf
             @if($editing)
                 @method('PUT')
-            @else
-                <input type="hidden" name="school_year_id" value="{{ $year->id }}">
             @endif
+            <x-school-year.year-select :year="$year" :locked="$editing" />
+            <x-profiling.age-group-select :value="old('age_group', \App\Support\SectionPlacement::forMonths(\App\Modules\Enrollment\AgeAtSchoolStart::months($student->date_of_birth->toDateString(), $year->starts_on)))" />
             @include('enrollment.fields')
             <div class="flex flex-wrap gap-2">
                 <x-ui.button type="submit">{{ __('profiling.save') }}</x-ui.button>

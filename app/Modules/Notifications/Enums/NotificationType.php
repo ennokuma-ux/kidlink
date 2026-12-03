@@ -46,6 +46,35 @@ enum NotificationType: string
         };
     }
 
+    // Supplies a local picture path for the child-facing version of this notice.
+    public function childPicture(?string $gameSlug = null): string
+    {
+        $icon = match ($this) {
+            self::AnnouncementPosted => 'megaphone',
+            self::ChildAbsent => 'close-circle',
+            self::ChildLate => 'calendar',
+            self::CorrectionRequested => 'pencil',
+            self::CorrectionReviewed => 'checkmark-circle',
+            self::EccdFinalized => 'clipboard',
+            self::EccdDue, self::EccdOverdue => 'calendar',
+            self::RecommendationCreated => 'lightbulb',
+            self::AccountRequestReviewed => 'people',
+            self::SchoolYearActivated, self::SchoolYearClosed => 'flag',
+            self::InterventionShared => 'sparkles',
+            self::PhotoReview, self::PhotoRejected => 'person',
+            self::GameAssigned => 'game-controller',
+        };
+
+        if ($this === self::GameAssigned && $gameSlug !== null) {
+            $image = \App\Games\GameCatalog::game($gameSlug)['image'] ?? null;
+            if ($image !== null && is_file(public_path($image))) {
+                return $image;
+            }
+        }
+
+        return 'assets/icons/'.$icon.'.svg';
+    }
+
     // Creates the concrete notification for this type.
     public function notice(array $parameters, string $route, array $routeParameters, string $icon, string $subjectType, string|int $subjectId, string $deliveryKey): Notifications\DatabaseNotice
     {

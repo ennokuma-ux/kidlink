@@ -272,6 +272,7 @@ class ActivityPlannerWeekTest extends TestCase
     // Submits a valid section activity except for the fields under test.
     private function postActivity(array $overrides = []): TestResponse
     {
+        $this->travelTo(Carbon::parse('2026-06-08 07:00:00'));
         return $this->actingAs($this->teacher)->post('/teacher/activities', array_merge([
             'title' => 'Proposed', 'type' => 'Lesson', 'day_of_week' => 'Monday',
             'start_time' => '09:00', 'end_time' => '10:00', 'week' => $this->mondayOf('2026-06-10'),
@@ -356,6 +357,7 @@ class ActivityPlannerWeekTest extends TestCase
     // Saves changes to the section activity in the selected week.
     public function test_an_activity_can_be_edited(): void
     {
+        $this->travelTo(Carbon::parse('2026-06-08 07:00:00'));
         $activity = $this->makeActivity('Typo', $this->mondayOf('2026-06-10'));
 
         $this->actingAs($this->teacher)->put('/teacher/activities/'.$activity->id, [
@@ -396,6 +398,7 @@ class ActivityPlannerWeekTest extends TestCase
         $this->makeActivity('Keeper', $this->mondayOf('2026-06-10'), [
             'start_time' => '09:00', 'end_time' => '10:00',
         ]);
+        $this->travelTo(Carbon::parse('2026-06-08 07:00:00'));
         $mover = $this->makeActivity('Mover', $this->mondayOf('2026-06-10'), [
             'start_time' => '13:00', 'end_time' => '14:00',
         ]);
@@ -488,6 +491,7 @@ class ActivityPlannerWeekTest extends TestCase
         ]);
     }
 
+    // Updates an existing participation row instead of inserting a duplicate.
     public function test_saving_participation_twice_updates_instead_of_duplicating(): void
     {
         $ana = $this->makeStudent('Ana');
@@ -503,6 +507,7 @@ class ActivityPlannerWeekTest extends TestCase
         $this->assertSame(85, ActivityAttendance::where('activity_id', $activity->id)->first()->score);
     }
 
+    // Removes an unchecked child who was visible on the submitted roster page.
     public function test_unchecking_a_student_removes_their_record(): void
     {
         $ana = $this->makeStudent('Ana');
@@ -515,7 +520,7 @@ class ActivityPlannerWeekTest extends TestCase
         ]);
 
         $this->actingAs($this->teacher)->put("/teacher/activities/{$activity->id}/participation", [
-            'participating' => [$ana->id], 'score' => [$ana->id => 80],
+            'shown' => [$ana->id, $ben->id], 'participating' => [$ana->id], 'score' => [$ana->id => 80],
         ]);
 
         $this->assertDatabaseMissing('activity_attendance', [
@@ -526,6 +531,7 @@ class ActivityPlannerWeekTest extends TestCase
         ]);
     }
 
+    // Clears participation for all children shown on a submitted roster page.
     public function test_saving_nobody_clears_every_record(): void
     {
         $ana = $this->makeStudent('Ana');
@@ -536,7 +542,7 @@ class ActivityPlannerWeekTest extends TestCase
         ]);
 
         $this->actingAs($this->teacher)->put("/teacher/activities/{$activity->id}/participation", [
-            'participating' => [],
+            'shown' => [$ana->id], 'participating' => [],
         ]);
 
         $this->assertSame(0, ActivityAttendance::where('activity_id', $activity->id)->count());

@@ -8,7 +8,8 @@
     $services = $intake['past_eccd_experience'] ?? [];
     $intake = [
         'school_year' => $payload['school_year_label'],
-        'section_id' => $placement['section'] ?? null,
+        'section_id' => isset($placement['section']) ? \App\Modules\SchoolYear\Models\Section::formatLabel(
+            $placement['section'], $placement['age_min_months'] ?? null, $placement['age_max_months'] ?? null) : null,
         'session' => \App\Modules\SchoolYear\Enums\SectionSession::tryFrom($placement['session'] ?? '')?->label(),
         'status' => (\App\Modules\Enrollment\Enums\EnrollmentStatus::tryFrom($intake['status'] ?? '') ?? \App\Modules\Enrollment\Enums\EnrollmentStatus::Continuing)->label(),
         'eligibility' => \App\Modules\Enrollment\Enums\Eligibility::tryFrom($placement['eligibility'] ?? '')?->label(),

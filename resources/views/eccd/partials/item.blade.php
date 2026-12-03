@@ -44,13 +44,13 @@
                     @method('PUT')
                     <input type="hidden" name="revision" value="{{ $evaluation->revision }}">
                     <input type="hidden" name="mark" value="present">
-                    <x-ui.button type="submit" class="min-h-12">
+                    <x-ui.button type="submit" class="min-h-12" :variant="$saved?->mark === \App\Modules\Eccd\Enums\Mark::Present ? 'success' : 'secondary'" :aria-pressed="$saved?->mark === \App\Modules\Eccd\Enums\Mark::Present ? 'true' : 'false'">
                         <x-icon name="checkmark-circle" class="size-5" />{{ __('eccd_checklist.present') }}
                     </x-ui.button>
                 </form>
             @endif
             <details class="max-w-full" @if((int) old('item_id') === $item->id && $errors->has('comment')) open @endif>
-                <summary class="kl-button kl-focus inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-kl-border bg-kl-surface px-4 py-2.5 font-semibold hover:bg-kl-surface-muted">
+                <summary class="kl-button kl-focus inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 font-semibold {{ $saved?->mark === \App\Modules\Eccd\Enums\Mark::Absent ? 'border-transparent bg-kl-warning text-kl-surface hover:brightness-90' : 'border-kl-border bg-kl-surface hover:bg-kl-surface-muted' }}">
                     <x-icon name="remove-circle" class="size-5" />{{ __('eccd_checklist.'.($editable ? 'absent' : 'edit_comment')) }}
                 </summary>
                 <form method="POST" action="{{ route('eccd.evaluations.mark', [$evaluation, $item]) }}" class="mt-3 max-w-lg space-y-3">

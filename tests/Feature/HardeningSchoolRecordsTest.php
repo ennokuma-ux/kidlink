@@ -77,6 +77,7 @@ class HardeningSchoolRecordsTest extends TestCase
         $form = [
             'role' => 'student', 'first_name' => 'New', 'last_name' => 'Student',
             'email' => 'admin-child@example.test', 'contact' => '09170000000', 'sex' => 'Female', 'date_of_birth' => '2022-07-03',
+            'guardians' => $this->intake()['guardians'],
             'section_id' => $this->section->id, 'enrolled_on' => '2026-06-01', 'teacher_id' => $this->worker->id,
         ];
 
@@ -96,6 +97,7 @@ class HardeningSchoolRecordsTest extends TestCase
             'contact' => '09170000000',
             'role' => 'student', 'first_name' => 'Unenrolled', 'last_name' => 'Child',
             'email' => 'no-year@example.test', 'sex' => 'Female', 'date_of_birth' => '2022-07-03',
+            'guardians' => $this->intake()['guardians'],
         ])->assertSessionHasErrors('school_year');
         $this->assertDatabaseMissing('users', ['email' => 'no-year@example.test']);
         $this->assertDatabaseCount('students', 0);
@@ -195,6 +197,7 @@ class HardeningSchoolRecordsTest extends TestCase
     {
         $this->startAttendanceDay();
         $student = $this->child($this->worker);
+        $this->addCompleteGuardian($student);
         $store = route('children.enrollments.store', $student);
         $this->postJson($store, ['enrolled_on' => '2026-05-31'])->assertUnprocessable()->assertJsonValidationErrors('enrolled_on');
         $this->postJson($store, ['enrolled_on' => '2027-06-01'])->assertUnprocessable()->assertJsonValidationErrors('enrolled_on');
@@ -221,6 +224,7 @@ class HardeningSchoolRecordsTest extends TestCase
         $this->worker->update(['first_name' => $first, 'last_name' => $last]);
         $student = $this->child($this->worker);
 
+        $this->addCompleteGuardian($student);
         $this->post(route('children.enrollments.store', $student), ['section_id' => $this->section->id])->assertSessionHasNoErrors();
         $provider = Enrollment::sole()->service_provider;
         $this->assertSame(255, mb_strlen($provider));

@@ -3,6 +3,8 @@
 namespace App\Modules\Notifications\Http\Controllers;
 
 use App\Modules\Notifications\Actions\OpenNotification;
+use App\Modules\Notifications\Enums\NotificationType;
+use Illuminate\Notifications\DatabaseNotification;
 use App\Modules\Notifications\Http\Requests\NotificationFilterRequest;
 use App\Modules\Notifications\Services\NotificationInbox;
 use Illuminate\Contracts\View\View;
@@ -18,8 +20,12 @@ class NotificationController
         $user = $request->user();
         if ($user->role === 'student') {
             $items = $inbox->query($user)->paginate(config('kidlink.notifications.page_size'))->through(
-                // Includes the English message for browsers without a voice in the chosen language.
-                fn ($item) => $inbox->present($item) + ['english' => $inbox->message($item, 'en')]
+                // Adds the child-safe picture and the English speech fallback.
+                fn (DatabaseNotification $item) => $inbox->present($item) + [
+                    'english' => $inbox->message($item, 'en'),
+                    'picture' => NotificationType::tryFrom((string) ($item->data['type'] ?? ''))?->childPicture($item->subject_id)
+                        ?? 'assets/icons/file-tray-stacked.svg',
+                ]
             );
             $inbox->markAll($user);
 

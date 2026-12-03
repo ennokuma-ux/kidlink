@@ -3,7 +3,8 @@
     $initialGuardians = collect(is_array($guardianRows) ? $guardianRows : [])->filter(fn ($row) => is_array($row))
         ->take(config('kidlink.profiling.guardian_limit'))->values()
         ->map(fn (array $row, int $index) => ['key' => $index] + $row)->all();
-    $initialGuardians = $initialGuardians ?: [['key' => 0, 'is_primary' => true]];
+    $minimumGuardians = ($allowEmpty ?? false) ? 0 : 1;
+    $initialGuardians = $initialGuardians ?: ($minimumGuardians ? [['key' => 0, 'is_primary' => true]] : []);
     $optionsByField = [
         'relationship' => \App\Modules\Profiling\Enums\GuardianRelationship::cases(),
         'occupational_status' => \App\Modules\Profiling\Enums\OccupationalStatus::cases(),
@@ -30,7 +31,7 @@
                             </x-ui.select>
                         @else
                             <x-ui.input x-bind:id="'req-guardian-'+row.key+'-{{ $field }}'" x-model="row.{{ $field }}"
-                                x-bind:name="'guardians['+index+'][{{ $field }}]'" :required="in_array($field, ['first_name', 'last_name'], true)"
+                                x-bind:name="'guardians['+index+'][{{ $field }}]'" :required="in_array($field, ['first_name', 'last_name', 'contact'], true)"
                                 :type="match ($field) { 'date_of_birth' => 'date', 'login_email' => 'email', 'contact' => 'tel', default => 'text' }" />
                         @endif
                     </div>
@@ -43,7 +44,7 @@
                         x-on:change="row.is_primary = $event.target.checked">
                     {{ __('profiling.primary_guardian') }}
                 </label>
-                <x-ui.button type="button" size="sm" variant="secondary" x-show="rows.length > 1" x-on:click="rows.splice(index, 1)">
+                <x-ui.button type="button" size="sm" variant="secondary" x-show="rows.length > {{ $minimumGuardians }}" x-on:click="rows.splice(index, 1)">
                     {{ __('profiling.remove_guardian_row') }}
                 </x-ui.button>
             </div>

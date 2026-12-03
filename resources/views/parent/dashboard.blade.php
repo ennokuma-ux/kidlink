@@ -26,7 +26,7 @@
             <h2 class="text-2xl font-bold text-kl-ink">
                 <a class="kl-focus underline decoration-kl-accent underline-offset-4" href="{{ route('parent.children.show', $child) }}">{{ $child->name }}</a>
             </h2>
-            <p class="text-gray-500">{{ __('dashboard.age') }} {{ $child->age }} | {{ __('dashboard.class_label') }} {{ $child->class_name ? \App\Models\Student::sectionLabel($child->class_name) : __('design.not_available') }} | {{ __('student.hand_label') }} {{ $child->handLabel() }}</p>
+            <p class="text-gray-500">{{ __('dashboard.age') }} {{ $child->age }} | {{ __('dashboard.class_label') }} {{ $child->class_name ? $child->section_display : __('design.not_available') }} | {{ __('student.hand_label') }} {{ $child->handLabel() }}</p>
             @if($child->teacher)<p class="text-gray-500 text-sm">{{ __('dashboard.teacher_label') }} {{ $child->teacher->full_name ?? 'N/A' }}</p>@endif
             <p class="text-gray-500 text-sm">{{ __('dashboard.enrolled') }} {{ $child->enrolled_date?->format('M d, Y') ?? 'N/A' }}</p>
         </div>

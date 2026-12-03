@@ -30,7 +30,7 @@ class SubmitAccountRequest extends FormRequest
         $role = ['role' => ['required', Rule::enum(RequestedAccountRole::class)]];
         if ($this->input('role') === RequestedAccountRole::Child->value) {
             return $role + IntakeRules::rules() + [
-                'school_year_id' => ['nullable', 'integer', 'min:1'],
+                'school_year_id' => ['nullable', 'integer', 'exists:school_years,id'],
                 'email' => ['prohibited'],
                 'password' => ['prohibited'],
             ];

@@ -145,7 +145,8 @@ class ManageGuardians
         if ($guardian->trashed()) {
             throw ValidationException::withMessages([$prefix.'login_email' => __('profiling.errors.parent_login')]);
         }
-        if (! $guardian->exists) {
+        if (! $guardian->exists || (blank($guardian->contact) && filled($profile['contact'] ?? null))) {
+            $guardian->contact = $profile['contact'] ?? null;
             $guardian->save();
         }
 

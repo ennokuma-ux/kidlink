@@ -14,7 +14,7 @@ class HomeController extends Controller
     // Shows the child's assigned games, progress and unread updates.
     public function index(Request $request, NotificationInbox $inbox)
     {
-        $student = $this->resolveStudent();
+        $student = $this->resolveStudent()->load('currentEnrollment.section');
         $stats = $this->statsFor($student);
 
         $scores = $stats['scores'];

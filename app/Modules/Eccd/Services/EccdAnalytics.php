@@ -49,15 +49,17 @@ class EccdAnalytics
             foreach ($domains as $domain) {
                 $data[] = (int) ($scaled->get($domain)?->firstWhere('band_id', $band->id)?->children ?? 0);
             }
-            $scaledSeries[] = ['label' => $band->range_label, 'data' => $data];
+            $scaledSeries[] = ['label' => $band->range_label, 'data' => $data, 'color' => \App\Support\RecordColors::color('band', $band->range_label)];
         }
 
         $standardSeries = [];
+        $standardColors = [];
         foreach ($bands->get(ScoreType::Standard->value, collect()) as $band) {
             $standardSeries[$band->range_label] = (int) ($standard[$band->id] ?? 0);
+            $standardColors[$band->range_label] = \App\Support\RecordColors::color('band', $band->range_label);
         }
 
-        return ['domains' => $domains->all(), 'scaled' => $scaledSeries, 'standard' => $standardSeries];
+        return ['domains' => $domains->all(), 'scaled' => $scaledSeries, 'standard' => $standardSeries, 'standardColors' => $standardColors];
     }
 
     // Matches non-null scores to the official inclusive band limits.

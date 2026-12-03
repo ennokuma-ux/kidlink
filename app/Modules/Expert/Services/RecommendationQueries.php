@@ -10,6 +10,7 @@ use App\Modules\Expert\Enums\RecommendationStatus;
 use App\Modules\Expert\Models\ExpertRecommendation;
 use App\Modules\Expert\Models\ExpertRule;
 use App\Modules\Profiling\ChildAccess;
+use App\Modules\Profiling\CdwRecordFilters;
 use App\Modules\SchoolYear\ActiveSchoolYear;
 use App\Modules\SchoolYear\Models\SchoolYear;
 use App\Modules\SchoolYear\Models\Section;
@@ -97,7 +98,15 @@ final class RecommendationQueries
             $query->whereJsonContains('facts_snapshot->evaluation_ids', (int) $filters['evaluation']);
         }
 
-        return $query->paginate(config('kidlink.expert.page_size'))->withQueryString();
+        if (isset($filters['age_group'])) {
+            $query->whereHas('student',
+                // Matches the child's calendar age independently of the recommendation's recorded section.
+                fn (Builder $children) => CdwRecordFilters::age($children, $filters['age_group']));
+        }
+
+        $pageSize = $actor->role === 'teacher' ? CdwRecordFilters::pageSize() : config('kidlink.expert.page_size');
+
+        return $query->paginate($pageSize)->withQueryString();
     }
 
     // Paginates children who are missing any of the three official record types.
@@ -120,7 +129,7 @@ final class RecommendationQueries
                 fn ($coverage) => $coverage->whereRaw('NOT has_eccd OR NOT has_attendance OR NOT has_games')
             )->orderBy('last_name')->orderBy('first_name')->orderBy('id');
 
-        return $missing->paginate(config('kidlink.expert.page_size'), ['*'], 'missing_page')->withQueryString();
+        return $missing->paginate($actor->role === 'teacher' ? CdwRecordFilters::pageSize() : config('kidlink.expert.page_size'), ['*'], 'missing_page')->withQueryString();
     }
 
     // Retrieves the highest priority pending recommendations for a dashboard cohort.

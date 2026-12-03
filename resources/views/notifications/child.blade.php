@@ -35,18 +35,12 @@
                 <form method="POST" action="{{ route('notifications.open', $item['id']) }}">
                     @csrf
                     <x-ui.button type="submit" variant="secondary" class="size-20 text-5xl" :aria-label="$item['text']">
-                        @if($item['icon'] === 'megaphone')
-                            <x-mascot :mascot="\App\Support\Mascot::forSex(null)" :size="56" state="happy" aria-hidden="true" />
-                        @else
-                            <x-icon :name="$item['icon']" />
-                        @endif
+                        <img class="size-12 object-contain" src="{{ asset($item['picture']) }}" alt="">
                     </x-ui.button>
                 </form>
-            @elseif($item['icon'] === 'megaphone')
-                <x-mascot :mascot="\App\Support\Mascot::forSex(null)" :size="72" state="happy" aria-hidden="true" />
             @else
-                <span aria-hidden="true" class="inline-flex size-20 shrink-0 items-center justify-center rounded-2xl bg-kl-surface-muted text-5xl text-kl-primary">
-                    <x-icon :name="$item['icon']" />
+                <span class="inline-flex size-20 shrink-0 items-center justify-center rounded-2xl bg-kl-surface-muted">
+                    <img class="size-12 object-contain" src="{{ asset($item['picture']) }}" alt="">
                 </span>
             @endif
             <p class="min-w-0 flex-1 basis-40 break-words text-xl font-bold">{{ $item['text'] }}</p>

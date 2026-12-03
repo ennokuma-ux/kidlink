@@ -42,7 +42,9 @@
                         </x-ui.table-cell>
                         <x-ui.table-cell :label="__('eccd_checklist.interpretation')">
                             @if($evaluation->interpretation)
-                                {{ __('eccd_checklist.source_text', ['text' => $evaluation->interpretation->label]) }}
+                                <x-records.label :token="\App\Support\RecordColors::token('band', $evaluation->interpretation->range_label)">
+                                    {{ __('eccd_checklist.source_text', ['text' => $evaluation->interpretation->label]) }}
+                                </x-records.label>
                             @endif
                         </x-ui.table-cell>
                     </tr>

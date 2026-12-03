@@ -19,7 +19,7 @@ class StudentSectionTest extends TestCase
     // Checks that only two sections are defined.
     public function test_only_two_sections_are_defined()
     {
-        $this->assertSame(['2-3 years old', '4 years to 4 years 11 months'], Student::SECTIONS);
+        $this->assertSame(['2-3 years old', '3 years to 4 years 11 months'], array_keys(\App\Support\SectionPlacement::ranges()));
     }
 
     private function makeUser(string $role, string $email): User

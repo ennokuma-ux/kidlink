@@ -17,6 +17,16 @@
             --kl-topic-{{ $topic }}: {{ $channels($hex) }};
         @endforeach
     }
+    @foreach(config('kidlink.records.colors.attendance') as $status => $token)
+        .kl-attendance-{{ strtolower($status) }} {
+            @php($hasSurface = str_ends_with($token, '-surface'))
+            --kl-mark-color: var(--kl-{{ $hasSurface ? substr($token, 0, -8) : $token }});
+            @if($hasSurface)
+                --kl-mark-surface: var(--kl-{{ $token }});
+                --kl-mark-checked-ink: var(--kl-mark-color);
+            @endif
+        }
+    @endforeach
     .theme-child {
         @foreach($theme['child'] as $role => $hex)
             --kl-{{ $role }}: {{ $channels($hex) }};

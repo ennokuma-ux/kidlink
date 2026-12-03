@@ -37,7 +37,7 @@ class AnnouncementController extends Controller
         $inbox->readAnnouncements($request->user(), Announcement::query()->whereKey($announcement->id), []);
         if ($request->user()->role === 'student') {
             $items = [[
-                'id' => null, 'icon' => $announcement->tag === null ? 'megaphone' : 'flag',
+                'id' => null, 'picture' => \App\Modules\Notifications\Enums\NotificationType::AnnouncementPosted->childPicture(),
                 'text' => $announcement->title, 'english' => $announcement->title,
             ]];
 

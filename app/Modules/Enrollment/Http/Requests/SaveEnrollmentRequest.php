@@ -22,7 +22,7 @@ class SaveEnrollmentRequest extends FormRequest
     // Validates the editable fields of a school year enrollment.
     public function rules(): array
     {
-        $year = $this->route('enrollment') === null ? ['school_year_id' => ['nullable', 'integer', 'min:1']] : [];
+        $year = $this->route('enrollment') === null ? ['school_year_id' => ['nullable', 'integer', 'exists:school_years,id']] : [];
 
         return EnrollmentRules::rules() + $year;
     }

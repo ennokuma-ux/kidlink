@@ -5,6 +5,8 @@ namespace App\Modules\Profiling\Actions;
 use App\Models\Student;
 use App\Models\User;
 use App\Modules\Profiling\ChildAccess;
+use App\Modules\Profiling\CdwRecordFilters;
+use App\Modules\Profiling\Enums\StudentAccountSort;
 use App\Modules\Profiling\Models\Guardian;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -15,21 +17,29 @@ class BrowseProfiles
     public function __construct(private ChildAccess $access) {}
 
     // Searches center profiles or the active children assigned to the given CDW.
-    public function children(string $search, ?User $worker = null): LengthAwarePaginator
+    public function children(string $search, ?User $worker = null, array $filters = []): LengthAwarePaginator
     {
         $children = $worker === null ? Student::query() : $this->access->forCdw($worker);
         if ($search !== '') {
             $this->matchName($children, $search);
         }
 
-        if ($worker === null) {
-            $children->orderBy('last_name');
-        } else {
+        if ($worker !== null) {
             $children->where('is_active', true);
+            CdwRecordFilters::children($children, $filters);
+        }
+        if (isset($filters['sex'])) {
+            $children->where('students.sex', $filters['sex']);
+        }
+        if ($filters['needs_guardian'] ?? false) {
+            $children->whereNotIn('students.id', Student::query()->withCompleteGuardian()->select('students.id'));
         }
 
-        return $children->orderBy('first_name')->orderBy('id')
-            ->paginate(config('kidlink.profiling.page_size'))->withQueryString();
+        $sort = StudentAccountSort::tryFrom($filters['sort'] ?? '') ?? StudentAccountSort::NameAscending;
+        $sort->apply($children);
+
+        return $children->with('currentEnrollment.section')->orderBy('students.id')
+            ->paginate(CdwRecordFilters::pageSize())->withQueryString();
     }
 
     // Finds unlinked guardian records available to staff for a known child.

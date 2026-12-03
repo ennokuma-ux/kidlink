@@ -15,7 +15,10 @@
                     <x-ui.button :href="route('admin.expert.rules')" variant="secondary">{{ __('expert.rule_base') }}</x-ui.button>
                     <form method="POST" action="{{ route('admin.expert.run') }}">
                         @csrf
-                        <x-ui.button type="submit">{{ __('expert.run_now') }}</x-ui.button>
+                        @unless($admin)
+                    <x-records.filters :section-field="false" />
+                @endunless
+                <x-ui.button type="submit">{{ __('expert.run_now') }}</x-ui.button>
                     </form>
                 @endif
             </x-slot:actions>
@@ -52,6 +55,9 @@
                             @endforeach
                     </x-ui.field>
                 @endif
+                @unless($admin)
+                    <x-records.filters :section-field="false" />
+                @endunless
                 <x-ui.button type="submit">{{ __('expert.apply') }}</x-ui.button>
             </form>
             @if($admin)

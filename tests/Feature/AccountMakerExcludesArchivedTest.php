@@ -43,12 +43,12 @@ class AccountMakerExcludesArchivedTest extends TestCase
 
         $activeStudent = Student::create([
             'first_name' => 'Kylie', 'last_name' => 'Bright', 'sex' => 'Female',
-            'date_of_birth' => now()->subYears(4), 'class_name' => '4 years to 4 years 11 months',
+            'date_of_birth' => now()->subYears(4), 'class_name' => '3 years to 4 years 11 months',
             'is_active' => true,
         ]);
         $archivedStudent = Student::create([
             'first_name' => 'Zaria', 'last_name' => 'Dimmed', 'sex' => 'Male',
-            'date_of_birth' => now()->subYears(4), 'class_name' => '4 years to 4 years 11 months',
+            'date_of_birth' => now()->subYears(4), 'class_name' => '3 years to 4 years 11 months',
             'is_active' => false,
         ]);
 
@@ -66,7 +66,8 @@ class AccountMakerExcludesArchivedTest extends TestCase
             'contact' => '09170000000',
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
-            'class_name' => '4 years to 4 years 11 months', 'teacher_id' => $archivedTeacher->id,
+            'class_name' => '3 years to 4 years 11 months', 'teacher_id' => $archivedTeacher->id,
+            'guardians' => [['first_name' => 'Ada', 'last_name' => 'Test', 'relationship' => 'mother', 'contact' => '09170000000']],
             'sex' => 'Female', 'date_of_birth' => '2022-04-15',
         ])->assertSessionHasErrors('teacher_id');
 
@@ -83,7 +84,7 @@ class AccountMakerExcludesArchivedTest extends TestCase
             'contact' => '09170000000',
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
-            'class_name' => '4 years to 4 years 11 months', 'parent_ids' => [$archivedParent->id],
+            'class_name' => '3 years to 4 years 11 months', 'parent_ids' => [$archivedParent->id],
             'sex' => 'Female', 'date_of_birth' => '2022-04-15',
         ])->assertSessionHasErrors('parent_ids.0');
 
@@ -97,6 +98,7 @@ class AccountMakerExcludesArchivedTest extends TestCase
         $admin = $this->makeUser('super_admin', 'admin@test.local');
         $teacher = $this->makeUser('teacher', 'teacher@test.local');
         $parent = $this->makeUser('parent', 'parent@test.local');
+        $parent->update(['contact' => '09170000000']);
 
         $this->actingAs($admin)->post('/admin/users', [
             'contact' => '09170000000',

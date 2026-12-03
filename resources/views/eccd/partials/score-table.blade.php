@@ -18,5 +18,11 @@
     </tr>
 </x-ui.table>
 <p class="mt-3 font-semibold">
-    {{ $assessment->interpretation ? __('eccd_checklist.source_text', ['text' => $assessment->interpretation->label]) : __('eccd_checklist.no_interpretation') }}
+    @if($assessment->interpretation)
+        <x-records.label :token="\App\Support\RecordColors::token('band', $assessment->interpretation->range_label)">
+            {{ __('eccd_checklist.source_text', ['text' => $assessment->interpretation->label]) }}
+        </x-records.label>
+    @else
+        {{ __('eccd_checklist.no_interpretation') }}
+    @endif
 </p>

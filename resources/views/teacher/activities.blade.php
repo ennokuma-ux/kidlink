@@ -5,30 +5,26 @@
 
 @section('content')
 @php
-    // Prepare picker and validation values before the JavaScript block so Blade
-    // does not have to parse nested function arguments inside @json directives.
-    $pickerStudents = $students->map(fn ($st) => [
-        'id' => $st->id,
-        'name' => $st->name,
-        'section' => $st->class_name ? \App\Models\Student::sectionLabel($st->class_name) : '',
-        'year' => $st->academic_year ?: '',
-        'age' => (int) $st->age,
-    ])->values();
-
     $oldActivityId = old('_activity_id');
     $oldActivityTitle = old('title', '');
     $oldActivityType = old('type', '');
-    $oldActivityDay = old('day_of_week', '');
+    $oldActivityDate = old('scheduled_on', '');
     $oldActivityStart = old('start_time', '');
     $oldActivityEnd = old('end_time', '');
-    $oldActivityWeek = old('week', '');
     $oldTargetMode = old('target_mode', 'section');
     $oldGroupName = old('group_name', '');
     $oldTargetStudentIds = array_map('intval', old('target_student_ids', []));
 @endphp
+<form method="GET" action="{{ route('teacher.activities.index') }}" class="mb-4 flex flex-wrap items-end gap-3">
+    <input type="hidden" name="week" value="{{ $weekStart->toDateString() }}">
+    <x-records.filters :sections="$sections" />
+    <x-profiling.field as="select" field="type" :label="__('teacher.type')" :placeholder="__('teacher.all_types')"
+        :options="\App\Modules\Activities\ActivityType::cases()" :values="request()->only('type')" />
+    <x-ui.button type="submit" variant="secondary">{{ __('audit.filter') }}</x-ui.button>
+</form>
 <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <div class="flex items-center gap-2">
-        <a href="{{ route('teacher.activities.index', ['week' => $prevWeek]) }}"
+        <a href="{{ route('teacher.activities.index', ['week' => $prevWeek] + request()->only('section', 'age_group', 'type')) }}"
            class="px-3 py-2 border border-[#f1e7cc] rounded-lg text-[#182438] hover:bg-[#fffbf0] transition text-sm">&larr; {{ __('teacher.prev') }}</a>
 
         <div class="px-4 py-2 bg-white rounded-lg border border-[#f1e7cc] shadow-sm text-center">
@@ -38,7 +34,7 @@
             @endunless
         </div>
 
-        <a href="{{ route('teacher.activities.index', ['week' => $nextWeek]) }}"
+        <a href="{{ route('teacher.activities.index', ['week' => $nextWeek] + request()->only('section', 'age_group', 'type')) }}"
            class="px-3 py-2 border border-[#f1e7cc] rounded-lg text-[#182438] hover:bg-[#fffbf0] transition text-sm">{{ __('teacher.next') }} &rarr;</a>
 
         @unless ($isCurrentWeek)
@@ -51,14 +47,6 @@
         <button onclick="document.getElementById('addActivityModal').classList.remove('hidden')" class="bg-[#ff8555] text-white px-6 py-2.5 rounded-lg hover:bg-[#f47548] transition font-medium">
             {{ __('teacher.add_activity_plus') }}
         </button>
-        <select aria-label="{{ __('teacher.type') }}" id="typeFilter" onchange="filterActivities()" class="px-4 py-2.5 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
-            <option value="all">{{ __('teacher.all_types') }}</option>
-            <option value="Lesson">{{ __('teacher.type_lesson') }}</option>
-            <option value="Craft">{{ __('teacher.type_craft') }}</option>
-            <option value="Music">{{ __('teacher.type_music') }}</option>
-            <option value="Story">{{ __('teacher.type_story') }}</option>
-            <option value="Movement">{{ __('teacher.type_movement') }}</option>
-        </select>
     </div>
 </div>
 
@@ -104,6 +92,7 @@
                      data-group="{{ $activity->group_name }}"
                      data-mode="{{ $activity->target_mode ?? 'section' }}"
                      data-students='@json(array_map("intval", $activity->target_student_ids ?? []))'
+                     data-date="{{ $date->toDateString() }}"
                      data-update-url="{{ route('teacher.activities.update', $activity) }}">
                     <div class="mb-1 flex flex-wrap items-start justify-between gap-1">
                         <span class="font-semibold text-[#182438]">{{ $activity->title }}</span>
@@ -147,6 +136,8 @@
         </div>
     @endforeach
 </div>
+
+<x-school-year.pagination :paginator="$activityPage" />
 
 {{-- Interactive calendar: click any date to jump to its week --}}
 <div class="mt-8 bg-white rounded-xl shadow-sm p-6 w-full"
@@ -200,7 +191,6 @@
 
         <form method="POST" action="{{ route('teacher.activities.store') }}" class="space-y-4">
             @csrf
-            <input type="hidden" name="week" value="{{ $weekStart->toDateString() }}">
             <div>
                 <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('teacher.title') }}</label>
                 <input aria-label="{{ __('teacher.title') }}" type="text" name="title" required maxlength="255" value="{{ old('title') }}" class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
@@ -215,14 +205,8 @@
                     <option value="Movement">{{ __('teacher.type_movement') }}</option>
                 </select>
             </div>
-            <div>
-                <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('teacher.day') }}</label>
-                <select aria-label="{{ __('teacher.day') }}" name="day_of_week" required class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
-                    @foreach($days as $offset => $day)
-                        <option value="{{ $day }}">{{ $weekStart->copy()->addDays($offset)->format('D') }}, {{ $weekStart->copy()->addDays($offset)->format('M j') }}</option>
-                    @endforeach
-                </select>
-            </div>
+            <x-ui.field name="scheduled_on" type="date" :label="__('records.date')"
+                :min="$minimumDate" :value="old('scheduled_on', max($minimumDate, $weekStart->toDateString()))" required />
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('teacher.start_time') }}</label>
@@ -234,9 +218,6 @@
                 </div>
             </div>
             @include('teacher.partials.activity-target', ['prefix' => 'add'])
-            <p class="text-xs text-[#6b7280]">
-                {{ __('teacher.scheduled_for_week', ['date' => $weekStart->format('M j, Y')]) }}
-            </p>
             <div class="flex justify-end gap-3 pt-4">
                 <button type="button" onclick="this.closest('#addActivityModal').classList.add('hidden')" class="px-6 py-2.5 border border-[#f1e7cc] rounded-lg text-[#182438] hover:bg-[#fffbf0] transition">{{ __('teacher.cancel') }}</button>
                 <button type="submit" class="px-6 py-2.5 bg-[#ff8555] text-white rounded-lg hover:bg-[#f47548] transition font-medium">{{ __('teacher.add_activity') }}</button>
@@ -264,7 +245,6 @@
         <form method="POST" id="editActivityForm" class="space-y-4">
             @csrf @method('PUT')
             <input type="hidden" name="_activity_id" id="editActivityId">
-            <input type="hidden" name="week" id="editWeek" value="{{ $weekStart->toDateString() }}">
             <div>
                 <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('teacher.title') }}</label>
                 <input aria-label="{{ __('teacher.title') }}" type="text" name="title" id="editTitle" required maxlength="255" class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
@@ -279,14 +259,7 @@
                     <option value="Movement">{{ __('teacher.type_movement') }}</option>
                 </select>
             </div>
-            <div>
-                <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('teacher.day') }}</label>
-                <select aria-label="{{ __('teacher.day') }}" name="day_of_week" id="editDay" required class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
-                    @foreach($days as $day)
-                        <option value="{{ $day }}">{{ $day }}</option>
-                    @endforeach
-                </select>
-            </div>
+            <x-ui.field name="scheduled_on" id="editDate" type="date" :label="__('records.date')" :min="$minimumDate" required />
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('teacher.start_time') }}</label>
@@ -346,16 +319,19 @@ window.activityCalendar = function (days, weekStart, baseUrl, labels) {
     };
 };
 
-// ---- Who the activity is for: a group, or individual students ---------------
+// Manages the activity's target selection and retrieves one page of children at a time.
 window.activityTarget = (function () {
-    const STUDENTS = @json($pickerStudents);
+    const initialChildren = @json($pickerStudents);
+    const endpoint = @json(route('teacher.records.children'));
+    // Formats legacy age values for the picker rows.
     const AGE_LABEL = age => age < 1 ? @json(__('Below 1')) : age + ' ' + @json(__('teacher.yrs'));
-    const byId = new Map(STUDENTS.map(st => [st.id, st]));
+    const byId = new Map(initialChildren.map(st => [st.id, st]));
 
     const modal = document.getElementById('studentPickerModal');
     const $ = id => document.getElementById(id);
     const list = $('pickerList'), search = $('pickerSearch');
-    const fSection = $('pickerSection'), fYear = $('pickerYear'), fAge = $('pickerAge');
+    const fSection = $('pickerSection'), fAge = $('pickerAge');
+    let rows = [], page = 1, pending, timer;
     let activeRoot = null;
     let working = new Set();
 
@@ -409,38 +385,42 @@ window.activityTarget = (function () {
         renderRoot(root);
     }
 
+    // Restores the target type and selected children in a planner form.
     function set(root, mode, group, ids) {
         if (!root) return;
         const select = root.querySelector('[data-target-group]');
         if (group && !Array.from(select.options).some(o => o.value === group)) {
-            select.add(new Option(group, group));       // an older free-text group still shows
+            select.add(new Option(group, group));
         }
         select.value = group || '';
-        writeIds(root, (ids || []).map(Number).filter(id => byId.has(id)));
+        writeIds(root, (ids || []).map(Number));
         setMode(root, mode === 'individual' ? 'individual' : 'section');
     }
 
-    // ---- the picker pop-up ----------------------------------------------------
-    function fillFilters() {
-        const sections = [...new Set(STUDENTS.map(s => s.section).filter(Boolean))].sort();
-        const years = [...new Set(STUDENTS.map(s => s.year).filter(Boolean))].sort().reverse();
-        const ages = [...new Set([0, 1, 2, 3, 4, 5, ...STUDENTS.map(s => s.age)])].sort((a, b) => a - b);
-        sections.forEach(v => fSection.add(new Option(v, v)));
-        years.forEach(v => fYear.add(new Option(v, v)));
-        ages.forEach(v => fAge.add(new Option(AGE_LABEL(v), String(v))));
+    // Retrieves one filtered page, discarding responses from superseded requests.
+    async function loadPage(nextPage = 1) {
+        pending?.abort();
+        pending = new AbortController();
+        const request = pending;
+        const params = new URLSearchParams({ q: search.value.trim(), section: fSection.value, age_group: fAge.value, page: nextPage });
+        try {
+            const response = await fetch(endpoint + '?' + params, { signal: request.signal, headers: { Accept: 'application/json' } });
+            if (!response.ok || pending !== request || !activeRoot) return;
+            const data = await response.json();
+            if (pending !== request || !activeRoot) return;
+            rows = data.children;
+            page = nextPage;
+            rows.forEach(child => byId.set(child.id, child));
+            $('pickerPrev').disabled = page === 1;
+            $('pickerNext').disabled = !data.has_more;
+            renderList();
+        } catch (error) {
+            if (error.name !== 'AbortError') console.error(error);
+        }
     }
 
-    function visible() {
-        const q = search.value.trim().toLowerCase();
-        return STUDENTS.filter(s =>
-            (!q || s.name.toLowerCase().includes(q))
-            && (!fSection.value || s.section === fSection.value)
-            && (!fYear.value || s.year === fYear.value)
-            && (fAge.value === '' || s.age === +fAge.value));
-    }
-
+    // Renders the currently loaded page along with the retained selection.
     function renderList() {
-        const rows = visible();
         list.innerHTML = '';
         rows.forEach(s => {
             const li = document.createElement('li');
@@ -466,16 +446,20 @@ window.activityTarget = (function () {
 
     function counts() { $('pickerSelectedCount').textContent = working.size; }
 
+    // Opens the picker and fetches its first page.
     function openPicker(root) {
         activeRoot = root;
         working = new Set(idsOf(root));
-        search.value = ''; fSection.value = ''; fYear.value = ''; fAge.value = '';
+        search.value = ''; fSection.value = ''; fAge.value = '';
+        rows = [];
         renderList();
+        loadPage();
         modal.classList.remove('hidden');
         setTimeout(() => search.focus(), 0);
     }
 
-    function closePicker() { modal.classList.add('hidden'); activeRoot = null; }
+    // Closes the picker and cancels its pending search.
+    function closePicker() { pending?.abort(); clearTimeout(timer); modal.classList.add('hidden'); activeRoot = null; }
 
     document.addEventListener('click', event => {
         const modeBtn = event.target.closest('[data-mode-button]');
@@ -484,11 +468,18 @@ window.activityTarget = (function () {
         if (open) openPicker(open.closest('[data-activity-target]'));
     });
 
-    [search, fSection, fYear, fAge].forEach(el => el.addEventListener('input', renderList));
-    $('pickerSelectShown').addEventListener('click', () => { visible().forEach(s => working.add(s.id)); renderList(); });
+    search.addEventListener('input', () => {
+        pending?.abort();
+        clearTimeout(timer);
+        timer = setTimeout(() => loadPage(), 250);
+    });
+    [fSection, fAge].forEach(el => el.addEventListener('change', () => loadPage()));
+    $('pickerPrev').addEventListener('click', () => loadPage(page - 1));
+    $('pickerNext').addEventListener('click', () => loadPage(page + 1));
+    $('pickerSelectShown').addEventListener('click', () => { rows.forEach(s => working.add(s.id)); renderList(); });
     $('pickerClear').addEventListener('click', () => { working.clear(); renderList(); });
     $('pickerDone').addEventListener('click', () => {
-        if (activeRoot) writeIds(activeRoot, STUDENTS.filter(s => working.has(s.id)).map(s => s.id));
+        if (activeRoot) writeIds(activeRoot, [...working]);
         closePicker();
     });
     modal.querySelectorAll('[data-picker-close]').forEach(b => b.addEventListener('click', closePicker));
@@ -505,25 +496,18 @@ window.activityTarget = (function () {
         }
     });
 
-    fillFilters();
     document.querySelectorAll('[data-activity-target]').forEach(renderRoot);
     return { set, setMode };
 })();
 
-function filterActivities() {
-    const type = document.getElementById('typeFilter').value;
-    document.querySelectorAll('.activity-card').forEach(card => {
-        card.style.display = (type === 'all' || card.dataset.type === type) ? '' : 'none';
-    });
-}
-
+// Loads the selected activity into the edit form.
 function openEditModal(button) {
     const card = button.closest('.activity-card');
     document.getElementById('editActivityForm').action = card.dataset.updateUrl;
     document.getElementById('editActivityId').value = card.dataset.id;
     document.getElementById('editTitle').value = card.dataset.title || '';
     document.getElementById('editType').value = card.dataset.type || 'Lesson';
-    document.getElementById('editDay').value = card.dataset.day || 'Monday';
+    document.getElementById('editDate').value = card.dataset.date || '';
     document.getElementById('editStart').value = card.dataset.start || '';
     document.getElementById('editEnd').value = card.dataset.end || '';
     let ids = [];
@@ -539,10 +523,9 @@ function openEditModal(button) {
         document.getElementById('editActivityId').value = @json($oldActivityId);
         document.getElementById('editTitle').value = @json($oldActivityTitle);
         document.getElementById('editType').value = @json($oldActivityType);
-        document.getElementById('editDay').value = @json($oldActivityDay);
+        document.getElementById('editDate').value = @json($oldActivityDate);
         document.getElementById('editStart').value = @json($oldActivityStart);
         document.getElementById('editEnd').value = @json($oldActivityEnd);
-        document.getElementById('editWeek').value = @json($oldActivityWeek);
         activityTarget.set(document.querySelector('#editActivityModal [data-activity-target]'), @json($oldTargetMode), @json($oldGroupName), @json($oldTargetStudentIds));
         document.getElementById('editActivityModal').classList.remove('hidden');
     @else

@@ -13,6 +13,27 @@ class SectionPlacement
         return config('kidlink.age_groups.sections');
     }
 
+    // Localizes a section's actual inclusive month bounds.
+    public static function ageLabel(int $min, int $max): string
+    {
+        foreach (self::ranges() as $range) {
+            if ($range['min'] === $min && $range['max'] === $max) {
+                return __('age_groups.'.$range['label']);
+            }
+        }
+
+        return __('age_groups.month_range', ['min' => $min, 'max' => $max]);
+    }
+
+    // Converts inclusive calendar ages to lower-inclusive and upper-exclusive birth dates.
+    public static function birthDates(int $min, int $max, Carbon $today): array
+    {
+        return [
+            $today->copy()->subMonthsNoOverflow($max + 1)->addDay()->toDateString(),
+            $today->copy()->subMonthsNoOverflow($min)->addDay()->toDateString(),
+        ];
+    }
+
     // Finds the matching age group for a valid birth date.
     public static function forDateOfBirth(Carbon|string|null $dateOfBirth): ?string
     {
@@ -31,7 +52,12 @@ class SectionPlacement
             return null;
         }
 
-        $months = AgeAtSchoolStart::months($birthday->toDateString(), $today->toDateString());
+        return self::forMonths(AgeAtSchoolStart::months($birthday->toDateString(), $today->toDateString()));
+    }
+
+    // Identifies the configured age group containing a whole month age.
+    public static function forMonths(int $months): ?string
+    {
         foreach (self::ranges() as $section => $range) {
             if ($months >= $range['min'] && $months <= $range['max']) {
                 return $section;

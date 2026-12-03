@@ -21,7 +21,9 @@
 
 @php $teacherScopeStudent = $selectedStudent; @endphp
 <x-analytics-scope-bar route="teacher.dashboard" :scope="$scope" :section="$section" :student="$teacherScopeStudent"
-                       :sort="$sort" :shown="count($students)" :total="$totalStudents" :legend="$sectionLegend" />
+                       :sort="$sort" :shown="count($students)" :total="$totalStudents" :legend="$sectionLegend" :placements="$sectionLabels" />
+
+<x-records.legend :standard-bands="$eccdBands['standard']" />
 
 {{-- Narrative summary, written from the live numbers --}}
 <div class="bg-gradient-to-r from-[#fff0e6] to-[#fde8ef] border border-[#ffd9c2] rounded-xl p-5 mb-6">
@@ -37,7 +39,7 @@
                 @endphp
                 {{ __('analytics.student_narr', [
                     'name' => $selectedStudent->name,
-                    'section' => \App\Models\Student::sectionLabel($selectedStudent->class_name),
+                    'section' => $selectedStudent->section_display,
                     'age' => $selectedStudent->age,
                     'ageword' => $studentAgeWord,
                     'games' => $summary['games_played'],
@@ -136,28 +138,27 @@
         <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.attendance_trend_subtitle') }}</p>
         <div class="chart-box"><canvas id="attendanceTrendChart"></canvas></div>
 
-        {{-- Per-student attendance, same window as the chart. Every row is in the page and
-             paged in the browser (public/js/dash-partials.js), so turning a page costs nothing. --}}
-        @php
-            $attPerPage = 5;
-            $attCount = count($attendanceStudents);
-        @endphp
-        <div class="mt-5 pt-4 border-t border-[#f1e7cc]" data-client-pager data-per-page="{{ $attPerPage }}" data-label="students">
+        <div class="mt-5 pt-4 border-t border-kl-border/40">
             <div class="flex flex-wrap items-baseline justify-between gap-x-3 mb-2">
                 <h4 class="text-sm font-semibold text-[#182438]">{{ __('expert.attendance_by_child') }}</h4>
                 <span class="text-xs text-[#6b7280]">{{ __('expert.attendance_rate') }}</span>
             </div>
-            @if($attCount > 0)
+            @if($attendanceStudents->isNotEmpty())
                 <ul class="divide-y divide-[#f1e7cc]">
-                    @foreach($attendanceStudents as $i => $att)
+                    @foreach($attendanceStudents as $att)
                         @php
                             $rate = $att['rate'];
                         @endphp
-                        <li data-pager-row>
+                        <li>
                             <div class="flex items-center gap-3 py-2.5">
-                                <span class="w-2 h-2 rounded-full shrink-0" style="background-color: {{ \App\Models\Student::colorForSection($att['class_name']) }}" title="{{ \App\Models\Student::sectionLabel($att['class_name']) }}"></span>
                                 <div class="min-w-0 flex-1">
-                                    <p class="text-sm font-medium text-[#182438] truncate">{{ $att['name'] }}</p>
+                                    <p class="text-sm font-medium text-kl-ink truncate">{{ $att['name'] }}</p>
+                                    @php
+                                        $placement = $sectionLabels[$att['class_name']] ?? null;
+                                    @endphp
+                                    <x-records.label :token="$placement?->section_token ?? \App\Models\Student::sectionColorToken($att['class_name'])">
+                                        {{ $placement?->section_display ?? \App\Models\Student::sectionLabel($att['class_name']) }}
+                                    </x-records.label>
                                     <p class="text-xs text-[#6b7280]">
                                         @if($att['recorded'] > 0)
                                             {{ __('expert.attendance_counts', $att) }}
@@ -181,9 +182,7 @@
                         </li>
                     @endforeach
                 </ul>
-                @if($attCount > $attPerPage)
-                    <nav data-pager-nav class="mt-3 flex flex-wrap items-center justify-between gap-2" aria-label="{{ __('expert.attendance_by_child') }}"></nav>
-                @endif
+                <x-school-year.pagination :paginator="$attendanceStudents" />
             @else
                 <p class="text-sm text-[#6b7280] py-4 text-center">{{ __('expert.no_children') }}</p>
             @endif
@@ -267,8 +266,7 @@
         <div class="chart-box chart-box--tall"><canvas id="gamePlayTrendChart"></canvas></div>
 </div>
 
-{{-- Per-student score for every category: games and ECCD domains. 8 students a page;
-     the filters and pager reload only this card (DashboardController::partial). --}}
+{{-- Category scores and filters for the currently displayed page. --}}
 @if($scorePager->total() > 0 || $scoreSection !== '')
 <div class="bg-white rounded-xl shadow-sm p-4 mb-8" data-partial="scores">
     @include('teacher.dashboard.partials.scores')
@@ -379,12 +377,7 @@
         @foreach(request()->except(['level_student','missing_page']) as $key => $value)
             @if(is_scalar($value))<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endif
         @endforeach
-        <label class="text-xs font-semibold text-[#5f6873]">Individual student
-            <select name="level_student" class="block mt-1 rounded-lg border border-[#d8d2c5] px-3 py-2 text-sm" onchange="this.form.requestSubmit()">
-                <option value="">Choose a student</option>
-                @foreach($levelStudentOptions as $option)<option value="{{ $option->id }}" @selected($levelStudent && $levelStudent->id === $option->id)>{{ $option->name }}</option>@endforeach
-            </select>
-        </label>
+        <x-records.child-picker name="level_student" :selected="$levelStudent" />
     </form>
     <div id="levelProgressBody" data-partial-body>
         @include('teacher.dashboard.partials.levels-body')
@@ -398,6 +391,7 @@
 <script data-page-script>
 Chart.defaults.maintainAspectRatio = false;
 const chartIfPresent = (id, config) => { const el = document.getElementById(id); if (el) new Chart(el, config); };
+@include('components.attendance.chart-colors')
 const attendanceRate = @json($attendanceRate);
 const weeklyBreakdown = @json($weeklyBreakdown);
 const ageDistribution = @json($ageDistribution);
@@ -467,9 +461,9 @@ new Chart(document.getElementById('weeklyBreakdownChart'), {
     data: {
         labels: weeklyBreakdown.map(r => r.day),
         datasets: [
-            { label: L.present, data: dayShare('present'), backgroundColor: '#8ac926', borderRadius: 4, maxBarThickness: 36 },
-            { label: L.absent, data: dayShare('absent'), backgroundColor: '#ff595e', borderRadius: 4, maxBarThickness: 36 },
-            { label: L.late, data: dayShare('late'), backgroundColor: '#ffca3a', borderRadius: 4, maxBarThickness: 36 }
+            { label: L.present, data: dayShare('present'), backgroundColor: attendanceColor(attendanceStatuses.present.token), borderRadius: 4, maxBarThickness: 36 },
+            { label: L.absent, data: dayShare('absent'), backgroundColor: attendanceColor(attendanceStatuses.absent.token), borderRadius: 4, maxBarThickness: 36 },
+            { label: L.late, data: dayShare('late'), backgroundColor: attendanceColor(attendanceStatuses.late.token), borderRadius: 4, maxBarThickness: 36 }
         ]
     },
     options: {
@@ -494,7 +488,7 @@ chartIfPresent('ageDistChart', {
         datasets: [{
             label: L.students,
             data: shareOf(Object.values(ageDistribution)),
-            backgroundColor: ['#1982c4', '#8ac926', '#ff8555', '#ffca3a', '#e78cae'],
+            backgroundColor: @json($ageColors),
             borderRadius: 6,
             maxBarThickness: 36
         }]

@@ -18,7 +18,7 @@ class DashboardController extends Controller
     public function index(Request $request, EccdAnalytics $eccd): View
     {
         $user = auth()->user();
-        $children = $user->activeChildren();
+        $children = $user->activeChildren()->load('currentEnrollment.section');
 
         if ($children->isEmpty()) {
             return view('parent.dashboard', [

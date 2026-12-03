@@ -6,5 +6,6 @@
 @section('content')
 @include('teacher.partials.headline-cards')
 
-<x-analytics-scope-select route="teacher.dashboard" :students="$allStudents" :sections="$availableSections" />
+<x-analytics-scope-select route="teacher.dashboard" :students="$allStudents" :sections="$availableSections"
+    :total="$totalStudents" :placements="$sectionLabels" :section-counts="array_column($sectionLegend, 'total', 'label')" paged />
 @endsection

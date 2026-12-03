@@ -18,23 +18,13 @@ enum AttendanceStatus: string
     // Maps the four marks to the shared attendance colors.
     public function appearance(): string
     {
-        return match ($this) {
-            self::Present => 'kl-attendance-present',
-            self::Late => 'kl-attendance-late',
-            self::Absent => 'kl-attendance-absent',
-            self::Excused => 'kl-attendance-excused',
-        };
+        return 'kl-attendance-'.strtolower($this->value);
     }
 
     // Supplies the theme token used when drawing status colors on a canvas.
     public function colorToken(): string
     {
-        return match ($this) {
-            self::Present => 'success',
-            self::Late => 'warning-surface',
-            self::Absent => 'danger',
-            self::Excused => 'info',
-        };
+        return \App\Support\RecordColors::token('attendance', $this->value);
     }
 
     // Identifies each status visually alongside its text label.

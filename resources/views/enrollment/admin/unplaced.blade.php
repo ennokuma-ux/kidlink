@@ -32,7 +32,7 @@
                         </x-ui.table-cell>
                         <x-ui.table-cell :label="__('school_year.fields.teacher_id')">{{ $enrollment->student->teacher?->full_name ?? __('school_year.unassigned') }}</x-ui.table-cell>
                         <x-ui.table-cell :label="__('enrollment.fields.age_months_at_start')">{{ $enrollment->age_months_at_start }}</x-ui.table-cell>
-                        <x-ui.table-cell :label="__('hardening.suggested_section')">{{ $enrollment->suggestedSection?->name ?? __('hardening.no_suggested_section') }}</x-ui.table-cell>
+                        <x-ui.table-cell :label="__('hardening.suggested_section')">{{ $enrollment->suggestedSection?->display_name ?? __('hardening.no_suggested_section') }}</x-ui.table-cell>
                         <x-ui.table-cell :label="__('school_year.actions')">
                             <x-ui.button size="sm" variant="secondary" :href="route('children.enrollments.edit', [$enrollment->student, $enrollment])">{{ __('school_year.edit') }}</x-ui.button>
                         </x-ui.table-cell>

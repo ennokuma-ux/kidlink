@@ -3,7 +3,7 @@
 namespace App\Games\Http\Requests;
 
 use App\Games\GameCatalog;
-use App\Models\Student;
+use App\Modules\Profiling\ChildAccess;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,7 +14,7 @@ class SaveGameAssignmentsRequest extends FormRequest
     {
         $child = $this->route('student');
 
-        return $this->user()->role === 'teacher' && ($child === null || (int) $child->teacher_id === $this->user()->id);
+        return $this->user()->role === 'teacher' && ($child === null || app(ChildAccess::class)->handles($this->user(), $child));
     }
 
     // Validates catalog entries and requires a class name for class assignments.
@@ -26,7 +26,7 @@ class SaveGameAssignmentsRequest extends FormRequest
         ];
 
         if ($this->route('student') === null) {
-            $rules['class_name'] = ['required', 'string', Rule::in(Student::SECTIONS)];
+            $rules['class_name'] = ['required', 'string', 'max:'.config('kidlink.profiling.text_limit')];
         }
 
         return $rules;

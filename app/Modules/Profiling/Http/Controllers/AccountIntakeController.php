@@ -34,7 +34,7 @@ class AccountIntakeController extends Controller
 
         return view('profiling.request', [
             'year' => $year, 'role' => $role, 'retry' => $retry,
-            'sections' => $year ? $placement->sections($year, $request->user()->id)->orderBy('name')->get(['id', 'name', 'session']) : collect(),
+            'sections' => $year ? $placement->sections($year, $request->user()->id)->orderBy('name')->get(['id', 'name', 'session', 'age_min_months', 'age_max_months']) : collect(),
             'center' => $settings->values(),
         ]);
     }

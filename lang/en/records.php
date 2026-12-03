@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'last_guardian' => 'Add another guardian before archiving or unlinking this one.',
+    'guardian_required' => 'Add at least one guardian with a name, relationship, and contact.',
+    'needs_guardian' => 'Needs a guardian',
+    'no_missing_guardians' => 'Every child on this list has a guardian with complete contact details.',
+    'fix_guardian' => 'Manage guardians',
+    'age_mismatch' => 'Choose the age group that matches the child\'s age at the start of the school year.',
+    'all_sections' => 'All sections',
+    'all_sexes' => 'All sexes',
+    'activity_weekday' => 'Choose a weekday.',
+    'activity_targets' => 'Choose only active children assigned to your section.',
+    'activity_overlap' => 'That slot overlaps ":title" (:day :start to :end) on the same day.',
+    'activity_saved' => 'Activity saved.',
+    'participation_saved' => 'Participation saved.',
+    'past_activity' => 'Choose a start date and time that has not passed.',
+    'date' => 'Date',
+    'section' => 'Section',
+    'attendance' => 'Attendance',
+    'bands' => 'ECCD bands',
+    'severities' => 'Recommendation severities',
+    'name_asc' => 'Last name A to Z',
+    'name_desc' => 'Last name Z to A',
+];

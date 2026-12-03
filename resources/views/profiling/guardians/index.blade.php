@@ -13,6 +13,12 @@
         </x-slot:actions>
     </x-ui.page-header>
 
+    @if(auth()->user()->role === 'teacher')
+        <form method="GET" action="{{ route('children.guardians.index', $student) }}" class="flex flex-wrap items-end gap-3">
+            <x-records.filters :sections="$sections" />
+            <x-ui.button type="submit" variant="secondary">{{ __('audit.filter') }}</x-ui.button>
+        </form>
+    @endif
     @forelse($guardians as $guardian)
         <x-ui.card class="space-y-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
@@ -38,11 +44,11 @@
                     <x-ui.button size="sm" variant="secondary" :href="route('children.guardians.edit', [$student, $guardian])">{{ __('profiling.edit') }}</x-ui.button>
                     <x-ui.confirm :action="route('children.guardians.destroy', [$student, $guardian])" method="DELETE"
                         :title="__('profiling.archive_guardian')" :trigger="__('profiling.archive_guardian')"
-                        :verb="__('profiling.archive_guardian')" variant="danger" icon="file-tray-stacked" :consequence="__('profiling.archive_confirm')" />
+                        :verb="__('profiling.archive_guardian')" variant="danger" icon="archive" :consequence="__('profiling.archive_confirm')" />
                 @endcan
                 <x-ui.confirm :action="route('children.guardians.unlink', [$student, $guardian])" method="DELETE"
                     :title="__('profiling.unlink_guardian')" :trigger="__('profiling.unlink_guardian')"
-                    :verb="__('profiling.unlink_guardian')" variant="warning" icon="remove-circle" :consequence="__('profiling.unlink_confirm')" />
+                    :verb="__('profiling.unlink_guardian')" variant="neutral" icon="unlink" :consequence="__('profiling.unlink_confirm')" />
             </div>
         </x-ui.card>
     @empty

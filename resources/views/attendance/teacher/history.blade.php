@@ -14,6 +14,7 @@
     <x-ui.card class="space-y-4">
         <form method="GET" action="{{ route('teacher.attendance.history') }}" class="flex flex-wrap items-end gap-3">
             <x-ui.field type="month" name="month" :label="__('attendance.month')" :value="$month->format('Y-m')" />
+            <x-records.filters :sections="$sections" historical />
             <x-ui.button type="submit" variant="secondary">{{ __('attendance.filter') }}</x-ui.button>
         </form>
         <x-ui.table :columns="[__('attendance.date'), __('attendance.section'), __('attendance.status'), __('attendance.corrections_title'), __('attendance.actions')]"
@@ -22,7 +23,7 @@
             @foreach($sheets as $sheet)
                 <tr>
                     <x-ui.table-cell :label="__('attendance.date')">{{ $sheet->date->translatedFormat('M j, Y') }}</x-ui.table-cell>
-                    <x-ui.table-cell :label="__('attendance.section')">{{ $sheet->section->display_name }}</x-ui.table-cell>
+                    <x-ui.table-cell :label="__('attendance.section')"><x-records.label :token="$sheet->section->color_token">{{ $sheet->section->display_name }}</x-records.label></x-ui.table-cell>
                     <x-ui.table-cell :label="__('attendance.status')">
                         <x-ui.badge>{{ $sheet->status->label() }}</x-ui.badge>
                     </x-ui.table-cell>
@@ -39,7 +40,7 @@
                     </x-ui.table-cell>
                     <x-ui.table-cell :label="__('attendance.actions')">
                         @if($sheet->status === \App\Modules\Attendance\Enums\SheetStatus::Submitted)
-                            <x-ui.button variant="secondary" size="sm" :href="route('teacher.attendance.sheets.show', $sheet)">{{ __('attendance.open_sheet') }}</x-ui.button>
+                            <x-ui.button variant="secondary" size="sm" :href="route('teacher.attendance.sheets.show', ['sheet' => $sheet, 'age_group' => request('age_group')])">{{ __('attendance.open_sheet') }}</x-ui.button>
                         @endif
                     </x-ui.table-cell>
                 </tr>

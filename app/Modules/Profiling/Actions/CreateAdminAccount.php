@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 class CreateAdminAccount
 {
     // Receives the existing child, enrollment, and family writers.
-    public function __construct(private SaveChildProfile $profiles, private EnrollChild $enroll, private ParentChildLinks $links) {}
+    public function __construct(private SaveChildProfile $profiles, private EnrollChild $enroll, private ParentChildLinks $links, private ManageGuardians $guardians) {}
 
     // Creates a login and any linked child record, returning generated credentials when needed.
     public function execute(User $actor, array $data): ?array
@@ -25,8 +25,9 @@ class CreateAdminAccount
             default => null,
         };
 
-        // Saves the login, enrollment, and family links together.
-        return DB::transaction(function () use ($actor, $data, $generatedPassword): ?array {
+        return DB::transaction(
+            // Saves the login, enrollment, and family links together.
+            function () use ($actor, $data, $generatedPassword): ?array {
             $teacherId = $data['teacher_id'] ?? null;
 
             if ($teacherId !== null && ! User::activeChildDevelopmentWorkers()->lockForUpdate()->find($teacherId, ['id'])) {
@@ -34,7 +35,7 @@ class CreateAdminAccount
             }
 
             $parents = $this->eligibleParents($data['parent_ids'] ?? []);
-            $year = $data['role'] === 'student' ? $this->enroll->requireActive() : null;
+            $year = $data['role'] === 'student' ? $this->enroll->requireActive(isset($data['school_year_id']) ? (int) $data['school_year_id'] : null) : null;
             $user = User::create([
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'],
@@ -83,7 +84,8 @@ class CreateAdminAccount
         $student = $this->profiles->create(Arr::only($data, ['first_name', 'last_name', 'sex', 'date_of_birth', 'dominant_hand']), [
             'teacher_id' => $teacherId, 'user_id' => $user->id,
         ]);
-        $this->enroll->execute($actor, $student, Arr::only($data, ['section_id', 'enrolled_on', 'eligibility_reason']), $year->id, $teacherId);
         $this->links->replaceParents($student, $parents);
+        $this->guardians->addIntakeGuardians($actor, $student, $data['guardians'] ?? []);
+        $this->enroll->execute($actor, $student, Arr::only($data, ['section_id', 'enrolled_on', 'eligibility_reason', 'age_group']), $year->id, $teacherId);
     }
 }

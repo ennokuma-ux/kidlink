@@ -109,8 +109,8 @@ class ReviewAccountIntake
         }
 
         $student = $this->profiles->create($payload['child'], ['teacher_id' => $teacherId, 'user_id' => $login?->id]);
-        $this->enroll->execute($actor, $student, $payload['enrollment'], (int) $payload['school_year_id'], $teacherId, 'enrollment.');
         $this->guardians->addIntakeGuardians($actor, $student, $payload['guardians']);
+        $this->enroll->execute($actor, $student, $payload['enrollment'], (int) $payload['school_year_id'], $teacherId, 'enrollment.');
 
         return $student;
     }
@@ -141,6 +141,7 @@ class ReviewAccountIntake
             'siblings_count' => $request->siblings_count ?? 0,
         ]);
         $this->legacyIntake->forApprovedChild($student, $parentIds);
+        $this->enroll->requireGuardian($student);
 
         return $student;
     }

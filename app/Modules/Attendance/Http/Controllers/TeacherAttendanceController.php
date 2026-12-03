@@ -43,13 +43,13 @@ class TeacherAttendanceController extends Controller
     // Shows the monthly sheet history and legacy entries for the worker.
     public function history(AttendancePageRequest $request, BrowseAttendance $browse): View
     {
-        return view('attendance.teacher.history', $browse->history($request->user(), $request->month()));
+        return view('attendance.teacher.history', $browse->history($request->user(), $request->month(), $request->validated()));
     }
 
     // Shows the published, read-only sheet and its current correction states.
-    public function show(AttendanceSheet $sheet, BrowseAttendance $browse): View
+    public function show(AttendancePageRequest $request, AttendanceSheet $sheet, BrowseAttendance $browse): View
     {
-        return view('attendance.teacher.submitted', ['sheet' => $sheet, 'records' => $browse->submitted($sheet)]);
+        return view('attendance.teacher.submitted', ['sheet' => $sheet, 'records' => $browse->submitted($sheet, $request->validated('age_group'))]);
     }
 
     // Previews the saved draft and the consequences of submitting it.

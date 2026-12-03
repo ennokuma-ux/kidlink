@@ -48,7 +48,7 @@ class RouteSmokeTest extends TestCase
             $users[$roleName] = $this->makeUser($roleName);
         }
 
-        $section = Student::SECTIONS[0];
+        $section = array_keys(\App\Support\SectionPlacement::ranges())[0];
         $child = Student::create([
             'first_name' => 'Smoke',
             'last_name' => 'Child',

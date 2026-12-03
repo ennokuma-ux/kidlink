@@ -21,7 +21,7 @@ class AdminEnrollmentController extends Controller
         return view('enrollment.admin.index', [
             'year' => $schoolYear,
             'enrollments' => $list->forYear($schoolYear, $filters),
-            'sections' => $schoolYear->sections()->orderBy('name')->get(['id', 'name']),
+            'sections' => $schoolYear->sections()->orderBy('name')->get(['id', 'name', 'age_min_months', 'age_max_months']),
             'filters' => $filters,
         ]);
     }

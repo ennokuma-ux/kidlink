@@ -50,7 +50,7 @@ class UserController extends Controller
         ];
 
         $year = $years->get();
-        $sections = $year?->sections()->orderBy('name')->get(['id', 'name']);
+        $sections = $year?->sections()->orderBy('name')->get(['id', 'name', 'age_min_months', 'age_max_months']);
         $addSelections = $this->previousSelections($request, $choices);
 
         return view('admin.users', compact('users', 'archivedUsers', 'stats', 'year', 'sections', 'addSelections'));

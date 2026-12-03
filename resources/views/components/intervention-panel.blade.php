@@ -12,10 +12,9 @@
                 <div class="min-w-0 flex-1">
                     <p class="font-semibold">{{ $row->student->name }} · {{ \App\Modules\Expert\Services\RuleText::localized($row->rule_snapshot['name']) }}</p>
                     <p class="text-sm">{{ \App\Modules\Expert\Services\RuleText::recommendation($row) }}</p>
-                    <p class="text-xs text-kl-ink-muted">{{ $row->rule_snapshot['source']['citation'] }}</p>
                 </div>
                 <x-ui.badge :variant="$row->rule_snapshot['status'] === 'draft' ? 'warning' : 'info'">{{ __('expert.rule_status.'.$row->rule_snapshot['status']) }}</x-ui.badge>
-                <x-ui.badge>{{ __('expert.severity.'.$row->severity->value) }}</x-ui.badge>
+                <x-records.label :token="\App\Support\RecordColors::token('severity', $row->severity->value)">{{ __('expert.severity.'.$row->severity->value) }}</x-records.label>
             </div>
         @empty
             <p class="text-sm text-kl-ink-muted">{{ __('expert.empty') }}</p>

@@ -233,6 +233,7 @@ class HardeningAccessTest extends TestCase
         $guardian = $this->linkGuardian($child, $parent);
         $child->parents()->attach($parent);
         $child->update(['parent_id' => $parent->id]);
+        $this->addCompleteGuardian($child);
 
         $this->actingAs($admin)->put(route('admin.users.update', $parent), ['student_ids' => []] + $this->accountDetails($parent))
             ->assertSessionHasNoErrors();
@@ -256,7 +257,7 @@ class HardeningAccessTest extends TestCase
         $sibling = $this->child($worker);
         $outside = $this->child($this->account('teacher'));
         $parent = $this->account('parent');
-        $profile = ['first_name' => 'Ada', 'last_name' => 'Guardian', 'relationship' => 'mother'];
+        $profile = ['first_name' => 'Ada', 'last_name' => 'Guardian', 'relationship' => 'mother', 'contact' => '09170000001'];
         $store = route('children.guardians.store', $child);
 
         $this->actingAs($worker)->postJson($store, $profile + ['login_email' => $parent->email])->assertUnprocessable()

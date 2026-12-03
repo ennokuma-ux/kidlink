@@ -1,9 +1,9 @@
-@props(['route', 'scope', 'section' => '', 'student' => null, 'sort' => 'section', 'shown' => 0, 'total' => 0, 'legend' => []])
+@props(['route', 'scope', 'section' => '', 'student' => null, 'sort' => 'section', 'shown' => 0, 'total' => 0, 'legend' => [], 'placements' => []])
 
 @php
     $label = match ($scope) {
         'individual' => __('analytics.scope_viewing_student', ['name' => $student?->name]),
-        'section' => __('analytics.scope_viewing_section', ['name' => \App\Models\Student::sectionLabel($section)]),
+        'section' => __('analytics.scope_viewing_section', ['name' => ($placements[$section] ?? null)?->section_display ?? \App\Models\Student::sectionLabel($section)]),
         default => __('analytics.scope_viewing_all'),
     };
     $keep = match ($scope) {
@@ -45,8 +45,10 @@
             <span class="text-xs font-semibold uppercase tracking-wide text-[#6b7280]">{{ __('analytics.sections_label') }}</span>
             @foreach($legend as $item)
                 <span class="inline-flex items-center gap-2 text-sm text-[#5f6873]">
-                    <span class="w-2.5 h-2.5 rounded-full" style="background-color: {{ $item['color'] }}"></span>
-                    <span class="text-kl-ink">{{ \App\Models\Student::sectionLabel($item['label']) }}</span>
+                    @php($placed = $placements[$item['label']] ?? null)
+                    <x-records.label :token="$placed?->section_token ?? \App\Models\Student::sectionColorToken($item['label'])">
+                        {{ $placed?->section_display ?? \App\Models\Student::sectionLabel($item['label']) }}
+                    </x-records.label>
                     <span class="text-[#6b7280]">{{ $item['total'] }}</span>
                 </span>
             @endforeach

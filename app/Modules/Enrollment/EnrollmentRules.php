@@ -24,6 +24,20 @@ class EnrollmentRules
         }
     }
 
+    // Checks the posted age group against the configured groups.
+    public static function ageGroupRule(): array
+    {
+        return ['nullable', Rule::in(array_keys(\App\Support\SectionPlacement::ranges()))];
+    }
+
+    // Rejects a posted age group that disagrees with the computed calendar-month age.
+    public static function requireMatchingAgeGroup(?string $group, int $months, string $prefix = ''): void
+    {
+        if ($group !== null && $group !== \App\Support\SectionPlacement::forMonths($months)) {
+            throw ValidationException::withMessages([$prefix.'age_group' => __('records.age_mismatch')]);
+        }
+    }
+
     // Validates school-year intake and service fields for both web forms and CSV rows.
     public static function rules(string $prefix = ''): array
     {
@@ -38,6 +52,7 @@ class EnrollmentRules
 
         $rules = [
             'section_id' => ['nullable', 'integer'],
+            'age_group' => self::ageGroupRule(),
             'session' => ['nullable', Rule::enum(SectionSession::class)],
             'enrolled_on' => $date,
             'status' => ['nullable', Rule::enum(EnrollmentStatus::class)],
@@ -91,6 +106,7 @@ class EnrollmentRules
     {
         return [
             'section_id' => ['nullable', 'integer'],
+            'age_group' => self::ageGroupRule(),
             'status' => ['nullable', Rule::enum(EnrollmentStatus::class)],
             'eligibility' => ['nullable', Rule::enum(Eligibility::class)],
         ];

@@ -174,6 +174,7 @@ class NotificationInboxTest extends TestCase
         $guardian = $this->linkGuardian($child, $parent);
         $offList = $this->deliver($parent, Type::ChildLate, 'login', [], $child->id);
         $unlinked = $this->deliver($parent, Type::ChildAbsent, 'parent.attendance.index', ['child_id' => $child->id], $child->id);
+        $this->addCompleteGuardian($child);
         app(ParentChildLinks::class)->unlinkGuardian($child, $guardian);
         $this->actingAs($parent);
 
@@ -234,13 +235,13 @@ class NotificationInboxTest extends TestCase
     public function test_class_game_assignment_excludes_other_classes_and_existing_direct_assignments(): void
     {
         $this->startAttendanceDay();
-        $class = Student::SECTIONS[0];
+        $class = array_keys(\App\Support\SectionPlacement::ranges())[0];
         $newLogin = $this->account('student');
         $directLogin = $this->account('student');
         $outsideLogin = $this->account('student');
         $this->child($this->worker, $newLogin, ['class_name' => $class]);
         $direct = $this->child($this->worker, $directLogin, ['class_name' => $class]);
-        $this->child($this->worker, $outsideLogin, ['class_name' => Student::SECTIONS[1]]);
+        $this->child($this->worker, $outsideLogin, ['class_name' => array_keys(\App\Support\SectionPlacement::ranges())[1]]);
         $this->put(route('teacher.game-assignments.student.update', $direct), ['games' => ['colors']])->assertRedirect();
 
         $this->put(route('teacher.game-assignments.class.update'), ['class_name' => $class, 'games' => ['colors']])->assertRedirect();
@@ -249,7 +250,7 @@ class NotificationInboxTest extends TestCase
         $this->assertSame(0, $outsideLogin->notifications()->count());
     }
 
-    // Restricts Child Mode to permitted announcements and games and marks those read on entry.
+    // Opens Child Mode from a parent account and checks the inbox pictures and visibility.
     public function test_child_inbox_lists_only_allowed_types_and_current_audiences(): void
     {
         $this->startAttendanceDay();
@@ -262,8 +263,13 @@ class NotificationInboxTest extends TestCase
         $this->deliver($login, Type::AnnouncementPosted, 'announcements.show', ['announcement' => $staff->id], $staff->id, Announcement::class);
         $this->deliver($login, Type::ChildAbsent, 'parent.attendance.index', ['child_id' => $child->id], $child->id);
 
-        $this->actingAs($login)->get(route('notifications.index'))->assertOk()
+        $parent = $this->account('parent');
+        $this->linkGuardian($child, $parent);
+        $this->actingAs($parent)->post(route('child-mode.enter', $child))->assertRedirectToRoute('student.home');
+        $this->get(route('notifications.index'))->assertOk()
             ->assertSee('Family picnic')->assertSee(__('notifications.read_to_me'))->assertSee('New game:')
+            ->assertSee(Type::AnnouncementPosted->childPicture(), false)
+            ->assertSee(Type::GameAssigned->childPicture('colors'), false)
             ->assertDontSee('Confidential meeting')->assertDontSee('was absent');
         $this->getJson(route('notifications.summary'))->assertJsonPath('unread', 0)->assertJsonCount(2, 'items');
         $this->assertSame(2, $login->unreadNotifications()->count());

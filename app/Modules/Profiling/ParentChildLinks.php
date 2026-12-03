@@ -44,9 +44,12 @@ class ParentChildLinks
     // Replaces every login link for one child while keeping guardian records and unlink history.
     public function replaceParents(Student $student, array $ids): void
     {
-        DB::transaction(function () use ($student, $ids): void {
+        DB::transaction(
+            // Applies replacements atomically, keeping at least one existing guardian.
+            function () use ($student, $ids): void {
             $child = Student::query()->lockForUpdate()->findOrFail($student->id);
             $parents = User::query()->where('role', 'parent')->whereKey($ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $hadGuardian = $child->guardians()->exists();
             $retired = Guardian::withTrashed()->whereNotNull('user_id')->whereNotIn('user_id', $ids)->select('id');
             DB::table('guardian_student')->where('student_id', $child->id)->whereIn('guardian_id', $retired)
                 ->whereNull('unlinked_at')->update(['unlinked_at' => now(), 'is_primary' => false, 'updated_at' => now()]);
@@ -57,7 +60,10 @@ class ParentChildLinks
                 $parent = $parents->get($id) ?? throw ValidationException::withMessages(['parent_ids' => __('hardening.parent_account_required')]);
                 $this->linkParent($child, $parent);
             }
-        }, config('kidlink.school_year.transaction_attempts'));
+            if ($hadGuardian && $child->guardians()->doesntExist()) {
+                $this->lastGuardian();
+            }
+            }, config('kidlink.school_year.transaction_attempts'));
     }
 
     // Replaces one parent's children and removes legacy associations even when the selection is empty.
@@ -124,10 +130,21 @@ class ParentChildLinks
         ]);
     }
 
+    // Explains why staff must add another guardian before removing this one.
+    private function lastGuardian(): never
+    {
+        throw ValidationException::withMessages(['guardian' => __('records.last_guardian')]);
+    }
+
     // Retains the pivot as history and chooses another linked login if the primary was removed.
     private function unlinkLogin(Student $child, ?int $parentId, ?Guardian $guardian): void
     {
         if ($guardian !== null) {
+            if ($child->guardians()->whereKey($guardian->id)->exists()
+                && $child->guardians()->whereKeyNot($guardian->id)->doesntExist()) {
+                $this->lastGuardian();
+            }
+
             DB::table('guardian_student')->where('student_id', $child->id)->where('guardian_id', $guardian->id)
                 ->whereNull('unlinked_at')->update(['unlinked_at' => now(), 'is_primary' => false, 'updated_at' => now()]);
         }

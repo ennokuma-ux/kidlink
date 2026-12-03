@@ -5,6 +5,7 @@ namespace App\Modules\Profiling\Actions;
 use App\Models\Student;
 use App\Models\User;
 use App\Modules\Profiling\ChildPhotoStorage;
+use App\Modules\Profiling\PhotoMetadata;
 use GdImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,7 @@ use Throwable;
 class StoreChildPhoto
 {
     // Receives the private filesystem used for child photos.
-    public function __construct(private ChildPhotoStorage $storage) {}
+    public function __construct(private ChildPhotoStorage $storage, private PhotoMetadata $metadata) {}
 
     // Persists a clean square image and replaces the previous file after the profile is saved.
     public function execute(Student $student, User $actor, UploadedFile $upload): void
@@ -40,7 +41,22 @@ class StoreChildPhoto
     // Stores a cleaned image privately without changing the child's active photo.
     public function prepare(Student $student, UploadedFile $upload): string
     {
-        [$contents, $extension] = $this->square($upload->getPathname());
+        $file = $upload->getPathname();
+        $limit = config('kidlink.media.max_source_dimension');
+        $info = @getimagesize($file);
+
+        if ($upload->getSize() > config('kidlink.media.max_upload_kb') * 1024
+            || $info === false || min($info[0], $info[1]) < 1 || max($info[0], $info[1]) > $limit
+            || ! in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) {
+            throw ValidationException::withMessages(['photo' => __('profiling.errors.photo_dimensions', ['limit' => $limit])]);
+        }
+
+        [$width, $height, $type] = $info;
+        $png = $type === IMAGETYPE_PNG;
+        $contents = $this->canResize()
+            ? $this->square($file, $width, $height, $png)
+            : $this->metadata->strip(file_get_contents($file) ?: '', $type);
+        $extension = $png ? 'png' : 'jpg';
         $path = 'children/photos/'.$student->id.'/'.Str::uuid().'.'.$extension;
 
         if (! $this->storage->disk()->put($path, $contents, 'private')) {
@@ -78,21 +94,15 @@ class StoreChildPhoto
         });
     }
 
-    // Reads only bounded JPEG or PNG images and copies their center to a new canvas.
-    private function square(string $path): array
+    // Checks whether the configured PHP runtime can resize uploaded photos.
+    public function canResize(): bool
     {
-        if (! extension_loaded('gd')) {
-            throw ValidationException::withMessages(['photo' => __('profiling.errors.photo_unavailable')]);
-        }
+        return extension_loaded('gd') && function_exists('imagecreatefromjpeg') && function_exists('imagecreatefrompng');
+    }
 
-        $info = @getimagesize($path);
-        $limit = config('kidlink.media.max_source_dimension');
-        if ($info === false || max($info[0], $info[1]) > $limit || ! in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) {
-            throw ValidationException::withMessages(['photo' => __('profiling.errors.photo_dimensions', ['limit' => $limit])]);
-        }
-
-        [$width, $height, $type] = $info;
-        $png = $type === IMAGETYPE_PNG;
+    // Copies the center of the decoded image to a square canvas.
+    private function square(string $path, int $width, int $height, bool $png): string
+    {
         $source = $png ? @imagecreatefrompng($path) : @imagecreatefromjpeg($path);
         if ($source === false) {
             throw ValidationException::withMessages(['photo' => __('profiling.errors.photo_invalid')]);
@@ -107,7 +117,7 @@ class StoreChildPhoto
         $side = min($width, $height);
         imagecopyresampled($canvas, $source, 0, 0, intdiv($width - $side, 2), intdiv($height - $side, 2), $size, $size, $side, $side);
 
-        return [$this->encode($canvas, $png), $png ? 'png' : 'jpg'];
+        return $this->encode($canvas, $png);
     }
 
     // Re-encodes only canvas pixels, excluding the original image metadata.

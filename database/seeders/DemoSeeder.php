@@ -91,8 +91,7 @@ class DemoSeeder extends Seeder
         $this->centerSettings();
         $year = $this->schoolYears($admin);
         $ranges = SectionPlacement::ranges();
-        $younger = $ranges[Student::SECTION_YOUNGER];
-        $older = $ranges[Student::SECTION_OLDER];
+        [$younger, $older] = array_values($ranges);
         $sections = [
             'Sunflowers' => $this->section($year, 'Sunflowers', $younger['min'], $younger['max'], SectionSession::Morning, $maria),
             'Rainbows' => $this->section($year, 'Rainbows', $older['min'], $older['max'], SectionSession::Afternoon, $maria),
@@ -195,14 +194,13 @@ class DemoSeeder extends Seeder
         [$first, $last, $sex, $born] = $row;
         $student = Student::firstOrCreate(['first_name' => $first, 'last_name' => $last], self::ADDRESS + [
             'sex' => $sex, 'date_of_birth' => $born, 'teacher_id' => $section->teacher_id, 'is_active' => true,
-            'class_name' => $section->age_max_months === SectionPlacement::ranges()[Student::SECTION_YOUNGER]['max']
-                ? Student::SECTION_YOUNGER : Student::SECTION_OLDER,
+            'class_name' => $section->name,
             'academic_year' => $year->label, 'enrolled_date' => '2026-06-01',
             'dominant_hand' => $index % 5 === 3 ? 'Left' : 'Right', 'nickname' => $first,
             'address_street' => 'Purok '.(($index % 4) + 1),
         ]);
 
-        if ($student->guardians()->doesntExist()) {
+        if (Student::query()->whereKey($student->id)->withCompleteGuardian()->doesntExist()) {
             $this->guardian($student, 'mother', $index, true);
             $this->guardian($student, 'father', $index, false);
         }

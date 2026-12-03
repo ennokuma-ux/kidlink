@@ -98,6 +98,6 @@ class EnrollmentController extends Controller
     {
         $teacherId = $request->user()->role === 'teacher' ? $request->user()->id : null;
 
-        return $placement->sections($year, $teacherId)->orderBy('name')->get(['id', 'name', 'session']);
+        return $placement->sections($year, $teacherId)->orderBy('name')->get(['id', 'name', 'session', 'age_min_months', 'age_max_months']);
     }
 }

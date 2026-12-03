@@ -22,6 +22,19 @@ class ChildProfileController extends Controller
         return view('profiling.children.index', ['students' => $profiles->children($search), 'search' => $search]);
     }
 
+    // Lists children in the caller's scope who still need a complete guardian.
+    public function needsGuardian(ProfileSearchRequest $request, BrowseProfiles $profiles): View
+    {
+        $search = trim((string) $request->validated('q'));
+        $worker = $request->user()->role === 'teacher' ? $request->user() : null;
+
+        return view('profiling.children.needs-guardian', [
+            'students' => $profiles->children($search, $worker, ['needs_guardian' => true] + $request->validated()),
+            'sections' => $worker === null ? collect() : \App\Modules\Profiling\CdwRecordFilters::sections($worker->id),
+            'search' => $search,
+        ]);
+    }
+
     // Shows the profile and links the assigned CDW to any pending photo review.
     public function show(Student $student): View
     {

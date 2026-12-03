@@ -39,6 +39,7 @@ class SchoolYearEnrollmentTest extends TestCase
         $worker = $this->account('teacher');
         $year = $this->createActiveSchoolYear();
         $child = $this->child($worker, attributes: ['date_of_birth' => '2023-06-02']);
+        $this->addCompleteGuardian($child);
         CenterSetting::findOrFail('enrollment_age_min_months')->forceFill(['value' => 36])->save();
 
         $this->actingAs($worker)->get(route('children.enrollments.create', $child))->assertOk()->assertSee('35 months old');
@@ -70,10 +71,11 @@ class SchoolYearEnrollmentTest extends TestCase
         $previousSection = $this->section($previous, $worker);
         $otherSection = $this->section($year, $other, ['name' => 'Other classroom']);
         $section = $this->section($year, $worker);
+        $this->addCompleteGuardian($child);
         $url = route('children.enrollments.store', $child);
 
         $this->actingAs($worker)->get(route('children.enrollments.create', $child))->assertOk()
-            ->assertSee('name="school_year_id" value="'.$year->id.'"', false);
+            ->assertSee('name="school_year_id"', false)->assertSee('value="'.$year->id.'" selected', false);
         $this->post($url, ['school_year_id' => $previous->id])->assertSessionHasErrors('school_year');
         $this->assertDatabaseCount('enrollments', 0);
         $this->actingAs($worker)->post($url, ['section_id' => $previousSection->id])->assertSessionHasErrors('section_id');
@@ -109,6 +111,7 @@ class SchoolYearEnrollmentTest extends TestCase
         $worker = $this->account('teacher');
         $this->section($year, $worker);
         $child = $this->child($worker);
+        $this->addCompleteGuardian($child);
         $this->actingAs($worker)->post(route('children.enrollments.store', $child), ['enrolled_on' => $year->starts_on])->assertSessionHasNoErrors();
         $record = Enrollment::sole();
         $url = route('children.enrollments.update', [$child, $record]);
@@ -136,6 +139,8 @@ class SchoolYearEnrollmentTest extends TestCase
         $section = $this->section($year);
         $keep = $this->child(attributes: ['first_name' => 'OnlyMatch']);
         $hide = $this->child(attributes: ['first_name' => 'DifferentStatus']);
+        $this->addCompleteGuardian($keep);
+        $this->addCompleteGuardian($hide);
         $this->actingAs($admin);
         $this->post(route('children.enrollments.store', $keep), [
             'section_id' => $section->id, 'status' => 'graduated',

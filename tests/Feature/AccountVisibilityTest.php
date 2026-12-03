@@ -170,6 +170,7 @@ class AccountVisibilityTest extends TestCase
             'role' => 'student', 'teacher_id' => $teacher->id,
             'enrolled_on' => $year->starts_on,
             'sex' => 'Male', 'date_of_birth' => '2022-04-15',
+            'guardians' => [['first_name' => 'Ana', 'last_name' => 'Reyes', 'relationship' => 'mother', 'contact' => '09170000001']],
         ])->assertRedirect('/admin/users')->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('students', [
@@ -190,6 +191,7 @@ class AccountVisibilityTest extends TestCase
             'email' => 'badkid@test.local', 'password' => 'password123',
             'role' => 'student', 'teacher_id' => $parent->id,
             'sex' => 'Male', 'date_of_birth' => '2022-04-15',
+            'guardians' => [['first_name' => 'Ana', 'last_name' => 'Reyes', 'relationship' => 'mother', 'contact' => '09170000001']],
         ])->assertSessionHasErrors('teacher_id');
     }
 
@@ -282,7 +284,7 @@ class AccountVisibilityTest extends TestCase
 
         $byName = $this->actingAs($teacher)->getJson(route('child-mode.accounts', ['q' => 'rivera']))->assertOk()->json('accounts');
         $bySection = $this->actingAs($teacher)->getJson(route('child-mode.accounts', ['q' => '2-3 years']))->assertOk()->json('accounts');
-        $noMatch = $this->actingAs($teacher)->getJson(route('child-mode.accounts', ['q' => '4 years to 4 years 11 months']))->assertOk()->json('accounts');
+        $noMatch = $this->actingAs($teacher)->getJson(route('child-mode.accounts', ['q' => '3 years to 4 years 11 months']))->assertOk()->json('accounts');
 
         $this->assertCount(1, $byName, 'Search should match the name.');
         $this->assertCount(1, $bySection, 'Search should match the section.');

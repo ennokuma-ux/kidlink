@@ -10,6 +10,7 @@ use Tests\TestCase;
 
 class CreateStudentAccountTest extends TestCase
 {
+    use \Tests\Feature\Concerns\CreatesPhaseThreeFixtures;
     use RefreshDatabase;
 
     private function admin(): User
@@ -25,9 +26,9 @@ class CreateStudentAccountTest extends TestCase
     public function test_student_is_saved_with_the_chosen_section(): void
     {
         $year = $this->createActiveSchoolYear();
-        $section = $year->sections()->create(['name' => '4 years to 4 years 11 months', 'age_min_months' => 48, 'age_max_months' => 59]);
+        $section = $year->sections()->create(['name' => '3 years to 4 years 11 months', 'age_min_months' => 36, 'age_max_months' => 59]);
         $response = $this->actingAs($this->admin())->post('/admin/users', [
-            'contact' => '09170000000',
+            'contact' => '09170000000', 'guardians' => $this->intake()['guardians'],
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
             'section_id' => $section->id, 'enrolled_on' => $year->starts_on,
@@ -38,7 +39,7 @@ class CreateStudentAccountTest extends TestCase
 
         $student = Student::query()->sole();
 
-        $this->assertSame('4 years to 4 years 11 months', $student->class_name);
+        $this->assertSame('3 years to 4 years 11 months', $student->class_name);
         $this->assertSame('Male', $student->sex);
         $this->assertSame('2022-04-15', $student->date_of_birth->toDateString());
     }
@@ -47,17 +48,17 @@ class CreateStudentAccountTest extends TestCase
     public function test_student_is_placed_by_birth_date_when_section_is_blank(): void
     {
         $year = $this->createActiveSchoolYear();
-        $year->sections()->create(['name' => '4 years to 4 years 11 months', 'age_min_months' => 48, 'age_max_months' => 59]);
+        $year->sections()->create(['name' => '3 years to 4 years 11 months', 'age_min_months' => 36, 'age_max_months' => 59]);
         $birthday = '2022-04-15';
         $this->actingAs($this->admin())->post('/admin/users', [
-            'contact' => '09170000000',
+            'contact' => '09170000000', 'guardians' => $this->intake()['guardians'],
             'first_name' => 'Kid', 'last_name' => 'Test',
             'email' => 'kid@test.local', 'role' => 'student',
             'sex' => 'Female', 'date_of_birth' => $birthday, 'enrolled_on' => $year->starts_on,
         ])->assertSessionHasNoErrors();
 
         $student = Student::query()->sole();
-        $this->assertSame('4 years to 4 years 11 months', $student->class_name);
+        $this->assertSame('3 years to 4 years 11 months', $student->class_name);
         $this->assertSame($birthday, $student->date_of_birth->toDateString());
         $this->assertSame($year->label, $student->academic_year);
     }
@@ -67,7 +68,7 @@ class CreateStudentAccountTest extends TestCase
     {
         $year = $this->createActiveSchoolYear();
         $this->actingAs($this->admin())->post('/admin/users', [
-            'contact' => '09170000000',
+            'contact' => '09170000000', 'guardians' => $this->intake()['guardians'],
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
             'enrolled_on' => $year->starts_on,
@@ -91,7 +92,7 @@ class CreateStudentAccountTest extends TestCase
         $admin = $this->admin();
 
         $this->actingAs($admin)->post('/admin/users', [
-            'contact' => '09170000000',
+            'contact' => '09170000000', 'guardians' => $this->intake()['guardians'],
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
             'enrolled_on' => $year->starts_on,
@@ -114,7 +115,7 @@ class CreateStudentAccountTest extends TestCase
     public function test_student_sex_and_date_of_birth_are_required(): void
     {
         $this->actingAs($this->admin())->post('/admin/users', [
-            'contact' => '09170000000',
+            'contact' => '09170000000', 'guardians' => $this->intake()['guardians'],
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
         ])->assertSessionHasErrors(['sex', 'date_of_birth']);
@@ -126,7 +127,7 @@ class CreateStudentAccountTest extends TestCase
     public function test_student_sex_and_date_of_birth_must_be_valid(): void
     {
         $this->actingAs($this->admin())->post('/admin/users', [
-            'contact' => '09170000000',
+            'contact' => '09170000000', 'guardians' => $this->intake()['guardians'],
             'first_name' => 'Mia', 'last_name' => 'Reyes',
             'email' => 'mia@test.local', 'role' => 'student',
             'sex' => 'Unknown', 'date_of_birth' => today()->addDay()->toDateString(),

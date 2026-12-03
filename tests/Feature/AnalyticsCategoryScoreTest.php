@@ -102,13 +102,13 @@ class AnalyticsCategoryScoreTest extends TestCase
     public function test_category_breakdown_carries_the_section()
     {
         $younger = $this->makeStudent('Ana', '2-3 years old');
-        $older = $this->makeStudent('Ben', '4 years to 4 years 11 months');
+        $older = $this->makeStudent('Ben', '3 years to 4 years 11 months');
 
         $rows = collect(app(AnalyticsService::class)->studentCategoryBreakdown([$younger->id, $older->id]))
             ->keyBy('name');
 
         $this->assertSame('2-3 years old', $rows['Ana Test']['class_name']);
-        $this->assertSame('4 years to 4 years 11 months', $rows['Ben Test']['class_name']);
+        $this->assertSame('3 years to 4 years 11 months', $rows['Ben Test']['class_name']);
     }
 
     // Checks that section rollup averages the same category scores.
@@ -116,7 +116,7 @@ class AnalyticsCategoryScoreTest extends TestCase
     {
         $a = $this->makeStudent('Ana', '2-3 years old');
         $b = $this->makeStudent('Ben', '2-3 years old');
-        $c = $this->makeStudent('Cara', '4 years to 4 years 11 months');
+        $c = $this->makeStudent('Cara', '3 years to 4 years 11 months');
 
         $this->play($a, 'letters', 80);
         $this->play($b, 'letters', 60);
@@ -127,7 +127,7 @@ class AnalyticsCategoryScoreTest extends TestCase
 
         $this->assertSame(2, $rows['2-3 years old']['students']);
         $this->assertSame(70, $rows['2-3 years old']['game_pct']);
-        $this->assertSame(30, $rows['4 years to 4 years 11 months']['game_pct']);
+        $this->assertSame(30, $rows['3 years to 4 years 11 months']['game_pct']);
         $this->assertNull($rows['2-3 years old']['domain_pct']);
 
         $this->assertSame(Student::colorForSection('2-3 years old'), $rows['2-3 years old']['color']);
@@ -162,7 +162,7 @@ class AnalyticsCategoryScoreTest extends TestCase
     public function test_teacher_section_filter_narrows_the_category_table(): void
     {
         $younger = $this->makeStudent('Ana', '2-3 years old');
-        $older = $this->makeStudent('Ben', '4 years to 4 years 11 months');
+        $older = $this->makeStudent('Ben', '3 years to 4 years 11 months');
         $this->play($younger, 'letters', 90);
         $this->play($older, 'letters', 30);
 
@@ -180,7 +180,7 @@ class AnalyticsCategoryScoreTest extends TestCase
     {
         $ana = $this->makeStudent('Ana', '2-3 years old');
         $ben = $this->makeStudent('Ben', '2-3 years old');
-        $cara = $this->makeStudent('Cara', '4 years to 4 years 11 months');
+        $cara = $this->makeStudent('Cara', '3 years to 4 years 11 months');
         $this->play($ana, 'letters', 90);
         $this->play($ben, 'letters', 60);
         $this->play($cara, 'letters', 30);
@@ -200,7 +200,7 @@ class AnalyticsCategoryScoreTest extends TestCase
     {
         $ana = $this->makeStudent('Ana', '2-3 years old');
         $ben = $this->makeStudent('Ben', '2-3 years old');
-        $cara = $this->makeStudent('Cara', '4 years to 4 years 11 months');
+        $cara = $this->makeStudent('Cara', '3 years to 4 years 11 months');
         $this->play($ana, 'letters', 90);
         $this->play($ben, 'letters', 60);
         $this->play($cara, 'letters', 30);
@@ -213,7 +213,7 @@ class AnalyticsCategoryScoreTest extends TestCase
         $sections = collect($selected->viewData('sectionScores'))->keyBy('label');
         $this->assertCount(2, $sections);
         $this->assertSame(2, $sections['2-3 years old']['students']);
-        $this->assertSame(1, $sections['4 years to 4 years 11 months']['students']);
+        $this->assertSame(1, $sections['3 years to 4 years 11 months']['students']);
 
         $this->assertSame([$ana->id], $selected->viewData('missingRecords')->getCollection()->pluck('id')->all());
     }
@@ -271,7 +271,7 @@ class AnalyticsCategoryScoreTest extends TestCase
     {
         $a = $this->makeStudent('Ana', '2-3 years old');
         $b = $this->makeStudent('Ben', '2-3 years old');
-        $c = $this->makeStudent('Cara', '4 years to 4 years 11 months');
+        $c = $this->makeStudent('Cara', '3 years to 4 years 11 months');
 
         Point::awardPoints($a->id, 'letters', 1, 100, 'level_complete');
         Point::awardPoints($b->id, 'letters', 1, 80, 'level_complete');
@@ -282,7 +282,7 @@ class AnalyticsCategoryScoreTest extends TestCase
 
         $this->assertSame(180, $rows['2-3 years old']['total_points']);
         $this->assertSame(90, $rows['2-3 years old']['avg_points']);
-        $this->assertSame(50, $rows['4 years to 4 years 11 months']['total_points']);
+        $this->assertSame(50, $rows['3 years to 4 years 11 months']['total_points']);
     }
 
     // Averages points across children with awards in the section.

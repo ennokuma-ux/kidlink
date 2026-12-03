@@ -15,7 +15,7 @@ class AttendancePageRequest extends FormRequest
             'date' => ['nullable', 'date_format:Y-m-d', 'not_regex:/^0000/'],
             'month' => ['nullable', 'date_format:Y-m', 'not_regex:/^0000/'],
             'search' => ['nullable', 'string', 'max:'.config('kidlink.attendance.search_limit')],
-        ];
+        ] + \App\Modules\Profiling\CdwRecordFilters::rules();
     }
 
     // Supplies localized feedback for browsing filters.

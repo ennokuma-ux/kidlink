@@ -24,6 +24,6 @@ class CdwAccountsRequest extends FormRequest
             'hand' => ['nullable', Rule::enum(Handedness::class)],
             'parent' => ['nullable', 'boolean'],
             'sort' => ['nullable', Rule::enum(StudentAccountSort::class)],
-        ];
+        ] + \App\Modules\Profiling\CdwRecordFilters::rules();
     }
 }

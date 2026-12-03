@@ -7,6 +7,8 @@ use App\Games\GameProgress;
 use App\Http\Controllers\Controller;
 use App\Models\Student;
 use App\Models\StudentGameAssignment;
+use App\Modules\Profiling\CdwRecordFilters;
+use App\Modules\Profiling\ChildAccess;
 use App\Games\Actions\AssignGames;
 use App\Games\Http\Requests\SaveGameAssignmentsRequest;
 use Illuminate\Contracts\View\View;
@@ -16,10 +18,12 @@ use Illuminate\Http\Request;
 class GameAssignmentController extends Controller
 {
     // Lists one page of the CDW's children and their current game levels.
-    public function index(Request $request, GameProgress $progress): View
+    public function index(Request $request, GameProgress $progress, ChildAccess $access): View
     {
         $teacherId = $request->user()->id;
-        $children = Student::where('teacher_id', $teacherId)->where('is_active', true);
+        $children = $access->forCdw($request->user())->where('is_active', true);
+        $sections = CdwRecordFilters::sections($teacherId);
+        $filters = $request->validate(['section' => ['nullable', 'string', 'max:'.config('kidlink.profiling.text_limit')]] + CdwRecordFilters::rules());
         $classNames = (clone $children)->whereNotNull('class_name')->where('class_name', '<>', '')
             ->distinct()->orderBy('class_name')->pluck('class_name');
         $search = trim($request->string('search')->toString());
@@ -36,8 +40,9 @@ class GameAssignmentController extends Controller
             $children->where('class_name', $section);
         }
 
-        $students = $children->orderBy('class_name')->orderBy('first_name')->orderBy('last_name')->orderBy('id')
-            ->paginate(config('kidlink.games.assignment_page_size'))->withQueryString();
+        CdwRecordFilters::children($children, $filters);
+        $students = $children->with('currentEnrollment.section')->orderBy('class_name')->orderBy('first_name')->orderBy('last_name')->orderBy('id')
+            ->paginate(CdwRecordFilters::pageSize())->withQueryString();
         $studentIds = $students->pluck('id')->all();
         $games = GameCatalog::all();
         $gameProgress = $progress->forStudents($studentIds, array_column($games, 'slug'));
@@ -48,7 +53,7 @@ class GameAssignmentController extends Controller
             ->get(['class_name', 'game_slug'])->groupBy('class_name');
 
         return view('teacher.game-assignments', compact(
-            'students', 'games', 'classNames', 'directAssignments', 'classAssignments', 'gameProgress', 'search', 'section',
+            'students', 'games', 'classNames', 'directAssignments', 'classAssignments', 'gameProgress', 'search', 'section', 'sections',
         ));
     }
 
@@ -61,11 +66,11 @@ class GameAssignmentController extends Controller
     }
 
     // Changes the assignments for one of the CDW's classes.
-    public function updateClass(SaveGameAssignmentsRequest $request, AssignGames $assign): RedirectResponse
+    public function updateClass(SaveGameAssignmentsRequest $request, AssignGames $assign, ChildAccess $access): RedirectResponse
     {
         $cdw = $request->user();
         $class = $request->validated('class_name');
-        abort_unless(Student::where('teacher_id', $cdw->id)->where('class_name', $class)->exists(), 404);
+        abort_unless($access->forCdw($cdw)->where('class_name', $class)->where('is_active', true)->exists(), 404);
         $assign->execute($cdw, null, $class, $request->slugs());
 
         return back()->with('success', __('notifications.assignments_saved', ['name' => $class]));

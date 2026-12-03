@@ -163,8 +163,8 @@ class ParentRevisionsR2Test extends TestCase
         $parent = $this->account('parent');
         $this->linkGuardian($child, $parent);
         $guardianScreen = $this->get(route('children.guardians.index', $child))->assertOk()
-            ->assertSee('bg-kl-warning')->assertSee('ico-remove-circle')
-            ->assertSee('bg-kl-danger')->assertSee('ico-file-tray-stacked')
+            ->assertSee('bg-kl-ink-muted')->assertSee('ico-unlink')
+            ->assertSee('bg-kl-danger')->assertSee('ico-archive')
             ->assertSee(__('profiling.unlink_confirm'))->assertSee(__('profiling.archive_confirm'));
 
         $this->assertLastSettingsLink($guardianScreen->getContent(), route('teacher.settings.index'));

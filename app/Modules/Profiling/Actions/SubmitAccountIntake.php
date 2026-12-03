@@ -46,6 +46,7 @@ class SubmitAccountIntake
         $year = $this->enroll->requireActive(isset($data['school_year_id']) ? (int) $data['school_year_id'] : null);
         $child = $data['child'];
         $plan = $this->enroll->prepare($year, $child['date_of_birth'], $data['enrollment'], $worker->id, 'enrollment.');
+        $section = $plan['section_id'] === null ? null : $year->sections()->find($plan['section_id']);
         foreach ($data['guardians'] as $index => $guardian) {
             $this->guardians->validateLogin($guardian['login_email'] ?? null, "guardians.$index.");
         }
@@ -57,7 +58,9 @@ class SubmitAccountIntake
                 'school_year_id' => $year->id,
                 'school_year_label' => $year->label,
                 'placement' => [
-                    'section' => $plan['section_id'] === null ? null : $year->sections()->whereKey($plan['section_id'])->value('name'),
+                    'section' => $section?->name,
+                    'age_min_months' => $section?->age_min_months,
+                    'age_max_months' => $section?->age_max_months,
                     'session' => $plan['session'],
                     'age_months_at_start' => $plan['age_months_at_start'],
                     'eligibility' => $plan['eligibility']->value,

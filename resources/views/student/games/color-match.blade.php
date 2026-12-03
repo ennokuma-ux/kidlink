@@ -229,18 +229,15 @@
 
 <div class="game-bg bg-kl-surface-muted p-4 md:p-8">
     <div class="mx-auto max-w-4xl">
-        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="mb-5 flex flex-wrap items-center gap-3">
+            <x-game-map-link :game="$game" />
             <div>
                 <h1 class="text-2xl font-bold text-[#182438]" style="font-family: 'Fredoka One', cursive;">{{ $twins ? $title : $levelData['title'] }}</h1>
                 <p class="text-sm text-[#5f6873] mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
                 @unless($practice)<x-game-stage-help :game="$game" />@endunless
             </div>
-            <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
+            <div class="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2">
                 <x-game-kit :game="$game" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
-                <a href="{{ route('student.games.'.$game.'.stage-select') }}" class="btn-secondary">
-                    <svg class="w-5 h-5 inline -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                    {{ __('game.back_to_map') }}
-                </a>
             </div>
         </div>
 

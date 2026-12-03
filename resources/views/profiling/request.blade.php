@@ -36,7 +36,8 @@
             @csrf
             <input type="hidden" name="role" value="{{ $role->value }}">
             @if($isChild)
-                <input type="hidden" name="school_year_id" value="{{ $year->id }}">
+                <x-school-year.year-select :year="$year" />
+                <x-profiling.age-group-select name="enrollment[age_group]" :value="old('enrollment.age_group', $enrollmentDraft['age_group'] ?? null)" />
                 <x-ui.card class="space-y-4">
                     <x-ui.page-header :title="__('profiling.identifying_information')" />
                     @include('profiling.children.fields', ['profile' => $childDraft, 'prefix' => 'child'])

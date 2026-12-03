@@ -112,6 +112,9 @@ Route::middleware(['auth', 'active', 'role:teacher'])->prefix('teacher/photo-rev
     Route::post('/reject', [ChildPhotoReviewController::class, 'reject'])->name('reject');
 });
 
+Route::get('/children-needing-a-guardian', [ChildProfileController::class, 'needsGuardian'])
+    ->middleware(['auth', 'active', 'role:teacher,super_admin'])->name('children.needs-guardian');
+
 // Registers staff profiles, private photo management, guardians and intake history.
 Route::middleware(['auth', 'active', 'role:teacher,super_admin'])->prefix('children/{student}')->name('children.')->group(function (): void {
     Route::get('/', [ChildProfileController::class, 'show'])->can('view', 'student')->name('show');
@@ -351,6 +354,9 @@ Route::middleware(['auth', 'active', 'role:super_admin'])->prefix('admin/attenda
 });
 
 // Legacy path kept so existing bookmarks and links still land on Accounts.
+Route::get('/teacher/record-children', [TeacherActivityController::class, 'targets'])
+    ->middleware(['auth', 'active', 'role:teacher'])->name('teacher.records.children');
+
 Route::middleware(['auth', 'role:teacher'])
     ->get('/teacher/students', fn () => redirect()->route('teacher.accounts.index'));
 

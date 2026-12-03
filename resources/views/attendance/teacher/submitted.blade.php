@@ -19,6 +19,10 @@
     @endif
 
     <x-ui.card>
+        <form method="GET" action="{{ route('teacher.attendance.sheets.show', $sheet) }}" class="mb-4 flex flex-wrap items-end gap-3">
+            <x-records.filters :section-field="false" />
+            <x-ui.button type="submit" variant="secondary">{{ __('audit.filter') }}</x-ui.button>
+        </form>
         <x-ui.table :columns="[__('attendance.child'), __('attendance.status'), __('attendance.arrival_time'), __('attendance.reason'), __('attendance.actions')]"
             :caption="__('attendance.submitted_title')" :is-empty="$records->isEmpty()">
             <x-slot:empty><x-ui.empty-state :message="__('attendance.empty_report')" /></x-slot:empty>

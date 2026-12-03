@@ -9,6 +9,6 @@ class ProfileSearchRequest extends FormRequest
     // Accepts a bounded name search for the authorized profile list.
     public function rules(): array
     {
-        return ['q' => ['nullable', 'string', 'max:'.config('kidlink.profiling.name_limit')]];
+        return ['q' => ['nullable', 'string', 'max:'.config('kidlink.profiling.name_limit')]] + \App\Modules\Profiling\CdwRecordFilters::rules();
     }
 }

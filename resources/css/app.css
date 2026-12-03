@@ -89,6 +89,30 @@
     @apply w-full rounded-xl border border-kl-border bg-kl-surface px-3 py-2 text-base text-kl-ink placeholder:text-kl-ink-muted;
 }
 
+.kl-control.kl-password-input {
+    padding-inline-end: 3.5rem;
+}
+
+.kl-password-input::-ms-reveal,
+.kl-password-input::-ms-clear {
+    display: none;
+}
+
+.kl-password-toggle {
+    @apply absolute top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-lg;
+    inset-inline-end: 0.25rem;
+}
+
+.kl-record-label {
+    @apply inline-flex items-center gap-1.5 rounded-lg bg-kl-surface-muted px-2.5 py-1 text-xs font-semibold text-kl-ink;
+}
+
+.kl-record-label::before {
+    content: "";
+    @apply size-2.5 shrink-0 rounded-full border border-kl-border/40;
+    background-color: rgb(var(--kl-record-color));
+}
+
 .kl-control[readonly] {
     @apply bg-kl-surface-muted text-kl-ink-muted;
 }
@@ -235,23 +259,6 @@
     background-size: 16px 12px;
 }
 
-.kl-attendance-present {
-    --kl-mark-color: var(--kl-success);
-}
-
-.kl-attendance-late {
-    --kl-mark-color: var(--kl-warning);
-    --kl-mark-surface: var(--kl-warning-surface);
-}
-
-.kl-attendance-absent {
-    --kl-mark-color: var(--kl-danger);
-}
-
-.kl-attendance-excused {
-    --kl-mark-color: var(--kl-info);
-}
-
 .kl-attendance-present,
 .kl-attendance-late,
 .kl-attendance-absent,
@@ -262,13 +269,11 @@
 
 .peer:checked + .kl-attendance-choice {
     border-color: rgb(var(--kl-mark-color));
-    background-color: rgb(var(--kl-mark-color));
-    color: rgb(var(--kl-surface));
+    background-color: rgb(var(--kl-mark-surface, var(--kl-mark-color)));
+    color: rgb(var(--kl-mark-checked-ink, var(--kl-surface)));
 }
 
 .peer:checked + .kl-attendance-choice.kl-attendance-late {
-    background-color: rgb(var(--kl-warning-surface));
-    color: rgb(var(--kl-warning));
     outline: 2px solid currentColor;
     outline-offset: -2px;
 }

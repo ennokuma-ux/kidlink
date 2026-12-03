@@ -1,6 +1,5 @@
 {
     const bands = @json($eccdBands);
-    const palette = ['#ff8555', '#ffca3a', '#1982c4', '#6fa51c', '#583d7c'];
     const options = {
         responsive: true,
         maintainAspectRatio: false,
@@ -13,7 +12,7 @@
             type: 'bar',
             data: {
                 labels: bands.domains ?? [],
-                datasets: (bands.scaled ?? []).map((band, index) => ({ ...band, backgroundColor: palette[index % palette.length] }))
+                datasets: (bands.scaled ?? []).map(band => ({ label: band.label, data: band.data, backgroundColor: band.color }))
             },
             options: { ...options, scales: { x: { stacked: true }, y: { ...options.scales.y, stacked: true } } }
         });
@@ -28,7 +27,7 @@
                 datasets: [{
                     label: @json(__('expert.child_count')),
                     data: Object.values(bands.standard ?? {}),
-                    backgroundColor: palette
+                    backgroundColor: Object.values(bands.standardColors ?? {})
                 }]
             },
             options

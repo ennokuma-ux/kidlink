@@ -267,7 +267,7 @@
             <div class="grid grid-cols-2 gap-4">
                 <div id="addPasswordField">
                     <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.password') }}</label>
-                    <input type="password" name="password" id="addPassword" required minlength="{{ config('kidlink.ui.password_min_length') }}" autocomplete="off" class="password-entry kl-control">
+                    <x-ui.password-input name="password" id="addPassword" required :minlength="config('kidlink.ui.password_min_length')" autocomplete="new-password" />
                 </div>
                 <div>
                     <label for="addRole" class="block text-sm font-medium text-kl-ink mb-2">{{ __('admin_ui.role') }}</label>
@@ -294,7 +294,8 @@
                 </div>
                 <div id="addStudentClassSection" class="space-y-3">
                     @if($year)
-                        <p class="text-sm font-semibold text-kl-ink">{{ __('school_year.year_badge', ['label' => $year->label]) }}</p>
+                        <x-school-year.year-select :year="$year" />
+                        <x-profiling.age-group-select :value="old('age_group')" />
                         <x-ui.field as="select" name="section_id" id="addStudentClassName" :label="__('admin_ui.section_class')">
                             <option value="">{{ __('school_year.child_form.automatic_section') }}</option>
                             @foreach($sections as $section)
@@ -319,6 +320,11 @@
                     :label="__('admin_ui.assign_teacher')" :search-label="__('school_year.cdw_search')" />
                 <x-profiling.account-picker id="addParentPicker" name="parent_ids" kind="parents" :selected="$addSelections['parents']" :multiple="true"
                     :label="__('admin_ui.connect_parent_account_s')" :search-label="__('admin_ui.search_parents_by_name_or_email')" />
+                <details class="space-y-3" @if(old('guardians') || $errors->has('guardians')) open @endif>
+                    <summary class="kl-focus cursor-pointer font-semibold">{{ __('profiling.guardians') }}</summary>
+                    <p>{{ __('records.guardian_required') }}</p>
+                    @include('profiling.guardians.request-rows', ['draftGuardians' => [], 'allowEmpty' => true])
+                </details>
             </fieldset>
             <div class="flex justify-end gap-3 pt-4">
                 <button type="button" onclick="this.closest('#addUserModal').classList.add('hidden')" class="px-6 py-2.5 border border-[#f1e7cc] rounded-lg text-[#5f6873] hover:bg-[#fffbf0] transition">{{ __('admin_ui.cancel') }}</button>

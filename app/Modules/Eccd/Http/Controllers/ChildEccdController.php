@@ -8,6 +8,7 @@ use App\Modules\Eccd\Http\Requests\BrowseEccdRequest;
 use App\Modules\Eccd\Services\EccdHistory;
 use App\Modules\Expert\Services\RecommendationQueries;
 use App\Modules\Profiling\Actions\BrowseProfiles;
+use App\Modules\Profiling\CdwRecordFilters;
 use App\Modules\SchoolYear\ActiveSchoolYear;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -27,7 +28,11 @@ class ChildEccdController extends Controller
 
         $search = $request->validated('q') ?? '';
 
-        return view('eccd.roster', ['children' => $profiles->children($search, $request->user()), 'search' => $search]);
+        return view('eccd.roster', [
+            'children' => $profiles->children($search, $request->user(), $request->validated()),
+            'sections' => CdwRecordFilters::sections($request->user()->id),
+            'search' => $search,
+        ]);
     }
 
     // Shows official assessments and legacy observations without creating any rows.

@@ -7,6 +7,7 @@ use App\Models\Student;
 use App\Modules\Profiling\Actions\BrowseProfiles;
 use App\Modules\Profiling\Actions\ManageGuardians;
 use App\Modules\Profiling\ChildAccess;
+use App\Modules\Profiling\CdwRecordFilters;
 use App\Modules\Profiling\Http\Requests\LinkGuardianRequest;
 use App\Modules\Profiling\Http\Requests\ProfileSearchRequest;
 use App\Modules\Profiling\Http\Requests\SaveGuardianRequest;
@@ -25,17 +26,21 @@ class GuardianController extends Controller
         $search = trim((string) $request->validated('q'));
         $staff = $request->user();
         $outside = $access->forCdw($staff)->select('students.id');
-        $guardians = $student->guardians()->select('guardians.*')->with('user:id,email')
+        $sections = $staff->role === 'teacher' ? CdwRecordFilters::sections($staff->id) : collect();
+        $childMatches = CdwRecordFilters::children(Student::query()->whereKey($student->id), $request->validated())->exists();
+        $guardians = $student->guardians()->when(! $childMatches,
+            // Returns an empty list when the child is outside the chosen filters.
+            fn (Builder $people) => $people->whereRaw('1 = 0'))->select('guardians.*')->with('user:id,email')
             ->when($staff->role === 'teacher', fn ($people) => $people->addSelect([
                 'has_other_workers' => Student::forGuardianLogin(DB::raw('guardians.user_id'))
                     ->whereNotIn('students.id', clone $outside)->selectRaw('1')->limit(1),
             ])->withExists([
                 'students as has_other_guardian_children' => fn (Builder $children) => $children->whereNotIn('students.id', clone $outside),
             ]))->orderByPivot('is_primary', 'desc')
-            ->orderBy('guardians.id')->paginate(config('kidlink.profiling.page_size'))->withQueryString();
+            ->orderBy('guardians.id')->paginate(CdwRecordFilters::pageSize())->withQueryString();
         $matches = $search === '' ? null : $profiles->guardianChoices($student, $staff, $search);
 
-        return view('profiling.guardians.index', compact('student', 'guardians', 'matches', 'search'));
+        return view('profiling.guardians.index', compact('student', 'guardians', 'matches', 'search', 'sections'));
     }
 
     // Opens the form for creating a guardian for this child.

@@ -3,6 +3,7 @@
 namespace App\Modules\SchoolYear\Models;
 
 use App\Models\Student;
+use App\Support\SectionPlacement;
 use App\Models\User;
 use App\Modules\Attendance\Models\AttendanceSheet;
 use App\Modules\Eccd\Models\EccdEvaluation;
@@ -28,10 +29,35 @@ class Section extends Model
         'game_sounds' => 'boolean',
     ];
 
-    // Shows standard age bands in the current language and preserves custom names.
+    // Shows the section name alongside the age bounds stored on this section.
     public function getDisplayNameAttribute(): string
     {
-        return Student::sectionLabel($this->name);
+        return self::formatLabel($this->name, $this->age_min_months, $this->age_max_months);
+    }
+
+    // Formats a section name with its actual stored bounds, including intake snapshots.
+    public static function formatLabel(string $name, ?int $min, ?int $max): string
+    {
+        $name = Student::sectionLabel($name);
+        if ($min === null || $max === null) {
+            return $name;
+        }
+
+        $ages = SectionPlacement::ageLabel($min, $max);
+
+        return $name === $ages ? $name : __('age_groups.section_with_ages', ['name' => $name, 'ages' => $ages]);
+    }
+
+    // Uses the shared age-group token when the section's bounds match a configured group.
+    public function getColorTokenAttribute(): string
+    {
+        foreach (SectionPlacement::ranges() as $range) {
+            if ($range['min'] === $this->age_min_months && $range['max'] === $this->age_max_months) {
+                return \App\Support\RecordColors::token('section', $range['label']);
+            }
+        }
+
+        return \App\Support\RecordColors::token('section', null);
     }
 
     // Finds the school year to which this section belongs.

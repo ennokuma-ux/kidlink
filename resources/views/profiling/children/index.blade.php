@@ -8,6 +8,7 @@
 <div class="space-y-4">
     <x-school-year.feedback />
     @unless($parentView)
+        <x-ui.button variant="secondary" :href="route('children.needs-guardian')">{{ __('records.needs_guardian') }}</x-ui.button>
         <form method="GET" action="{{ route('admin.children.index') }}" class="flex flex-wrap items-end gap-3">
             <x-ui.field name="q" :label="__('profiling.search_children')" :value="$search" type="search" />
             <x-ui.button type="submit">{{ __('profiling.search') }}</x-ui.button>

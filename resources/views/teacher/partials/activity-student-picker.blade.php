@@ -11,13 +11,16 @@
                    class="w-full px-4 py-2.5 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none text-sm">
             <div class="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2">
                 <select id="pickerSection" class="px-3 py-2 border border-[#f1e7cc] rounded-lg text-sm focus:ring-2 focus:ring-[#ff8555] outline-none">
-                    <option value="">{{ __('All sections') }}</option>
-                </select>
-                <select id="pickerYear" class="px-3 py-2 border border-[#f1e7cc] rounded-lg text-sm focus:ring-2 focus:ring-[#ff8555] outline-none">
-                    <option value="">{{ __('All academic years') }}</option>
+                    <option value="">{{ __('records.all_sections') }}</option>
+                    @foreach($sections as $section)
+                        <option value="{{ $section->id }}">{{ $section->display_name }}</option>
+                    @endforeach
                 </select>
                 <select id="pickerAge" class="px-3 py-2 border border-[#f1e7cc] rounded-lg text-sm focus:ring-2 focus:ring-[#ff8555] outline-none">
-                    <option value="">{{ __('All ages') }}</option>
+                    <option value="">{{ __('age_groups.all') }}</option>
+                    @foreach(\App\Support\SectionPlacement::ranges() as $group => $range)
+                        <option value="{{ $group }}">{{ __('age_groups.'.$range['label']) }}</option>
+                    @endforeach
                 </select>
             </div>
             <div class="flex items-center justify-between text-xs">
@@ -32,6 +35,10 @@
         <ul id="pickerList" class="flex-1 overflow-y-auto px-3 py-2 divide-y divide-[#f1e7cc]"></ul>
         <p id="pickerEmpty" class="px-6 py-8 text-center text-sm text-[#6b7280]" hidden>{{ __('No students match.') }}</p>
 
+        <div class="flex justify-between gap-3 px-6 py-2">
+            <x-ui.button id="pickerPrev" size="sm" variant="secondary" disabled>{{ __('school_year.pagination.previous') }}</x-ui.button>
+            <x-ui.button id="pickerNext" size="sm" variant="secondary" disabled>{{ __('school_year.pagination.next') }}</x-ui.button>
+        </div>
         <div class="flex justify-end gap-3 px-6 py-4 border-t border-[#f1e7cc]">
             <button type="button" data-picker-close class="px-5 py-2.5 border border-[#f1e7cc] rounded-lg text-[#182438] hover:bg-[#fffbf0] transition">{{ __('Cancel') }}</button>
             <button type="button" id="pickerDone" class="px-5 py-2.5 bg-[#ff8555] text-white rounded-lg hover:bg-[#f47548] transition font-medium">{{ __('Done') }}</button>

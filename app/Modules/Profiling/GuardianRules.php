@@ -21,6 +21,7 @@ class GuardianRules
             'relationship' => ['required', Rule::enum(GuardianRelationship::class)],
             'is_primary' => ['nullable', 'boolean'],
             ...self::details(),
+            'contact' => ['required', 'string', 'max:'.config('kidlink.ui.contact_limit')],
             ...ChildProfileRules::address(),
         ];
 

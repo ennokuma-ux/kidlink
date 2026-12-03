@@ -1,15 +1,17 @@
-@props(['route', 'students', 'sections' => []])
+@props(['route', 'students', 'sections' => [], 'paged' => false, 'total' => null, 'placements' => [], 'sectionCounts' => []])
 
 @php
-    $studentList = collect($students)->map(fn ($student) => [
+    $studentList = collect($paged ? $students->items() : $students)->map(
+        // Prepares only the students on the current page for the scope selector.
+        fn ($student) => [
         'id' => $student->id,
         'name' => $student->name,
-        'section' => $student->class_name ? \App\Models\Student::sectionLabel($student->class_name) : '',
+        'section' => $student->section_display,
         'url' => route($route, ['student' => $student->id]),
     ])->values();
 @endphp
 
-<div class="max-w-5xl mx-auto" x-data="{ pane: null, search: '', students: @js($studentList),
+<div class="max-w-5xl mx-auto" x-data="{ pane: @js($paged && request()->hasAny(['q', 'page', 'age_group']) ? 'individual' : null), search: '', students: @js($studentList),
         get filtered() { const q = this.search.trim().toLowerCase(); return q ? this.students.filter(s => (s.name + ' ' + s.section).toLowerCase().includes(q)) : this.students; } }">
     <div class="text-center mb-8">
         <h2 class="text-2xl font-bold text-[#182438]">{{ __('analytics.scope_title') }}</h2>
@@ -25,7 +27,7 @@
             </div>
             <h3 class="text-lg font-bold text-[#182438]">{{ __('analytics.scope_all_title') }}</h3>
             <p class="text-sm text-[#5f6873] mt-1">{{ __('analytics.scope_all_text') }}</p>
-            <p class="text-xs font-semibold text-[#ff8555] mt-4">{{ __('analytics.scope_students_count', ['count' => $studentList->count()]) }} &rarr;</p>
+            <p class="text-xs font-semibold text-[#ff8555] mt-4">{{ __('analytics.scope_students_count', ['count' => ($total ?? $studentList->count())]) }} &rarr;</p>
         </a>
 
         {{-- Sections --}}
@@ -49,19 +51,19 @@
             </div>
             <h3 class="text-lg font-bold text-[#182438]">{{ __('analytics.scope_individual_title') }}</h3>
             <p class="text-sm text-[#5f6873] mt-1">{{ __('analytics.scope_individual_text') }}</p>
-            <p class="text-xs font-semibold text-[#8ac926] mt-4"><span x-text="pane === 'individual' ? '&uarr;' : '&darr;'"></span> {{ $studentList->count() }}</p>
+            <p class="text-xs font-semibold text-[#8ac926] mt-4"><span x-text="pane === 'individual' ? '&uarr;' : '&darr;'"></span> {{ ($total ?? $studentList->count()) }}</p>
         </button>
     </div>
 
     {{-- Section list --}}
     <div x-show="pane === 'section'" x-cloak style="display:none;" x-transition.opacity class="mt-6 bg-white rounded-2xl shadow-sm p-5">
         @forelse($sections as $name)
-            @php $count = collect($students)->where('class_name', $name)->count(); @endphp
+            @php $count = $paged ? ($sectionCounts[$name] ?? 0) : collect($students)->where('class_name', $name)->count(); @endphp
             @if($loop->first)<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">@endif
                 <a href="{{ route($route, ['section' => $name]) }}"
                    class="flex items-center gap-3 rounded-xl border border-[#f1e7cc] px-4 py-3 hover:border-[#1982c4] hover:bg-[#f2f8fc] transition">
                     <span class="w-3 h-3 rounded-full shrink-0" style="background-color: {{ \App\Models\Student::colorForSection($name) }}"></span>
-                    <span class="font-semibold text-[#182438] truncate">{{ \App\Models\Student::sectionLabel($name) }}</span>
+                    <span class="font-semibold text-[#182438] truncate">{{ ($placements[$name] ?? null)?->section_display ?? \App\Models\Student::sectionLabel($name) }}</span>
                     <span class="ml-auto text-sm text-[#6b7280]">{{ $count }}</span>
                 </a>
             @if($loop->last)</div>@endif
@@ -72,11 +74,20 @@
 
     {{-- Student list --}}
     <div x-show="pane === 'individual'" x-cloak style="display:none;" x-transition.opacity class="mt-6 bg-white rounded-2xl shadow-sm p-5">
+        @if($paged)
+            <form method="GET" action="{{ route($route) }}" class="mb-3 flex flex-wrap items-end gap-3">
+                <x-ui.field type="search" name="q" :label="__('analytics.scope_search')" :value="request('q')" />
+                <x-records.filters :section-field="false" />
+                <x-ui.button type="submit" variant="secondary">{{ __('audit.filter') }}</x-ui.button>
+            </form>
+        @endif
         @if($studentList->isEmpty())
             <p class="text-sm text-[#6b7280] text-center py-2">{{ __('analytics.scope_no_students') }}</p>
         @else
+            @unless($paged)
             <input type="text" x-model="search" placeholder="{{ __('analytics.scope_search') }}"
                    class="w-full mb-3 rounded-lg border border-[#f1e7cc] px-3 py-2 text-sm focus:ring-2 focus:ring-[#8ac926] outline-none">
+            @endunless
             <div class="max-h-80 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <template x-for="student in filtered" :key="student.id">
                     <a :href="student.url" class="flex items-center justify-between gap-3 rounded-xl border border-[#f1e7cc] px-4 py-3 hover:border-[#8ac926] hover:bg-[#f3faee] transition">
@@ -85,6 +96,7 @@
                     </a>
                 </template>
             </div>
+            @if($paged)<x-school-year.pagination :paginator="$students" />@endif
             <p x-show="filtered.length === 0" class="text-sm text-[#6b7280] text-center py-3">{{ __('analytics.scope_no_match') }}</p>
         @endif
     </div>

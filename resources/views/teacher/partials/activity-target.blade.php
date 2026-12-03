@@ -24,7 +24,7 @@
         <select name="group_name" id="{{ $prefix }}Group" data-target-group class="{{ $input }}">
             <option value="">{{ __('All my students') }}</option>
             @foreach($classNames as $className)
-                <option value="{{ $className }}" @selected(old('group_name') === $className)>{{ $className }}</option>
+                <option value="{{ $className }}" @selected(old('group_name') === $className)>{{ $sections->firstWhere('name', $className)?->display_name ?? \App\Models\Student::sectionLabel($className) }}</option>
             @endforeach
         </select>
     </div>

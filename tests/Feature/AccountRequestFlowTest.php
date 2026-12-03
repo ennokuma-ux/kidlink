@@ -61,7 +61,7 @@ class AccountRequestFlowTest extends TestCase
                     'first_name' => 'Lina', 'last_name' => 'Santos', 'relationship' => 'mother', 'occupation' => 'Cook',
                     'educational_attainment' => 'college_graduate', 'contact' => '0912345', 'login_email' => $parent->email,
                 ],
-                ['first_name' => 'Jill', 'last_name' => 'Santos', 'relationship' => 'grandparent'],
+                ['first_name' => 'Jill', 'last_name' => 'Santos', 'relationship' => 'grandparent', 'contact' => '0912346'],
             ],
         );
         $this->post('/teacher/account-requests', $intake)->assertRedirect(route('teacher.accounts.index'))->assertSessionHasNoErrors();
@@ -102,7 +102,7 @@ class AccountRequestFlowTest extends TestCase
         $request = AccountRequest::create([
             'role' => 'student', 'status' => 'pending', 'requested_by' => $teacher->id, 'parent_ids' => [$parent->id],
             'first_name' => 'No', 'last_name' => 'Login', 'sex' => 'Female', 'date_of_birth' => '2022-01-01',
-            'father_name' => 'Legacy Name', 'academic_year' => '2025-2026', 'class_name' => Student::SECTIONS[0],
+            'father_name' => 'Legacy Name', 'father_contact' => '0912222', 'academic_year' => '2025-2026', 'class_name' => array_keys(\App\Support\SectionPlacement::ranges())[0],
         ]);
 
         $this->actingAs($admin)->post("/admin/account-requests/{$request->id}/approve")
@@ -112,7 +112,7 @@ class AccountRequestFlowTest extends TestCase
 
         $this->assertNull(Student::firstOrFail()->user_id);
         $this->assertDatabaseCount('users', 3);
-        $this->assertDatabaseHas('students', ['father_name' => 'Legacy Name', 'academic_year' => '2025-2026', 'parent_id' => $parent->id]);
+        $this->assertDatabaseHas('students', ['father_name' => 'Legacy Name', 'father_contact' => '0912222', 'academic_year' => '2025-2026', 'parent_id' => $parent->id]);
         $this->assertDatabaseHas('parent_student', ['parent_id' => $parent->id, 'student_id' => Student::firstOrFail()->id]);
         $this->assertDatabaseHas('guardians', ['first_name' => 'Legacy', 'last_name' => 'Name', 'legacy_imported' => false]);
         $this->assertDatabaseCount('enrollments', 0);
