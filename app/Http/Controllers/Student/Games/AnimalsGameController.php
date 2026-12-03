@@ -26,7 +26,7 @@ class AnimalsGameController extends GameStageController
                 $options[] = [
                     'type' => $key,
                     'name' => __("games_levels.items.{$key}"),
-                    'emoji' => asset('assets/icons/'.$game->items[$key]['icon'].'.svg'),
+                    'image' => asset('assets/images/game/creatures/'.$game->items[$key]['icon'].'.webp'),
                     'isMatch' => $key === $target,
                 ];
             }
@@ -34,7 +34,7 @@ class AnimalsGameController extends GameStageController
             $rounds[] = [
                 'target' => $target,
                 'targetName' => __("games_levels.items.{$target}"),
-                'targetEmoji' => asset('assets/icons/'.$game->items[$target]['icon'].'.svg'),
+                'targetImage' => asset('assets/images/game/creatures/'.$game->items[$target]['icon'].'.webp'),
                 'options' => $options,
             ];
         }

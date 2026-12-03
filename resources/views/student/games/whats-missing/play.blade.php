@@ -8,7 +8,7 @@
 <x-tutorial-stage :settings="$settings" game="whats-missing" />
 @if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
-<div class="min-h-screen p-4 md:p-8">
+<div class="min-h-screen bg-kl-surface-muted p-4 md:p-8">
     <div class="mx-auto max-w-4xl">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -17,7 +17,7 @@
                 @unless($practice)<x-game-stage-help game="whats-missing" />@endunless
             </div>
             <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                <x-game-kit game="whats-missing" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#1982c4" />
+                <x-game-kit game="whats-missing" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
                 <a href="{{ route('student.games.whats-missing.stage-select') }}" class="bg-white text-gray-500 px-4 py-2 rounded-lg font-bold border border-gray-200 hover:border-[#1982c4] hover:text-[#1982c4] transition">{{ __('game.back') }}</a>
             </div>
         </div>
@@ -256,7 +256,7 @@
             btn.classList.add('correct');
             revealAnswer(round);
             score++;
-            window.KidLinkAudio?.correct();
+            window.KidLinkGame.answer(true);
             setFeedback(L.missing_found.replace(':number', round.answer), '#8ac926');
             showCelebration('star');
             disableChoices();
@@ -266,7 +266,7 @@
         } else {
             btn.classList.add('wrong');
             mistakes++;
-            window.KidLinkAudio?.wrong();
+            window.KidLinkGame.answer(false);
             setFeedback(L.missing_try_again, '#ff595e');
             setTimeout(function () {
                 btn.classList.remove('wrong');

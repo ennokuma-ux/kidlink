@@ -117,10 +117,11 @@
         });
     }
 
+    // Gives the child a hint through the shared mascot.
     function mascotSay(message) {
         var buddy = window.KidLinkMascot;
         if (buddy && typeof buddy.say === 'function') {
-            buddy.say(message, 'hint');
+            buddy.say(message);
         }
     }
 
@@ -239,43 +240,43 @@
 
     var STYLE_ID = 'kl-finish-style';
 
+    // Installs the shared completion and hint styles.
     function injectStyle() {
         if (document.getElementById(STYLE_ID)) {
             return;
         }
-        var accent = cfg.accent || '#f47548';
         var style = document.createElement('style');
         style.id = STYLE_ID;
         style.textContent =
             '.kl-finish{position:fixed;inset:0;z-index:950;display:flex;align-items:center;justify-content:center;padding:16px;' +
-            'background:rgba(24,36,56,.55);backdrop-filter:blur(3px);animation:klFinishFade .25s ease}' +
-            '.kl-finish__card{background:#fff;border-radius:24px;padding:32px 36px;text-align:center;width:min(100%,440px);' +
-            'box-shadow:0 24px 60px rgba(0,0,0,.25);animation:klFinishPop .35s cubic-bezier(.2,1.2,.4,1);font-family:Nunito,Inter,sans-serif}' +
-            '.kl-finish__icon{font-size:3rem;line-height:1;margin-bottom:10px;color:#ffca3a}' +
-            '.kl-finish__title{font-family:"Fredoka One",cursive;font-size:1.6rem;color:#182438;margin:0 0 4px}' +
-            '.kl-finish__sub{color:#5f6873;margin:0 0 4px}' +
+            'background:rgb(var(--kl-surface-muted) / .94);backdrop-filter:blur(3px);animation:klFinishFade .25s ease}' +
+            '.kl-finish__card{background:rgb(var(--kl-surface));border:1px solid rgb(var(--kl-border) / .35);border-radius:24px;padding:24px 32px;text-align:center;width:min(100%,440px);max-height:100%;overflow:auto;' +
+            'box-shadow:0 24px 60px rgb(var(--kl-ink) / .15);animation:klFinishPop .35s cubic-bezier(.2,1.2,.4,1);font-family:Nunito,Inter,sans-serif}' +
+            '.kl-finish__icon{font-size:3rem;line-height:1;margin-bottom:10px;color:rgb(var(--kl-primary))}' +
+            '.kl-finish__art{display:block;width:100px;height:100px;object-fit:contain;margin:0 auto}' +
+            '.kl-finish__title{font-family:"Fredoka One",cursive;font-size:1.6rem;color:rgb(var(--kl-ink));margin:0 0 4px}' +
+            '.kl-finish__sub{color:rgb(var(--kl-ink-muted));margin:0 0 4px}' +
             '.kl-finish__stats{margin:12px 0 4px}' +
-            '.kl-finish__stats p{margin:2px 0;color:#5f6873}' +
-            '.kl-finish__perfect{color:#6fa51c;font-weight:800}' +
-            '.kl-finish__points{margin:10px 0 4px;color:' + accent + ';font-weight:800;font-size:1.1rem}' +
-            '.kl-finish__status{min-height:22px;margin:4px 0 12px;font-size:.9rem;font-weight:700;color:#5f6873}' +
-            '.kl-finish__status.is-ok{color:#6fa51c}.kl-finish__status.is-bad{color:#dc2626}' +
+            '.kl-finish__stats p{margin:2px 0;color:rgb(var(--kl-ink-muted))}' +
+            '.kl-finish__stats .kl-finish__perfect{color:rgb(var(--kl-success));font-weight:800}' +
+            '.kl-finish__points{margin:10px 0 4px;color:rgb(var(--kl-primary));font-weight:800;font-size:1.1rem}' +
+            '.kl-finish__status{min-height:22px;margin:4px 0 12px;font-size:.9rem;font-weight:700;color:rgb(var(--kl-ink-muted))}' +
+            '.kl-finish__status.is-ok{color:rgb(var(--kl-success))}.kl-finish__status.is-bad{color:rgb(var(--kl-danger))}' +
             '.kl-finish__spinner{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:50%;' +
-            'border:2px solid #d6dde8;border-top-color:' + accent + ';animation:klSpin .7s linear infinite}' +
+            'border:2px solid rgb(var(--kl-border) / .45);border-top-color:rgb(var(--kl-primary));animation:klSpin .7s linear infinite}' +
             '.kl-finish__buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}' +
-            '.kl-finish__btn{border:1px solid #e0e7ef;background:#fff;color:#5f6873;padding:10px 18px;border-radius:12px;' +
+            '.kl-finish__btn{border:1px solid rgb(var(--kl-border) / .65);background:rgb(var(--kl-surface));color:rgb(var(--kl-ink));padding:10px 18px;border-radius:12px;' +
             'font-weight:800;font-size:1rem;cursor:pointer;transition:transform .15s ease,border-color .15s ease,color .15s ease}' +
-            '.kl-finish__btn:hover{border-color:' + accent + ';color:' + accent + '}' +
+            '.kl-finish__btn:hover{border-color:rgb(var(--kl-primary));color:rgb(var(--kl-primary))}' +
             '.kl-finish__btn:active{transform:scale(.97)}' +
-            '.kl-finish__btn--primary{background:' + accent + ';border-color:' + accent + ';color:#fff}' +
-            '.kl-finish__btn--primary:hover{filter:brightness(.92);color:#fff}' +
+            '.kl-finish__btn--primary{background:rgb(var(--kl-primary));border-color:rgb(var(--kl-primary));color:rgb(var(--kl-on-primary))}' +
+            '.kl-finish__btn--primary:hover{filter:brightness(.92);color:rgb(var(--kl-on-primary))}' +
             '.kl-finish__btn[disabled]{opacity:.6;cursor:progress}' +
             '@keyframes klFinishFade{from{opacity:0}to{opacity:1}}' +
             '@keyframes klFinishPop{from{opacity:0;transform:scale(.9) translateY(10px)}to{opacity:1;transform:none}}' +
             '@keyframes klSpin{to{transform:rotate(360deg)}}' +
-
-            /* Hinted answers keep a bright outline after the shake finishes. */
-            '.kl-hint{outline:4px solid rgba(250,204,21,.95);outline-offset:3px}';
+            '@media(prefers-reduced-motion:reduce){.kl-finish,.kl-finish__card{animation:none}}' +
+            '.kl-hint{outline:4px solid rgb(var(--kl-focus));outline-offset:3px}';
         document.head.appendChild(style);
     }
 
@@ -321,6 +322,27 @@
         return attempts > 0 ? Math.round((score / attempts) * 100) : 0;
     }
 
+    // Plays the same mascot and audio feedback for both answer outcomes in every game.
+    function answer(isCorrect) {
+        if (finished) return;
+        var state = isCorrect ? 'correct' : 'wrong';
+        window.KidLinkMascot?.react(state);
+        window.KidLinkAudio?.[state]();
+    }
+
+    // Builds the completion illustration from the child's buddy artwork.
+    function completionArt(buddy, fallback) {
+        if (!buddy?.completionArt) {
+            var glyph = el('i', 'ico ico-' + fallback);
+            glyph.setAttribute('aria-hidden', 'true');
+            return glyph;
+        }
+        var art = el('img', 'kl-finish__art');
+        art.alt = '';
+        art.src = buddy.completionArt;
+        return art;
+    }
+
     // Shows the completion card and waits for the server before offering advancement.
     function finish(options) {
         if (finished) {
@@ -329,7 +351,8 @@
         finished = true;
         window.KidLinkAudio?.levelComplete();
         clearShake();
-        mascotRest();
+        var buddy = window.KidLinkMascot;
+        buddy?.setState('next');
 
         options = options || {};
         var score = Number(options.score) || 0;
@@ -346,9 +369,7 @@
         overlay.appendChild(card);
 
         var icon = el('div', 'kl-finish__icon');
-        var iconGlyph = el('i', 'ico ico-' + (cfg.practice ? 'graduation-cap' : (options.icon || 'trophy')));
-        iconGlyph.setAttribute('aria-hidden', 'true');
-        icon.appendChild(iconGlyph);
+        icon.appendChild(completionArt(buddy, cfg.practice ? 'graduation-cap' : (options.icon || 'trophy')));
         card.appendChild(icon);
 
         var levelTitle = fill(text.level_num_complete, { level: cfg.level });
@@ -466,6 +487,7 @@
             probe = fn;
         },
         clues: clues,
+        answer: answer,
         finish: finish,
     };
 })();

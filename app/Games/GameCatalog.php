@@ -5,10 +5,7 @@ namespace App\Games;
 /**
  * The single registry of student games.
  *
- * Every game carries an 'icon': the name of an icon in public/assets/icons,
- * drawn with <i class="ico ico-NAME"> (see public/css/icons.css). Game art is
- * never a PNG here, so the home grid, the game switcher and the loading screens
- * all share one set of icons that take the surrounding colour.
+ * Each game supplies an illustration and a fallback icon for the child interface.
  *
  * A game belongs to a topic (Shapes, Colors, Letters, Animals, Numbers) and a
  * topic may hold several games, each with its own gameplay, slug, levels and
@@ -29,7 +26,7 @@ class GameCatalog
                 'slug' => 'letters',
                 'name' => 'Letters',
                 'desc' => 'Learn the alphabet!',
-                'gradient' => 'linear-gradient(135deg, #ff8555, #f47548)',
+                'image' => 'assets/images/game/icons/letters.webp',
                 'icon' => 'abc',
             ],
             [
@@ -37,7 +34,7 @@ class GameCatalog
                 'slug' => 'numbers',
                 'name' => 'Numbers',
                 'desc' => 'Count and calculate!',
-                'gradient' => 'linear-gradient(135deg, #1982c4, #146aa3)',
+                'image' => 'assets/images/game/icons/numbers.webp',
                 'icon' => 'calculator',
             ],
             [
@@ -45,7 +42,7 @@ class GameCatalog
                 'slug' => 'whats-missing',
                 'name' => 'What\'s Missing?',
                 'desc' => 'Find the missing number in the sequence!',
-                'gradient' => 'linear-gradient(135deg, #1982c4, #146aa3)',
+                'image' => 'assets/images/game/icons/whats-missing.webp',
                 'icon' => 'lightbulb',
             ],
             [
@@ -53,7 +50,7 @@ class GameCatalog
                 'slug' => 'colors',
                 'name' => 'Colors',
                 'desc' => 'Identify colors!',
-                'gradient' => 'linear-gradient(135deg, #8ac926, #6fa51c)',
+                'image' => 'assets/images/game/icons/colors.webp',
                 'icon' => 'color-palette',
             ],
             [
@@ -61,7 +58,7 @@ class GameCatalog
                 'slug' => 'colors-sort',
                 'name' => 'Color Sort',
                 'desc' => 'Drag each paint drop into its matching bucket!',
-                'gradient' => 'linear-gradient(135deg, #ff595e, #e8454a)',
+                'image' => 'assets/images/game/icons/colors-sort.webp',
                 'icon' => 'water',
             ],
             [
@@ -69,7 +66,7 @@ class GameCatalog
                 'slug' => 'color-vision',
                 'name' => __('game.color_vision_name', [], $locale),
                 'desc' => __('game.color_vision_tagline', [], $locale),
-                'gradient' => 'linear-gradient(135deg, #c026d3, #9d1fb0)',
+                'image' => 'assets/images/game/icons/color-vision.webp',
                 'icon' => 'copy',
             ],
             [
@@ -77,7 +74,7 @@ class GameCatalog
                 'slug' => 'shapes',
                 'name' => 'Shapes',
                 'desc' => 'Find the shapes!',
-                'gradient' => 'linear-gradient(135deg, #ff595e, #e8454a)',
+                'image' => 'assets/images/game/icons/shapes.webp',
                 'icon' => 'shapes',
             ],
             [
@@ -85,7 +82,7 @@ class GameCatalog
                 'slug' => 'shapes-bingo',
                 'name' => 'Shape Bingo',
                 'desc' => 'Dab the called shapes and shout Bingo!',
-                'gradient' => 'linear-gradient(135deg, #6a4c93, #523a75)',
+                'image' => 'assets/images/game/icons/shapes-bingo.webp',
                 'icon' => 'grid',
             ],
             [
@@ -93,7 +90,7 @@ class GameCatalog
                 'slug' => 'animals',
                 'name' => 'Animals',
                 'desc' => 'Name the animals!',
-                'gradient' => 'linear-gradient(135deg, #ffca3a, #b8942e)',
+                'image' => 'assets/images/game/icons/animals.webp',
                 'icon' => 'paw',
             ],
             [
@@ -101,7 +98,7 @@ class GameCatalog
                 'slug' => 'animals-match',
                 'name' => 'Animal Match',
                 'desc' => 'Drag each animal onto its matching twin!',
-                'gradient' => 'linear-gradient(135deg, #14b8a6, #0d9488)',
+                'image' => 'assets/images/game/icons/animals-match.webp',
                 'icon' => 'copy',
             ],
         ];

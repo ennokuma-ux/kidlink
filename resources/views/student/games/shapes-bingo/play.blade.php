@@ -283,7 +283,7 @@
 <x-tutorial-stage :settings="$settings" game="shapes-bingo" />
 @if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
-<div class="game-bg p-4 md:p-8">
+<div class="game-bg bg-kl-surface-muted p-4 md:p-8">
     <div class="mx-auto max-w-3xl">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -292,7 +292,7 @@
                 @unless($practice)<x-game-stage-help game="shapes-bingo" />@endunless
             </div>
             <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                <x-game-kit game="shapes-bingo" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#523a75" />
+                <x-game-kit game="shapes-bingo" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
                 <a href="{{ route('student.games.shapes-bingo.stage-select') }}" class="btn-secondary">
                     <svg class="w-5 h-5 inline -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                     {{ __('game.back_to_map') }}
@@ -445,7 +445,7 @@
         if (cell.type === call.type) {
             el.classList.add('covered');
             covered++;
-            window.KidLinkAudio?.correct();
+            window.KidLinkGame.answer(true);
             updateHUD();
             setFeedback(L.correct.replace(':name', call.name), '#8ac926');
             showCelebration('star');
@@ -453,13 +453,13 @@
             renderCaller();
 
             if (covered === totalCells) {
-                finishLevel();
+                setTimeout(finishLevel, KidLinkGame.config.final_answer_pause_ms);
             }
             return;
         }
 
         mistakes++;
-        window.KidLinkAudio?.wrong();
+        window.KidLinkGame.answer(false);
         updateHUD();
         setFeedback(L.wrong.replace(':name', call.name), '#ff595e');
         el.classList.add('wrong');

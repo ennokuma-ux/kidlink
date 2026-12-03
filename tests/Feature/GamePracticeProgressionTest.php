@@ -207,8 +207,8 @@ final class GamePracticeProgressionTest extends TestCase
         $this->assertSame('0', $nodes[0]->getAttribute('data-stage'));
         $this->assertSame('step', $nodes[0]->getAttribute('aria-current'));
         $this->assertStringContainsString('Practice', $nodes[0]->textContent);
-        $this->assertCount(1, $xpath->query('.//*[contains(@class, "ico-graduation-cap")]', $nodes[0]));
-        $this->assertCount(1, $xpath->query('//*[@data-stage]//*[contains(@class, "ico-graduation-cap")]'));
+        $this->assertCount(1, $xpath->query('.//img[@data-practice-icon]', $nodes[0]));
+        $this->assertCount(1, $xpath->query('//*[@data-stage]//img[@data-practice-icon]'));
 
         foreach (app(GameLevels::class)->game('numbers')->levels as $number => $settings) {
             $this->assertSame((string) $number, $nodes[$number]->getAttribute('data-stage'));

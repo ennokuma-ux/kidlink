@@ -110,7 +110,7 @@
     }
 
     .game-object-icon { width: 1em; height: 1em; object-fit: contain; vertical-align: middle; }
-    .match-target .t-emoji { font-size: 2.6rem; line-height: 1.1; }
+    .match-target .t-image { font-size: 2.6rem; line-height: 1.1; }
     .match-target .t-name { font-size: 0.62rem; font-weight: 800; color: #0f766e; line-height: 1; }
 
     .match-target.matched {
@@ -151,7 +151,7 @@
         box-shadow: 0 6px 14px rgba(13, 148, 136, 0.12);
     }
 
-    .tray-chip .c-emoji { font-size: 2.2rem; line-height: 1.1; }
+    .tray-chip .c-image { font-size: 2.2rem; line-height: 1.1; }
     .tray-chip .c-name { font-size: 0.58rem; font-weight: 800; color: #0f766e; line-height: 1; }
 
     .tray-chip:hover { transform: scale(1.06); }
@@ -244,7 +244,7 @@
 <x-tutorial-stage :settings="$settings" game="animals-match" />
 @if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
-<div class="game-bg p-4 md:p-8">
+<div class="game-bg bg-kl-surface-muted p-4 md:p-8">
     <div class="mx-auto max-w-4xl">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -253,7 +253,7 @@
                 @unless($practice)<x-game-stage-help game="animals-match" />@endunless
             </div>
             <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                <x-game-kit game="animals-match" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#0d9488" />
+                <x-game-kit game="animals-match" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
                 <a href="{{ route('student.games.animals-match.stage-select') }}" class="btn-secondary">
                     <svg class="w-5 h-5 inline -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                     {{ __('game.back_to_map') }}
@@ -348,9 +348,10 @@
         mistakesDisplay.textContent = mistakes;
     }
 
+    // Renders a tray piece with its animal picture and name.
     function chipHtml(animal) {
         return `
-            <span class="c-emoji"><img src="${animal.emoji}" alt="" class="game-object-icon"></span>
+            <span class="c-image"><img src="${animal.image}" alt="" class="game-object-icon"></span>
             <span class="c-name">${animal.name}</span>`;
     }
 
@@ -364,7 +365,7 @@
             el.className = 'match-target';
             el.dataset.pair = target.pair;
             el.innerHTML = `
-                <span class="t-emoji"><img src="${target.emoji}" alt="" class="game-object-icon"></span>
+                <span class="t-image"><img src="${target.image}" alt="" class="game-object-icon"></span>
                 <span class="t-name">${target.name}</span>`;
             targetsRow.appendChild(el);
         });
@@ -420,13 +421,13 @@
             chip.classList.add('matched');
             target.classList.add('matched');
             matched++;
-            window.KidLinkAudio?.correct();
+            window.KidLinkGame.answer(true);
             updateHUD();
             setFeedback(L.animals_match_correct.replace(':name', name), '#8ac926');
             showCelebration('star');
 
             if (matched === totalPairs) {
-                finishLevel();
+                setTimeout(finishLevel, KidLinkGame.config.final_answer_pause_ms);
             } else if (matched % rounds[currentRound].targets.length === 0) {
                 currentRound++;
                 spawnBoard();
@@ -435,7 +436,7 @@
         }
 
         mistakes++;
-        window.KidLinkAudio?.wrong();
+        window.KidLinkGame.answer(false);
         updateHUD();
         setFeedback(L.animals_match_wrong.replace(':name', name), '#ff595e');
 

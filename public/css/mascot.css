@@ -94,10 +94,16 @@
     gap: 8px;
     width: 264px;
     padding: 18px 16px;
-    background: #ffffff;
-    border: 4px solid #ffd9a0;
+    background: rgb(var(--kl-surface));
+    border: 4px solid rgb(var(--kl-accent));
     border-radius: 28px;
     box-shadow: 0 14px 34px rgba(24, 36, 56, 0.18);
+}
+
+.kidlink-mascot--side .kidlink-mascot__img {
+    width: var(--mascot-size);
+    height: var(--mascot-size);
+    object-fit: contain;
 }
 
 .kidlink-mascot--side .kidlink-mascot__speech {

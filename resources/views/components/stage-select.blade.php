@@ -2,14 +2,13 @@
     'game',            // game slug, e.g. 'numbers'
     'topic',           // switcher topic, e.g. 'numbers'
     'lang',            // lang key prefix in lang/*/game.php, e.g. 'whats_missing'
-    'bg',              // folder in public/assets/images/game that holds background.png
     'levels' => [],
     'totalScore' => 0,
     'tagline' => null, // override for games whose tagline lives outside lang/game.php
 ])
 
 @php
-    $theme = \App\Support\StageMap::theme($game);
+    $mapArt = config("kidlink.games.maps.{$topic}");
     $catalogGame = \App\Games\GameCatalog::game($game);
 @endphp
 
@@ -19,46 +18,44 @@
     h1, h2, h3, h4 { font-family: 'Fredoka One', cursive; }
 
     .ss-page {
-        --ss-accent: {{ $theme['accent'] }};
-        --ss-dark: {{ $theme['dark'] }};
-        --ss-edge: {{ $theme['edge'] }};
-        --ss-road: {{ $theme['road'] }};
+        --ss-accent: rgb(var(--kl-primary));
+        --ss-dark: rgb(var(--kl-ink));
         min-height: 100vh;
     }
     .ss-header {
-        background: white;
+        background: rgb(var(--kl-surface));
         border-radius: 16px;
         padding: 16px 24px;
         box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
-        border: 1px solid #f1e7cc;
+        border: 1px solid rgb(var(--kl-border) / .35);
     }
     .ss-title-icon {
         display: inline-flex; align-items: center; justify-content: center;
-        width: 44px; height: 44px; border-radius: 14px; color: #fff;
-        background: var(--ss-accent); font-size: 1.6rem; flex: none;
+        width: 44px; height: 44px; border-radius: 14px; color: var(--ss-dark);
+        background: rgb(var(--kl-topic-{{ $topic }})); font-size: 1.6rem; flex: none;
     }
     .ss-points {
-        background: white; border-radius: 9999px; padding: 8px 20px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.08); font-weight: 700; color: #37474f;
+        background: rgb(var(--kl-surface)); border-radius: 9999px; padding: 8px 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08); font-weight: 700; color: rgb(var(--kl-ink));
     }
     .ss-back {
         display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px;
-        background: white; border: 1px solid #f1e7cc; border-radius: 10px;
-        font-weight: 700; font-size: 0.875rem; color: #5f6873; transition: all .2s ease;
+        background: rgb(var(--kl-surface)); border: 1px solid rgb(var(--kl-border) / .35); border-radius: 10px;
+        font-weight: 700; font-size: 0.875rem; color: rgb(var(--kl-ink-muted)); transition: all .2s ease;
     }
-    .ss-back:hover { border-color: #ff8555; color: #ff8555; background: #fff8f5; }
+    .ss-back:hover { border-color: rgb(var(--kl-primary)); color: rgb(var(--kl-primary)); background: rgb(var(--kl-surface-muted)); }
 
     .ss-map {
         position: relative;
         width: 100%;
         aspect-ratio: 12/7;
         border-radius: 24px;
-        border: 4px solid {{ $theme['frame'] }};
+        border: 4px solid rgb(var(--kl-topic-{{ $topic }}));
         overflow: hidden;
         box-shadow: 0 20px 40px rgba(0,0,0,0.12);
-        background: {{ $theme['road'] }};
+        background: rgb(var(--kl-surface-muted));
     }
-    .ss-map-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .ss-map-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .68; }
     .ss-road { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
     /* One level button. Its centre is the point on the road. */
@@ -69,13 +66,13 @@
     .ss-btn {
         position: relative; display: flex; align-items: center; justify-content: center;
         width: clamp(36px, 4.4vw, 58px); height: clamp(36px, 4.4vw, 58px);
-        border-radius: 50%; border: 4px solid #fff; color: #fff;
+        border-radius: 50%; border: 4px solid rgb(var(--kl-surface)); color: rgb(var(--kl-on-primary));
         font-family: 'Fredoka One', cursive; font-size: clamp(1rem, 1.7vw, 1.45rem);
         box-shadow: 0 6px 14px rgba(0,0,0,0.25);
         transition: transform .2s ease;
     }
     .ss-node.is-open .ss-btn {
-        background: radial-gradient(circle at 30% 28%, var(--ss-accent), var(--ss-dark));
+        background: rgb(var(--kl-primary));
     }
     .ss-node.is-open:hover .ss-btn { transform: scale(1.15); }
     .ss-node.is-current .ss-btn {
@@ -83,12 +80,12 @@
     }
     .ss-check {
         position: absolute; right: -9px; bottom: -9px; width: 22px; height: 22px;
-        border-radius: 50%; background: #22c55e; border: 2px solid #fff; color: #fff;
+        border-radius: 50%; background: rgb(var(--kl-success)); border: 2px solid rgb(var(--kl-surface)); color: rgb(var(--kl-on-primary));
         display: flex; align-items: center; justify-content: center; font-size: 12px;
     }
     .ss-node.is-locked { cursor: not-allowed; }
     .ss-node.is-locked .ss-btn {
-        background: #cfd4da; border-color: #eef0f3; color: #8a929b; box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+        background: rgb(var(--kl-surface-muted)); border-color: rgb(var(--kl-border) / .4); color: rgb(var(--kl-ink-muted)); box-shadow: 0 4px 10px rgba(0,0,0,0.12);
     }
     .ss-node.is-locked .ss-btn .ico { font-size: clamp(1rem, 1.8vw, 1.5rem); }
     @keyframes ssPulse {
@@ -96,13 +93,13 @@
         50%      { box-shadow: 0 6px 14px rgba(0,0,0,0.25), 0 0 0 12px color-mix(in srgb, var(--ss-accent) 0%, transparent); }
     }
     .ss-label {
-        position: absolute; top: calc(100% + 3px); background: #fff; padding: 1px 6px; border-radius: 12px;
+        position: absolute; top: calc(100% + 3px); background: rgb(var(--kl-surface)); padding: 1px 6px; border-radius: 12px;
         font-size: 0.65rem; font-weight: 800; white-space: nowrap; color: var(--ss-dark);
         box-shadow: 0 2px 4px rgba(0,0,0,0.12);
     }
-    .ss-label.is-easy { background: #e7f6e6; color: #1f562b; }
-    .ss-label.is-medium { background: #fff0ce; color: #784509; }
-    .ss-label.is-hard { background: #eee6f8; color: #5c357b; }
+    .ss-label.is-easy { background: rgb(var(--kl-success) / .12); color: rgb(var(--kl-success)); }
+    .ss-label.is-medium { background: rgb(var(--kl-warning-surface)); color: rgb(var(--kl-warning)); }
+    .ss-label.is-hard { background: rgb(var(--kl-primary) / .12); color: rgb(var(--kl-primary)); }
 
     /* "You are here" marker over the current level. */
     .ss-here {
@@ -111,7 +108,7 @@
     }
     .ss-here span {
         display: block; width: 24px; height: 24px; border-radius: 50%;
-        background: var(--ss-accent); border: 3px solid #fff;
+        background: var(--ss-accent); border: 3px solid rgb(var(--kl-surface));
         box-shadow: 0 0 14px color-mix(in srgb, var(--ss-accent) 60%, transparent), 0 4px 8px rgba(0,0,0,0.2);
         animation: ssBounce 1s ease-in-out infinite;
     }
@@ -137,7 +134,7 @@
 {{-- Welcome mascot: Kido for boys, Linka for girls --}}
 <x-mascot float bounce state="start" :size="230" />
 
-<div class="ss-page p-4 md:p-8">
+<div class="ss-page bg-kl-surface-muted p-4 md:p-8">
     <div class="mx-auto max-w-7xl">
         <div class="mb-6 ss-header">
             <div class="flex items-center justify-between">
@@ -146,15 +143,15 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                         {{ __('game.games') }}
                     </a>
-                    <span class="ss-title-icon" aria-hidden="true"><i class="ico ico-{{ $catalogGame['icon'] ?? 'game-controller' }}"></i></span>
+                    <x-game-icon :game="$catalogGame" class="ss-title-icon" />
                     <div>
-                        <h1 class="text-2xl font-bold text-[#182438]" style="font-family: 'Fredoka One', cursive;">{{ __('game.'.$lang.'_name') }}</h1>
-                        <p class="text-sm text-[#5f6873]">{{ $tagline ?? __('game.'.$lang.'_tagline') }}</p>
+                        <h1 class="text-2xl font-bold text-kl-ink" style="font-family: 'Fredoka One', cursive;">{{ __('game.'.$lang.'_name') }}</h1>
+                        <p class="text-sm text-kl-ink-muted">{{ $tagline ?? __('game.'.$lang.'_tagline') }}</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-3">
                     <div class="ss-points">
-                        <span class="text-sm font-semibold text-[#37474f]"><i class="ico ico-star text-[#ffca3a]" aria-hidden="true"></i> {{ __('game.stars', ['score' => $totalScore ?? 0]) }}</span>
+                        <span class="text-sm font-semibold text-kl-ink"><i class="ico ico-star text-kl-warning" aria-hidden="true"></i> {{ __('game.stars', ['score' => $totalScore ?? 0]) }}</span>
                     </div>
                     <x-game-audio />
                 </div>
@@ -164,13 +161,13 @@
         <x-games-switcher :topic="$topic" :current="$game" />
 
         <div class="ss-map">
-            <img src="{{ asset('assets/images/game/'.$bg.'/background.webp') }}" alt="{{ __('game.'.$lang.'_map_alt') }}" class="ss-map-image" decoding="async">
+            <img src="{{ \App\Support\Asset::v('assets/images/game/topics/'.$mapArt.'.webp') }}" alt="" class="ss-map-image" decoding="async">
 
             {{-- The road connects Practice and the scored stages. --}}
             <svg class="ss-road" viewBox="0 0 1200 700" preserveAspectRatio="none" aria-hidden="true">
-                <path d="{{ \App\Support\StageMap::PATH }}" fill="none" stroke="{{ $theme['edge'] }}" stroke-width="48" stroke-linecap="round"/>
-                <path d="{{ \App\Support\StageMap::PATH }}" fill="none" stroke="{{ $theme['road'] }}" stroke-width="38" stroke-linecap="round"/>
-                <path d="{{ \App\Support\StageMap::PATH }}" fill="none" stroke="#ffffff" stroke-opacity=".75" stroke-width="3" stroke-dasharray="4 12" stroke-linecap="round"/>
+                <path d="{{ \App\Support\StageMap::PATH }}" fill="none" stroke="rgb(var(--kl-border))" stroke-width="48" stroke-linecap="round"/>
+                <path d="{{ \App\Support\StageMap::PATH }}" fill="none" stroke="rgb(var(--kl-surface-muted))" stroke-width="38" stroke-linecap="round"/>
+                <path d="{{ \App\Support\StageMap::PATH }}" fill="none" stroke="rgb(var(--kl-primary) / .35)" stroke-opacity=".75" stroke-width="3" stroke-dasharray="4 12" stroke-linecap="round"/>
             </svg>
 
             @foreach($levels as $level)
@@ -199,7 +196,11 @@
                         @if($level['completed'])<span class="ss-check"><i class="ico ico-checkmark" aria-hidden="true"></i></span>@endif
                     </span>
                     <span class="ss-label {{ $tier ? 'is-'.$tier->value : '' }}">
-                        <i class="ico ico-{{ $tier?->icon() ?? 'graduation-cap' }}" aria-hidden="true"></i>
+                        @if($tier)
+                            <i class="ico ico-{{ $tier->icon() }}" aria-hidden="true"></i>
+                        @else
+                            <img class="inline-block size-4 align-middle" src="{{ asset('assets/images/game/tutorial/cap.webp') }}" alt="" data-practice-icon>
+                        @endif
                         {{ $label }}
                     </span>
                 </{{ $tag }}>

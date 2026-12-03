@@ -64,6 +64,20 @@
     --kl-target: 64px;
 }
 
+.kl-game-icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+}
+
+.kl-game-icon__art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: .35em;
+}
+
 .kl-focus:focus-visible,
 .kl-button:focus-visible,
 .kl-control:focus-visible {

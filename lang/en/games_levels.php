@@ -372,13 +372,14 @@ return [
     ],
     'objects' => [
         'apple' => 'apples',
+        'orange' => 'oranges',
         'lemon' => 'lemons',
         'strawberry' => 'strawberries',
         'grapes' => 'grapes',
         'star' => 'stars',
         'flower' => 'flowers',
-        'color-palette' => 'circles',
-        'paw' => 'fish',
+        'circle' => 'circles',
+        'fish' => 'fish',
         'butterfly' => 'butterflies',
     ],
 ];

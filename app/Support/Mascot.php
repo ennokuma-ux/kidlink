@@ -22,6 +22,10 @@ class Mascot
             'cheer' => 'assets/images/mascot/kido/kido-expression-cheer.webp',
             'question' => 'assets/images/mascot/kido/kido-expression-question.webp',
             'shock' => 'assets/images/mascot/kido/kido-expression-shock.webp',
+            'game-idle' => 'assets/images/mascot/kido/game-idle.webp',
+            'game-happy' => 'assets/images/mascot/kido/game-happy.webp',
+            'game-confused' => 'assets/images/mascot/kido/game-confused.webp',
+            'game-encourage' => 'assets/images/mascot/kido/game-encourage.webp',
         ],
         self::LINKA => [
             'main' => 'assets/images/mascot/linka/linka-main.webp',
@@ -29,11 +33,15 @@ class Mascot
             'cheer' => 'assets/images/mascot/linka/linka-expression-cheer.webp',
             'question' => 'assets/images/mascot/linka/linka-expression-question.webp',
             'wave' => 'assets/images/mascot/linka/linka-expression-wave.webp',
+            'game-idle' => 'assets/images/mascot/linka/game-idle.webp',
+            'game-happy' => 'assets/images/mascot/linka/game-happy.webp',
+            'game-confused' => 'assets/images/mascot/linka/game-confused.webp',
+            'game-encourage' => 'assets/images/mascot/linka/game-encourage.webp',
         ],
     ];
 
     /** Semantic game states used by the in-game buddy (hint = the 15-second clue). */
-    public const STATES = ['start', 'correct', 'wrong', 'next', 'hint'];
+    public const STATES = ['start', 'correct', 'wrong', 'encourage', 'next', 'hint'];
 
     public static function forSex(?string $sex): string
     {
@@ -83,19 +91,16 @@ class Mascot
         return self::EXPRESSIONS[$mascot] ?? self::EXPRESSIONS[self::KIDO];
     }
 
-    /**
-     * Translate a semantic state (start/correct/wrong/next/hint) into a concrete
-     * expression for the given mascot, falling back gracefully.
-     */
+    // Resolves a semantic game state or a concrete expression.
     public static function expression(string $mascot, string $state): string
     {
         $map = [
-            'start' => $mascot === self::LINKA ? 'wave' : 'happy',
-            'correct' => 'cheer',
-            'wrong' => $mascot === self::LINKA ? 'question' : 'shock',
+            'start' => 'game-idle',
+            'correct' => 'game-happy',
+            'wrong' => 'game-confused',
+            'encourage' => 'game-encourage',
             'next' => 'cheer',
-            // The mascot looks puzzled-but-helpful while giving a clue.
-            'hint' => 'question',
+            'hint' => 'game-confused',
         ];
 
         $expression = $map[$state] ?? $state;

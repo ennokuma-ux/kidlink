@@ -1,3 +1,5 @@
+@props(['game' => null])
+
 {{--
     Loading screen + double-click protection, shared by every layout.
 
@@ -26,6 +28,9 @@
 </style>
 <div id="kl-loader" role="status" aria-live="polite" aria-label="{{ __('connection.loading') }}">
     <div class="kl-card">
+        @if($game)
+            <x-game-icon :game="$game" class="size-16 text-3xl" />
+        @endif
         <div class="kl-spinner" aria-hidden="true"></div>
         <div class="kl-text">{{ __('connection.loading') }}</div>
     </div>

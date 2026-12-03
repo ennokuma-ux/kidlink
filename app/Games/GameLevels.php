@@ -208,6 +208,11 @@ final class GameLevels
                 && (! is_string($item['icon'] ?? null) || ! preg_match('/^[a-z0-9-]+$/', $item['icon']))) {
                 $this->invalid($file, "{$field}.icon", 'expected an animal icon name');
             }
+
+            if ($slug === 'numbers' && (! is_string($item['file'] ?? null)
+                || ! preg_match('~^assets/(icons|images/game/objects)/[a-z0-9-]+\.(webp|svg)$~', $item['file']))) {
+                $this->invalid($file, "{$field}.file", 'expected a public counting image path');
+            }
         }
     }
 

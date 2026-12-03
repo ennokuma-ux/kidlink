@@ -1,4 +1,4 @@
-@props(['game', 'level', 'settings', 'totalLevels', 'accent' => '#f47548'])
+@props(['game', 'level', 'settings', 'totalLevels'])
 
 @php
     $prefix = 'student.games.'.$game.'.';
@@ -7,7 +7,7 @@
         'game' => $game,
         'level' => $level,
         'practice' => $practice,
-        'accent' => $accent,
+        'final_answer_pause_ms' => config('kidlink.games.final_answer_pause_ms'),
         'hint_after_seconds' => $settings->hintAfterSeconds,
         'mascot_clue' => $settings->mascotClue,
         'urls' => [

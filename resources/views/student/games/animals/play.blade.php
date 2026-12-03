@@ -84,7 +84,7 @@
     }
 
     .game-object-icon { display: block; width: 100%; height: 100%; object-fit: contain; }
-    .target-emoji {
+    .target-image {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -93,7 +93,7 @@
         margin: 0 auto 8px;
         animation: popIn 0.4s ease;
     }
-    .target-emoji img {
+    .target-image img {
         width: 112px;
         height: 112px;
         max-width: 100%;
@@ -159,7 +159,7 @@
         transform: scale(0.97);
     }
 
-    .option-btn .opt-emoji {
+    .option-btn .opt-image {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -169,7 +169,7 @@
         line-height: 1.2;
     }
 
-    .option-btn .opt-emoji img {
+    .option-btn .opt-image img {
         width: 40px;
         height: 40px;
         object-fit: contain;
@@ -257,10 +257,10 @@
     }
 
     @media (max-width: 640px) {
-        .target-emoji { min-height: 88px; }
-        .target-emoji img { width: 88px; height: 88px; }
-        .option-btn .opt-emoji { width: 40px; height: 40px; }
-        .option-btn .opt-emoji img { width: 36px; height: 36px; }
+        .target-image { min-height: 88px; }
+        .target-image img { width: 88px; height: 88px; }
+        .option-btn .opt-image { width: 40px; height: 40px; }
+        .option-btn .opt-image img { width: 36px; height: 36px; }
     }
 
     .multiplier-badge {
@@ -281,7 +281,7 @@
 <x-tutorial-stage :settings="$settings" game="animals" />
 @if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
-<div class="game-bg p-4 md:p-8">
+<div class="game-bg bg-kl-surface-muted p-4 md:p-8">
     <div class="mx-auto max-w-4xl">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -290,7 +290,7 @@
                 @unless($practice)<x-game-stage-help game="animals" />@endunless
             </div>
             <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                <x-game-kit game="animals" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#b8942e" />
+                <x-game-kit game="animals" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
                 <a href="{{ route('student.games.animals.stage-select') }}" class="btn-secondary">
                     <svg class="w-5 h-5 inline -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                     {{ __('game.back_to_map') }}
@@ -315,7 +315,7 @@
 
         <div class="arena" id="arena">
             <div class="board">
-                <div id="targetEmoji" class="target-emoji"></div>
+                <div id="targetImage" class="target-image"></div>
                 <div id="targetName" class="target-name"></div>
             </div>
             <div class="tray">
@@ -360,7 +360,7 @@
     let mistakes = {{ $mistakes ?? 0 }};
     let playing = false;
 
-    const targetEmoji = document.getElementById('targetEmoji');
+    const targetImage = document.getElementById('targetImage');
     const targetName = document.getElementById('targetName');
     const trayRow = document.getElementById('trayRow');
     const feedbackText = document.getElementById('feedbackText');
@@ -380,14 +380,15 @@
         document.getElementById('roundNum').textContent = (currentRound + 1);
     }
 
+    // Shows the current animal picture and the answer options.
     function loadRound(roundIndex) {
         const round = rounds[roundIndex];
         playing = true;
 
-        targetEmoji.innerHTML = `<img src="${round.targetEmoji}" alt="" class="game-object-icon">`;
-        targetEmoji.style.animation = 'none';
-        void targetEmoji.offsetWidth;
-        targetEmoji.style.animation = 'popIn 0.4s ease';
+        targetImage.innerHTML = `<img src="${round.targetImage}" alt="" class="game-object-icon">`;
+        targetImage.style.animation = 'none';
+        void targetImage.offsetWidth;
+        targetImage.style.animation = 'popIn 0.4s ease';
 
         targetName.textContent = round.targetName;
 
@@ -397,7 +398,7 @@
             btn.className = 'option-btn';
             btn.dataset.type = option.type;
             btn.innerHTML = `
-                <span class="opt-emoji"><img src="${option.emoji}" alt="" class="game-object-icon"></span>
+                <span class="opt-image"><img src="${option.image}" alt="" class="game-object-icon"></span>
                 <span class="opt-name">${option.name}</span>
             `;
             btn.addEventListener('pointerdown', function (e) {
@@ -419,7 +420,7 @@
         if (option.isMatch) {
             btn.classList.add('correct');
             score++;
-            window.KidLinkAudio?.correct();
+            window.KidLinkGame.answer(true);
             setFeedback(L.animals_correct.replace(':name', option.name), '#8ac926');
             showCelebration('star');
             updateHUD();
@@ -429,7 +430,7 @@
         } else {
             btn.classList.add('wrong');
             mistakes++;
-            window.KidLinkAudio?.wrong();
+            window.KidLinkGame.answer(false);
             setFeedback(L.animals_wrong.replace(':name', option.name), '#ff595e');
             updateHUD();
             setTimeout(() => {
@@ -470,7 +471,7 @@
         return {
             round: currentRound,
             els: right,
-            cues: [document.getElementById('targetEmoji')],
+            cues: [document.getElementById('targetImage')],
             clues: KidLinkGame.clues('tap', { name: round.targetName }),
         };
     });

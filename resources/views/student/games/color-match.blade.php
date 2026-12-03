@@ -2,7 +2,6 @@
 
 @php
     $twins = $game === 'color-vision';
-    $accent = $twins ? '#a21caf' : '#ff595e';
     $title = __($twins ? 'game.color_vision_name' : 'game.colors_name');
     $instructions = __($twins ? 'game.instructions_color_vision' : 'game.instructions_colors');
 @endphp
@@ -228,7 +227,7 @@
 <x-tutorial-stage :settings="$settings" :game="$game" />
 @if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
-<div class="game-bg p-4 md:p-8">
+<div class="game-bg bg-kl-surface-muted p-4 md:p-8">
     <div class="mx-auto max-w-4xl">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -237,7 +236,7 @@
                 @unless($practice)<x-game-stage-help :game="$game" />@endunless
             </div>
             <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                <x-game-kit :game="$game" :level="$level" :settings="$settings" :total-levels="$totalLevels" :accent="$accent" />
+                <x-game-kit :game="$game" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
                 <a href="{{ route('student.games.'.$game.'.stage-select') }}" class="btn-secondary">
                     <svg class="w-5 h-5 inline -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                     {{ __('game.back_to_map') }}
@@ -370,7 +369,7 @@
             el.classList.add('correct');
             found++;
             score++;
-            window.KidLinkAudio?.correct();
+            window.KidLinkGame.answer(true);
             showCelebration('target');
 
             if (found >= rounds[currentRound].matchesNeeded) {
@@ -385,7 +384,7 @@
         } else {
             el.classList.add('wrong');
             mistakes++;
-            window.KidLinkAudio?.wrong();
+            window.KidLinkGame.answer(false);
             setFeedback(L.wrong_keep_looking, '#ff595e');
             // Clears the retry animation before the child tries again.
             setTimeout(() => el.classList.remove('wrong'), 400);

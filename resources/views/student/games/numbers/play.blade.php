@@ -267,7 +267,7 @@
 <x-tutorial-stage :settings="$settings" game="numbers" />
 @if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
-<div class="game-bg p-4 md:p-8">
+<div class="game-bg bg-kl-surface-muted p-4 md:p-8">
     <div class="mx-auto max-w-4xl">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -276,7 +276,7 @@
                 @unless($practice)<x-game-stage-help game="numbers" />@endunless
             </div>
             <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                <x-game-kit game="numbers" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#ffca3a" />
+                <x-game-kit game="numbers" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
                 <a href="{{ route('student.games.numbers.stage-select') }}" class="btn-secondary">
                     <svg class="w-5 h-5 inline -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                     {{ __('game.back') }}
@@ -374,12 +374,13 @@
         progressFill.style.width = Math.round((currentRound / totalRounds) * 100) + '%';
     }
 
-    function fruitBurst(el, emoji) {
+    // Animates the same picture the child just counted.
+    function fruitBurst(el, picture) {
         var rect = el.getBoundingClientRect();
         if (window.KidLinkFx) KidLinkFx.burst(el, 12);
         var bigPop = document.createElement('span');
         bigPop.className = 'fruit-pop';
-        bigPop.innerHTML = `<img src="${emoji}" alt="" class="game-object-icon">`;
+        bigPop.innerHTML = `<img src="${picture}" alt="" class="game-object-icon">`;
         bigPop.style.fontSize = '2.5rem';
         bigPop.style.left = (rect.left + rect.width / 2) + 'px';
         bigPop.style.top = (rect.top + rect.height / 2) + 'px';
@@ -439,7 +440,7 @@
             playing = false;
             el.classList.add('correct');
             score++;
-            window.KidLinkAudio?.correct();
+            window.KidLinkGame.answer(true);
             setFeedback(L.correct_count.replace(':count', num).replace(':name', round.name), '#8ac926');
             showCelebration('star');
 
@@ -456,7 +457,7 @@
         } else {
             el.classList.add('wrong');
             mistakes++;
-            window.KidLinkAudio?.wrong();
+            window.KidLinkGame.answer(false);
             setFeedback(L.not_quite, '#ff595e');
             setTimeout(function() { el.classList.remove('wrong'); }, 500);
         }

@@ -8,7 +8,7 @@
 <x-tutorial-stage :settings="$settings" game="shapes" />
 @if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
-<div class="min-h-screen p-4 md:p-8">
+<div class="min-h-screen bg-kl-surface-muted p-4 md:p-8">
     <div class="mx-auto max-w-4xl">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -17,7 +17,7 @@
                 @unless($practice)<x-game-stage-help game="shapes" />@endunless
             </div>
             <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                <x-game-kit game="shapes" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#ff595e" />
+                <x-game-kit game="shapes" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
                 <a href="{{ route('student.games.shapes.stage-select') }}" class="bg-white text-gray-500 px-4 py-2 rounded-lg font-bold border border-gray-200 hover:border-orange-400 hover:text-orange-400 transition">{{ __('game.back') }}</a>
             </div>
         </div>
@@ -296,7 +296,6 @@
         // Checks the dragged piece against its destination.
         function onUp(e2) {
             itemEl.classList.remove('dragging');
-            // Clears the highlights from the drag that just ended.
             document.querySelectorAll('.hole.drag-over').forEach(function(h) { h.classList.remove('drag-over'); });
             var under = document.elementFromPoint(e2.clientX, e2.clientY);
             var hole = under ? under.closest('.hole') : null;
@@ -306,7 +305,7 @@
                 hole.classList.add('filled');
                 itemEl.classList.add('used');
                 score++;
-                window.KidLinkAudio?.correct();
+                window.KidLinkGame.answer(true);
                 filledThisRound++;
                 setFeedback(L.shape_fits.replace(':name', item.name), '#8ac926');
                 showCelebration('star');
@@ -318,7 +317,7 @@
                 void itemEl.offsetWidth;
                 itemEl.classList.add('wrong');
                 mistakes++;
-                window.KidLinkAudio?.wrong();
+                window.KidLinkGame.answer(false);
                 setFeedback(L.shape_doesnt_fit, '#ff595e');
                 setTimeout(function() { itemEl.classList.remove('wrong'); }, 500);
             } else {

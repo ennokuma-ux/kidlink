@@ -372,13 +372,14 @@ return [
     ],
     'objects' => [
         'apple' => 'apples', // TODO translate
+        'orange' => 'oranges', // TODO translate
         'lemon' => 'lemons', // TODO translate
         'strawberry' => 'strawberries', // TODO translate
         'grapes' => 'grapes', // TODO translate
         'star' => 'stars', // TODO translate
         'flower' => 'flowers', // TODO translate
-        'color-palette' => 'circles', // TODO translate
-        'paw' => 'fish', // TODO translate
+        'circle' => 'circles', // TODO translate
+        'fish' => 'fish', // TODO translate
         'butterfly' => 'butterflies', // TODO translate
     ],
 ];

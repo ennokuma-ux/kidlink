@@ -27,9 +27,11 @@
     $mascot = \App\Support\Mascot::forSex($student?->sex);
 
     $games = collect(\App\Games\GameCatalog::all())
+        // Sends the same icon artwork and fallback the destination uses.
         ->mapWithKeys(fn ($game) => [$game['slug'] => [
             'name' => $game['name'],
             'icon' => $game['icon'],
+            'image' => \App\Support\Asset::v($game['image']),
         ]])
         ->all();
 
@@ -38,9 +40,10 @@
         'name' => $student?->first_name ?? '',
         'mascot' => [
             'wave' => asset(\App\Support\Mascot::path($mascot, 'start')),
-            'cheer' => asset(\App\Support\Mascot::path($mascot, 'correct')),
+            'cheer' => asset(\App\Support\Mascot::path($mascot, 'next')),
         ],
         'games' => $games,
+        'practice' => __('games_progress.practice'),
         'text' => collect([
             'home_title', 'home_sub', 'home_back_title', 'home_back_sub',
             'game_title', 'game_sub', 'game_back_title', 'game_back_sub',
@@ -56,7 +59,7 @@
     #kl-transition.is-instant{transition:none}
     #kl-transition.is-out{visibility:visible;pointer-events:none;clip-path:circle(0% at 50% 50%);opacity:0;transition:clip-path .45s cubic-bezier(.65,0,.35,1),opacity .45s ease-in}
     #kl-transition .klt-shade{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgb(var(--kl-surface)),rgb(var(--kl-surface) / 0) 55%)}
-    #kl-transition .klt-star{position:absolute;color:rgb(var(--kl-primary) / .30);font-size:28px;line-height:1;animation:klt-twinkle 2.4s ease-in-out infinite}
+    #kl-transition .klt-star{position:absolute;width:1em;height:1em;object-fit:contain;font-size:28px;animation:klt-twinkle 2.4s ease-in-out infinite}
     #kl-transition .klt-star:nth-child(2){left:8%;top:18%;font-size:34px}
     #kl-transition .klt-star:nth-child(3){right:10%;top:14%;animation-delay:.5s}
     #kl-transition .klt-star:nth-child(4){left:14%;bottom:20%;animation-delay:1s;font-size:22px}
@@ -68,6 +71,8 @@
     #kl-transition .klt-mascot{position:relative;width:84%;height:84%;object-fit:contain;animation:klt-bounce .9s ease-in-out infinite}
     #kl-transition .klt-badge{position:absolute;right:-6%;bottom:2%;width:34%;height:34%;border-radius:22%;background:rgb(var(--kl-surface));box-shadow:0 6px 14px rgb(var(--kl-identity-navy) / .15);display:none;align-items:center;justify-content:center;transform:rotate(8deg);animation:klt-pop .5s cubic-bezier(.3,1.6,.5,1) .15s both}
     #kl-transition .klt-badge .ico{font-size:clamp(26px,7vw,46px);color:rgb(var(--kl-primary))}
+    #kl-transition .klt-badge img{width:90%;height:90%;object-fit:contain}
+    #kl-transition .klt-badge [hidden]{display:none}
     #kl-transition .klt-title{margin:10px 0 0;font-family:'Fredoka One',cursive,sans-serif;font-weight:400;font-size:clamp(30px,7vw,52px);line-height:1.1}
     #kl-transition .klt-sub{margin:0;font-size:clamp(16px,3.4vw,22px);font-weight:700;color:rgb(var(--kl-ink-muted))}
     #kl-transition .klt-dots{display:flex;gap:10px;margin-top:14px}
@@ -92,15 +97,16 @@
 
 <div id="kl-transition" role="status" aria-live="polite" aria-hidden="true">
     <div class="klt-shade"></div>
-    <span class="klt-star" aria-hidden="true">&#10022;</span>
-    <span class="klt-star" aria-hidden="true">&#10022;</span>
-    <span class="klt-star" aria-hidden="true">&#10022;</span>
-    <span class="klt-star" aria-hidden="true">&#10022;</span>
-    <span class="klt-star" aria-hidden="true">&#10022;</span>
+    @for($star = 0; $star < 5; $star++)
+        <img class="klt-star" src="{{ asset('assets/images/game/objects/star.webp') }}" alt="">
+    @endfor
     <div class="klt-body">
         <div class="klt-figure">
             <img class="klt-mascot" alt="" decoding="async">
-            <span class="klt-badge"><i class="ico" aria-hidden="true"></i></span>
+            <span class="klt-badge" aria-hidden="true">
+                <img alt="" hidden>
+                <i class="ico" hidden></i>
+            </span>
         </div>
         <h2 class="klt-title"></h2>
         <p class="klt-sub"></p>
@@ -127,6 +133,7 @@
     var subEl = root.querySelector('.klt-sub');
     var mascotEl = root.querySelector('.klt-mascot');
     var badgeEl = root.querySelector('.klt-badge');
+    var badgeArt = badgeEl.querySelector('img');
     var badgeIcon = badgeEl.querySelector('.ico');
     var leaving = false;
     var hideTimer = null;
@@ -145,8 +152,7 @@
         return p === '' ? '/' : p;
     }
 
-    // What to say and show for a destination. "from" is where the child is
-    // coming from, so finishing a level reads differently from starting one.
+    // Chooses the loader text and artwork for a destination.
     function describe(path, from, kind) {
         var T = cfg.text;
         var fromGame = /^\/games?\//.test(from);
@@ -163,7 +169,10 @@
         if ((m = path.match(/^\/games\/([^\/]+)\/play\/(\d+)/))) {
             return { title: fmt(T.level_title, { n: m[2] }), sub: T.level_sub, mascot: 'wave', game: m[1] };
         }
-        if ((m = path.match(/^\/games\/([^\/]+)$/))) {
+        if ((m = path.match(/^\/games\/([^\/]+)\/practice$/))) {
+            return { title: cfg.practice, sub: T.level_sub, mascot: 'wave', game: m[1] };
+        }
+        if ((m = path.match(/^\/games?\/([^\/]+)$/))) {
             var cameBack = from.indexOf('/games/' + m[1] + '/play/') === 0;
             var game = cfg.games[m[1]];
             return cameBack
@@ -173,18 +182,26 @@
         return { title: T.default_title, sub: T.default_sub, mascot: 'wave' };
     }
 
+    // Shows the glyph if the destination image cannot be loaded.
+    function showBadgeFallback() {
+        badgeArt.hidden = true;
+        badgeIcon.hidden = false;
+    }
+
+    badgeArt.addEventListener('error', showBadgeFallback);
+
     // Updates the message, mascot and icon for the destination.
     function render(info) {
         var game = info.game ? cfg.games[info.game] : null;
         titleEl.textContent = info.title;
         subEl.textContent = info.sub;
         mascotEl.src = cfg.mascot[info.mascot] || cfg.mascot.wave;
-        if (game) {
-            badgeIcon.className = 'ico ico-' + game.icon;
-            badgeEl.style.display = 'flex';
-        } else {
-            badgeEl.style.display = 'none';
-        }
+        badgeEl.style.display = game ? 'flex' : 'none';
+        if (!game) return;
+        badgeIcon.className = 'ico ico-' + game.icon;
+        badgeArt.hidden = !game.image;
+        badgeIcon.hidden = !!game.image;
+        if (game.image) badgeArt.src = game.image;
     }
 
     function reveal(instant) {
@@ -292,7 +309,7 @@
         if (event.persisted) reset();
     });
 
-    // Have the mascots ready so they are there when it counts (game icons are CSS masks).
+    // Have the mascots ready so they are there when it counts.
     window.addEventListener('load', function () {
         var urls = [cfg.mascot.wave, cfg.mascot.cheer];
         urls.forEach(function (src) { var img = new Image(); img.src = src; });

@@ -19,7 +19,7 @@ class AnimalsMatchGameController extends GameStageController
                 $targets[] = [
                     'pair' => $pair + 1,
                     'name' => __("games_levels.items.{$key}"),
-                    'emoji' => asset('assets/icons/'.$game->items[$key]['icon'].'.svg'),
+                    'image' => asset('assets/images/game/creatures/'.$game->items[$key]['icon'].'.webp'),
                 ];
             }
 

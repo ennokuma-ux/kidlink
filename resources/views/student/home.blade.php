@@ -96,7 +96,7 @@
                         aria-labelledby="home-game-{{ $game['slug'] }}">
                         <div class="relative flex h-28 shrink-0 items-center justify-center rounded-t-2xl text-5xl"
                             style="background-color: rgb(var(--kl-topic-{{ $game['topic'] }}));">
-                            <x-icon :name="$game['icon']" />
+                            <x-game-icon :game="$game" class="size-20" />
                             <span data-game-ribbon="{{ $game['slug'] }}" data-new="{{ in_array($game['slug'], $notificationIndicators['new_games'], true) ? 'true' : 'false' }}"
                                 @unless(in_array($game['slug'], $notificationIndicators['new_games'], true)) style="display:none" @endunless
                                 x-show="notices.new_games.includes(@js($game['slug']))"

@@ -25,7 +25,7 @@ class NumbersGameController extends GameStageController
 
             $rounds[] = [
                 'target' => $target,
-                'icon' => asset("assets/icons/{$icon}.svg"),
+                'icon' => asset($game->items[$icon]['file']),
                 'name' => __("games_levels.objects.{$icon}"),
                 'options' => $options,
             ];

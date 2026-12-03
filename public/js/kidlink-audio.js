@@ -12,8 +12,6 @@
     let effectSource = null;
     let pendingEffect = null;
     let unlockAfterEffect = false;
-    let context = null;
-    let toneOutput = null;
 
     try {
         const preference = localStorage.getItem(preferenceKey);
@@ -98,11 +96,11 @@
         effect.volume = volume;
         effect.currentTime = 0;
 
-        // Plays the unlock tone after the completion recording has finished.
+        // Plays the confetti cue after the completion recording has finished.
         const afterPlayback = () => {
             const shouldUnlock = unlockAfterEffect;
             stopEffect();
-            if (shouldUnlock) tone('unlock');
+            if (shouldUnlock) unlock();
         };
         effect.onended = afterPlayback;
         // Leaves feedback usable after a browser rejects a recording.
@@ -111,47 +109,9 @@
         });
     }
 
-    // Creates the effects bus and unlocks synthesis during a child interaction.
-    function resumeTones() {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (!config.effects || !AudioContext) return;
-        if (!context) {
-            context = new AudioContext();
-            toneOutput = context.createGain();
-            toneOutput.gain.value = config.effects.volume;
-            toneOutput.connect(context.destination);
-        }
-        if (context.state === 'suspended') {
-            // Keeps recorded effects available if synthesis cannot resume.
-            context.resume().catch(() => {});
-        }
-    }
-
-    // Synthesizes a short note sequence on the effects bus.
-    function tone(name) {
-        const settings = config.effects?.tones[name];
-        if (!settings || !context || !canPlay()) return;
-        const now = context.currentTime;
-
-        // Shapes each note with a quick attack and a soft release.
-        settings.notes.forEach((frequency, index) => {
-            const start = now + settings.seconds * index;
-            const end = start + settings.seconds;
-            const oscillator = context.createOscillator();
-            const envelope = context.createGain();
-            oscillator.frequency.value = frequency;
-            envelope.gain.setValueAtTime(0, start);
-            envelope.gain.linearRampToValueAtTime(settings.gain, start + settings.seconds / 6);
-            envelope.gain.exponentialRampToValueAtTime(0.001, end);
-            oscillator.connect(envelope).connect(toneOutput);
-            oscillator.start(start);
-            oscillator.stop(end);
-        });
-    }
-
     // Gives the child's first interaction a brief soft cue.
     function tap() {
-        tone('tap');
+        if (config.effects) playEffect(config.effects.tap, config.effects.volume);
     }
 
     // Plays one of the configured cheers after a correct answer.
@@ -178,13 +138,12 @@
         if (effectSource === config.effects.levelComplete && !effect.paused) {
             unlockAfterEffect = true;
         } else {
-            tone('unlock');
+            playEffect(config.effects.confetti, config.effects.volume);
         }
     }
 
     // Applies the current visibility and device preference to both channels.
     function syncPlayback() {
-        if (toneOutput) toneOutput.gain.value = canPlay() ? config.effects.volume : 0;
         if (canPlay()) {
             music(config.topic);
         } else {
@@ -213,7 +172,6 @@
         if (toggle.contains(event.target) || muted) return;
         const first = !activated;
         activated = true;
-        resumeTones();
         music(config.topic);
         if (first) tap();
         if (pendingEffect) {
@@ -227,7 +185,6 @@
     function toggleMuted() {
         if (muted) {
             activated = true;
-            resumeTones();
         }
         setMuted(!muted);
         if (!muted) tap();

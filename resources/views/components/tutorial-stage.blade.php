@@ -27,9 +27,9 @@
     body.kl-tut-on { padding-bottom: 132px; }
 
     /* ---- welcome card ---- */
-    #kl-tut-intro { position: fixed; inset: 0; z-index: 1200; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(24, 36, 56, .6); backdrop-filter: blur(3px); }
+    #kl-tut-intro { position: fixed; inset: 0; z-index: 1200; display: none; align-items: center; justify-content: center; padding: 16px; background: rgb(var(--kl-surface-muted) / .94); backdrop-filter: blur(3px); }
     #kl-tut-intro.is-open { display: flex; }
-    #kl-tut-intro .kl-tut-card { position: relative; width: min(100%, 460px); max-height: 94vh; overflow-y: auto; padding: 22px 22px 24px; border-radius: 28px; background: #fff; border: 4px solid #ffd9a0; box-shadow: 0 24px 60px rgba(0, 0, 0, .3); text-align: center; animation: klTutPop .35s cubic-bezier(.3, 1.4, .5, 1); }
+    #kl-tut-intro .kl-tut-card { position: relative; width: min(100%, 460px); max-height: 94vh; overflow-y: auto; padding: 22px 22px 24px; border-radius: 28px; background: rgb(var(--kl-surface)); border: 4px solid rgb(var(--kl-accent)); box-shadow: 0 24px 60px rgb(var(--kl-ink) / .15); text-align: center; animation: klTutPop .35s cubic-bezier(.3, 1.4, .5, 1); }
     #kl-tut-intro .kl-tut-mascot { display: flex; justify-content: center; margin: 4px 0 18px; }
     #kl-tut-intro .kl-tut-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; border-radius: 999px; background: #fff0e6; color: #d4572a; font-weight: 800; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }
     #kl-tut-intro h2 { margin: 10px 0 4px; font-family: 'Fredoka One', cursive; font-weight: 400; font-size: 1.7rem; line-height: 1.15; color: #182438; }
@@ -55,7 +55,7 @@
     /* ---- pointer: a pulsing ring and a hand on the right answer ---- */
     #kl-tut-ring, #kl-tut-hand { position: fixed; z-index: 850; pointer-events: none; opacity: 0; transition: left .5s ease, top .5s ease, width .5s ease, height .5s ease, opacity .25s ease; }
     #kl-tut-ring { box-sizing: border-box; border: 5px solid #ff8555; background: rgba(255, 133, 85, .14); box-shadow: 0 0 0 4px rgba(255, 255, 255, .9), 0 0 22px 6px rgba(255, 133, 85, .55); animation: klTutPulse 1.1s ease-in-out infinite; }
-    #kl-tut-hand { font-size: 2.6rem; line-height: 1; transform: translate(-50%, 0); filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .3)); animation: klTutPoke .9s ease-in-out infinite; }
+    #kl-tut-hand { width: 2.6rem; height: auto; color: rgb(var(--kl-primary)); transform: translate(-50%, 0); filter: drop-shadow(0 4px 4px rgb(var(--kl-ink) / .25)); animation: klTutPoke .9s ease-in-out infinite; }
     #kl-tut-ring.is-on, #kl-tut-hand.is-on { opacity: 1; }
 
     @keyframes klTutPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
@@ -69,7 +69,7 @@
         #kl-tut-bar { left: 108px; right: 10px; width: auto; transform: none; bottom: 10px; gap: 8px; padding: 8px 10px; }
         #kl-tut-bar .kl-tut-pill { display: none; }
         #kl-tut-bar .kl-tut-say { font-size: .9rem; }
-        #kl-tut-hand { font-size: 2.1rem; }
+        #kl-tut-hand { width: 2.1rem; }
     }
     @media (prefers-reduced-motion: reduce) {
         #kl-tut-ring, #kl-tut-hand, #kl-tut-intro .kl-tut-card { animation: none; }
@@ -80,7 +80,10 @@
 <div id="kl-tut-intro" role="dialog" aria-modal="true" aria-labelledby="kl-tut-title">
     <div class="kl-tut-card">
         <div class="kl-tut-mascot"><x-mascot circle bounce state="start" :size="124" :mascot="$mascotKey" /></div>
-        <span class="kl-tut-tag">{{ __('tutorial_stage.tag') }} &middot; {{ $content['name'] ?? '' }}</span>
+        <span class="kl-tut-tag">
+            <img class="size-7 object-contain" src="{{ asset('assets/images/game/tutorial/cap.webp') }}" alt="">
+            {{ __('tutorial_stage.tag') }} &middot; {{ $content['name'] ?? '' }}
+        </span>
         <h2 id="kl-tut-title">{{ __('tutorial_stage.welcome_title') }}</h2>
         <p class="kl-tut-sub">{{ __('tutorial_stage.welcome_sub') }}</p>
         <p class="kl-tut-goal">{{ $content['goal'] }}</p>
@@ -100,7 +103,10 @@
     <button type="button" id="kl-tut-how" data-allow-repeat>{{ __('tutorial_stage.how_to') }}</button>
 </div>
 <div id="kl-tut-ring" aria-hidden="true"></div>
-<div id="kl-tut-hand" aria-hidden="true">&#128070;</div>
+<svg id="kl-tut-hand" viewBox="0 0 32 36" aria-hidden="true">
+    <path d="M12 19V6a3 3 0 0 1 6 0v10a3 3 0 0 1 5 2 3 3 0 0 1 5 3v5c0 4-2 7-5 8h-9c-2 0-3-2-4-4l-5-8a3 3 0 0 1 4-4l3 3Z"
+        fill="rgb(var(--kl-accent))" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+</svg>
 
 <script type="application/json" id="kl-tut-config">@json($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)</script>
 <script>

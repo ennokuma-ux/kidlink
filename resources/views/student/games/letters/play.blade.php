@@ -260,7 +260,7 @@
 <x-tutorial-stage :settings="$settings" game="letters" />
 @if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
-<div class="game-bg p-4 md:p-8">
+<div class="game-bg bg-kl-surface-muted p-4 md:p-8">
     <div class="mx-auto max-w-4xl">
         <!-- Header -->
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -270,7 +270,7 @@
                 @unless($practice)<x-game-stage-help game="letters" />@endunless
             </div>
             <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                <x-game-kit game="letters" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#ff595e" />
+                <x-game-kit game="letters" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
                 <a href="{{ route('student.games.letters.stage-select') }}" class="btn-secondary">
                     <svg class="w-5 h-5 inline -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                     {{ __('game.back_to_map') }}
@@ -415,7 +415,7 @@
             el.style.setProperty('--match-color', opt.color);
             el.classList.add('matched');
             score++;
-            window.KidLinkAudio?.correct();
+            window.KidLinkGame.answer(true);
             foundThisRound++;
             setFeedback(L.nice_match.replace(':letter', opt.char.toLowerCase()), '#8ac926');
             showCelebration('star');
@@ -427,7 +427,7 @@
                 }, currentRound + 1 >= totalRounds ? 350 : 900);
             }
         } else {
-            window.KidLinkAudio?.wrong();
+            window.KidLinkGame.answer(false);
             if (!el.classList.contains('mistaken')) {
                 el.classList.add('mistaken');
                 mistakes++;

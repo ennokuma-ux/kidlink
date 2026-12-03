@@ -45,7 +45,12 @@
     @endauth
     @yield('content')
 
-    <x-page-loader />
+    @php
+        $loadingGame = request()->routeIs('student.games.*')
+            ? \App\Games\GameCatalog::game(explode('.', request()->route()->getName())[2])
+            : null;
+    @endphp
+    <x-page-loader :game="$loadingGame" />
     <x-connection-status />
     <x-session-keep-alive />
 

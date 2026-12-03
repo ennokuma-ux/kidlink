@@ -14,16 +14,16 @@
     }
   ],
   "items": {
-    "apple": {},
-    "orange": {},
-    "lemon": {},
-    "strawberry": {},
-    "grapes": {},
-    "star": {},
-    "flower": {},
-    "color-palette": {},
-    "paw": {},
-    "butterfly": {}
+    "apple": {"file": "assets/images/game/objects/apple.webp"},
+    "orange": {"file": "assets/images/game/objects/orange.webp"},
+    "lemon": {"file": "assets/images/game/objects/lemon.webp"},
+    "strawberry": {"file": "assets/images/game/objects/strawberry.webp"},
+    "grapes": {"file": "assets/images/game/objects/grapes.webp"},
+    "star": {"file": "assets/images/game/objects/star.webp"},
+    "flower": {"file": "assets/images/game/objects/flower.webp"},
+    "circle": {"file": "assets/images/game/objects/circle.svg"},
+    "fish": {"file": "assets/images/game/objects/fish.webp"},
+    "butterfly": {"file": "assets/icons/butterfly.svg"}
   },
   "similar_items": [],
   "practice": {

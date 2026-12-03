@@ -1,137 +1,71 @@
-/**
- * KidLink mascot runtime.
- *
- * Wires up the in-game buddy: it reads its expression artwork and speech from
- * data attributes and reacts to the shared game feedback helpers
- * (setFeedback, showCelebration, finishLevel) that every game exposes.
- */
+// Runs the timed expression and speech changes for the in-game mascot.
 (function () {
     'use strict';
 
-    function parse(value, fallback) {
+    // Reads a data attribute while allowing the initial image to stand on its own.
+    function parse(value) {
         try {
-            return JSON.parse(value || '') || fallback;
+            return JSON.parse(value || '') || {};
         } catch (error) {
-            return fallback;
+            return {};
         }
     }
 
+    // Creates the buddy API and warms the artwork used for instant feedback.
     function createBuddy(element) {
-        var expressions = parse(element.dataset.expressions, {});
-        var speech = parse(element.dataset.speech, {});
+        var expressions = parse(element.dataset.expressions);
+        var speech = parse(element.dataset.speech);
+        var durations = parse(element.dataset.reactionMs);
         var image = element.querySelector('.kidlink-mascot__img');
         var bubble = element.querySelector('[data-mascot-speech]');
-        var state = null;
+        var state = element.dataset.mascotState;
+        var timer;
 
-        function render(next) {
-            var path = expressions[next] || expressions.start || expressions.happy;
-            if (path && image) {
-                image.src = path;
-            }
-            if (bubble && speech[next]) {
-                bubble.textContent = speech[next];
-            }
+        // Preloads each distinct expression before a child answers.
+        new Set(Object.values(expressions)).forEach(function (path) {
+            var art = new Image();
+            art.src = path;
+        });
+
+        // Cancels the previous reaction and shows the new expression and line.
+        function setState(next, message) {
+            if (!expressions[next]) return;
+            clearTimeout(timer);
+            state = next;
+            image.src = expressions[next];
+            bubble.textContent = message || speech[next] || '';
             element.dataset.mascotState = next;
-        }
-
-        function setState(next) {
-            if (!expressions[next] || next === state) {
-                return;
-            }
-            state = next;
-            render(next);
             element.classList.remove('kidlink-mascot--pop');
             void element.offsetWidth;
             element.classList.add('kidlink-mascot--pop');
         }
 
-        // Show a one-off line of speech (a hint) in the given expression.
-        function say(message, next) {
-            next = expressions[next] ? next : (expressions.hint ? 'hint' : 'start');
-            state = next;
-            render(next);
-            if (bubble && message) {
-                bubble.textContent = message;
-            }
-            element.classList.remove('kidlink-mascot--pop');
-            void element.offsetWidth;
-            element.classList.add('kidlink-mascot--pop');
+        // Shows a brief reaction, with encouragement following a wrong answer.
+        function react(next) {
+            setState(next);
+            // Advances only after the current expression has been shown.
+            timer = setTimeout(function () {
+                if (next === 'wrong') react('encourage');
+                else setState('start');
+            }, durations[next]);
         }
 
         return {
             setState: setState,
-            say: say,
-            element: element,
-            get state() {
-                return state;
-            },
+            react: react,
+            // Shows a one-off hint using the confused expression.
+            say: function (message) { setState('hint', message); },
+            // Returns the current semantic state for the hint controller.
+            get state() { return state; },
+            // Supplies the completion card with the same artwork as the buddy.
+            get completionArt() { return expressions.next; },
         };
     }
 
-    function isWrongColor(color) {
-        if (!color) {
-            return false;
-        }
-        var value = String(color).toLowerCase();
-        if (value.indexOf('red') !== -1) {
-            return true;
-        }
-        return /(ef4444|dc2626|b91c1c|f43f5e|e11d48|d32f2f|e53935|c62828|f05d56|ff4d4f|ff5a5f)/.test(value);
-    }
-
-    function patchGameHooks(api) {
-        if (!api || api.__patched) {
-            return;
-        }
-        api.__patched = true;
-
-        if (typeof window.setFeedback === 'function') {
-            var originalFeedback = window.setFeedback;
-            window.setFeedback = function (message, color) {
-                if (isWrongColor(color)) {
-                    api.setState('wrong');
-                }
-                return originalFeedback.apply(this, arguments);
-            };
-        }
-
-        if (typeof window.showCelebration === 'function') {
-            var originalCelebration = window.showCelebration;
-            window.showCelebration = function () {
-                if (api.state !== 'next') {
-                    api.setState('correct');
-                }
-                return originalCelebration.apply(this, arguments);
-            };
-        }
-
-        if (typeof window.finishLevel === 'function') {
-            var originalFinish = window.finishLevel;
-            window.finishLevel = function () {
-                var result = originalFinish.apply(this, arguments);
-                api.setState('next');
-                return result;
-            };
-        }
-    }
-
+    // Connects the buddy after the server-rendered game markup is ready.
     function boot() {
-        var buddies = document.querySelectorAll('[data-mascot-buddy]');
-        var api = null;
-
-        Array.prototype.forEach.call(buddies, function (element) {
-            if (element.dataset.mascotReady) {
-                return;
-            }
-            element.dataset.mascotReady = '1';
-            api = createBuddy(element);
-            window.KidLinkMascot = api;
-            api.setState('start');
-        });
-
-        if (api) {
-            patchGameHooks(api);
-        }
+        var element = document.querySelector('[data-mascot-buddy]');
+        if (element) window.KidLinkMascot = createBuddy(element);
     }
 
     if (document.readyState === 'loading') {

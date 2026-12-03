@@ -1,8 +1,15 @@
 <?php
 
-// TODO translate
-
 return [
+    'objects' => [
+        'orange' => 'Orange', // TODO translate
+        'lemon' => 'Lemon', // TODO translate
+        'apple' => 'Apple', // TODO translate
+        'fish' => 'Fish', // TODO translate
+        'cat' => 'Cat', // TODO translate
+        'basket' => ':color basket', // TODO translate
+        'swatch' => ':color circle', // TODO translate
+    ],
     'ui' => [
         'button' => 'How to play',
         'title' => 'Tutorial',
@@ -26,61 +33,61 @@ return [
         'shapes' => [
             'name' => 'Shapes',
             'goal' => 'Look closely at each shape. Find the one that matches what you are asked for!',
-            'practice' => ['question' => 'Tap the circle!', 'options' => ['🟦', '🔵', '🔺'], 'answer' => 1],
+            'question' => 'Tap the circle!',
             'tip' => 'Circles are round, squares have four equal sides, triangles have three corners.',
         ],
         'colors' => [
             'name' => 'Colors',
             'goal' => 'Look at the colors and tap the one you are asked for!',
-            'practice' => ['question' => 'Tap the red one!', 'options' => ['🍌', '🫐', '🍎'], 'answer' => 2],
+            'question' => 'Tap the red one!',
             'tip' => 'Take your time. You can look at every choice before you tap.',
         ],
         'color-vision' => [
             'name' => 'Kambal na Kulay',
             'goal' => 'Hanapin ang kambal na kulay!',
-            'practice' => ['question' => 'Hanapin ang kambal na kulay!', 'options' => ['🔵', '🟡', '🔴'], 'answer' => 0],
+            'question' => 'Hanapin ang kambal na kulay!',
             'tip' => 'Pindutin ang bilog na kapareho ng nasa itaas.',
         ],
         'colors-sort' => [
             'name' => 'Color Sort',
             'goal' => 'Put each thing in the basket with the same color!',
-            'practice' => ['question' => 'Which basket for the apple 🍎?', 'options' => ['🟦', '🟨', '🟥'], 'answer' => 2],
+            'question' => 'Which basket matches this apple?', // TODO translate
             'tip' => 'Look at the color of the item first, then find its matching basket.',
         ],
         'letters' => [
             'name' => 'Letters',
             'goal' => 'Find the right letter! Look and listen carefully.',
-            'practice' => ['question' => 'Tap the letter B!', 'options' => ['A', 'C', 'B'], 'answer' => 2],
+            'question' => 'Tap the letter B!',
             'tip' => 'Say the letter out loud as you tap it. It helps you remember!',
         ],
         'animals' => [
             'name' => 'Animals',
             'goal' => 'Who is hiding? Tap the animal you are asked to find!',
-            'practice' => ['question' => 'Tap the cat!', 'options' => ['🐶', '🐱', '🐟'], 'answer' => 1],
+            'question' => 'Tap the cat!',
             'tip' => 'Try making the animal sound. Meow! Woof!',
         ],
         'animals-match' => [
             'name' => 'Animal Match',
             'goal' => 'Find the animal that matches the one you see!',
-            'practice' => ['question' => 'Match this one: 🐰', 'options' => ['🐻', '🐰', '🐸'], 'answer' => 1],
+            'question' => 'Which animal matches this one?', // TODO translate
             'tip' => 'Look at the ears, the tail and the shape. They help you tell animals apart.',
         ],
         'shapes-bingo' => [
             'name' => 'Shapes Bingo',
             'goal' => 'Find the shape on your bingo card. Fill the card to win!',
-            'practice' => ['question' => 'Tap the square on the card!', 'options' => ['🔵', '🔺', '🟦'], 'answer' => 2],
+            'question' => 'Tap the square on the card!',
             'tip' => 'Scan the whole card before you tap. The shape is always there!',
         ],
         'numbers' => [
             'name' => 'Numbers',
             'goal' => 'Count carefully and tap the right number!',
-            'practice' => ['question' => 'How many apples? 🍎🍎🍎', 'options' => ['2', '3', '4'], 'answer' => 1],
+            'question' => 'How many apples are there?', // TODO translate
             'tip' => 'Point at each thing with your finger and count one by one.',
         ],
         'whats-missing' => [
             'name' => "What's Missing?",
             'goal' => 'Look at the pictures, then find the one that disappeared!',
-            'practice' => ['question' => '🍎 ❓ 🍇  What is missing?', 'options' => ['🍋', '🍌', '🍓'], 'answer' => 1],
+            'question' => 'Which number is missing?', // TODO translate
             'tip' => 'Remember the order of the pictures before they change.',
         ],
     ],

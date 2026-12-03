@@ -33,6 +33,7 @@ final class GameAudio
         if ($section?->game_sounds ?? true) {
             $effects = $settings['effects'];
             $audio['effects'] = [
+                'tap' => Asset::v('assets/audio/games/'.$effects['tap']),
                 'correct' => array_map(
                     // Resolves the versioned URL for each recorded cheer.
                     fn (string $file): string => Asset::v('assets/audio/games/'.$file),
@@ -40,9 +41,9 @@ final class GameAudio
                 ),
                 'wrong' => Asset::v('assets/audio/games/'.$effects['wrong']),
                 'levelComplete' => Asset::v('assets/audio/games/'.$effects['levelComplete']),
+                'confetti' => Asset::v('assets/audio/games/'.$effects['confetti']),
                 'volume' => $settings['effects_volume'],
                 'levelCompleteVolume' => $settings['level_complete_volume'],
-                'tones' => $settings['tones'],
             ];
         }
 
