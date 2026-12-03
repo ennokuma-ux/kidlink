@@ -35,7 +35,7 @@ class Section extends Model
         return self::formatLabel($this->name, $this->age_min_months, $this->age_max_months);
     }
 
-    // Formats a section name with its actual stored bounds, including intake snapshots.
+    // Names a section by its age group, keeping any other name only to tell same-age sections apart.
     public static function formatLabel(string $name, ?int $min, ?int $max): string
     {
         $name = Student::sectionLabel($name);
@@ -44,8 +44,13 @@ class Section extends Model
         }
 
         $ages = SectionPlacement::ageLabel($min, $max);
+        if ($name === $ages) {
+            return $ages;
+        }
 
-        return $name === $ages ? $name : __('age_groups.section_with_ages', ['name' => $name, 'ages' => $ages]);
+        return SectionPlacement::groupFor($min, $max) === null
+            ? __('age_groups.section_with_ages', ['name' => $name, 'ages' => $ages])
+            : __('age_groups.section_named', ['ages' => $ages, 'name' => $name]);
     }
 
     // Uses the shared age-group token when the section's bounds match a configured group.

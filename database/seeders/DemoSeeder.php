@@ -55,17 +55,17 @@ class DemoSeeder extends Seeder
 
     // Children per section: first name, last name, sex, date of birth.
     private const CHILDREN = [
-        'Sunflowers' => [
+        'younger' => [
             ['Lia', 'Dela Cruz', 'Female', '2023-02-14'], ['Miguel', 'Dela Cruz', 'Male', '2023-03-02'],
             ['Andrea', 'Villanueva', 'Female', '2023-01-20'], ['Paolo', 'Garcia', 'Male', '2023-05-11'],
             ['Bea', 'Ramos', 'Female', '2022-12-30'], ['Nathan', 'Lopez', 'Male', '2024-04-08'],
         ],
-        'Rainbows' => [
+        'older' => [
             ['Sofia', 'Mendoza', 'Female', '2021-09-17'], ['Gabriel', 'Torres', 'Male', '2021-11-03'],
             ['Isabel', 'Flores', 'Female', '2021-08-25'], ['Carlo', 'Aquino', 'Male', '2022-01-12'],
             ['Janelle', 'Castro', 'Female', '2021-10-06'], ['Rafael', 'Navarro', 'Male', '2021-12-19'],
         ],
-        'Stars' => [
+        'morning' => [
             ['Kyla', 'Bautista', 'Female', '2022-04-22'], ['Joshua', 'Reyes', 'Male', '2022-06-14'],
             ['Mae', 'Santiago', 'Female', '2022-03-09'], ['Enzo', 'Domingo', 'Male', '2022-07-27'],
         ],
@@ -94,10 +94,11 @@ class DemoSeeder extends Seeder
         $year = $this->schoolYears($admin);
         $ranges = SectionPlacement::ranges();
         [$younger, $older] = array_values($ranges);
+        [$youngerName, $olderName] = array_keys($ranges);
         $sections = [
-            'Sunflowers' => $this->section($year, 'Sunflowers', $younger['min'], $younger['max'], SectionSession::Morning, $maria),
-            'Rainbows' => $this->section($year, 'Rainbows', $older['min'], $older['max'], SectionSession::Afternoon, $maria),
-            'Stars' => $this->section($year, 'Stars', 36, $older['max'], SectionSession::Morning, $jose),
+            'younger' => $this->section($year, $youngerName, $younger['min'], $younger['max'], SectionSession::Morning, $maria),
+            'older' => $this->section($year, $olderName, $older['min'], $older['max'], SectionSession::Afternoon, $maria),
+            'morning' => $this->section($year, 'Morning', $older['min'], $older['max'], SectionSession::Morning, $jose),
         ];
 
         $children = [];
@@ -107,14 +108,14 @@ class DemoSeeder extends Seeder
             }
         }
 
-        $lia = $children['Sunflowers'][0];
+        $lia = $children['younger'][0];
         $this->childLogin($lia);
-        $this->linkParent($parent, [$lia, $children['Sunflowers'][1]]);
-        $this->attendanceHistory($year, $sections['Sunflowers'], $children['Sunflowers'], $maria, $admin, true);
-        $this->attendanceHistory($year, $sections['Rainbows'], $children['Rainbows'], $maria, $admin);
-        $this->assignGames($maria, array_merge($children['Sunflowers'], $children['Rainbows']));
+        $this->linkParent($parent, [$lia, $children['younger'][1]]);
+        $this->attendanceHistory($year, $sections['younger'], $children['younger'], $maria, $admin, true);
+        $this->attendanceHistory($year, $sections['older'], $children['older'], $maria, $admin);
+        $this->assignGames($maria, array_merge($children['younger'], $children['older']));
         $this->announcements($admin, $maria);
-        $this->expertDemo($year, $maria, $lia, $children['Sunflowers'][1], $children['Sunflowers'][2]);
+        $this->expertDemo($year, $maria, $lia, $children['younger'][1], $children['younger'][2]);
         app(RunExpertSystem::class)->execute(Trigger::Manual);
         app(SendEccdReminders::class)->execute();
     }

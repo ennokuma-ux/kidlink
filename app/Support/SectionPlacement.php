@@ -16,13 +16,22 @@ class SectionPlacement
     // Localizes a section's actual inclusive month bounds.
     public static function ageLabel(int $min, int $max): string
     {
-        foreach (self::ranges() as $range) {
+        $group = self::groupFor($min, $max);
+
+        return $group === null ? __('age_groups.month_range', ['min' => $min, 'max' => $max])
+            : __('age_groups.'.self::ranges()[$group]['label']);
+    }
+
+    // Finds the configured age group whose bounds equal the given bounds.
+    public static function groupFor(int $min, int $max): ?string
+    {
+        foreach (self::ranges() as $key => $range) {
             if ($range['min'] === $min && $range['max'] === $max) {
-                return __('age_groups.'.$range['label']);
+                return $key;
             }
         }
 
-        return __('age_groups.month_range', ['min' => $min, 'max' => $max]);
+        return null;
     }
 
     // Converts inclusive calendar ages to lower-inclusive and upper-exclusive birth dates.

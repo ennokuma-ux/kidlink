@@ -176,7 +176,7 @@ class RevisionR1Test extends TestCase
         }
         $this->child($worker, attributes: ['date_of_birth' => today()->subMonthsNoOverflow(48)->toDateString(), 'class_name' => $olderLabel]);
         $this->actingAs($worker)->get(route('teacher.dashboard', ['scope' => 'all']))->assertOk()
-            ->assertViewHas('ageDistribution', [$youngerLabel => 2, $olderLabel => 5])
+            ->assertViewHas('ageDistribution', [__('age_groups.younger') => 2, __('age_groups.older') => 5])
             ->assertDontSee('enrollTrendChart', false);
         $this->actingAs($this->account('super_admin'))->get(route('admin.analytics.index', ['scope' => 'all']))->assertOk()
             ->assertDontSee('enrollmentChart', false)->assertDontSee('Active Enrolments');

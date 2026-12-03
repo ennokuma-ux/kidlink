@@ -206,7 +206,7 @@ class AnalyticsSectionFilterTest extends TestCase
         $response->assertOk()
             ->assertViewIs('admin.analytics-select')
             ->assertSee(route('admin.analytics.index', ['section' => '2-3 years old']))
-            ->assertSee('2-3 years old');
+            ->assertSee(__('age_groups.younger'));
 
         $this->get('/admin/analytics?scope=all')->assertOk()->assertSee('name="sort"', false);
     }
@@ -226,8 +226,8 @@ class AnalyticsSectionFilterTest extends TestCase
 
         $sections = collect($filtered->viewData('classDistribution'))->keyBy('class_name');
         $this->assertCount(2, $sections);
-        $this->assertSame(1, $sections['2-3 years old']['total']);
-        $this->assertSame(1, $sections['3 years to 4 years 11 months']['total']);
+        $this->assertSame(1, $sections[__('age_groups.younger')]['total']);
+        $this->assertSame(1, $sections[__('age_groups.older')]['total']);
     }
 
     // Orders the Super Admin leaderboard by section when requested.
@@ -261,9 +261,9 @@ class AnalyticsSectionFilterTest extends TestCase
         $rows = collect($this->actingAs($this->admin)->get('/admin/analytics?scope=all')->viewData('classDistribution'))
             ->keyBy('class_name');
 
-        $this->assertSame(Student::colorForSection('2-3 years old'), $rows['2-3 years old']['color']);
-        $this->assertSame(Student::colorForSection('3 years to 4 years 11 months'), $rows['3 years to 4 years 11 months']['color']);
-        $this->assertNotSame($rows['2-3 years old']['color'], $rows['3 years to 4 years 11 months']['color']);
+        $this->assertSame(Student::colorForSection('2-3 years old'), $rows[__('age_groups.younger')]['color']);
+        $this->assertSame(Student::colorForSection('3 years to 4 years 11 months'), $rows[__('age_groups.older')]['color']);
+        $this->assertNotSame($rows[__('age_groups.younger')]['color'], $rows[__('age_groups.older')]['color']);
     }
 
     // Prevents a CDW from filtering analytics to another CDW's section.
@@ -451,8 +451,8 @@ class AnalyticsSectionFilterTest extends TestCase
 
         $sections = collect($response->viewData('classDistribution'))->keyBy('class_name');
         $this->assertCount(2, $sections);
-        $this->assertSame(1, $sections['2-3 years old']['total']);
-        $this->assertSame(1, $sections['3 years to 4 years 11 months']['total']);
+        $this->assertSame(1, $sections[__('age_groups.younger')]['total']);
+        $this->assertSame(1, $sections[__('age_groups.older')]['total']);
     }
 
     // Returns to the active-student picker for archived and unknown student IDs.

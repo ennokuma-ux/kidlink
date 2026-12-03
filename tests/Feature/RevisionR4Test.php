@@ -58,8 +58,8 @@ class RevisionR4Test extends TestCase
         $this->assertSame($older, $request->fresh()->class_name);
         $this->assertSame($older, $request->fresh()->payload['placement']['section']);
         $this->assertSame($older, $assignment->fresh()->class_name);
-        $this->assertSame('Sunflowers, '.$younger, $sunflowers->fresh()->display_name);
-        $this->assertSame('Rainbows, '.$older, $rainbows->fresh()->display_name);
+        $this->assertSame(__('age_groups.section_named', ['ages' => __('age_groups.younger'), 'name' => 'Sunflowers']), $sunflowers->fresh()->display_name);
+        $this->assertSame(__('age_groups.section_named', ['ages' => __('age_groups.older'), 'name' => 'Rainbows']), $rainbows->fresh()->display_name);
         $this->assertSame($older.' ('.$legacySection->id.')', $legacySection->fresh()->name);
 
         $migration->down();
@@ -90,7 +90,7 @@ class RevisionR4Test extends TestCase
         $filters = ['section' => $this->section->id, 'age_group' => $younger, 'sex' => 'Female'];
 
         $page = $this->get(route('teacher.eccd.index', $filters + ['sort' => 'name_asc']))->assertOk()
-            ->assertSee('Sunflowers, '.$younger)->viewData('children');
+            ->assertSee(__('age_groups.section_named', ['ages' => __('age_groups.younger'), 'name' => 'Sunflowers']))->viewData('children');
         $this->assertSame(2, $page->total());
         $this->assertSame([$first->id], $page->modelKeys());
         $this->assertStringContainsString('sort=name_asc', $page->nextPageUrl());
