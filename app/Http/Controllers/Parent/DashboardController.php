@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityAttendance;
 use App\Models\Attendance;
 use App\Models\GameScore;
+use App\Games\GameCatalog;
+use App\Modules\Analytics\Services\ChartNarrator;
 use App\Modules\Eccd\Services\EccdAnalytics;
 use App\Services\AnalyticsService;
 use Carbon\Carbon;
@@ -15,7 +17,7 @@ use Illuminate\Http\Request;
 class DashboardController extends Controller
 {
     // Shows the linked child's dashboard with finalized ECCD progress.
-    public function index(Request $request, EccdAnalytics $eccd): View
+    public function index(Request $request, EccdAnalytics $eccd, ChartNarrator $narrator): View
     {
         $user = auth()->user();
         $children = $user->activeChildren()->load('currentEnrollment.section');
@@ -127,8 +129,16 @@ class DashboardController extends Controller
             $insights[] = __('analytics.insight_no_games');
         }
 
+        $name = $child->first_name;
+        $narration = [
+            'score' => $narrator->scoreTrend($scoreTrend, $name), 'areas' => $narrator->areas($areaScores, $name),
+            'scaled' => $narrator->scaledBands($eccdBands, $name), 'standard' => $narrator->standardBands($eccdBands, $name),
+            'games' => $narrator->gameScores($gamePerformance, array_column(GameCatalog::all(), 'name', 'slug'), $name),
+            'attendance' => $narrator->weeklyAttendance($attendanceTrend, $name),
+        ];
+
         return view('parent.dashboard', compact(
-            'children', 'child',
+            'children', 'child', 'narration',
             'avgScore', 'overallAvg', 'attendanceRate', 'absentCount', 'lateCount',
             'scoredActivities', 'standardScore',
             'scoreTrend', 'gamePerformance', 'areaScores',

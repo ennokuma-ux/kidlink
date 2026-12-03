@@ -21,7 +21,7 @@ use Illuminate\Support\Collection;
 final class RecommendationQueries
 {
     // Uses the same child assignment and active year as the CDW records screens.
-    public function __construct(private ChildAccess $access, private ActiveSchoolYear $years) {}
+    public function __construct(private ChildAccess $access, private ActiveSchoolYear $years, private RuleGuide $guide) {}
 
     // Applies staff scope and gives pending recommendations the highest display priority.
     public function visible(User $actor): Builder
@@ -59,6 +59,8 @@ final class RecommendationQueries
             'rules' => $admin ? ExpertRule::query()->orderBy('id')->get(['code', 'status']) : collect(),
             'admin' => $admin,
             'filters' => $filters,
+            'guide' => $this->guide->rules(),
+            'chips' => $this->guide->chips(),
         ];
     }
 

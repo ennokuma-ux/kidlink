@@ -106,7 +106,7 @@ final class RunExpertSystem
     {
         $base = ExpertRecommendation::query()->where('school_year_id', $year->id)
             ->whereIn('student_id', $enrollments->pluck('student_id'));
-        $reviews = (clone $base)->whereIn('status', [RecommendationStatus::Accepted->value, RecommendationStatus::Dismissed->value])
+        $reviews = (clone $base)->whereIn('status', [RecommendationStatus::Accepted->value, RecommendationStatus::FollowedUp->value, RecommendationStatus::Dismissed->value])
             ->selectRaw('id, ROW_NUMBER() OVER (PARTITION BY student_id, rule_id, subject ORDER BY reviewed_at DESC, id DESC) AS position');
         $latest = DB::query()->fromSub($reviews->toBase(), 'ranked_reviews')->where('position', 1)->select('id');
 

@@ -166,7 +166,12 @@ Route::middleware(['auth', 'active', 'role:teacher'])->prefix('teacher/recommend
     Route::post('/{recommendation}/accept', [RecommendationController::class, 'accept'])->name('accept');
     Route::post('/{recommendation}/dismiss', [RecommendationController::class, 'dismiss'])->name('dismiss');
     Route::post('/{recommendation}/share', [RecommendationController::class, 'share'])->name('share');
+    Route::post('/{recommendation}/follow-up', [RecommendationController::class, 'followUp'])->name('follow-up');
 });
+
+// Remembers whether staff keep the recommendation explainer open.
+Route::post('/recommendations/guide', [RecommendationController::class, 'guide'])
+    ->middleware(['auth', 'active', 'role:teacher,super_admin'])->name('recommendations.guide');
 
 // Registers the Super Admin's read-only recommendations and rule controls.
 Route::middleware(['auth', 'active', 'role:super_admin'])->prefix('admin')->name('admin.')->group(function (): void {

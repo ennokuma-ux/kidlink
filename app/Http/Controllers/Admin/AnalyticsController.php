@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Student;
 use App\Services\AnalyticsService;
 use App\Modules\Expert\Services\RecommendationQueries;
+use App\Modules\Analytics\Services\ChartNarrator;
 use Illuminate\Http\Request;
 
 class AnalyticsController extends Controller
@@ -19,7 +20,7 @@ class AnalyticsController extends Controller
     public function __construct(private AnalyticsService $analytics) {}
 
     // Shows analytics for the selected child, section, or cohort.
-    public function index(Request $request, RecommendationQueries $expert)
+    public function index(Request $request, RecommendationQueries $expert, ChartNarrator $narrator)
     {
         $allStudents = Student::whereRaw('is_active = true')->get();
         $availableSections = $this->analytics->availableSections($allStudents);
@@ -136,7 +137,18 @@ class AnalyticsController extends Controller
         // Applies the configured game accuracy label.
         $describe = fn($pct) => $this->analytics->describe((float) $pct);
 
+        $gameRows = collect($gamePerformance)->filter()->map(static fn ($game, $name): array => [
+            'game_type' => $name, 'avg_pct' => data_get($game, 'avg_pct', 0), 'plays' => data_get($game, 'attempts', 0)]);
+        $narration = [
+            'growth' => $narrator->roleGrowth($roleGrowth), 'attendance' => $narrator->monthlyRate($attendanceRate),
+            'games' => $narrator->weeklyGames($gamePlayTrend), 'weekday' => $narrator->weekdayAbsences($weeklyBreakdown),
+            'scaled' => $narrator->scaledBands($eccdBands), 'standard' => $narrator->standardBands($eccdBands),
+            'popularity' => $narrator->gameScores($gameRows, []), 'top' => $narrator->topSection($topStudents),
+            'classes' => $narrator->distribution(collect($classDistribution)->pluck('total', 'class_name')),
+        ];
+
         return view('admin.analytics', compact(
+            'narration',
             'students',
             'studentOptions',
             'selectedStudent',

@@ -14,6 +14,7 @@ use App\Modules\Expert\Services\RecommendationQueries;
 use App\Modules\Profiling\ChildAccess;
 use App\Modules\Profiling\CdwRecordFilters;
 use Carbon\Carbon;
+use App\Modules\Analytics\Services\ChartNarrator;
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -32,7 +33,7 @@ class DashboardController extends Controller
     public function __construct(private AnalyticsService $analytics) {}
 
     // Shows analytics and current game tiers for the selected CDW scope.
-    public function index(Request $request, RecommendationQueries $expert, ChildAccess $access, GameProgress $gameProgress)
+    public function index(Request $request, RecommendationQueries $expert, ChildAccess $access, GameProgress $gameProgress, ChartNarrator $narrator)
     {
         $teacherId = auth()->id();
         $today = Carbon::today();
@@ -157,7 +158,14 @@ class DashboardController extends Controller
         $ageDistribution = $selectedStudent ? [] : $this->ageDistribution($studentIds);
         $ageColors = array_map([Student::class, 'colorForSection'], array_keys(\App\Support\SectionPlacement::ranges()));
         $sectionLegend = $this->analytics->sectionLegend($allStudents);
+        $narration = [
+            'attendance' => $narrator->monthlyRate($attendanceRate), 'weekday' => $narrator->weekdayAbsences($weeklyBreakdown),
+            'scaled' => $narrator->scaledBands($eccdBands), 'standard' => $narrator->standardBands($eccdBands),
+            'age' => $narrator->distribution($ageDistribution), 'games' => $narrator->weeklyGames($gamePlayTrend),
+            'top' => $narrator->topPerformer($topicLeaderboards, array_column(\App\Games\GameCatalog::all(), 'name', 'slug')),
+        ];
         return view('teacher.dashboard', $scores + compact(
+            'narration',
             'totalStudents',
             'presentToday',
             'absentToday',

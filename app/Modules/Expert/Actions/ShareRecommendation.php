@@ -34,7 +34,7 @@ class ShareRecommendation
     // Sends the family message once while the caller holds the recommendation lock.
     public function shareAccepted(User $worker, ExpertRecommendation $current): bool
     {
-        if ($current->status !== RecommendationStatus::Accepted) {
+        if (! in_array($current->status, [RecommendationStatus::Accepted, RecommendationStatus::FollowedUp], true)) {
             throw ValidationException::withMessages(['share' => __('interventions.accept_first')]);
         }
 

@@ -17,4 +17,6 @@ return [
     'page_size' => 15,
     'manual_runs_per_minute' => 1,
     'review_note_max' => 2000,
+    'guide_cookie' => 'kl_recommendation_guide',
+    'guide_cookie_minutes' => 60 * 24 * 365,
 ];

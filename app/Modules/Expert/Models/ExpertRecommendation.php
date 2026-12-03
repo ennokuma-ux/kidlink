@@ -20,7 +20,7 @@ class ExpertRecommendation extends Model
     protected $casts = [
         'rule_snapshot' => 'array', 'facts_snapshot' => 'array', 'rule_version' => 'integer',
         'severity' => Severity::class, 'status' => RecommendationStatus::class, 'trigger' => Trigger::class,
-        'reviewed_at' => 'immutable_datetime', 'resolved_at' => 'immutable_datetime',
+        'reviewed_at' => 'immutable_datetime', 'resolved_at' => 'immutable_datetime', 'followed_up_at' => 'immutable_datetime',
     ];
 
     // Finds the child named in this recommendation.

@@ -73,27 +73,31 @@
         <h3 class="text-lg font-semibold text-gray-800 mb-1">{{ __('analytics.score_trend') }}</h3>
         <p class="text-xs text-gray-500 mb-4">{{ __('analytics.recorded_days', ['count' => $scoreTrend->count()]) }}</p>
         @if($scoreTrend->count())
-        <div class="chart-box"><canvas id="scoreTrendChart"></canvas></div>
+        <div class="chart-box"><canvas id="scoreTrendChart" aria-describedby="scoreTrendChart-note"></canvas></div>
+        <x-ui.chart-note id="scoreTrendChart-note" :text="$narration['score'] ?? null" />
         @else
         <div class="h-[220px] flex items-center justify-center text-sm text-gray-500 bg-gray-50 rounded-lg">{{ __('analytics.no_game_scores') }}</div>
         @endif
     </div>
     <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
         <h3 class="text-lg font-semibold text-gray-800 mb-3">{{ __('expert.scaled_bands') }}</h3>
-        <div class="chart-box"><canvas id="eccdScaledBandChart" role="img" aria-label="{{ __('expert.scaled_bands') }}"></canvas></div>
+        <div class="chart-box"><canvas id="eccdScaledBandChart" aria-describedby="eccdScaledBandChart-note" role="img" aria-label="{{ __('expert.scaled_bands') }}"></canvas></div>
+        <x-ui.chart-note id="eccdScaledBandChart-note" :text="$narration['scaled'] ?? null" />
     </div>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
     <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
         <h3 class="text-lg font-semibold text-gray-800 mb-3">{{ __('expert.standard_bands') }}</h3>
-        <div class="chart-box"><canvas id="eccdStandardBandChart" role="img" aria-label="{{ __('expert.standard_bands') }}"></canvas></div>
+        <div class="chart-box"><canvas id="eccdStandardBandChart" aria-describedby="eccdStandardBandChart-note" role="img" aria-label="{{ __('expert.standard_bands') }}"></canvas></div>
+        <x-ui.chart-note id="eccdStandardBandChart-note" :text="$narration['standard'] ?? null" />
     </div>
     <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
         <h3 class="text-lg font-semibold text-gray-800 mb-1">{{ __('analytics.area_performance') }}</h3>
         <p class="text-xs text-gray-500 mb-4">{{ __('analytics.area_subtitle') }}</p>
         @if($areaScores->count())
-        <div class="chart-box"><canvas id="areaPerformanceChart"></canvas></div>
+        <div class="chart-box"><canvas id="areaPerformanceChart" aria-describedby="areaPerformanceChart-note"></canvas></div>
+        <x-ui.chart-note id="areaPerformanceChart-note" :text="$narration['areas'] ?? null" />
         @else
         <div class="h-[240px] flex items-center justify-center text-sm text-gray-500 bg-gray-50 rounded-lg">{{ __('analytics.no_activity_scores') }}</div>
         @endif
@@ -105,7 +109,8 @@
         <h3 class="text-lg font-semibold text-gray-800 mb-1">{{ __('analytics.game_performance') }}</h3>
         <p class="text-xs text-gray-500 mb-4">{{ __('analytics.sessions_played', ['count' => $totalPlays]) }}</p>
         @if($gamePerformance->count())
-        <div class="chart-box"><canvas id="gamePerformanceChart"></canvas></div>
+        <div class="chart-box"><canvas id="gamePerformanceChart" aria-describedby="gamePerformanceChart-note"></canvas></div>
+        <x-ui.chart-note id="gamePerformanceChart-note" :text="$narration['games'] ?? null" />
         @else
         <div class="h-[240px] flex items-center justify-center text-sm text-gray-500 bg-gray-50 rounded-lg">{{ __('analytics.no_games_played') }}</div>
         @endif
@@ -114,7 +119,8 @@
         <h3 class="text-lg font-semibold text-gray-800 mb-1">{{ __('analytics.attendance_trend') }}</h3>
         <p class="text-xs text-gray-500 mb-4">{{ __('analytics.last_8_weeks') }}</p>
         @if($attendanceTrend->count())
-        <div class="chart-box"><canvas id="attendanceTrendChart"></canvas></div>
+        <div class="chart-box"><canvas id="attendanceTrendChart" aria-describedby="attendanceTrendChart-note"></canvas></div>
+        <x-ui.chart-note id="attendanceTrendChart-note" :text="$narration['attendance'] ?? null" />
         <x-attendance.legend class="mt-3" />
         @else
         <div class="h-[240px] flex items-center justify-center text-sm text-gray-500 bg-gray-50 rounded-lg">{{ __('analytics.no_attendance_recent') }}</div>

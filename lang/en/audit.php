@@ -34,6 +34,7 @@ return [
             'dismissed' => 'Dismissed expert recommendation',
             'run' => 'Ran expert rules manually',
             'rule_activation_changed' => 'Changed expert rule activation',
+            'followed_up' => 'Recorded a recommendation follow-up',
         ],
         'eccd' => ['finalized' => 'Finalized ECCD evaluation', 'reopened' => 'Reopened ECCD evaluation'],
         'school_year' => [

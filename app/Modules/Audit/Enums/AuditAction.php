@@ -31,4 +31,5 @@ enum AuditAction: string
     case ExpertDismissed = 'expert.dismissed';
     case ExpertRun = 'expert.run';
     case ExpertRuleActivationChanged = 'expert.rule_activation_changed';
+    case ExpertFollowedUp = 'expert.followed_up';
 }

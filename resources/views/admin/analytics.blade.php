@@ -138,7 +138,8 @@
     <div class="bg-white rounded-xl shadow-sm p-6">
         <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.growth_title') }}</h3>
         <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.growth_subtitle') }}</p>
-        <div class="chart-box"><canvas id="roleGrowthChart"></canvas></div>
+        <div class="chart-box"><canvas id="roleGrowthChart" aria-describedby="roleGrowthChart-note"></canvas></div>
+        <x-ui.chart-note id="roleGrowthChart-note" :text="$narration['growth'] ?? null" />
     </div>
 </div>
 @endunless
@@ -148,13 +149,15 @@
     <div class="bg-white rounded-xl shadow-sm p-6">
         <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.centre_attendance_title') }}</h3>
         <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.centre_attendance_subtitle') }}</p>
-        <div class="chart-box"><canvas id="attendanceChart"></canvas></div>
+        <div class="chart-box"><canvas id="attendanceChart" aria-describedby="attendanceChart-note"></canvas></div>
+        <x-ui.chart-note id="attendanceChart-note" :text="$narration['attendance'] ?? null" />
         <x-attendance.legend class="mt-3" />
     </div>
     <div class="bg-white rounded-xl shadow-sm p-6">
         <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.weekly_trend_title') }}</h3>
         <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.weekly_subtitle_short') }}</p>
-        <div class="chart-box"><canvas id="gamePlayTrendChart"></canvas></div>
+        <div class="chart-box"><canvas id="gamePlayTrendChart" aria-describedby="gamePlayTrendChart-note"></canvas></div>
+        <x-ui.chart-note id="gamePlayTrendChart-note" :text="$narration['games'] ?? null" />
     </div>
 </div>
 
@@ -162,7 +165,8 @@
 <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
     <x-attendance-period-header :period="$attendancePeriod" :keep="$attendanceKeep" />
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        <div class="chart-box"><canvas id="weeklyBreakdownChart"></canvas></div>
+        <div class="chart-box"><canvas id="weeklyBreakdownChart" aria-describedby="weeklyBreakdownChart-note"></canvas></div>
+        <x-ui.chart-note id="weeklyBreakdownChart-note" :text="$narration['weekday'] ?? null" />
         <x-attendance.legend class="mt-3" />
         <x-week-attendance :days="$weeklyBreakdown" :unit="$attendancePeriod['mode'] === 'month' ? 'week' : 'day'" />
     </div>
@@ -171,11 +175,13 @@
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
     <div class="bg-white rounded-xl shadow-sm p-6">
         <h3 class="text-lg font-semibold text-kl-ink mb-3">{{ __('expert.scaled_bands') }}</h3>
-        <div class="chart-box"><canvas id="eccdScaledBandChart" role="img" aria-label="{{ __('expert.scaled_bands') }}"></canvas></div>
+        <div class="chart-box"><canvas id="eccdScaledBandChart" aria-describedby="eccdScaledBandChart-note" role="img" aria-label="{{ __('expert.scaled_bands') }}"></canvas></div>
+        <x-ui.chart-note id="eccdScaledBandChart-note" :text="$narration['scaled'] ?? null" />
     </div>
     <div class="bg-white rounded-xl shadow-sm p-6">
         <h3 class="text-lg font-semibold text-kl-ink mb-3">{{ __('expert.standard_bands') }}</h3>
-        <div class="chart-box"><canvas id="eccdStandardBandChart" role="img" aria-label="{{ __('expert.standard_bands') }}"></canvas></div>
+        <div class="chart-box"><canvas id="eccdStandardBandChart" aria-describedby="eccdStandardBandChart-note" role="img" aria-label="{{ __('expert.standard_bands') }}"></canvas></div>
+        <x-ui.chart-note id="eccdStandardBandChart-note" :text="$narration['standard'] ?? null" />
     </div>
 </div>
 @unless($selectedStudent)
@@ -183,7 +189,8 @@
     <div class="bg-white rounded-xl shadow-sm p-6">
         <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.game_perf_breakdown') }}</h3>
         <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.gp_subtitle') }}</p>
-        <div class="chart-box"><canvas id="gamePopularityChart"></canvas></div>
+        <div class="chart-box"><canvas id="gamePopularityChart" aria-describedby="gamePopularityChart-note"></canvas></div>
+        <x-ui.chart-note id="gamePopularityChart-note" :text="$narration['popularity'] ?? null" />
     </div>
 </div>
 @endunless
@@ -266,6 +273,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
     <div class="bg-white rounded-xl shadow-sm p-6">
         <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.top_performing') }}</h3>
+        <x-ui.chart-note id="top-performing-note" class="mb-3" :text="$narration['top'] ?? null" />
         <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.tp_subtitle') }}</p>
         <div class="overflow-x-auto">
             <table class="w-full min-w-[640px]">
@@ -359,7 +367,8 @@
         <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.students_per_class') }}</h3>
         <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.spc_subtitle') }}</p>
         @if(count($classDistribution))
-            <div class="chart-box chart-box--tall"><canvas id="classChart"></canvas></div>
+            <div class="chart-box chart-box--tall"><canvas id="classChart" aria-describedby="classChart-note"></canvas></div>
+            <x-ui.chart-note id="classChart-note" :text="$narration['classes'] ?? null" />
         @else
             <p class="text-sm text-[#6b7280] py-12 text-center">{{ __('analytics.no_enrolments_yet') }}</p>
         @endif

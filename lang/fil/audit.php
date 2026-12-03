@@ -36,6 +36,7 @@ return [
             'dismissed' => 'Dismissed expert recommendation',
             'run' => 'Ran expert rules manually',
             'rule_activation_changed' => 'Changed expert rule activation',
+            'followed_up' => 'Recorded a recommendation follow-up', // TODO translate
         ],
         // TODO translate
         'eccd' => ['finalized' => 'Finalized ECCD evaluation', 'reopened' => 'Reopened ECCD evaluation'],

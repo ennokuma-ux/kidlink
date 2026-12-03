@@ -136,7 +136,8 @@
     <div class="bg-white rounded-xl shadow-sm p-4">
         <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.attendance_trend_title') }}</h3>
         <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.attendance_trend_subtitle') }}</p>
-        <div class="chart-box"><canvas id="attendanceTrendChart"></canvas></div>
+        <div class="chart-box"><canvas id="attendanceTrendChart" aria-describedby="attendanceTrendChart-note"></canvas></div>
+        <x-ui.chart-note id="attendanceTrendChart-note" :text="$narration['attendance'] ?? null" />
 
         <div class="mt-5 pt-4 border-t border-kl-border/40">
             <div class="flex flex-wrap items-baseline justify-between gap-x-3 mb-2">
@@ -190,7 +191,8 @@
     </div>
     <div class="bg-white rounded-xl shadow-sm p-4">
         <x-attendance-period-header :period="$attendancePeriod" :keep="$attendanceKeep" />
-        <div class="chart-box"><canvas id="weeklyBreakdownChart"></canvas></div>
+        <div class="chart-box"><canvas id="weeklyBreakdownChart" aria-describedby="weeklyBreakdownChart-note"></canvas></div>
+        <x-ui.chart-note id="weeklyBreakdownChart-note" :text="$narration['weekday'] ?? null" />
         <div class="mt-5 pt-4 border-t border-[#f1e7cc]">
             <x-week-attendance :days="$weeklyBreakdown" :unit="$attendancePeriod['mode'] === 'month' ? 'week' : 'day'" />
         </div>
@@ -200,11 +202,13 @@
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
     <div class="bg-white rounded-xl shadow-sm p-6">
         <h3 class="text-lg font-semibold text-kl-ink mb-3">{{ __('expert.scaled_bands') }}</h3>
-        <div class="chart-box"><canvas id="eccdScaledBandChart" role="img" aria-label="{{ __('expert.scaled_bands') }}"></canvas></div>
+        <div class="chart-box"><canvas id="eccdScaledBandChart" aria-describedby="eccdScaledBandChart-note" role="img" aria-label="{{ __('expert.scaled_bands') }}"></canvas></div>
+        <x-ui.chart-note id="eccdScaledBandChart-note" :text="$narration['scaled'] ?? null" />
     </div>
     <div class="bg-white rounded-xl shadow-sm p-6">
         <h3 class="text-lg font-semibold text-kl-ink mb-3">{{ __('expert.standard_bands') }}</h3>
-        <div class="chart-box"><canvas id="eccdStandardBandChart" role="img" aria-label="{{ __('expert.standard_bands') }}"></canvas></div>
+        <div class="chart-box"><canvas id="eccdStandardBandChart" aria-describedby="eccdStandardBandChart-note" role="img" aria-label="{{ __('expert.standard_bands') }}"></canvas></div>
+        <x-ui.chart-note id="eccdStandardBandChart-note" :text="$narration['standard'] ?? null" />
     </div>
 </div>
 @unless($selectedStudent)
@@ -212,7 +216,8 @@
     <div class="bg-white rounded-xl shadow-sm p-4">
         <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.age_dist_title') }}</h3>
         <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.age_dist_subtitle_cohort') }}</p>
-        <div class="chart-box"><canvas id="ageDistChart"></canvas></div>
+        <div class="chart-box"><canvas id="ageDistChart" aria-describedby="ageDistChart-note"></canvas></div>
+        <x-ui.chart-note id="ageDistChart-note" :text="$narration['age'] ?? null" />
     </div>
 </div>
 @endunless
@@ -263,7 +268,8 @@
 <div class="mb-6 rounded-xl bg-white p-4 shadow-sm">
         <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.weekly_trend_title') }}</h3>
         <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.weekly_subtitle_long') }}</p>
-        <div class="chart-box chart-box--tall"><canvas id="gamePlayTrendChart"></canvas></div>
+        <div class="chart-box chart-box--tall"><canvas id="gamePlayTrendChart" aria-describedby="gamePlayTrendChart-note"></canvas></div>
+        <x-ui.chart-note id="gamePlayTrendChart-note" :text="$narration['games'] ?? null" />
 </div>
 
 {{-- Category scores and filters for the currently displayed page. --}}
@@ -366,6 +372,7 @@
 {{-- Leaderboards: one ranking per game, ECCD domain and activity type --}}
 @unless($selectedStudent)
     @include('teacher.analytics.partials.leaderboards')
+    <x-ui.chart-note id="leaderboard-note" :text="$narration['top'] ?? null" />
 @endunless
 
 {{-- Level progression. Picking a student reloads only the table below (DashboardController::partial). --}}
