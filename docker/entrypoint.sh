@@ -17,6 +17,10 @@ php artisan package:discover --ansi || true
 php artisan config:cache || true
 
 # Apply pending migrations on every deploy so the schema never lags the code.
-php artisan migrate --force || echo "WARNING: php artisan migrate failed; check the migration output above."
+# A failed migration stops the container, so Render marks the deploy failed and keeps the previous version live.
+if ! php artisan migrate --force; then
+    echo "ERROR: php artisan migrate failed; not starting the web server. See DEPLOY.md, Rollback." >&2
+    exit 1
+fi
 
 exec "$@"
