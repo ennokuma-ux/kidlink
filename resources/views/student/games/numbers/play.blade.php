@@ -266,21 +266,23 @@
 {{-- In-game mascot buddy: reacts to correct/wrong/next-stage feedback --}}
 <x-mascot buddy side state="start" :size="200" />
 <x-tutorial-stage :settings="$settings" game="numbers" />
-<x-game-kit game="numbers" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#ffca3a" />
 @if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
 <div class="game-bg p-4 md:p-8">
     <div class="mx-auto max-w-4xl">
-        <div class="mb-5 flex items-center justify-between">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-2xl font-bold text-[#182438]" style="font-family: 'Fredoka One', cursive;">{{ $levelData['title'] }}</h1>
                 <p class="text-sm text-[#92400e] mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
                 @unless($practice)<x-game-stage-help game="numbers" />@endunless
             </div>
-            <a href="{{ route('student.games.numbers.stage-select') }}" class="btn-secondary">
-                <svg class="w-5 h-5 inline -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                {{ __('game.back') }}
-            </a>
+            <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                <x-game-kit game="numbers" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#ffca3a" />
+                <a href="{{ route('student.games.numbers.stage-select') }}" class="btn-secondary">
+                    <svg class="w-5 h-5 inline -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    {{ __('game.back') }}
+                </a>
+            </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
@@ -427,6 +429,7 @@
         setFeedback(L.count_then_tap, '#92400e');
     }
 
+    // Checks the selected number against the counted objects.
     function handleTap(e, el, num, round) {
         if (!playing) return;
         if (el.classList.contains('correct')) return;
@@ -437,6 +440,7 @@
             playing = false;
             el.classList.add('correct');
             score++;
+            window.KidLinkAudio?.correct();
             setFeedback(L.correct_count.replace(':count', num).replace(':name', round.name), '#8ac926');
             showCelebration('star');
 
@@ -453,6 +457,7 @@
         } else {
             el.classList.add('wrong');
             mistakes++;
+            window.KidLinkAudio?.wrong();
             setFeedback(L.not_quite, '#ff595e');
             setTimeout(function() { el.classList.remove('wrong'); }, 500);
         }

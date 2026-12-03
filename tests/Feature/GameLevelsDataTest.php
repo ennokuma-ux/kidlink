@@ -94,8 +94,7 @@ final class GameLevelsDataTest extends TestCase
             $this->expectExceptionMessage("numbers.json [{$field}]");
             (new GameLevels($directory))->game('numbers');
         } finally {
-            File::delete($path);
-            rmdir($directory);
+            File::deleteDirectory($directory);
         }
     }
 

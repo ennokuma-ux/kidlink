@@ -151,3 +151,72 @@
         gap: .25rem;
     }
 }
+.kl-color-label {
+    display: inline-block;
+    max-width: 100%;
+    padding: 0.15em 0.3em;
+    border-radius: 0.3em;
+    background: white;
+    color: #182438;
+    font-size: clamp(0.625rem, 2vw, 0.8rem);
+    font-weight: 800;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+    text-align: center;
+    pointer-events: none;
+}
+
+[data-color-pattern] {
+    --pattern-dark: rgb(0 0 0 / 50%);
+    --pattern-light: rgb(255 255 255 / 65%);
+}
+
+[data-color-pattern="dots"] {
+    background-image: radial-gradient(circle, var(--pattern-light) 1.5px, var(--pattern-dark) 2px, transparent 3px);
+    background-size: 12px 12px;
+}
+
+[data-color-pattern="grid"] {
+    background-image: linear-gradient(var(--pattern-dark) 1px, transparent 1px), linear-gradient(90deg, var(--pattern-dark) 1px, transparent 1px);
+    background-size: 10px 10px;
+}
+
+[data-color-pattern="stripes"] {
+    background-image: repeating-linear-gradient(45deg, var(--pattern-light) 0 2px, transparent 2px 9px);
+}
+
+[data-color-pattern="waves"] {
+    background-image: radial-gradient(ellipse at 50% 0, transparent 42%, var(--pattern-light) 47% 55%, transparent 60%);
+    background-size: 18px 8px;
+}
+
+[data-color-pattern="crosses"] {
+    background-image: repeating-linear-gradient(45deg, var(--pattern-dark) 0 1px, transparent 1px 11px), repeating-linear-gradient(-45deg, var(--pattern-dark) 0 1px, transparent 1px 11px);
+}
+
+[data-color-pattern="chevrons"] {
+    background-image: repeating-linear-gradient(120deg, var(--pattern-dark) 0 2px, transparent 2px 10px), repeating-linear-gradient(60deg, var(--pattern-light) 0 2px, transparent 2px 10px);
+    background-size: 50% 100%;
+    background-position: left, right;
+    background-repeat: no-repeat;
+}
+
+[data-color-pattern="rings"] {
+    background-image: radial-gradient(circle, transparent 3px, var(--pattern-dark) 3.5px 5px, transparent 5.5px);
+    background-size: 16px 16px;
+}
+
+[data-color-pattern="dashes"] {
+    background-image: repeating-linear-gradient(0deg, transparent 0 7px, var(--pattern-light) 7px 9px);
+    background-size: 8px 11px;
+    background-repeat: round;
+}
+
+[data-color-pattern="diamonds"] {
+    background-image: repeating-linear-gradient(45deg, transparent 0 8px, var(--pattern-dark) 8px 10px), repeating-linear-gradient(-45deg, transparent 0 8px, var(--pattern-light) 8px 10px);
+}
+
+[data-color-pattern="zigzags"] {
+    background-image: linear-gradient(135deg, var(--pattern-light) 25%, transparent 25%), linear-gradient(225deg, var(--pattern-light) 25%, transparent 25%);
+    background-size: 16px 12px;
+}

@@ -10,6 +10,38 @@ use UnexpectedValueException;
 final class GameLevels
 {
     private array $games = [];
+    private array $documents = [];
+
+    // Reads a game's JSON once, including definitions shared across games.
+    private function read(string $slug): array
+    {
+        if (isset($this->documents[$slug])) {
+            return $this->documents[$slug];
+        }
+
+        $file = $this->path($slug);
+        if (! is_readable($file)) {
+            $this->invalid($file, 'file', 'expected a readable JSON file');
+        }
+
+        try {
+            $data = json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException $exception) {
+            $this->invalid($file, 'JSON', $exception->getMessage());
+        }
+
+        if (! is_array($data)) {
+            $this->invalid($file, 'JSON', 'expected an object');
+        }
+
+        return $this->documents[$slug] = $data;
+    }
+
+    // Locates a game definition in the configured data directory.
+    private function path(string $slug): string
+    {
+        return ($this->directory ?? database_path('data/games'))."/{$slug}.json";
+    }
 
     // Allows tests and tools to load definitions from a specific directory.
     public function __construct(private readonly ?string $directory = null) {}
@@ -40,21 +72,20 @@ final class GameLevels
     // Reads and validates a complete definition before caching any of it.
     private function load(string $slug): GameDefinition
     {
-        $file = ($this->directory ?? database_path('data/games'))."/{$slug}.json";
-        if (! is_readable($file)) {
-            $this->invalid($file, 'file', 'expected a readable JSON file');
-        }
+        $file = $this->path($slug);
+        $data = $this->read($slug);
+        $colorGame = GameCatalog::game($slug)['topic'] === 'colors';
+        $palette = $colorGame ? $this->read('colors') : [];
+        $items = $colorGame ? ($palette['items'] ?? null) : ($data['items'] ?? null);
 
-        try {
-            $data = json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
-        } catch (JsonException $exception) {
-            $this->invalid($file, 'JSON', $exception->getMessage());
-        }
-
-        foreach (['tiers', 'unlock', 'items', 'similar_items', 'levels', 'eccd_items', 'practice'] as $field) {
+        foreach (['tiers', 'unlock', 'similar_items', 'levels', 'eccd_items', 'practice'] as $field) {
             if (! is_array($data[$field] ?? null)) {
                 $this->invalid($file, $field, 'expected an array or object');
             }
+        }
+
+        if (! is_array($items)) {
+            $this->invalid($file, 'items', 'expected an item catalogue');
         }
 
         if (! array_is_list($data['levels'])) {
@@ -64,10 +95,11 @@ final class GameLevels
         $tierByLevel = $this->tiers($file, $data['tiers']);
         $minAccuracy = $data['unlock']['min_accuracy'] ?? config('kidlink.games.unlock_min_accuracy');
         $this->integer($file, 'unlock.min_accuracy', $minAccuracy, 1, 100);
-        $this->validateItems($slug, $file, $data['items']);
+        $this->validateItems($slug, $file, $items);
+        $excludedPairs = $colorGame ? $this->excludedColorPairs($palette, $items) : [];
 
         foreach ($data['similar_items'] as $index => $group) {
-            $this->itemKeys($file, "similar_items.{$index}", $group, $data['items'], 2);
+            $this->itemKeys($file, "similar_items.{$index}", $group, $items, 2);
         }
 
         if ($data['eccd_items'] === []) {
@@ -88,7 +120,10 @@ final class GameLevels
                 $this->invalid($file, "{$field}.level", 'expected a consecutive level covered by a tier');
             }
 
-            $this->validateStage($slug, $file, $field, $row, $data['items']);
+            $this->validateStage($slug, $file, $field, $row, $items);
+            if ($colorGame) {
+                $this->validateColorPool($file, $field, $tierByLevel[$level], $row['item_pool'], $items, $excludedPairs);
+            }
             $levels[$level] = new LevelSettings($level, $tierByLevel[$level], $row);
         }
 
@@ -97,7 +132,10 @@ final class GameLevels
         }
 
         $practice = $data['practice'];
-        $this->validateStage($slug, $file, 'practice', $practice, $data['items']);
+        $this->validateStage($slug, $file, 'practice', $practice, $items);
+        if ($colorGame) {
+            $this->validateColorPool($file, 'practice', DifficultyTier::Easy, $practice['item_pool'], $items, $excludedPairs);
+        }
         $this->integer($file, 'practice.rounds', $practice['rounds'], 2, 3);
         $this->integer($file, 'practice.guided_answers', $practice['guided_answers'] ?? null, 1, $practice['rounds'] * $practice['correct_per_round']);
         $this->translationKey($file, 'practice.content_key', $practice['content_key'] ?? null);
@@ -106,7 +144,7 @@ final class GameLevels
             $levels,
             new PracticeSettings($practice['content_key'], $practice['guided_answers'], $practice),
             $minAccuracy,
-            $data['items'],
+            $items,
             $data['similar_items'],
             $data['eccd_items'],
         );
@@ -154,21 +192,7 @@ final class GameLevels
                 $this->invalid($file, $field, 'expected a named item');
             }
 
-            if ($slug === 'color-vision') {
-                foreach (['figure', 'ground'] as $part) {
-                    if (! is_array($item[$part] ?? null) || ! array_is_list($item[$part]) || $item[$part] === []) {
-                        $this->invalid($file, "{$field}.{$part}", 'expected a list of colors');
-                    }
-                    foreach ($item[$part] as $index => $hex) {
-                        $this->hex($file, "{$field}.{$part}.{$index}", $hex);
-                    }
-                }
-                if (! in_array($item['axis'] ?? null, ['control', 'red-green', 'blue-yellow'], true)) {
-                    $this->invalid($file, "{$field}.axis", 'unknown color axis');
-                }
-            }
-
-            if (in_array($slug, ['colors', 'colors-sort', 'letters', 'shapes', 'shapes-bingo'], true)) {
+            if (in_array($slug, ['colors', 'colors-sort', 'color-vision', 'letters', 'shapes', 'shapes-bingo'], true)) {
                 $this->hex($file, "{$field}.hex", $item['hex'] ?? null);
             }
 
@@ -183,6 +207,56 @@ final class GameLevels
             if (in_array($slug, ['animals', 'animals-match'], true)
                 && (! is_string($item['icon'] ?? null) || ! preg_match('/^[a-z0-9-]+$/', $item['icon']))) {
                 $this->invalid($file, "{$field}.icon", 'expected an animal icon name');
+            }
+        }
+    }
+
+    // Validates each palette entry and the pairs that must stay on separate levels.
+    private function excludedColorPairs(array $palette, array $items): array
+    {
+        $file = $this->path('colors');
+        $patterns = [];
+        foreach ($items as $key => $item) {
+            if (! is_string($item['group'] ?? null) || ColorGroup::tryFrom($item['group']) === null) {
+                $this->invalid($file, "items.{$key}.group", 'unknown color group');
+            }
+            $pattern = $item['pattern'] ?? null;
+            if (! is_string($pattern) || ! preg_match('/^[a-z-]+$/D', $pattern) || isset($patterns[$pattern])) {
+                $this->invalid($file, "items.{$key}.pattern", 'expected a distinct swatch pattern');
+            }
+            $patterns[$pattern] = true;
+        }
+
+        $pairs = $palette['excluded_pairs'] ?? null;
+        if (! is_array($pairs) || ! array_is_list($pairs)) {
+            $this->invalid($file, 'excluded_pairs', 'expected a list of color pairs');
+        }
+        foreach ($pairs as $index => $pair) {
+            $this->itemKeys($file, "excluded_pairs.{$index}", $pair, $items, 2);
+            if (count($pair) !== 2) {
+                $this->invalid($file, "excluded_pairs.{$index}", 'expected two colors');
+            }
+        }
+
+        return $pairs;
+    }
+
+    // Checks tier progression and prevents hard-to-distinguish colors from sharing a level.
+    private function validateColorPool(string $file, string $field, DifficultyTier $tier, array $pool, array $items, array $excludedPairs): void
+    {
+        $groups = array_unique(array_column(array_intersect_key($items, array_flip($pool)), 'group'));
+        $required = match ($tier) {
+            DifficultyTier::Easy => [ColorGroup::Primary->value],
+            DifficultyTier::Medium => [ColorGroup::Primary->value, ColorGroup::Secondary->value],
+            DifficultyTier::Hard => array_column(ColorGroup::cases(), 'value'),
+        };
+
+        if (array_diff($groups, $required) || array_diff($required, $groups)) {
+            $this->invalid($file, "{$field}.item_pool", 'unexpected color groups for the tier');
+        }
+        foreach ($excludedPairs as $pair) {
+            if (! array_diff($pair, $pool)) {
+                $this->invalid($file, "{$field}.item_pool", 'includes an excluded color pair');
             }
         }
     }
@@ -204,9 +278,9 @@ final class GameLevels
             $this->translationKey($file, "{$field}.{$key}", $row[$key] ?? null);
         }
 
-        $numeric = in_array($slug, ['numbers', 'whats-missing', 'color-vision'], true);
+        $numeric = in_array($slug, ['numbers', 'whats-missing'], true);
         $board = in_array($slug, ['animals-match', 'colors-sort', 'shapes', 'shapes-bingo'], true);
-        $this->itemKeys($file, "{$field}.item_pool", $row['item_pool'] ?? null, $items, $numeric && $slug !== 'color-vision' ? 0 : 1);
+        $this->itemKeys($file, "{$field}.item_pool", $row['item_pool'] ?? null, $items, $numeric ? 0 : 1);
         $this->itemKeys($file, "{$field}.focus_items", $row['focus_items'] ?? null, array_intersect_key($items, array_flip($row['item_pool'])));
 
         $choices = $row['choices'];
@@ -218,7 +292,7 @@ final class GameLevels
         if ($board && $slug !== 'shapes-bingo' && $correct !== $choices) {
             $this->invalid($file, "{$field}.correct_per_round", 'must match the number of destinations');
         }
-        if (($numeric || in_array($slug, ['animals', 'shapes-bingo'], true)) && $correct !== 1) {
+        if (($numeric || in_array($slug, ['animals', 'shapes-bingo', 'color-vision'], true)) && $correct !== 1) {
             $this->invalid($file, "{$field}.correct_per_round", 'expected one answer per prompt');
         }
 
@@ -250,11 +324,7 @@ final class GameLevels
     private function validateRange(string $slug, string $file, string $field, array $row): void
     {
         $this->integer($file, "{$field}.min_value", $row['min_value'] ?? null, 1, 20);
-        $limit = match ($slug) {
-            'color-vision' => 9,
-            default => 20,
-        };
-        $this->integer($file, "{$field}.max_value", $row['max_value'] ?? null, $row['min_value'], $limit);
+        $this->integer($file, "{$field}.max_value", $row['max_value'] ?? null, $row['min_value'], 20);
         $size = $row['max_value'] - $row['min_value'] + 1;
         $used = 1;
 

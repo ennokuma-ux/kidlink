@@ -37,11 +37,11 @@ return [
             'solo' => 'Your turn! Tap the circles with the matching color.',
         ],
         'color-vision' => [
-            'name' => 'Color Check',
-            'goal' => 'Tap every circle that has the same color as the big square.',
-            'steps' => ['Look at the color of the big square.', 'Find the circles with the same color.', 'Tap each match!'],
-            'tap' => 'Tap the circle that has the same color as the square.',
-            'solo' => 'Your turn! Tap the circles with the matching color.',
+            'name' => 'Kaluha nga Kolor',
+            'goal' => 'Pangitaa ang kaluha nga kolor!',
+            'steps' => ['Tan-awa ang bilog sa ibabaw.', 'Pangitaa ang kaluha sini sa idalom.', 'Pinduta ang pareho nga bilog!'],
+            'tap' => 'Pinduta ang bilog nga pareho sa yara sa ibabaw.',
+            'solo' => 'Ikaw naman! Pangitaa ang kaluha nga kolor.',
         ],
         'colors-sort' => [
             'name' => 'Color Sort',

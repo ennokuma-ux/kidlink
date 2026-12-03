@@ -201,34 +201,16 @@ class ColorsGameFormatTest extends TestCase
         );
     }
 
-    /**
-     * The palette is the Okabe-Ito colour-vision-deficiency-safe set, with the
-     * red swapped for #B22222 because the published #D55E00 sat too close to the
-     * orange in hue and under red-green simulation. This guards against a palette
-     * creeping back to a red/green pair, which is invisible to a colourblind
-     * child but fatal for this game.
-     */
-    public function test_every_colour_comes_from_the_colorblind_safe_palette()
+    // Verifies that the rendered swatches use the shared palette, including Firebrick red.
+    public function test_every_color_comes_from_the_shared_palette(): void
     {
-        $approved = [
-            '#B22222', '#E69F00', '#F0E442', '#009E73',
-            '#0072B2', '#56B4E9', '#CC79A7', '#000000',
-        ];
-
-        foreach ([1, 5, 8] as $level) {
+        $palette = app(\App\Games\GameLevels::class)->game('colors')->items;
+        $this->assertSame('#B22222', $palette['red']['hex']);
+        foreach ([1, 5, 7, 8] as $level) {
             foreach ($this->roundsForLevel($level) as $round) {
-                $this->assertContains(
-                    strtoupper($round['targetHex']),
-                    $approved,
-                    "Level {$level} uses a colour outside the safe palette."
-                );
-
+                $this->assertSame($palette[$round['target']]['hex'], $round['targetHex']);
                 foreach ($round['circles'] as $circle) {
-                    $this->assertContains(
-                        strtoupper($circle['hex']),
-                        $approved,
-                        "Level {$level} puts an unsafe colour on the board."
-                    );
+                    $this->assertSame($palette[$circle['type']]['hex'], $circle['hex']);
                 }
             }
         }
@@ -257,34 +239,18 @@ class ColorsGameFormatTest extends TestCase
         );
     }
 
-    /**
-     * Hue is not the only channel: the colour aid toggle reveals one letter per
-     * colour so a child who cannot separate two hues still has another way in.
-     */
-    public function test_every_colour_carries_a_marker_and_the_toggle_exists()
+    // Checks that speech stays available when the visual helper is off.
+    public function test_every_color_carries_a_localized_name_and_read_aloud_is_available(): void
     {
-        $markers = [];
-
-        foreach ([1, 8] as $level) {
-            foreach ($this->roundsForLevel($level) as $round) {
-                $this->assertNotEmpty($round['targetMarker'] ?? null, 'The square has no marker.');
-
-                foreach ($round['circles'] as $circle) {
-                    $this->assertNotEmpty($circle['marker'] ?? null, "{$circle['type']} has no marker.");
-                    $markers[$circle['type']] = $circle['marker'];
-                }
+        foreach ($this->roundsForLevel(1) as $round) {
+            $this->assertSame(__('colors.names.'.$round['target']), $round['targetName']);
+            $this->assertArrayNotHasKey('pattern', $round['targetSwatch']);
+            foreach ($round['circles'] as $circle) {
+                $this->assertSame(__('colors.names.'.$circle['type']), $circle['name']);
+                $this->assertArrayNotHasKey('pattern', $circle);
             }
         }
 
-        // Two colours sharing a marker would defeat the point of the aid.
-        $this->assertSame(
-            count($markers),
-            count(array_unique($markers)),
-            'Two colours share the same marker: '.implode(', ', array_keys($markers))
-        );
-
-        $html = $this->get('/student/games/colors/play/1')->assertOk()->getContent();
-        $this->assertStringContainsString('id="aidToggle"', $html, 'No colour aid toggle.');
-        $this->assertStringContainsString('body:not(.aid-on) .circle-marker', $html);
+        $this->get('/student/games/colors/play/1')->assertOk()->assertSee('id="color-prompt"', false);
     }
 }

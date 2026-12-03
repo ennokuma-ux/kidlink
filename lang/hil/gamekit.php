@@ -37,9 +37,7 @@ return [
             ],
         ],
         'color-vision' => [
-            'tap' => [
-                'Look at the color of the square. Which circles look exactly the same?',
-            ],
+            'tap' => ['Pinduta ang bilog nga pareho sa yara sa ibabaw.'],
         ],
         'colors-sort' => [
             'drag' => [

@@ -209,6 +209,7 @@ class Student extends Model
     protected $hidden = ['photo_path', 'photo_consent_at', 'photo_consent_by'];
 
     protected $casts = [
+        'color_helper' => 'boolean',
         'date_of_birth' => 'date',
         'enrolled_date' => 'date',
         'is_active' => 'boolean',

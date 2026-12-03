@@ -153,8 +153,11 @@
                         <p class="text-sm text-[#5f6873]">{{ $tagline ?? __('game.'.$lang.'_tagline') }}</p>
                     </div>
                 </div>
-                <div class="ss-points">
-                    <span class="text-sm font-semibold text-[#37474f]"><i class="ico ico-star text-[#ffca3a]" aria-hidden="true"></i> {{ __('game.stars', ['score' => $totalScore ?? 0]) }}</span>
+                <div class="flex items-center gap-3">
+                    <div class="ss-points">
+                        <span class="text-sm font-semibold text-[#37474f]"><i class="ico ico-star text-[#ffca3a]" aria-hidden="true"></i> {{ __('game.stars', ['score' => $totalScore ?? 0]) }}</span>
+                    </div>
+                    <x-game-audio />
                 </div>
             </div>
         </div>

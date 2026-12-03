@@ -41,6 +41,7 @@
 }" @focus.window="refresh()" @visibilitychange.document="refresh()">
     <header class="flex flex-wrap items-center justify-between gap-3">
         <p class="text-2xl font-extrabold text-kl-primary">KidLink</p>
+        <x-game-audio :student="$student" />
         <a href="{{ route('notifications.index') }}" data-child-notifications data-unread-count="{{ $notificationIndicators['unread'] }}"
             class="kl-focus relative inline-flex size-16 shrink-0 items-center justify-center rounded-2xl bg-kl-primary text-kl-on-primary"
             @if(!$notificationIndicators['unread']) style="display:none" @endif

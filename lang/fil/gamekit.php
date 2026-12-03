@@ -31,9 +31,7 @@ return [
             ],
         ],
         'color-vision' => [
-            'tap' => [
-                'Tingnan ang kulay ng parisukat. Alin sa mga bilog ang eksaktong kapareho?',
-            ],
+            'tap' => ['Pindutin ang bilog na kapareho ng nasa itaas.'],
         ],
         'colors-sort' => [
             'drag' => [

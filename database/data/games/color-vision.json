@@ -13,58 +13,22 @@
       "item": 8
     }
   ],
-  "items": {
-    "warmup": {
-      "figure": ["#2B5FA8", "#3A72BE", "#234E8C", "#4A82CC"],
-      "ground": ["#E3D2A8", "#EBDDB9", "#D4C195", "#F0E4C4"],
-      "axis": "control"
-    },
-    "orange-on-green": {
-      "figure": ["#F08A4B", "#F6A35C", "#E8743B", "#F3B46F"],
-      "ground": ["#9DBD5F", "#B5CC72", "#86A94F", "#C3D68C", "#A2B85A"],
-      "axis": "red-green"
-    },
-    "green-on-orange": {
-      "figure": ["#8FB45A", "#A6C66E", "#7AA14A", "#B7D083"],
-      "ground": ["#EAA05A", "#F2B980", "#DD8A45", "#F0C08A", "#E59550"],
-      "axis": "red-green"
-    },
-    "red-on-olive": {
-      "figure": ["#D2574A", "#C4473D", "#E0695B", "#CF6A52"],
-      "ground": ["#8A8A5A", "#9B9B6A", "#767650", "#A9A97A", "#8F8C4E"],
-      "axis": "red-green"
-    },
-    "pink-on-grey": {
-      "figure": ["#E29AA6", "#D98896", "#EEB0BA", "#DE9FA0"],
-      "ground": ["#A7A7A2", "#B8B8B2", "#8F8F8A", "#C4C4BD", "#ABABA3"],
-      "axis": "red-green"
-    },
-    "blue-on-green": {
-      "figure": ["#4C8FD6", "#5FA0E2", "#3F7FC4", "#6AAEE8"],
-      "ground": ["#78B85A", "#8EC86E", "#63A548", "#A2D283", "#6FB452"],
-      "axis": "blue-yellow"
-    },
-    "violet-on-yellow": {
-      "figure": ["#8A67C4", "#9C7BD2", "#7855B3", "#A88BDA"],
-      "ground": ["#D4C24A", "#E2D160", "#C4B23A", "#ECE07F", "#D8C84E"],
-      "axis": "blue-yellow"
-    }
-  },
-  "similar_items": [],
+  "similar_items": [
+    ["blue", "light-blue", "dark-blue"],
+    ["green", "light-green", "dark-green"]
+  ],
   "practice": {
     "rounds": 2,
     "choices": 3,
     "correct_per_round": 1,
     "distractors": 2,
-    "item_pool": ["warmup"],
+    "item_pool": ["red", "yellow", "blue"],
     "focus_items": [],
     "look_alike_distractors": false,
     "hint_after_seconds": 7,
     "mascot_clue": true,
     "title_key": "games_progress.practice",
     "description_key": "tutorial_stage.games.color-vision.goal",
-    "min_value": 1,
-    "max_value": 5,
     "content_key": "tutorial_stage.games.color-vision",
     "guided_answers": 2
   },
@@ -75,15 +39,13 @@
       "choices": 3,
       "correct_per_round": 1,
       "distractors": 2,
-      "item_pool": ["warmup"],
+      "item_pool": ["red", "yellow", "blue"],
       "focus_items": [],
       "look_alike_distractors": false,
       "hint_after_seconds": 8,
       "mascot_clue": true,
       "title_key": "games_levels.color-vision.1.title",
-      "description_key": "games_levels.color-vision.1.description",
-      "min_value": 1,
-      "max_value": 5
+      "description_key": "games_levels.color-vision.1.description"
     },
     {
       "level": 2,
@@ -91,31 +53,27 @@
       "choices": 3,
       "correct_per_round": 1,
       "distractors": 2,
-      "item_pool": ["orange-on-green"],
+      "item_pool": ["red", "yellow", "blue"],
       "focus_items": [],
       "look_alike_distractors": false,
       "hint_after_seconds": 9,
       "mascot_clue": true,
       "title_key": "games_levels.color-vision.2.title",
-      "description_key": "games_levels.color-vision.2.description",
-      "min_value": 1,
-      "max_value": 6
+      "description_key": "games_levels.color-vision.2.description"
     },
     {
       "level": 3,
       "rounds": 4,
-      "choices": 4,
+      "choices": 3,
       "correct_per_round": 1,
-      "distractors": 3,
-      "item_pool": ["green-on-orange"],
+      "distractors": 2,
+      "item_pool": ["red", "yellow", "blue"],
       "focus_items": [],
       "look_alike_distractors": false,
       "hint_after_seconds": 10,
       "mascot_clue": true,
       "title_key": "games_levels.color-vision.3.title",
-      "description_key": "games_levels.color-vision.3.description",
-      "min_value": 1,
-      "max_value": 7
+      "description_key": "games_levels.color-vision.3.description"
     },
     {
       "level": 4,
@@ -123,15 +81,13 @@
       "choices": 4,
       "correct_per_round": 1,
       "distractors": 3,
-      "item_pool": ["red-on-olive"],
-      "focus_items": [],
+      "item_pool": ["red", "yellow", "blue", "green", "orange"],
+      "focus_items": ["green", "orange"],
       "look_alike_distractors": true,
       "hint_after_seconds": 15,
       "mascot_clue": true,
       "title_key": "games_levels.color-vision.4.title",
-      "description_key": "games_levels.color-vision.4.description",
-      "min_value": 1,
-      "max_value": 8
+      "description_key": "games_levels.color-vision.4.description"
     },
     {
       "level": 5,
@@ -139,15 +95,13 @@
       "choices": 5,
       "correct_per_round": 1,
       "distractors": 4,
-      "item_pool": ["pink-on-grey"],
-      "focus_items": [],
+      "item_pool": ["red", "yellow", "blue", "green", "orange", "purple"],
+      "focus_items": ["purple"],
       "look_alike_distractors": true,
       "hint_after_seconds": 17,
       "mascot_clue": true,
       "title_key": "games_levels.color-vision.5.title",
-      "description_key": "games_levels.color-vision.5.description",
-      "min_value": 1,
-      "max_value": 9
+      "description_key": "games_levels.color-vision.5.description"
     },
     {
       "level": 6,
@@ -155,15 +109,13 @@
       "choices": 5,
       "correct_per_round": 1,
       "distractors": 4,
-      "item_pool": ["blue-on-green"],
-      "focus_items": [],
+      "item_pool": ["red", "yellow", "blue", "green", "orange", "purple"],
+      "focus_items": ["green", "purple"],
       "look_alike_distractors": true,
       "hint_after_seconds": 19,
       "mascot_clue": true,
       "title_key": "games_levels.color-vision.6.title",
-      "description_key": "games_levels.color-vision.6.description",
-      "min_value": 1,
-      "max_value": 9
+      "description_key": "games_levels.color-vision.6.description"
     },
     {
       "level": 7,
@@ -171,15 +123,13 @@
       "choices": 6,
       "correct_per_round": 1,
       "distractors": 5,
-      "item_pool": ["violet-on-yellow"],
-      "focus_items": [],
+      "item_pool": ["red", "yellow", "blue", "orange", "purple", "light-blue", "dark-blue"],
+      "focus_items": ["light-blue", "dark-blue"],
       "look_alike_distractors": true,
       "hint_after_seconds": 25,
       "mascot_clue": false,
       "title_key": "games_levels.color-vision.7.title",
-      "description_key": "games_levels.color-vision.7.description",
-      "min_value": 1,
-      "max_value": 9
+      "description_key": "games_levels.color-vision.7.description"
     },
     {
       "level": 8,
@@ -187,15 +137,13 @@
       "choices": 7,
       "correct_per_round": 1,
       "distractors": 6,
-      "item_pool": ["orange-on-green", "green-on-orange", "red-on-olive", "pink-on-grey", "blue-on-green", "violet-on-yellow"],
-      "focus_items": [],
+      "item_pool": ["red", "yellow", "blue", "green", "orange", "purple", "light-green", "dark-green"],
+      "focus_items": ["light-green", "dark-green"],
       "look_alike_distractors": true,
       "hint_after_seconds": 28,
       "mascot_clue": false,
       "title_key": "games_levels.color-vision.8.title",
-      "description_key": "games_levels.color-vision.8.description",
-      "min_value": 1,
-      "max_value": 9
+      "description_key": "games_levels.color-vision.8.description"
     }
   ]
 }

@@ -18,6 +18,14 @@ class SaveSectionRequest extends SetupRequest
             'capacity' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_DATABASE_INTEGER],
             'teacher_id' => ['nullable', 'integer', 'min:1'],
             'place_matching' => ['sometimes', 'boolean'],
+            'game_music' => ['sometimes', 'required', 'boolean'],
+            'game_sounds' => ['sometimes', 'required', 'boolean'],
         ];
+    }
+
+    // Adds the localized labels for both class audio switches.
+    public function attributes(): array
+    {
+        return parent::attributes() + ['game_music' => __('game_audio.music'), 'game_sounds' => __('game_audio.sounds')];
     }
 }

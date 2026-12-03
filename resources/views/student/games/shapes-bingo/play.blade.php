@@ -282,21 +282,23 @@
 {{-- In-game mascot buddy: reacts to correct/wrong/next-stage feedback --}}
 <x-mascot buddy side state="start" :size="200" />
 <x-tutorial-stage :settings="$settings" game="shapes-bingo" />
-<x-game-kit game="shapes-bingo" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#523a75" />
 @if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
 <div class="game-bg p-4 md:p-8">
     <div class="mx-auto max-w-3xl">
-        <div class="mb-5 flex items-center justify-between">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-2xl font-bold text-[#182438]" style="font-family: 'Fredoka One', cursive;">{{ $levelData['title'] }}</h1>
                 <p class="text-sm text-[#5f6873] mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
                 @unless($practice)<x-game-stage-help game="shapes-bingo" />@endunless
             </div>
-            <a href="{{ route('student.games.shapes-bingo.stage-select') }}" class="btn-secondary">
-                <svg class="w-5 h-5 inline -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                {{ __('game.back_to_map') }}
-            </a>
+            <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                <x-game-kit game="shapes-bingo" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#523a75" />
+                <a href="{{ route('student.games.shapes-bingo.stage-select') }}" class="btn-secondary">
+                    <svg class="w-5 h-5 inline -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    {{ __('game.back_to_map') }}
+                </a>
+            </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
@@ -434,6 +436,7 @@
         });
     }
 
+    // Checks the selected cell against the current call.
     function handleTap(el, cell) {
         if (el.classList.contains('covered')) return;
         if (callIndex >= calls.length) return;
@@ -443,6 +446,7 @@
         if (cell.type === call.type) {
             el.classList.add('covered');
             covered++;
+            window.KidLinkAudio?.correct();
             updateHUD();
             setFeedback(L.correct.replace(':name', call.name), '#8ac926');
             showCelebration('star');
@@ -456,6 +460,7 @@
         }
 
         mistakes++;
+        window.KidLinkAudio?.wrong();
         updateHUD();
         setFeedback(L.wrong.replace(':name', call.name), '#ff595e');
         el.classList.add('wrong');

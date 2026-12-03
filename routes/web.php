@@ -296,6 +296,7 @@ Route::middleware(['auth', 'active', 'role:teacher', PreventDuplicateSubmission:
     Route::get('/settings', [TeacherSettingsController::class, 'index'])->name('settings.index');
     Route::put('/settings/profile', [TeacherSettingsController::class, 'updateProfile'])->name('settings.profile');
     Route::put('/settings/password', [TeacherSettingsController::class, 'updatePassword'])->name('settings.password');
+    Route::put('/settings/sections/{section}/audio', [TeacherSettingsController::class, 'updateSectionAudio'])->name('settings.section-audio');
 });
 
 // Checks activation before CDW recording, duplicate detection and activity locks.

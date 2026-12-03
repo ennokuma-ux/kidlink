@@ -263,7 +263,7 @@ final class GamePracticeProgressionTest extends TestCase
         $this->assertCount($rounds, $prompts, $slug);
         $key = match ($slug) {
             'animals-match' => 'targets',
-            'colors' => 'circles',
+            'colors', 'color-vision' => 'circles',
             'colors-sort' => 'buckets',
             'shapes' => 'holes',
             'whats-missing' => 'choices',

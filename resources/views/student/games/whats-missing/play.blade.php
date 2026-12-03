@@ -6,18 +6,20 @@
 {{-- In-game mascot buddy: reacts to correct/wrong/next-stage feedback --}}
 <x-mascot buddy side state="start" :size="200" />
 <x-tutorial-stage :settings="$settings" game="whats-missing" />
-<x-game-kit game="whats-missing" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#1982c4" />
 @if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
 <div class="min-h-screen p-4 md:p-8" style="background: linear-gradient(135deg, #eaf4fb 0%, #d6eaf7 25%, #b3d6ee 50%, #fefce8 75%, #eaf4fb 100%);">
     <div class="mx-auto max-w-4xl">
-        <div class="mb-5 flex items-center justify-between">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-2xl font-bold text-gray-800" style="font-family: 'Fredoka One', cursive;">{{ $levelData['title'] }}</h1>
                 <p class="text-sm text-gray-500 mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
                 @unless($practice)<x-game-stage-help game="whats-missing" />@endunless
             </div>
-            <a href="{{ route('student.games.whats-missing.stage-select') }}" class="bg-white text-gray-500 px-4 py-2 rounded-lg font-bold border border-gray-200 hover:border-[#1982c4] hover:text-[#1982c4] transition">{{ __('game.back') }}</a>
+            <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                <x-game-kit game="whats-missing" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#1982c4" />
+                <a href="{{ route('student.games.whats-missing.stage-select') }}" class="bg-white text-gray-500 px-4 py-2 rounded-lg font-bold border border-gray-200 hover:border-[#1982c4] hover:text-[#1982c4] transition">{{ __('game.back') }}</a>
+            </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
@@ -245,6 +247,7 @@
         });
     }
 
+    // Checks the selected number and advances on a match.
     function handleChoice(btn, choice, round) {
         if (!playing) return;
 
@@ -253,6 +256,7 @@
             btn.classList.add('correct');
             revealAnswer(round);
             score++;
+            window.KidLinkAudio?.correct();
             setFeedback(L.missing_found.replace(':number', round.answer), '#8ac926');
             showCelebration('star');
             disableChoices();
@@ -262,6 +266,7 @@
         } else {
             btn.classList.add('wrong');
             mistakes++;
+            window.KidLinkAudio?.wrong();
             setFeedback(L.missing_try_again, '#ff595e');
             setTimeout(function () {
                 btn.classList.remove('wrong');

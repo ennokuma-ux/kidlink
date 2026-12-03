@@ -326,12 +326,14 @@
     },
     "then": {
       "recommend": {
-        "en": "Assign easier levels in :topic to :child."
+        "en": "Practice :topic with :child using easier levels and short, playful rounds.",
+        "fil": "Magsanay sa :topic kasama si :child sa mas madaling mga antas at maiikling laro.",
+        "hil": "Magpraktis sang :topic kaupod si :child sa mas mahapos nga mga antas kag malip-ot nga mga hampang."
       },
       "assert": []
     },
     "active": true,
-    "version": 1
+    "version": 2
   },
   {
     "code": "LINK-01",

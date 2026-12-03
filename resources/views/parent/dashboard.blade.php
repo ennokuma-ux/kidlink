@@ -147,6 +147,8 @@ Chart.defaults.maintainAspectRatio = false;
 const scoreTrend = {!! json_encode($scoreTrend) !!};
 const areaScores = {!! json_encode($areaScores) !!};
 const gamePerformance = {!! json_encode($gamePerformance) !!};
+@php($gameNames = array_column(\App\Games\GameCatalog::all(), 'name', 'slug'))
+const gameNames = @json($gameNames);
 const attendanceTrend = {!! json_encode($attendanceTrend) !!};
 const has = id => !!document.getElementById(id);
 
@@ -208,7 +210,8 @@ if (has('gamePerformanceChart') && gamePerformance.length) {
     new Chart(document.getElementById('gamePerformanceChart'), {
         type: 'bar',
         data: {
-            labels: gamePerformance.map(g => g.game_type),
+            // Uses the localized catalogue label for each scored game.
+            labels: gamePerformance.map(game => gameNames[game.game_type] ?? game.game_type),
             datasets: [
                 { label: L.avg_score_pct, data: gamePerformance.map(g => Math.round(Number(g.avg_pct) || 0)), backgroundColor: '#1982c4', borderRadius: 4 },
                 { label: L.sessions, data: gamePerformance.map(g => Number(g.plays)), backgroundColor: '#b3d6ee', borderRadius: 4 }

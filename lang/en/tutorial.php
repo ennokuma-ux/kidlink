@@ -34,10 +34,10 @@ return [
             'tip' => 'Take your time. You can look at every choice before you tap.',
         ],
         'color-vision' => [
-            'name' => 'Color Check',
-            'goal' => 'Look closely at the colors and tap the ones that match!',
-            'practice' => ['question' => 'Tap the blue one!', 'options' => ['🍌', '🫐', '🍎'], 'answer' => 1],
-            'tip' => 'Take your time. Look at every circle before you tap.',
+            'name' => 'Color Twins',
+            'goal' => 'Find the twin color!',
+            'practice' => ['question' => 'Find the twin color!', 'options' => ['🔵', '🟡', '🔴'], 'answer' => 0],
+            'tip' => 'Tap the circle that matches the top circle.',
         ],
         'colors-sort' => [
             'name' => 'Color Sort',

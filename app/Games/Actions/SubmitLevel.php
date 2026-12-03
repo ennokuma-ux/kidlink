@@ -46,6 +46,10 @@ final class SubmitLevel
         $unlocked = $level < count($game->levels)
             && ($current > $level || ($result['completed'] && $this->progress->forStudent($student, $slug)['level'] > $level));
 
-        return $result + ['unlocked' => $unlocked, 'next_level_unlocked' => $unlocked];
+        return $result + [
+            'unlocked' => $unlocked,
+            'next_level_unlocked' => $unlocked,
+            'newly_unlocked' => $unlocked && $current === $level,
+        ];
     }
 }

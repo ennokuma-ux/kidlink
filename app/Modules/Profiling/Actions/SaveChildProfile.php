@@ -19,7 +19,11 @@ class SaveChildProfile
     // Saves the child's recorded identification fields.
     public function update(Student $student, array $profile): void
     {
-        $student->update($this->withName($profile));
+        if (array_key_exists('color_helper', $profile)) {
+            $student->color_helper = $profile['color_helper'];
+            unset($profile['color_helper']);
+        }
+        $student->fill($this->withName($profile))->save();
     }
 
     // Keeps the display name and handedness compatible with existing KidLink screens.

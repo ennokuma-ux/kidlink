@@ -327,6 +327,7 @@
             return;
         }
         finished = true;
+        window.KidLinkAudio?.levelComplete();
         clearShake();
         mascotRest();
 
@@ -384,6 +385,8 @@
         var replayBtn = button(text.play_again, window.location.href, true);
         var retryBtn = button(fin.retry, null, true);
         buttons.append(mapBtn, homeBtn, nextBtn, replayBtn, retryBtn);
+        var speaker = document.getElementById('kidlink-audio-toggle');
+        if (speaker) buttons.appendChild(speaker);
 
         nextBtn.hidden = replayBtn.hidden = retryBtn.hidden = true;
         card.appendChild(buttons);
@@ -394,6 +397,7 @@
             mapBtn.disabled = homeBtn.disabled = false;
             retryBtn.hidden = !!data;
             var unlocked = !!(data && data.unlocked);
+            if (urls.next && unlocked && data.newly_unlocked) window.KidLinkAudio?.unlock();
             nextBtn.hidden = !(urls.next && unlocked);
             replayBtn.hidden = !(data && (cfg.practice || (urls.next && !unlocked)));
 

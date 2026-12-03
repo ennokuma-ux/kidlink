@@ -3,17 +3,36 @@
 namespace App\Http\Controllers\Teacher;
 
 use App\Http\Controllers\Controller;
+use App\Modules\SchoolYear\Actions\ManageSections;
+use App\Modules\SchoolYear\Enums\SchoolYearStatus;
+use App\Modules\SchoolYear\Http\Requests\SaveSectionAudioRequest;
+use App\Modules\SchoolYear\Models\Section;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class SettingsController extends Controller
 {
-    public function index()
+    // Shows the worker's profile and a page of their editable class audio settings.
+    public function index(Request $request): View
     {
-        $user = Auth::user();
-        return view('teacher.settings', compact('user'));
+        $user = $request->user();
+        $sections = Section::query()->where('teacher_id', $user->id)
+            ->whereRelation('schoolYear', 'status', '!=', SchoolYearStatus::Closed->value)
+            ->with('schoolYear:id,label')
+            ->orderBy('id')
+            ->paginate(config('kidlink.games.audio.section_page_size'));
+
+        return view('teacher.settings', compact('user', 'sections'));
+    }
+
+    // Saves the class audio switches and returns to the teacher's settings.
+    public function updateSectionAudio(SaveSectionAudioRequest $request, Section $section, ManageSections $sections): RedirectResponse
+    {
+        $sections->updateAudio($request->user(), $section, $request->validated());
+
+        return back()->with('success', __('game_audio.saved'));
     }
 
     // Updates the signed-in CDW's contact number.

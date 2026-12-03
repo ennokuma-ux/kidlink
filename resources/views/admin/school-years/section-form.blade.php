@@ -41,6 +41,11 @@
 
             <x-school-year.cdw-picker :url="route('admin.school-years.cdws.index', $year)" :selected="$selectedCdw" />
 
+            <fieldset class="space-y-2">
+                <legend class="font-bold text-kl-ink">{{ __('game_audio.class_audio') }}</legend>
+                <x-game-audio-fields :section="$section" />
+            </fieldset>
+
             @if($section === null)
                 <label class="flex items-center gap-2 text-sm font-semibold text-kl-ink">
                     <input type="checkbox" name="place_matching" value="1" @checked(old('place_matching'))>

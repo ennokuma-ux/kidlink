@@ -16,12 +16,12 @@ class UpdateChildRequest extends FormRequest
     // Validates the basic child profile without changing its enrollments.
     public function rules(): array
     {
-        return ChildProfileRules::rules();
+        return ChildProfileRules::rules() + ['color_helper' => ['sometimes', 'required', 'boolean']];
     }
 
     // Uses the child form's localized field names in validation messages.
     public function attributes(): array
     {
-        return ChildProfileRules::attributes();
+        return ChildProfileRules::attributes() + ['color_helper' => __('colors.helper')];
     }
 }

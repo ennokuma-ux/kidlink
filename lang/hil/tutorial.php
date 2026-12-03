@@ -36,10 +36,10 @@ return [
             'tip' => 'Take your time. You can look at every choice before you tap.',
         ],
         'color-vision' => [
-            'name' => 'Color Check',
-            'goal' => 'Look closely at the colors and tap the ones that match!',
-            'practice' => ['question' => 'Tap the blue one!', 'options' => ['🍌', '🫐', '🍎'], 'answer' => 1],
-            'tip' => 'Take your time. Look at every circle before you tap.',
+            'name' => 'Kaluha nga Kolor',
+            'goal' => 'Pangitaa ang kaluha nga kolor!',
+            'practice' => ['question' => 'Pangitaa ang kaluha nga kolor!', 'options' => ['🔵', '🟡', '🔴'], 'answer' => 0],
+            'tip' => 'Pinduta ang bilog nga pareho sa yara sa ibabaw.',
         ],
         'colors-sort' => [
             'name' => 'Color Sort',

@@ -105,104 +105,104 @@ return [
     ],
     'colors' => [
         '1' => [
-            'title' => 'Primary Colors', // TODO translate
-            'description' => 'Tap the circles that match the square!', // TODO translate
+            'title' => 'Mga Pangunahing Kulay',
+            'description' => 'Itugma ang mga pangunahing kulay!',
         ],
         '2' => [
-            'title' => 'Primary Colors', // TODO translate
-            'description' => 'Find every circle that matches the square!', // TODO translate
+            'title' => 'Mga Pangunahing Kulay',
+            'description' => 'Itugma ang mga pangunahing kulay!',
         ],
         '3' => [
-            'title' => 'Green Joins In', // TODO translate
-            'description' => 'A new color: green!', // TODO translate
+            'title' => 'Mga Pangunahing Kulay',
+            'description' => 'Itugma ang mga pangunahing kulay!',
         ],
         '4' => [
-            'title' => 'Orange Joins In', // TODO translate
-            'description' => 'Orange is here too!', // TODO translate
+            'title' => 'Mga Pangalawang Kulay',
+            'description' => 'Itugma ang mga pangunahing at pangalawang kulay!',
         ],
         '5' => [
-            'title' => 'Purple Joins In', // TODO translate
-            'description' => 'Say hello to purple!', // TODO translate
+            'title' => 'Mga Pangalawang Kulay',
+            'description' => 'Itugma ang mga pangunahing at pangalawang kulay!',
         ],
         '6' => [
-            'title' => 'Sky Blue Joins In', // TODO translate
-            'description' => 'Sky blue and blue look a bit alike - look closely!', // TODO translate
+            'title' => 'Mga Pangalawang Kulay',
+            'description' => 'Itugma ang mga pangunahing at pangalawang kulay!',
         ],
         '7' => [
-            'title' => 'All the Colors', // TODO translate
-            'description' => 'Every color is here now!', // TODO translate
+            'title' => 'Mga Tono ng Asul',
+            'description' => 'Itugma ang mapusyaw at madilim na asul!',
         ],
         '8' => [
-            'title' => 'Color Master', // TODO translate
-            'description' => 'The ultimate color challenge!', // TODO translate
+            'title' => 'Mga Tono ng Berde',
+            'description' => 'Itugma ang mapusyaw at madilim na berde!',
         ],
     ],
     'colors-sort' => [
         '1' => [
-            'title' => 'Color Sorter', // TODO translate
-            'description' => 'Drag each paint drop into its matching bucket!', // TODO translate
+            'title' => 'Mga Pangunahing Kulay',
+            'description' => 'Pagbukud-bukurin ang mga pangunahing kulay!',
         ],
         '2' => [
-            'title' => 'Color Sorter', // TODO translate
-            'description' => 'Two buckets - sort the colors!', // TODO translate
+            'title' => 'Mga Pangunahing Kulay',
+            'description' => 'Pagbukud-bukurin ang mga pangunahing kulay!',
         ],
         '3' => [
-            'title' => 'Color Sorter Pro', // TODO translate
-            'description' => 'Three buckets to fill - you can do it!', // TODO translate
+            'title' => 'Mga Pangunahing Kulay',
+            'description' => 'Pagbukud-bukurin ang mga pangunahing kulay!',
         ],
         '4' => [
-            'title' => 'Color Sorter Pro', // TODO translate
-            'description' => 'More buckets, more colors to sort!', // TODO translate
+            'title' => 'Mga Pangalawang Kulay',
+            'description' => 'Pagbukud-bukurin ang mga pangunahing at pangalawang kulay!',
         ],
         '5' => [
-            'title' => 'Color Sorter Master', // TODO translate
-            'description' => 'Four buckets and a new color: purple!', // TODO translate
+            'title' => 'Mga Pangalawang Kulay',
+            'description' => 'Pagbukud-bukurin ang mga pangunahing at pangalawang kulay!',
         ],
         '6' => [
-            'title' => 'Color Sorter Master', // TODO translate
-            'description' => 'Sky blue joins the buckets!', // TODO translate
+            'title' => 'Mga Pangalawang Kulay',
+            'description' => 'Pagbukud-bukurin ang mga pangunahing at pangalawang kulay!',
         ],
         '7' => [
-            'title' => 'Ultimate Sorter', // TODO translate
-            'description' => 'Every color is here. Sort the drops into six buckets!', // TODO translate
+            'title' => 'Mga Tono ng Asul',
+            'description' => 'Pagbukud-bukurin ang mapusyaw at madilim na asul!',
         ],
         '8' => [
-            'title' => 'Ultimate Sorter', // TODO translate
-            'description' => 'The ultimate color sorting challenge!', // TODO translate
+            'title' => 'Mga Tono ng Berde',
+            'description' => 'Pagbukud-bukurin ang mapusyaw at madilim na berde!',
         ],
     ],
     'color-vision' => [
         '1' => [
-            'title' => 'Warm-up', // TODO translate
-            'description' => 'Easy colors first - find the hidden number!', // TODO translate
+            'title' => 'Kambal na Kulay',
+            'description' => 'Itugma ang mga pangunahing kulay!',
         ],
         '2' => [
-            'title' => 'Orange and Green', // TODO translate
-            'description' => 'Look closely - which number is hiding in the dots?', // TODO translate
+            'title' => 'Kambal na Kulay',
+            'description' => 'Itugma ang mga pangunahing kulay!',
         ],
         '3' => [
-            'title' => 'Green and Orange', // TODO translate
-            'description' => 'Look closely - which number is hiding in the dots?', // TODO translate
+            'title' => 'Kambal na Kulay',
+            'description' => 'Itugma ang mga pangunahing kulay!',
         ],
         '4' => [
-            'title' => 'Red and Olive', // TODO translate
-            'description' => 'Look closely - which number is hiding in the dots?', // TODO translate
+            'title' => 'Kambal na Kulay',
+            'description' => 'Itugma ang mga pangunahing at pangalawang kulay!',
         ],
         '5' => [
-            'title' => 'Pink and Grey', // TODO translate
-            'description' => 'Look closely - which number is hiding in the dots?', // TODO translate
+            'title' => 'Kambal na Kulay',
+            'description' => 'Itugma ang mga pangunahing at pangalawang kulay!',
         ],
         '6' => [
-            'title' => 'Blue and Green', // TODO translate
-            'description' => 'Look closely - which number is hiding in the dots?', // TODO translate
+            'title' => 'Kambal na Kulay',
+            'description' => 'Itugma ang mga pangunahing at pangalawang kulay!',
         ],
         '7' => [
-            'title' => 'Violet and Yellow', // TODO translate
-            'description' => 'Look closely - which number is hiding in the dots?', // TODO translate
+            'title' => 'Kambal na Kulay',
+            'description' => 'Itugma ang mapusyaw at madilim na asul!',
         ],
         '8' => [
-            'title' => 'Color Check Finale', // TODO translate
-            'description' => 'A mix of everything - you are almost done!', // TODO translate
+            'title' => 'Kambal na Kulay',
+            'description' => 'Itugma ang mapusyaw at madilim na berde!',
         ],
     ],
     'shapes' => [
@@ -343,8 +343,6 @@ return [
     ],
     'items' => [
         'bear' => 'Bear', // TODO translate
-        'black' => 'Black', // TODO translate
-        'blue' => 'Blue', // TODO translate
         'chicken' => 'Chicken', // TODO translate
         'circle' => 'Circle', // TODO translate
         'cow' => 'Cow', // TODO translate
@@ -353,34 +351,27 @@ return [
         'elephant' => 'Elephant', // TODO translate
         'fox' => 'Fox', // TODO translate
         'giraffe' => 'Giraffe', // TODO translate
-        'green' => 'Green', // TODO translate
         'heart' => 'Heart', // TODO translate
         'horse' => 'Horse', // TODO translate
         'lion' => 'Lion', // TODO translate
         'monkey' => 'Monkey', // TODO translate
         'octopus' => 'Octopus', // TODO translate
-        'orange' => 'Orange', // TODO translate
         'owl' => 'Owl', // TODO translate
         'parrot' => 'Parrot', // TODO translate
         'penguin' => 'Penguin', // TODO translate
         'pig' => 'Pig', // TODO translate
-        'purple' => 'Purple', // TODO translate
-        'red' => 'Red', // TODO translate
         'shark' => 'Shark', // TODO translate
         'sheep' => 'Sheep', // TODO translate
-        'sky' => 'Sky', // TODO translate
         'oval' => 'Oval', // TODO translate
         'rectangle' => 'Rectangle', // TODO translate
         'square' => 'Square', // TODO translate
         'star' => 'Star', // TODO translate
         'triangle' => 'Triangle', // TODO translate
         'whale' => 'Whale', // TODO translate
-        'yellow' => 'Yellow', // TODO translate
         'zebra' => 'Zebra', // TODO translate
     ],
     'objects' => [
         'apple' => 'apples', // TODO translate
-        'orange' => 'oranges', // TODO translate
         'lemon' => 'lemons', // TODO translate
         'strawberry' => 'strawberries', // TODO translate
         'grapes' => 'grapes', // TODO translate

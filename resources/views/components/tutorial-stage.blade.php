@@ -153,9 +153,14 @@ window.addEventListener('load', function () {
             }
             return null;
         },
+        // Points to the matching circle in the Color Twins Practice round.
         'color-vision': function () {
-            var right = $$('#answerRow .answer-btn[data-correct="1"]:not(:disabled)');
-            return right.length ? { key: 'tap', els: [right[0]] } : null;
+            var index = rounds[currentRound].circles.findIndex(
+                // Finds the circle matching the target swatch.
+                (circle) => circle.isMatch,
+            );
+            var twin = $$('#boardStage .circle')[index];
+            return twin && !has(twin, 'found') ? { key: 'tap', els: [twin] } : null;
         },
         'colors-sort': function () {
             var items = $$('#trayRow .tray-item:not(.used)');

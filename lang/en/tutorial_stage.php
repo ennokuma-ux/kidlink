@@ -35,11 +35,11 @@ return [
             'solo' => 'Your turn! Tap the circles with the matching color.',
         ],
         'color-vision' => [
-            'name' => 'Color Check',
-            'goal' => 'Tap every circle that has the same color as the big square.',
-            'steps' => ['Look at the color of the big square.', 'Find the circles with the same color.', 'Tap each match!'],
-            'tap' => 'Tap the circle that has the same color as the square.',
-            'solo' => 'Your turn! Tap the circles with the matching color.',
+            'name' => 'Color Twins',
+            'goal' => 'Find the twin color!',
+            'steps' => ['Look at the top circle.', 'Find its twin below.', 'Tap the matching circle!'],
+            'tap' => 'Tap the circle that matches the top circle.',
+            'solo' => 'Your turn! Find the twin color.',
         ],
         'colors-sort' => [
             'name' => 'Color Sort',

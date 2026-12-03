@@ -6,18 +6,20 @@
 {{-- In-game mascot buddy: reacts to correct/wrong/next-stage feedback --}}
 <x-mascot buddy side state="start" :size="200" />
 <x-tutorial-stage :settings="$settings" game="colors-sort" />
-<x-game-kit game="colors-sort" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#e8454a" />
 @if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
 <div class="min-h-screen p-4 md:p-8" style="background: linear-gradient(135deg, #fff1f1 0%, #ffe9ea 25%, #f5d0fe 50%, #ffc9cb 75%, #fff1f1 100%);">
     <div class="mx-auto max-w-4xl">
-        <div class="mb-5 flex items-center justify-between">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-2xl font-bold text-gray-800" style="font-family: 'Fredoka One', cursive;">{{ $levelData['title'] }}</h1>
                 <p class="text-sm text-gray-500 mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
                 @unless($practice)<x-game-stage-help game="colors-sort" />@endunless
             </div>
-            <a href="{{ route('student.games.colors-sort.stage-select') }}" class="bg-white text-gray-500 px-4 py-2 rounded-lg font-bold border border-gray-200 hover:border-[#ff595e] hover:text-[#ff595e] transition">{{ __('game.back') }}</a>
+            <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                <x-game-kit game="colors-sort" :level="$level" :settings="$settings" :total-levels="$totalLevels" accent="#e8454a" />
+                <a href="{{ route('student.games.colors-sort.stage-select') }}" class="bg-white text-gray-500 px-4 py-2 rounded-lg font-bold border border-gray-200 hover:border-[#ff595e] hover:text-[#ff595e] transition">{{ __('game.back') }}</a>
+            </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
@@ -34,10 +36,7 @@
                 <span class="font-bold text-gray-800 text-sm" id="mistakesDisplay">{{ $mistakes ?? 0 }}</span>
             </span>
             @endunless
-            <button type="button" class="aid-toggle" id="aidToggle" aria-pressed="false" title="{{ __('colour_aid.title') }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/></svg>
-                {{ __('colour_aid.button') }}
-            </button>
+            <x-color-prompt prompt="sort" />
         </div>
 
         <div id="arena" class="mx-auto" style="width: min(92vw, 560px);">
@@ -60,7 +59,7 @@
     width: 104px;
     height: 92px;
     border-radius: 10px 10px 22px 22px;
-    background: var(--bucket-tint, #ffe9ea);
+    background-color: var(--bucket-tint, #ffe9ea);
     border: 3px dashed var(--bucket-border, #ff595e);
     display: flex;
     align-items: center;
@@ -84,7 +83,7 @@
     box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.3);
 }
 .bucket.filled {
-    background: var(--bucket-color, #ff595e);
+    background-color: var(--bucket-color, #ff595e);
     border: 3px solid var(--bucket-color, #ff595e);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
 }
@@ -93,7 +92,7 @@
     width: 74px;
     height: 74px;
     border-radius: 50%;
-    background: var(--item-color, #ff595e);
+    background-color: var(--item-color, #ff595e);
     border: 3px solid rgba(0, 0, 0, 0.08);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
     display: flex;
@@ -112,45 +111,13 @@
 .tray-item.dragging { opacity: 0.25; transform: scale(0.9); }
 .tray-item.used { opacity: 0.2; pointer-events: none; transform: scale(0.8); }
 .tray-item.wrong { animation: shake 0.4s ease; }
-.drop-marker,
-.bucket-marker {
-    font-weight: 800;
-    pointer-events: none;
-    user-select: none;
-}
-.drop-marker { font-size: clamp(0.5rem, 2.3vw, 0.8rem); line-height: 1; text-align: center; letter-spacing: 0; }
-.bucket-marker { font-size: clamp(0.75rem, 3vw, 1.1rem); line-height: 1; text-align: center; letter-spacing: 0; }
-/* Colour aid: the colour's whole name on each colour, so hue is not the only channel. */
-body:not(.aid-on) .drop-marker,
-body:not(.aid-on) .bucket-marker { display: none; }
-.bucket.filled .bucket-marker { display: block; }
-.aid-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: white;
-    border: 2px solid #f9a8d4;
-    color: #e8454a;
-    border-radius: 9999px;
-    padding: 8px 16px;
-    font-weight: 700;
-    font-size: 0.8rem;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-.aid-toggle:hover { border-color: #ff595e; color: #ff595e; }
-.aid-toggle.active {
-    background: #e8454a;
-    color: white;
-    border-color: #e8454a;
-}
 .drag-ghost {
     position: fixed;
     z-index: 1000;
     width: 84px;
     height: 84px;
     border-radius: 50%;
-    background: var(--ghost-bg, #ffe9ea);
+    background-color: var(--ghost-bg, #ffe9ea);
     border: 3px solid rgba(0, 0, 0, 0.08);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
     display: flex;
@@ -159,11 +126,6 @@ body:not(.aid-on) .bucket-marker { display: none; }
     pointer-events: none;
     transform: translate(-50%, -50%);
 }
-.drag-ghost .drop-marker {
-    font-size: 0.85rem;
-    font-weight: 800;
-}
-body:not(.aid-on) .drag-ghost .drop-marker { display: none; }
 .celebration {
     position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
     font-size: 3.5rem; z-index: 1000; pointer-events: none;
@@ -224,41 +186,9 @@ body:not(.aid-on) .drag-ghost .drop-marker { display: none; }
     const bucketsRow = document.getElementById('bucketsRow');
     const trayRow = document.getElementById('trayRow');
     const feedbackText = document.getElementById('feedbackText');
-    const aidToggle = document.getElementById('aidToggle');
+    let dragPointer = null;
 
-    const AID_KEY = 'kidlink.colorsAid';
-    let colorAid = false;
-    try {
-        colorAid = localStorage.getItem(AID_KEY) === '1';
-    } catch (e) {
-        colorAid = false;
-    }
-
-    function applyAid() {
-        document.body.classList.toggle('aid-on', colorAid);
-        aidToggle.classList.toggle('active', colorAid);
-        aidToggle.setAttribute('aria-pressed', String(colorAid));
-    }
-
-    aidToggle.addEventListener('click', function () {
-        colorAid = !colorAid;
-        try {
-            localStorage.setItem(AID_KEY, colorAid ? '1' : '0');
-        } catch (e) {
-            // Private browsing: the toggle still works for this page.
-        }
-        applyAid();
-    });
-    applyAid();
-
-    // Black or white text on a colour, whichever stays readable.
-    function readableTextOn(hex) {
-        const n = parseInt(hex.slice(1), 16);
-        const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-        const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-        return luminance > 0.6 ? '#182438' : '#ffffff';
-    }
-
+    // Blends each bucket color with white before a drop fills it.
     function tint(hex, amount) {
         const n = parseInt(hex.replace('#', ''), 16);
         const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
@@ -280,6 +210,7 @@ body:not(.aid-on) .drag-ghost .drop-marker { display: none; }
         document.getElementById('roundNum').textContent = currentRound + 1;
     }
 
+    // Renders the buckets and paint drops for the current round.
     function loadRound(roundIndex) {
         const round = rounds[roundIndex];
         filledThisRound = 0;
@@ -287,6 +218,7 @@ body:not(.aid-on) .drag-ghost .drop-marker { display: none; }
         playing = true;
 
         bucketsRow.innerHTML = '';
+        // Renders one bucket with the same swatch as its paint drop.
         round.buckets.forEach(function (bucket, i) {
             const el = document.createElement('div');
             el.className = 'bucket';
@@ -294,63 +226,67 @@ body:not(.aid-on) .drag-ghost .drop-marker { display: none; }
             el.dataset.index = i;
             el.style.setProperty('--bucket-tint', tint(bucket.hex, 0.82));
             el.style.setProperty('--bucket-border', bucket.hex);
-            const marker = document.createElement('span');
-            marker.className = 'bucket-marker';
-            marker.textContent = bucket.marker;
-            marker.style.color = readableTextOn(bucket.hex);
-            el.appendChild(marker);
+            KidLinkColors.decorate(el, bucket);
             bucketsRow.appendChild(el);
         });
 
         trayRow.innerHTML = '';
+        // Renders one draggable paint drop for each bucket.
         round.tray.forEach(function (item, i) {
             const el = document.createElement('div');
             el.className = 'tray-item';
             el.dataset.type = item.type;
             el.dataset.index = i;
             el.style.setProperty('--item-color', item.hex);
-            const marker = document.createElement('span');
-            marker.className = 'drop-marker';
-            marker.textContent = item.marker;
-            marker.style.color = readableTextOn(item.hex);
-            el.appendChild(marker);
+            KidLinkColors.decorate(el, item);
+            // Starts dragging this particular paint drop.
             el.addEventListener('pointerdown', function (e) { startDrag(e, el, item); });
             trayRow.appendChild(el);
         });
 
         updateHUD();
+        KidLinkColors.setPrompt(round.tray[0]);
         setFeedback(L.drag_into_bucket, '#6b7280');
     }
 
+    // Tracks one paint drop until the matching pointer is released or canceled.
     function startDrag(e, itemEl, item) {
-        if (!playing || itemEl.classList.contains('used')) return;
+        if (!playing || dragPointer !== null || itemEl.classList.contains('used')) return;
         e.preventDefault();
+        dragPointer = e.pointerId;
+        KidLinkColors.setPrompt(item);
         itemEl.classList.add('dragging');
 
         const ghost = document.createElement('div');
         ghost.className = 'drag-ghost';
         ghost.style.setProperty('--ghost-bg', item.hex);
-        const ghostMarker = document.createElement('span');
-        ghostMarker.className = 'drop-marker';
-        ghostMarker.textContent = item.marker;
-        ghostMarker.style.color = readableTextOn(item.hex);
-        ghost.appendChild(ghostMarker);
+        KidLinkColors.decorate(ghost, item);
+        ghost.setAttribute('aria-hidden', 'true');
         document.body.appendChild(ghost);
 
+        // Moves the drag preview and highlights the available bucket under it.
         function onMove(e2) {
+            if (e2.pointerId !== dragPointer) return;
             ghost.style.left = e2.clientX + 'px';
             ghost.style.top = e2.clientY + 'px';
             const under = document.elementFromPoint(e2.clientX, e2.clientY);
-            document.querySelectorAll('.bucket.drag-over').forEach(function (h) { h.classList.remove('drag-over'); });
+            clearHighlights();
             const bucket = under ? under.closest('.bucket') : null;
             if (bucket && !bucket.classList.contains('filled')) {
                 bucket.classList.add('drag-over');
             }
         }
 
+        // Removes the drag highlight from any previously hovered bucket.
+        function clearHighlights() {
+            // Resets the appearance of each highlighted bucket.
+            document.querySelectorAll('.bucket.drag-over').forEach((bucket) => bucket.classList.remove('drag-over'));
+        }
+
+        // Applies the drop result and refreshes the current prompt.
         function onUp(e2) {
-            itemEl.classList.remove('dragging');
-            document.querySelectorAll('.bucket.drag-over').forEach(function (h) { h.classList.remove('drag-over'); });
+            if (e2.pointerId !== dragPointer) return;
+            endDrag();
             const under = document.elementFromPoint(e2.clientX, e2.clientY);
             const bucket = under ? under.closest('.bucket') : null;
 
@@ -359,33 +295,53 @@ body:not(.aid-on) .drag-ghost .drop-marker { display: none; }
                 bucket.classList.add('filled');
                 itemEl.classList.add('used');
                 score++;
+                window.KidLinkAudio?.correct();
                 filledThisRound++;
                 setFeedback(L.paint_fits.replace(':name', item.name), '#8ac926');
                 showCelebration('color-palette');
                 if (filledThisRound >= bucketsThisRound) {
                     playing = false;
-                    setTimeout(function () { nextRound(); }, currentRound + 1 >= totalRounds ? 350 : 900);
+                    // Lets the final match remain visible before moving on.
+                    setTimeout(nextRound, currentRound + 1 >= totalRounds ? 350 : 900);
                 }
             } else if (bucket) {
                 void itemEl.offsetWidth;
                 itemEl.classList.add('wrong');
                 mistakes++;
+                window.KidLinkAudio?.wrong();
                 setFeedback(L.paint_wrong_bucket, '#ff595e');
-                setTimeout(function () { itemEl.classList.remove('wrong'); }, 500);
+                // Clears the retry animation without changing the drop.
+                setTimeout(() => itemEl.classList.remove('wrong'), 500);
             } else {
                 setFeedback(L.drop_in_bucket, '#6b7280');
             }
 
+            const next = trayRow.querySelector('.tray-item:not(.used)');
+            KidLinkColors.setPrompt(next ? rounds[currentRound].tray[next.dataset.index] : null);
+            updateHUD();
+        }
+
+        // Returns a canceled drag to the tray without checking an answer.
+        function onCancel(event) {
+            if (event.pointerId === dragPointer) endDrag();
+        }
+
+        // Restores the board and releases the active pointer listeners.
+        function endDrag() {
+            dragPointer = null;
+            itemEl.classList.remove('dragging');
+            clearHighlights();
             ghost.remove();
             window.removeEventListener('pointermove', onMove);
             window.removeEventListener('pointerup', onUp);
-            updateHUD();
+            window.removeEventListener('pointercancel', onCancel);
         }
 
         ghost.style.left = e.clientX + 'px';
         ghost.style.top = e.clientY + 'px';
         window.addEventListener('pointermove', onMove);
         window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onCancel);
     }
 
     function nextRound() {

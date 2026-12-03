@@ -6,7 +6,7 @@ Practice is coach-led and unscored. Scored levels unlock at the game accuracy th
 
 For drag games, choices count the destinations on a board. In Shape Bingo they count the initial card cells, and each call is a round. Distractors count wrong options for a single placement or call in those games.
 
-The Record 2 references describe related skills. Number games reinforce one-to-one matching through counting and sequencing. Animal recognition and color matching can support naming with a Child Development Worker (CDW). Color Check practices visual discrimination. A game result does not record an ECCD checklist observation.
+The Record 2 references describe related skills. Number games reinforce one-to-one matching through counting and sequencing. Animal recognition and color matching can support naming with a Child Development Worker (CDW). Color Twins practices matching colors. A game result does not record an ECCD checklist observation.
 
 ## Letters
 
@@ -57,11 +57,11 @@ The Record 2 references describe related skills. Number games reinforce one-to-o
 | Practice | Easy | 2 | 3 | 1 | 2 | 3 items | No | 7 | Yes | Cognitive 8, Cognitive 13 |
 | 1 | Easy | 3 | 3 | 1 | 2 | 3 items | No | 8 | Yes | Cognitive 8, Cognitive 13 |
 | 2 | Easy | 4 | 4 | 2 | 2 | 3 items | No | 9 | Yes | Cognitive 8, Cognitive 13 |
-| 3 | Easy | 4 | 5 | 2 | 3 | 4 items | No | 10 | Yes | Cognitive 8, Cognitive 13 |
+| 3 | Easy | 4 | 4 | 2 | 2 | 3 items | No | 10 | Yes | Cognitive 8, Cognitive 13 |
 | 4 | Medium | 5 | 6 | 2 | 4 | 5 items | Yes | 15 | Yes | Cognitive 8, Cognitive 13 |
 | 5 | Medium | 5 | 7 | 3 | 4 | 6 items | Yes | 17 | Yes | Cognitive 8, Cognitive 13 |
-| 6 | Medium | 6 | 8 | 3 | 5 | 7 items | Yes | 19 | Yes | Cognitive 8, Cognitive 13 |
-| 7 | Hard | 7 | 9 | 4 | 5 | 8 items | Yes | 25 | No | Cognitive 8, Cognitive 13 |
+| 6 | Medium | 6 | 8 | 3 | 5 | 6 items | Yes | 19 | Yes | Cognitive 8, Cognitive 13 |
+| 7 | Hard | 7 | 9 | 4 | 5 | 7 items | Yes | 25 | No | Cognitive 8, Cognitive 13 |
 | 8 | Hard | 8 | 10 | 4 | 6 | 8 items | Yes | 28 | No | Cognitive 8, Cognitive 13 |
 
 ## Color Sort
@@ -71,26 +71,26 @@ The Record 2 references describe related skills. Number games reinforce one-to-o
 | Practice | Easy | 2 | 2 | 2 | 1 | 3 items | No | 7 | Yes | Cognitive 8, Cognitive 13 |
 | 1 | Easy | 3 | 2 | 2 | 1 | 3 items | No | 8 | Yes | Cognitive 8, Cognitive 13 |
 | 2 | Easy | 4 | 2 | 2 | 1 | 3 items | No | 9 | Yes | Cognitive 8, Cognitive 13 |
-| 3 | Easy | 4 | 3 | 3 | 2 | 4 items | No | 10 | Yes | Cognitive 8, Cognitive 13 |
+| 3 | Easy | 4 | 3 | 3 | 2 | 3 items | No | 10 | Yes | Cognitive 8, Cognitive 13 |
 | 4 | Medium | 5 | 3 | 3 | 2 | 5 items | Yes | 15 | Yes | Cognitive 8, Cognitive 13 |
 | 5 | Medium | 5 | 4 | 4 | 3 | 6 items | Yes | 17 | Yes | Cognitive 8, Cognitive 13 |
-| 6 | Medium | 6 | 5 | 5 | 4 | 7 items | Yes | 19 | Yes | Cognitive 8, Cognitive 13 |
-| 7 | Hard | 7 | 6 | 6 | 5 | 8 items | Yes | 25 | No | Cognitive 8, Cognitive 13 |
+| 6 | Medium | 6 | 5 | 5 | 4 | 6 items | Yes | 19 | Yes | Cognitive 8, Cognitive 13 |
+| 7 | Hard | 7 | 6 | 6 | 5 | 7 items | Yes | 25 | No | Cognitive 8, Cognitive 13 |
 | 8 | Hard | 8 | 7 | 7 | 6 | 8 items | Yes | 28 | No | Cognitive 8, Cognitive 13 |
 
-## Color Check
+## Color Twins
 
 | Stage | Tier | Rounds | Choices | Correct per round | Distractors | Range or pool | Look-alikes | Hint (s) | Mascot clue | Record 2 items |
 | --- | --- | ---: | ---: | ---: | ---: | --- | --- | ---: | --- | --- |
-| Practice | Easy | 2 | 3 | 1 | 2 | 1-5, 1 plate types | No | 7 | Yes | Cognitive 8 |
-| 1 | Easy | 3 | 3 | 1 | 2 | 1-5, 1 plate types | No | 8 | Yes | Cognitive 8 |
-| 2 | Easy | 4 | 3 | 1 | 2 | 1-6, 1 plate types | No | 9 | Yes | Cognitive 8 |
-| 3 | Easy | 4 | 4 | 1 | 3 | 1-7, 1 plate types | No | 10 | Yes | Cognitive 8 |
-| 4 | Medium | 5 | 4 | 1 | 3 | 1-8, 1 plate types | Yes | 15 | Yes | Cognitive 8 |
-| 5 | Medium | 5 | 5 | 1 | 4 | 1-9, 1 plate types | Yes | 17 | Yes | Cognitive 8 |
-| 6 | Medium | 6 | 5 | 1 | 4 | 1-9, 1 plate types | Yes | 19 | Yes | Cognitive 8 |
-| 7 | Hard | 7 | 6 | 1 | 5 | 1-9, 1 plate types | Yes | 25 | No | Cognitive 8 |
-| 8 | Hard | 8 | 7 | 1 | 6 | 1-9, 6 plate types | Yes | 28 | No | Cognitive 8 |
+| Practice | Easy | 2 | 3 | 1 | 2 | 3 items | No | 7 | Yes | Cognitive 8 |
+| 1 | Easy | 3 | 3 | 1 | 2 | 3 items | No | 8 | Yes | Cognitive 8 |
+| 2 | Easy | 4 | 3 | 1 | 2 | 3 items | No | 9 | Yes | Cognitive 8 |
+| 3 | Easy | 4 | 3 | 1 | 2 | 3 items | No | 10 | Yes | Cognitive 8 |
+| 4 | Medium | 5 | 4 | 1 | 3 | 5 items | Yes | 15 | Yes | Cognitive 8 |
+| 5 | Medium | 5 | 5 | 1 | 4 | 6 items | Yes | 17 | Yes | Cognitive 8 |
+| 6 | Medium | 6 | 5 | 1 | 4 | 6 items | Yes | 19 | Yes | Cognitive 8 |
+| 7 | Hard | 7 | 6 | 1 | 5 | 7 items | Yes | 25 | No | Cognitive 8 |
+| 8 | Hard | 8 | 7 | 1 | 6 | 8 items | Yes | 28 | No | Cognitive 8 |
 
 ## Shapes
 

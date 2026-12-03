@@ -29,6 +29,26 @@
         <x-ui.alert>{{ session('info') }}</x-ui.alert>
     @endif
 
+    @if($errors->hasAny(['game_music', 'game_sounds', 'school_year']))
+        <x-ui.alert variant="danger">{{ $errors->first() }}</x-ui.alert>
+    @endif
+    @if($sections->isNotEmpty())
+        <x-ui.card class="space-y-4">
+            <x-ui.page-header :title="__('game_audio.class_audio')" />
+            @foreach($sections as $section)
+                <form method="POST" action="{{ route('teacher.settings.section-audio', $section) }}"
+                    class="flex flex-wrap items-center gap-4 border-t border-kl-border pt-4">
+                    @csrf
+                    @method('PUT')
+                    <h3 class="font-bold text-kl-ink">{{ $section->name }} ({{ $section->schoolYear->label }})</h3>
+                    <x-game-audio-fields :section="$section" :use-old="false" />
+                    <x-ui.button type="submit">{{ __('game_audio.save') }}</x-ui.button>
+                </form>
+            @endforeach
+            {{ $sections->links() }}
+        </x-ui.card>
+    @endif
+
     <div class="grid gap-4 xl:grid-cols-2 xl:items-start">
         <x-ui.card class="space-y-4">
             <x-ui.page-header :title="__('teacher.profile_information')" :subtitle="__('design.profile_managed')" />

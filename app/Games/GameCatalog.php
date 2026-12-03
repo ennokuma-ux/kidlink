@@ -20,8 +20,8 @@ class GameCatalog
     /** Ordered topic slugs. Kept in the same order the home page lists them. */
     public const TOPICS = ['letters', 'numbers', 'colors', 'shapes', 'animals'];
 
-    /** Every game in the catalogue. */
-    public static function all(): array
+    // Lists registered games with localized display text where supplied.
+    public static function all(?string $locale = null): array
     {
         return [
             [
@@ -67,10 +67,10 @@ class GameCatalog
             [
                 'topic' => 'colors',
                 'slug' => 'color-vision',
-                'name' => 'Color Check',
-                'desc' => 'A gentle color check - find the number hiding in the dots!',
+                'name' => __('game.color_vision_name', [], $locale),
+                'desc' => __('game.color_vision_tagline', [], $locale),
                 'gradient' => 'linear-gradient(135deg, #c026d3, #9d1fb0)',
-                'icon' => 'eye',
+                'icon' => 'copy',
             ],
             [
                 'topic' => 'shapes',

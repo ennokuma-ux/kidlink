@@ -16,11 +16,11 @@ final class GameDifficultyDocument
             '',
             'For drag games, choices count the destinations on a board. In Shape Bingo they count the initial card cells, and each call is a round. Distractors count wrong options for a single placement or call in those games.',
             '',
-            'The Record 2 references describe related skills. Number games reinforce one-to-one matching through counting and sequencing. Animal recognition and color matching can support naming with a Child Development Worker (CDW). Color Check practices visual discrimination. A game result does not record an ECCD checklist observation.',
+            'The Record 2 references describe related skills. Number games reinforce one-to-one matching through counting and sequencing. Animal recognition and color matching can support naming with a Child Development Worker (CDW). Color Twins practices matching colors. A game result does not record an ECCD checklist observation.',
             '',
         ];
 
-        foreach (GameCatalog::all() as $entry) {
+        foreach (GameCatalog::all('en') as $entry) {
             $game = $levels->game($entry['slug']);
             $references = [];
             foreach ($game->eccdItems as $reference) {
@@ -55,10 +55,6 @@ final class GameDifficultyDocument
         if ($stage->columns !== null) {
             $range .= ", {$stage->columns} columns";
         }
-        if ($stage->minValue !== null && $stage->itemPool !== []) {
-            $range .= ', '.count($stage->itemPool).' plate types';
-        }
-
         return '| '.implode(' | ', [
             $name, $tier, $stage->rounds, $stage->choices, $stage->correctPerRound, $stage->distractors, $range,
             $stage->lookAlikeDistractors ? 'Yes' : 'No', $stage->hintAfterSeconds, $stage->mascotClue ? 'Yes' : 'No', $items,

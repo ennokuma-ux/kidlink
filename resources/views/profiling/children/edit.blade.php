@@ -42,6 +42,14 @@
             @csrf
             @method('PUT')
             @include('profiling.children.fields', ['profile' => ['date_of_birth' => $student->date_of_birth?->toDateString()] + $student->attributesToArray()])
+            <label class="flex items-center gap-3 text-sm font-semibold text-kl-ink">
+                <input type="hidden" name="color_helper" value="0">
+                <input class="kl-focus size-5 accent-kl-accent" type="checkbox" role="switch" name="color_helper" value="1"
+                    aria-describedby="color-helper-help" @checked(old('color_helper', $student->color_helper))>
+                {{ __('colors.helper') }}
+            </label>
+            <p id="color-helper-help" class="text-sm text-kl-ink-muted">{{ __('colors.helper_help') }}</p>
+            @error('color_helper') <p class="text-sm text-kl-danger">{{ $message }}</p> @enderror
             @if(filled($student->address))
                 <p class="text-sm text-kl-ink-muted">{{ __('profiling.legacy_address') }} {{ $student->address }}</p>
             @endif

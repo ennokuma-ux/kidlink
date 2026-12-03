@@ -107,7 +107,8 @@ class ColorsSortGameTest extends TestCase
         }
     }
 
-    public function test_every_drop_and_bucket_carries_a_name_hex_and_marker()
+    // Keeps localized names available for speech while the visual helper is off.
+    public function test_every_drop_and_bucket_carries_a_name_and_hex(): void
     {
         $rounds = $this->roundsForLevel(1);
 
@@ -117,7 +118,8 @@ class ColorsSortGameTest extends TestCase
         ) as $paint) {
             $this->assertNotEmpty($paint['name']);
             $this->assertMatchesRegularExpression('/^#[0-9A-Fa-f]{6}$/', $paint['hex']);
-            $this->assertNotEmpty($paint['marker']);
+            $this->assertSame(__('colors.names.'.$paint['type']), $paint['name']);
+            $this->assertArrayNotHasKey('pattern', $paint);
         }
     }
 

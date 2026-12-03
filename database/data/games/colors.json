@@ -19,41 +19,66 @@
   ],
   "items": {
     "red": {
-      "hex": "#B22222"
-    },
-    "orange": {
-      "hex": "#E69F00"
+      "hex": "#B22222",
+      "pattern": "dots",
+      "group": "primary"
     },
     "yellow": {
-      "hex": "#F0E442"
-    },
-    "green": {
-      "hex": "#009E73"
+      "hex": "#F0E442",
+      "pattern": "grid",
+      "group": "primary"
     },
     "blue": {
-      "hex": "#0072B2"
+      "hex": "#0072B2",
+      "pattern": "stripes",
+      "group": "primary"
     },
-    "sky": {
-      "hex": "#56B4E9"
+    "green": {
+      "hex": "#009E73",
+      "pattern": "waves",
+      "group": "secondary"
+    },
+    "orange": {
+      "hex": "#E69F00",
+      "pattern": "crosses",
+      "group": "secondary"
     },
     "purple": {
-      "hex": "#CC79A7"
+      "hex": "#CC79A7",
+      "pattern": "chevrons",
+      "group": "secondary"
     },
-    "black": {
-      "hex": "#000000"
+    "light-blue": {
+      "hex": "#56B4E9",
+      "pattern": "rings",
+      "group": "shade"
+    },
+    "dark-blue": {
+      "hex": "#003B5C",
+      "pattern": "dashes",
+      "group": "shade"
+    },
+    "light-green": {
+      "hex": "#C3E8D1",
+      "pattern": "diamonds",
+      "group": "shade"
+    },
+    "dark-green": {
+      "hex": "#004A39",
+      "pattern": "zigzags",
+      "group": "shade"
     }
   },
   "similar_items": [
-    ["blue", "sky"],
-    ["yellow", "orange"],
-    ["red", "purple"]
+    ["blue", "light-blue", "dark-blue"],
+    ["green", "light-green", "dark-green"]
   ],
   "practice": {
     "rounds": 2,
     "choices": 3,
     "correct_per_round": 1,
     "distractors": 2,
-    "item_pool": ["red", "blue", "yellow"],
+    "item_pool": ["red", "yellow", "blue"],
     "focus_items": [],
     "look_alike_distractors": false,
     "hint_after_seconds": 7,
@@ -70,7 +95,7 @@
       "choices": 3,
       "correct_per_round": 1,
       "distractors": 2,
-      "item_pool": ["red", "blue", "yellow"],
+      "item_pool": ["red", "yellow", "blue"],
       "focus_items": [],
       "look_alike_distractors": false,
       "hint_after_seconds": 8,
@@ -84,7 +109,7 @@
       "choices": 4,
       "correct_per_round": 2,
       "distractors": 2,
-      "item_pool": ["red", "blue", "yellow"],
+      "item_pool": ["red", "yellow", "blue"],
       "focus_items": [],
       "look_alike_distractors": false,
       "hint_after_seconds": 9,
@@ -95,11 +120,11 @@
     {
       "level": 3,
       "rounds": 4,
-      "choices": 5,
+      "choices": 4,
       "correct_per_round": 2,
-      "distractors": 3,
-      "item_pool": ["red", "blue", "yellow", "green"],
-      "focus_items": ["green"],
+      "distractors": 2,
+      "item_pool": ["red", "yellow", "blue"],
+      "focus_items": [],
       "look_alike_distractors": false,
       "hint_after_seconds": 10,
       "mascot_clue": true,
@@ -112,8 +137,8 @@
       "choices": 6,
       "correct_per_round": 2,
       "distractors": 4,
-      "item_pool": ["red", "blue", "yellow", "green", "orange"],
-      "focus_items": ["orange"],
+      "item_pool": ["red", "yellow", "blue", "green", "orange"],
+      "focus_items": ["green", "orange"],
       "look_alike_distractors": true,
       "hint_after_seconds": 15,
       "mascot_clue": true,
@@ -126,7 +151,7 @@
       "choices": 7,
       "correct_per_round": 3,
       "distractors": 4,
-      "item_pool": ["red", "blue", "yellow", "green", "orange", "purple"],
+      "item_pool": ["red", "yellow", "blue", "green", "orange", "purple"],
       "focus_items": ["purple"],
       "look_alike_distractors": true,
       "hint_after_seconds": 17,
@@ -140,8 +165,8 @@
       "choices": 8,
       "correct_per_round": 3,
       "distractors": 5,
-      "item_pool": ["red", "blue", "yellow", "green", "orange", "purple", "sky"],
-      "focus_items": ["sky"],
+      "item_pool": ["red", "yellow", "blue", "green", "orange", "purple"],
+      "focus_items": ["green", "purple"],
       "look_alike_distractors": true,
       "hint_after_seconds": 19,
       "mascot_clue": true,
@@ -154,8 +179,8 @@
       "choices": 9,
       "correct_per_round": 4,
       "distractors": 5,
-      "item_pool": ["red", "blue", "yellow", "green", "orange", "purple", "sky", "black"],
-      "focus_items": ["black"],
+      "item_pool": ["red", "yellow", "blue", "orange", "purple", "light-blue", "dark-blue"],
+      "focus_items": ["light-blue", "dark-blue"],
       "look_alike_distractors": true,
       "hint_after_seconds": 25,
       "mascot_clue": false,
@@ -168,13 +193,18 @@
       "choices": 10,
       "correct_per_round": 4,
       "distractors": 6,
-      "item_pool": ["red", "blue", "yellow", "green", "orange", "purple", "sky", "black"],
-      "focus_items": [],
+      "item_pool": ["red", "yellow", "blue", "green", "orange", "purple", "light-green", "dark-green"],
+      "focus_items": ["light-green", "dark-green"],
       "look_alike_distractors": true,
       "hint_after_seconds": 28,
       "mascot_clue": false,
       "title_key": "games_levels.colors.8.title",
       "description_key": "games_levels.colors.8.description"
     }
+  ],
+  "palette_basis": "Okabe-Ito base hues with #B22222 red and additional high-contrast light and dark shades.",
+  "excluded_pairs": [
+    ["green", "light-blue"],
+    ["dark-blue", "dark-green"]
   ]
 }

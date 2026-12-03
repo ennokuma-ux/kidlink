@@ -11,6 +11,7 @@ use App\Modules\SchoolYear\CenterSettings;
 use App\Modules\SchoolYear\Models\SchoolYear;
 use App\Modules\SchoolYear\Models\Section;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class ManageSections
@@ -65,6 +66,24 @@ class ManageSections
             $before = $current->attributesToArray();
             $current->delete();
             $this->audit->record($actor, AuditAction::SectionDeleted, Section::class, $current->id, $before, null);
+        }, config('kidlink.school_year.transaction_attempts'));
+    }
+
+    // Updates assigned class audio and audits both values in the same transaction.
+    public function updateAudio(User $actor, Section $section, array $data): void
+    {
+        // Checks section ownership again after locking the year and section.
+        DB::transaction(function () use ($actor, $section, $data): void {
+            $year = $section->schoolYear->lockForEdits();
+            $current = $year->sections()->lockForUpdate()->findOrFail($section->id);
+            Gate::forUser($actor)->authorize('manageSectionAudio', [SchoolYear::class, $current]);
+            $before = $current->only(array_keys($data));
+            $current->fill($data);
+
+            if ($current->isDirty()) {
+                $current->save();
+                $this->audit->record($actor, AuditAction::SectionUpdated, Section::class, $current->id, $before, $current->only(array_keys($data)));
+            }
         }, config('kidlink.school_year.transaction_attempts'));
     }
 

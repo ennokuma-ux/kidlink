@@ -67,9 +67,11 @@ abstract class GameStageController extends Controller
             throw ValidationException::withMessages(['score' => __('games_progress.practice_incomplete')]);
         }
 
-        $this->progress->completePractice($request->attributes->get('gameStudent'), static::GAME);
+        $student = $request->attributes->get('gameStudent');
+        $firstCompletion = $this->progress->forStudent($student, static::GAME)['level'] === 0;
+        $this->progress->completePractice($student, static::GAME);
 
-        return response()->json(['completed' => true, 'unlocked' => true]);
+        return response()->json(['completed' => true, 'unlocked' => true, 'newly_unlocked' => $firstCompletion]);
     }
 
     // Saves a completed scored stage through the shared submission action.

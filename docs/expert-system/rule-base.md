@@ -108,13 +108,13 @@ Generated from `database/data/expert/rules.json`.
 
 - Status: Draft rule, awaiting validation
 - Severity: Low
-- Version: 1
+- Version: 2
 - Source: KidLink thesis, Objective 4 and Appendix L (proposed rule)
 - Scope: Per topic
 - IF all of the following are true
   - Recent game accuracy (%) is below 60
   - Recent completed levels is 5 or more
-- THEN Assign easier levels in the game topic to the child.
+- THEN Practice the game topic with the child using easier levels and short, playful rounds.
 
 ## LINK-01 Linked attendance and development concerns
 

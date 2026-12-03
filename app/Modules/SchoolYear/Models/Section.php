@@ -13,7 +13,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Section extends Model
 {
-    protected $fillable = ['name', 'age_min_months', 'age_max_months', 'session', 'capacity', 'teacher_id'];
+    protected $fillable = ['name', 'age_min_months', 'age_max_months', 'session', 'capacity', 'teacher_id', 'game_music', 'game_sounds'];
+
+    protected $attributes = ['game_music' => true, 'game_sounds' => true];
 
     protected $casts = [
         'age_min_months' => 'integer',
@@ -21,6 +23,8 @@ class Section extends Model
         'session' => SectionSession::class,
         'capacity' => 'integer',
         'teacher_id' => 'integer',
+        'game_music' => 'boolean',
+        'game_sounds' => 'boolean',
     ];
 
     // Finds the school year to which this section belongs.

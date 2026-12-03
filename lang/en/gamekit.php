@@ -35,9 +35,7 @@ return [
             ],
         ],
         'color-vision' => [
-            'tap' => [
-                'Look at the color of the square. Which circles look exactly the same?',
-            ],
+            'tap' => ['Tap the circle that matches the top circle.'],
         ],
         'colors-sort' => [
             'drag' => [
