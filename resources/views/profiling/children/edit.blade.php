@@ -19,7 +19,7 @@
                 <form method="POST" action="{{ route('children.photo.store', $student) }}" enctype="multipart/form-data" class="space-y-3">
                     @csrf
                     <x-ui.field name="photo" :label="__('profiling.photo')" type="file" accept="image/jpeg,image/png"
-                        :help="__('profiling.photo_help', ['limit' => config('kidlink.media.max_upload_kb')])" required />
+                        :help="__('profiling.photo_help', ['limit' => \App\Support\FileSize::megabytesFromKilobytes(config('kidlink.media.max_upload_kb'))])" required />
                     <label class="flex items-start gap-2 text-sm font-medium text-kl-ink">
                         <input class="kl-focus mt-0.5 size-4 accent-kl-accent" type="checkbox" name="guardian_consent" value="1" required>
                         <span>{{ __('profiling.consent_attestation') }}</span>

@@ -55,10 +55,7 @@
             color: rgb(var(--kl-print-ink));
             background-color: transparent;
         }
-        [data-report-card] [data-attendance-mark-icon] {
-            background-color: currentColor;
-            print-color-adjust: exact;
-        }
+        [data-report-card] [data-attendance-mark-icon] { display: none !important; }
         .attendance-signatures { break-inside: avoid; }
     }
 </style>

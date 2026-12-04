@@ -67,7 +67,7 @@ class AnalyticsController extends Controller
         $totalStudents = count($allScoredIds);
         $scopedIds = match (true) {
             $selectedStudent !== null => [$selectedStudent->id],
-            $section !== '' => $roster->where('class_name', $section)->pluck('id')->all(),
+            $section !== '' => (clone $roster)->where('class_name', $section)->pluck('id')->all(),
             default => null,
         };
         $analyticsStudentIds = $scopedIds ?? $allScoredIds;

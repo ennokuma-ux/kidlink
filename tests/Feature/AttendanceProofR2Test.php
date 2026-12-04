@@ -26,13 +26,13 @@ class AttendanceProofR2Test extends TestCase
         Storage::fake('public');
     }
 
-    // Shows a named icon and the themed class on each of the four draft radio choices.
+    // Shows the status icons, proof limit, and draft controls before pagination.
     public function test_draft_controls_show_each_status_and_order_the_actions_before_pagination(): void
     {
         config(['kidlink.attendance.roster_page_size' => 1]);
         $this->enrolledChild();
         $this->enrolledChild();
-        $draft = $this->get(route('teacher.attendance.index'))->assertOk();
+        $draft = $this->get(route('teacher.attendance.index'))->assertOk()->assertSeeText('Use a JPG or PNG file up to 4 MB.');
 
         foreach (AttendanceStatus::cases() as $status) {
             $draft->assertSee($status->label())->assertSee($status->appearance())->assertSee('ico-'.$status->icon());
@@ -82,7 +82,7 @@ class AttendanceProofR2Test extends TestCase
             ->assertOk()->assertSee($proof)->assertSee('kl-attendance-excused');
     }
 
-    // Applies the proof setting to corrections and exposes approved evidence only to staff.
+    // Shows the correction proof limit, requires proof, and exposes approved evidence only to staff.
     public function test_correction_to_excused_requires_proof_and_carries_it_into_the_published_record(): void
     {
         $child = $this->enrolledChild();
@@ -90,6 +90,8 @@ class AttendanceProofR2Test extends TestCase
         $url = route('teacher.attendance.corrections.store', $record);
         $request = ['status' => 'Excused', 'reason' => 'Parent note received'];
 
+        $this->get(route('teacher.attendance.corrections.show', $record))->assertOk()
+            ->assertSeeText('Use a JPG or PNG file up to 4 MB.');
         $this->postJson($url, $request)->assertUnprocessable()->assertJsonValidationErrors('proof');
         $this->post($url, $request + ['proof' => UploadedFile::fake()->image('note.jpg')])->assertSessionHasNoErrors();
         $correction = AttendanceCorrection::sole();

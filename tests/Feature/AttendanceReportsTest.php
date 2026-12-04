@@ -13,7 +13,7 @@ class AttendanceReportsTest extends TestCase
     use CreatesAttendanceFixtures;
     use RefreshDatabase;
 
-    // Compares both print reports with their paginated views and checks the configured print cap.
+    // Checks pagination, print caps, and text-only status marks in both reports.
     public function test_attendance_reports_print_a_capped_single_view(): void
     {
         $this->startAttendanceDay();
@@ -55,7 +55,9 @@ class AttendanceReportsTest extends TestCase
                 ->assertSee('<div data-app-shell ', false)->assertSee('<div data-app-content ', false)
                 ->assertSee('<div data-nav-overlay ', false)->assertSee('id="app-sidebar"', false)
                 ->assertSee('data-app-header>', false)->assertSee('id="kl-offline"', false)->assertSee('id="kl-loader"', false)
-                ->assertSee('data-attendance-mark-icon', false)->assertDontSee('body > div:first-child', false);
+                ->assertSee('[data-report-card] [data-attendance-mark-icon] { display: none !important; }', false)
+                ->assertSee('color: rgb(var(--kl-print-ink));', false)->assertSeeText(__('attendance.marks.Present'))
+                ->assertDontSee('body > div:first-child', false);
             $this->assertSame(1, substr_count($printed->getContent(), 'window.print()'));
 
             config(['kidlink.attendance.print_row_limit' => 1]);

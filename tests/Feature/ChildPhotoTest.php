@@ -72,6 +72,41 @@ class ChildPhotoTest extends TestCase
         $this->assertSame([], Storage::disk('local')->allFiles());
     }
 
+    // Accepts a 5 MB JPEG and rejects an 11 MB JPEG through application validation.
+    public function test_default_photo_limit_accepts_five_mb_and_rejects_eleven_mb(): void
+    {
+        $worker = $this->account('teacher');
+        $child = $this->child($worker);
+        $form = route('children.edit', $child);
+        $upload = route('children.photo.store', $child);
+
+        $this->actingAs($worker)->post($upload, [
+            'photo' => UploadedFile::fake()->image('child.jpg')->size(5 * 1024), 'guardian_consent' => '1',
+        ])->assertRedirect($form)->assertSessionHasNoErrors();
+        $savedPath = $child->fresh()->photo_path;
+        Storage::disk('local')->assertExists($savedPath);
+
+        $this->from($form)->post($upload, [
+            'photo' => UploadedFile::fake()->image('large.jpg')->size(11 * 1024), 'guardian_consent' => '1',
+        ])->assertRedirect($form)->assertSessionHasErrors([
+            'photo' => __('validation.max.file', ['attribute' => __('profiling.photo'), 'max' => 10240]),
+        ]);
+        $this->assertSame($savedPath, $child->fresh()->photo_path);
+    }
+
+    // Shows the default photo limit in megabytes to staff and linked guardians.
+    public function test_photo_forms_show_the_upload_limit_in_megabytes(): void
+    {
+        $worker = $this->account('teacher');
+        $parent = $this->account('parent');
+        $child = $this->child($worker);
+        $this->linkGuardian($child, $parent);
+        $help = 'Choose a JPEG or PNG file up to 10 MB.';
+
+        $this->actingAs($worker)->get(route('children.edit', $child))->assertOk()->assertSeeText($help);
+        $this->actingAs($parent)->get(route('parent.children.show', $child))->assertOk()->assertSeeText($help);
+    }
+
     // Deletes the previous file on replacement and clears both consent fields on removal.
     public function test_replacing_and_removing_delete_the_previous_file(): void
     {

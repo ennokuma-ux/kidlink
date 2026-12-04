@@ -36,7 +36,7 @@ return [
     'empty_children' => 'There are no child profiles to show.',
     'photo' => 'Child photo',
     'avatar_alt' => 'Avatar for :name',
-    'photo_help' => 'Choose a JPEG or PNG file up to :limit KB.',
+    'photo_help' => 'Choose a JPEG or PNG file up to :limit.',
     'consent' => 'Guardian consent',
     'consent_attestation' => 'I confirm that a guardian gave permission to upload this photo.',
     'consent_recorded' => 'Guardian consent recorded on :date.',

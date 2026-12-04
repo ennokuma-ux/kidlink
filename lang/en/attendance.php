@@ -80,7 +80,7 @@ return [
     'upcoming' => 'Upcoming day',
     'calendar_hint' => 'Tap a day to see its status.',
     'proof' => 'Excused attendance proof',
-    'proof_hint' => 'Use a JPG or PNG file up to :kb KB.',
+    'proof_hint' => 'Use a JPG or PNG file up to :limit.',
     'marks' => ['Present' => 'Present', 'Late' => 'Late', 'Absent' => 'Absent', 'Excused' => 'Excused'],
     'sheets' => ['draft' => 'Draft', 'submitted' => 'Submitted'],
     'corrections' => ['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected'],

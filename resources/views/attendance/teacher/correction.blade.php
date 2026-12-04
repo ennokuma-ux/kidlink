@@ -58,7 +58,7 @@
                 </div>
                 <div x-show="status === excused">
                     <x-ui.field type="file" name="proof" :label="__('attendance.proof')" accept=".jpg,.jpeg,.png"
-                        :help="__('attendance.proof_hint', ['kb' => config('kidlink.attendance.proof_max_kb')])" />
+                        :help="__('attendance.proof_hint', ['limit' => \App\Support\FileSize::megabytesFromKilobytes(config('kidlink.attendance.proof_max_kb'))])" />
                 </div>
                 <x-ui.field as="textarea" name="reason" :label="__('attendance.change_reason')" rows="3" :maxlength="config('kidlink.attendance.reason_limit')" required>{{ is_string(old('reason')) ? old('reason') : '' }}</x-ui.field>
                 <x-ui.button type="submit">{{ __('attendance.request_correction') }}</x-ui.button>

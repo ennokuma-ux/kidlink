@@ -38,6 +38,11 @@ return [
     'http_404_tag' => 'HTTP 404',
     'http_404_heading' => 'Wala nakit-i ang pahina',
     'http_404_message' => 'Wala makit-i ang pahina nga imo ginapangita. Basi ginhampad ini, ukon basi mali ang address nga imo gintype.',
+    'http_413_title' => 'File too large - KidLink', // TODO translate
+    'http_413_tag' => 'HTTP 413', // TODO translate
+    'http_413_heading' => 'File too large', // TODO translate
+    'http_413_message' => 'The file is too big to send. Choose a smaller photo or file. Child photos can be up to :limit. Go back and try again.', // TODO translate
+    'http_413_back' => 'Go back', // TODO translate
     'http_419_title' => 'Natapos na ang pahina - KidLink',
     'http_419_tag' => 'HTTP 419',
     'http_419_heading' => 'Natapos na ang pahina',

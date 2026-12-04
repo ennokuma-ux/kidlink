@@ -38,6 +38,11 @@ return [
     'http_404_tag' => 'HTTP 404',
     'http_404_heading' => 'Hindi nahanap ang pahina',
     'http_404_message' => 'Hindi natagpuan ang pahinang hinahanap mo. Maaaring nailipat ito, o maaaring mali ang address na iyong itinype.',
+    'http_413_title' => 'File too large - KidLink', // TODO translate
+    'http_413_tag' => 'HTTP 413', // TODO translate
+    'http_413_heading' => 'File too large', // TODO translate
+    'http_413_message' => 'The file is too big to send. Choose a smaller photo or file. Child photos can be up to :limit. Go back and try again.', // TODO translate
+    'http_413_back' => 'Go back', // TODO translate
     'http_419_title' => 'Nag-expire ang pahina - KidLink',
     'http_419_tag' => 'HTTP 419',
     'http_419_heading' => 'Nag-expire ang pahina',

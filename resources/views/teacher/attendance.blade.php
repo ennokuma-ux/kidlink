@@ -103,7 +103,7 @@
                                 @endif
                                 <x-ui.field type="file" name="marks[{{ $child->id }}][proof]" :label="__('attendance.proof')"
                                     :error-key="$key.'.proof'" accept=".jpg,.jpeg,.png"
-                                    :help="__('attendance.proof_hint', ['kb' => config('kidlink.attendance.proof_max_kb')])"
+                                    :help="__('attendance.proof_hint', ['limit' => \App\Support\FileSize::megabytesFromKilobytes(config('kidlink.attendance.proof_max_kb'))])"
                                     :data-proof-required="config('kidlink.attendance.excused_proof_required') && ! $draft?->proof_path ? 'true' : 'false'" />
                             </div>
                         </div>
