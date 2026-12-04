@@ -68,7 +68,7 @@
                     data-category-chip="{{ $category }}">{{ $prefix }}</x-ui.button>
             @endforeach
         </nav>
-        <x-ui.card>
+        <x-ui.card data-ajax-filter-scope>
             <form method="GET" action="{{ route($target) }}" class="flex flex-wrap items-end gap-3">
                 @foreach(['tab', 'student', 'evaluation', 'section', 'school_year', 'category'] as $hidden)
                     @isset($filters[$hidden])
@@ -126,17 +126,19 @@
                 <x-school-year.pagination :paginator="$sections" />
             </details>
         </x-ui.card>
-        @forelse($recommendations as $row)
-            @include('expert.recommendation', ['row' => $row, 'reviewable' => !$admin])
-        @empty
-            <x-ui.empty-state :message="__('expert.empty')" />
-        @endforelse
-        <x-school-year.pagination :paginator="$recommendations" />
+        <div class="space-y-5" data-ajax-filter-scope>
+            @forelse($groups as $group)
+                @include('expert.child-group', ['group' => $group, 'reviewable' => !$admin])
+            @empty
+                <x-ui.empty-state :message="__('expert.empty')" />
+            @endforelse
+            <x-school-year.pagination :paginator="$recommendations" />
+        </div>
     </div>
 @endsection
 
 @push('scripts')
-<script>
+<script data-page-script>
     // Saves the explainer's open or closed state so it stays that way on the next visit.
     document.getElementById('recommendation-guide')?.addEventListener('toggle', function () {
         const token = document.querySelector('meta[name="csrf-token"]')?.content;

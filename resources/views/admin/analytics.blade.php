@@ -15,7 +15,7 @@
 
 
 <x-analytics-scope-bar route="admin.analytics.index" :scope="$scope" :section="$section" :student="$selectedStudent"
-                       :sort="$sort" :shown="count($students)" :total="$totalStudents" :legend="$sectionLegend" />
+                       :sort="$sort" :shown="$scopeCount" :total="$totalStudents" :legend="$sectionLegend" />
 
 {{-- Narrative overview built from the live figures --}}
 <div class="bg-gradient-to-r from-[#fff0e6] to-[#fde8ef] border border-[#ffd9c2] rounded-xl p-5 mb-6">
@@ -61,8 +61,8 @@
                 'pct' => $summary['avg_game_pct'],
                 'rate' => $summary['attendance_rate'],
             ]) }}
-            @if($needsSupport)
-                {{ __('analytics.system_lowest', ['pct' => $needsSupport[0]['avg_pct']]) }}
+            @if($lowestAccuracy !== null)
+                {{ __('analytics.system_lowest', ['pct' => $lowestAccuracy]) }}
             @endif
         @endif
     </p>
@@ -70,7 +70,7 @@
 
 {{-- Stated outright, above the stats: a missing record cannot be seen in an average --}}
 <x-intervention-panel :recommendations="$recommendations" :missing-records="$missingRecords"
-    :target="route('admin.recommendations.index', $selectedStudent ? ['student' => $selectedStudent->id] : [])" />
+    route="admin.recommendations.index" :student="$selectedStudent" />
 
 {{-- Headline stats. A single-student view swaps the centre-wide counters for
      that child's own numbers, so the page never mixes the two scales. --}}
@@ -231,7 +231,7 @@
 
 @unless($selectedStudent)
 {{-- Teacher workload --}}
-<div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+<div class="bg-white rounded-xl shadow-sm p-6 mb-6" data-ajax-filter-scope>
     <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.teacher_caseload') }}</h3>
     <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.tc_subtitle') }}</p>
     <div class="overflow-x-auto">
@@ -269,11 +269,12 @@
             </tbody>
         </table>
     </div>
+    <x-school-year.pagination :paginator="$teacherWorkload" />
 </div>
 
 {{-- Student tables --}}
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-    <div class="bg-white rounded-xl shadow-sm p-6">
+    <div class="bg-white rounded-xl shadow-sm p-6" data-ajax-filter-scope>
         <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.top_performing') }}</h3>
         <x-ui.chart-note id="top-performing-note" class="mb-3" :text="$narration['top'] ?? null" />
         <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.tp_subtitle') }}</p>
@@ -315,9 +316,10 @@
                 </tbody>
             </table>
         </div>
+        <x-school-year.pagination :paginator="$topStudents" />
     </div>
 
-    <div class="bg-white rounded-xl shadow-sm p-6">
+    <div class="bg-white rounded-xl shadow-sm p-6" data-ajax-filter-scope>
         <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.needing_support') }}</h3>
         <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.rs_subtitle') }}</p>
         <div class="overflow-x-auto">
@@ -358,6 +360,7 @@
                 </tbody>
             </table>
         </div>
+        <x-school-year.pagination :paginator="$needsSupport" />
     </div>
 </div>
 @endunless

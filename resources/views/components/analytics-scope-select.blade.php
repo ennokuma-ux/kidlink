@@ -96,7 +96,11 @@
                     </a>
                 </template>
             </div>
-            @if($paged)<x-school-year.pagination :paginator="$students" />@endif
+            @if($paged)
+                <div data-ajax-filter-scope>
+                    <x-school-year.pagination :paginator="$students" />
+                </div>
+            @endif
             <p x-show="filtered.length === 0" class="text-sm text-[#6b7280] text-center py-3">{{ __('analytics.scope_no_match') }}</p>
         @endif
     </div>

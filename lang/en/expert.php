@@ -3,6 +3,9 @@
 return [
     'title' => 'Recommendations',
     'full_list' => 'View all recommendations',
+    'group_total' => '{1} :count recommendation|[2,*] :count recommendations',
+    'group_count' => ':count :label',
+    'view_child_all' => 'View all :count for this child',
     'rule_base' => 'Rule base',
     'pending' => 'Pending',
     'history' => 'History',

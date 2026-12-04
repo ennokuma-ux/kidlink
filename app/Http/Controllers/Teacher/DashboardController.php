@@ -144,7 +144,7 @@ class DashboardController extends Controller
         $levelStudent = $allStudents->firstWhere('id', (int) $levelStudentId);
         $levelProgress = $this->levelProgress($levelStudent ? [$levelStudent->id] : []);
         $currentGameLevels = $levelStudent ? ($gameProgress->forStudents([$levelStudent->id], AnalyticsService::GAME_TYPES)[$levelStudent->id] ?? []) : [];
-        $recommendations = $expert->top($request->user(), $studentIds);
+        $recommendations = $expert->topByChild($request->user(), $studentIds);
         $missingRecords = $expert->missing($request->user(), $studentIds);
         $topicStandings = [];
         $topicLeaderboards = [];

@@ -12,7 +12,11 @@ use App\Models\User;
 use App\Modules\Attendance\Enums\AttendanceStatus;
 use App\Modules\Eccd\Services\EccdAnalytics;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as SqlBuilder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class AnalyticsService
 {
@@ -775,112 +779,119 @@ public const ECCD_DOMAIN_SHORT = [
     }
 
     // Reports each CDW's caseload, game accuracy, and mean official standard score.
-    public function teacherWorkload(int $limit = 10): array
+    public function teacherWorkload(): LengthAwarePaginator
     {
-        $teachers = User::where('role', 'teacher')->orderBy('first_name')->get();
-
-        $studentCounts = Student::selectRaw('teacher_id, COUNT(*) as total, SUM(CASE WHEN is_active THEN 1 ELSE 0 END) as active')
-            ->whereNotNull('teacher_id')
-            ->groupBy('teacher_id')
-            ->get()
-            ->keyBy('teacher_id');
-
-        $scoreRows = GameScore::whereIn('student_id', Student::whereNotNull('teacher_id')->select('id'))
+        $scores = GameScore::query()
             ->join('students', 'game_scores.student_id', '=', 'students.id')
             ->whereNotNull('students.teacher_id')
-            ->selectRaw('students.teacher_id, COUNT(*) as plays, ' . self::ACCURACY_SQL . ' as avg_pct')
-            ->groupBy('students.teacher_id')
-            ->get()
-            ->keyBy('teacher_id');
+            ->selectRaw('students.teacher_id, COUNT(*) AS plays, '.self::ACCURACY_SQL.' AS avg_pct')
+            ->groupBy('students.teacher_id');
 
-        $eccdRows = $this->eccd->latest()
+        $eccd = $this->eccd->latest()
             ->join('students', 'evaluations.student_id', '=', 'students.id')
             ->whereNotNull('students.teacher_id')
-            ->selectRaw('students.teacher_id, AVG(evaluations.standard_score) as score')
-            ->groupBy('students.teacher_id')
-            ->get()
-            ->keyBy('teacher_id');
+            ->selectRaw('students.teacher_id, ROUND(AVG(evaluations.standard_score)) AS eccd_score')
+            ->groupBy('students.teacher_id');
 
-        $workload = [];
-        foreach ($teachers as $teacher) {
-            $students = $studentCounts->get($teacher->id);
-            $scores = $scoreRows->get($teacher->id);
-            $eccd = $eccdRows->get($teacher->id);
-
-            $workload[] = [
-                'teacher_id' => $teacher->id,
-                'name' => $teacher->full_name,
-                'students' => (int) ($students->total ?? 0),
-                'active_students' => (int) ($students->active ?? 0),
-                'plays' => (int) ($scores->plays ?? 0),
-                'avg_pct' => $scores ? (int) round((float) $scores->avg_pct) : 0,
-                'eccd_score' => $eccd?->score === null ? null : (int) round((float) $eccd->score),
-            ];
-        }
-
-        return $this->sortByPct($workload, $limit);
+        return User::activeChildDevelopmentWorkers()
+            ->select('users.id', 'users.first_name', 'users.last_name', 'scores.plays', 'eccd.eccd_score')
+            ->selectRaw('COALESCE(ROUND(scores.avg_pct), 0) AS avg_pct')
+            ->withCount([
+                'teacherStudents as student_total',
+                'teacherStudents as active_student_total' =>
+                    // Counts only active children in the active caseload column.
+                    fn (Builder $children) => $children->where('students.is_active', true),
+            ])
+            ->leftJoinSub($scores, 'scores', 'scores.teacher_id', '=', 'users.id')
+            ->leftJoinSub($eccd, 'eccd', 'eccd.teacher_id', '=', 'users.id')
+            ->orderByDesc('avg_pct')->orderBy('users.first_name')->orderBy('users.id')
+            ->paginate(config('kidlink.analytics.caseload_page_size'), ['*'], 'caseload_page')->withQueryString()
+            ->through(
+                // Formats the ranked worker's counts and scores for the caseload table.
+                fn (User $teacher): array => [
+                    'teacher_id' => $teacher->id,
+                    'name' => $teacher->full_name,
+                    'students' => (int) $teacher->student_total,
+                    'active_students' => (int) $teacher->active_student_total,
+                    'plays' => (int) $teacher->plays,
+                    'avg_pct' => (int) $teacher->avg_pct,
+                    'eccd_score' => $teacher->eccd_score === null ? null : (int) $teacher->eccd_score,
+                ]
+            );
     }
 
-    /**
-     * Students with the strongest recorded game performance.
-     */
-    public function topStudents(int $limit = 8, ?array $studentIds = null): array
+    // Pages the top performing children in the selected sort order.
+    public function topStudents(?array $studentIds = null, string $sort = 'performance', ?int $page = null): LengthAwarePaginator
     {
-        $query = GameScore::selectRaw('student_id, ' . self::ACCURACY_SQL . ' as avg_pct, COUNT(*) as plays, MAX(level) as best_level')
-            ->groupBy('student_id')
-            ->havingRaw(self::ACCURACY_SQL . ' IS NOT NULL')
-            ->orderByDesc('avg_pct');
-
-        if ($studentIds !== null) {
-            $query->whereIn('student_id', $studentIds);
-        }
-
-        return $query->limit($limit)
-            ->get()
-            ->map(function ($row) {
-                $student = Student::find($row->student_id);
-                return [
-                    'student_id' => $row->student_id,
-                    'name' => $student?->name ?? 'Unknown',
-                    'class_name' => $student?->class_name,
-                    'avg_pct' => (int) round((float) $row->avg_pct),
-                    'plays' => (int) $row->plays,
-                    'best_level' => (int) $row->best_level,
-                ];
-            })
-            ->values()
-            ->all();
+        return $this->studentRanking($studentIds, $sort, 'desc', 'top_page', $page);
     }
 
-    /**
-     * Students with the weakest recorded game performance.
-     */
-    public function studentsNeedingSupport(int $limit = 8, ?array $studentIds = null): array
+    // Pages the children with the lowest performance in the selected sort order.
+    public function studentsNeedingSupport(?array $studentIds = null, string $sort = 'performance'): LengthAwarePaginator
     {
-        $query = GameScore::selectRaw('student_id, ' . self::ACCURACY_SQL . ' as avg_pct, COUNT(*) as plays')
-            ->groupBy('student_id')
-            ->havingRaw(self::ACCURACY_SQL . ' IS NOT NULL')
-            ->orderBy('avg_pct');
+        return $this->studentRanking($studentIds, $sort, 'asc', 'support_page');
+    }
 
-        if ($studentIds !== null) {
-            $query->whereIn('student_id', $studentIds);
+    // Applies the selected SQL order to ranked children before slicing the page.
+    private function studentRanking(?array $studentIds, string $sort, string $direction, string $pageName, ?int $page = null): LengthAwarePaginator
+    {
+        $query = Student::query()->joinSub($this->rankingScores($studentIds), 'scores', 'scores.student_id', '=', 'students.id')
+            ->select('students.*', 'scores.avg_pct', 'scores.plays', 'scores.best_level');
+        if ($sort === 'section') {
+            $this->orderStudentSections($query);
+        } elseif ($sort === 'name') {
+            $query->orderByRaw("LOWER(COALESCE(students.full_name, students.first_name || ' ' || students.last_name))");
         }
 
-        return $query->limit($limit)
-            ->get()
-            ->map(function ($row) {
-                $student = Student::find($row->student_id);
-                return [
-                    'student_id' => $row->student_id,
-                    'name' => $student?->name ?? 'Unknown',
-                    'class_name' => $student?->class_name,
-                    'teacher' => $student?->teacher?->full_name,
-                    'avg_pct' => (int) round((float) $row->avg_pct),
-                    'plays' => (int) $row->plays,
-                ];
-            })
-            ->values()
-            ->all();
+        return $query->with('teacher:id,first_name,last_name')
+            ->orderBy('scores.avg_pct', $direction)->orderBy('students.id')
+            ->paginate(config('kidlink.analytics.ranking_page_size'), ['*'], $pageName, $page)->withQueryString()
+            ->through(
+                // Formats the game ranking and child details for the view.
+                fn (Student $child): array => [
+                    'student_id' => $child->id,
+                    'name' => $child->name,
+                    'class_name' => $child->class_name,
+                    'teacher' => $child->teacher?->full_name,
+                    'avg_pct' => (int) round((float) $child->avg_pct),
+                    'plays' => (int) $child->plays,
+                    'best_level' => (int) $child->best_level,
+                ]
+            );
+    }
+
+    // Aggregates recorded game accuracy for each child in the ranking cohort.
+    private function rankingScores(?array $studentIds): SqlBuilder
+    {
+        $query = GameScore::query()->selectRaw('student_id, '.self::ACCURACY_SQL.' AS avg_pct, COUNT(*) AS plays, MAX(level) AS best_level')
+            ->groupBy('student_id')->havingRaw(self::ACCURACY_SQL.' IS NOT NULL');
+
+        return ($studentIds === null ? $query : $query->whereIntegerInRaw('student_id', $studentIds))->toBase();
+    }
+
+    // Finds the lowest accuracy for the narrative regardless of the table's sort or page.
+    public function lowestStudentAccuracy(?array $studentIds): ?int
+    {
+        $lowest = DB::query()->fromSub($this->rankingScores($studentIds), 'scores')->min('avg_pct');
+
+        return $lowest === null ? null : (int) round((float) $lowest);
+    }
+
+    // Adds category scores and points only for the children displayed in the ranking tables.
+    public function attachRankingScores(LengthAwarePaginator ...$pages): void
+    {
+        $ids = collect($pages)->flatMap(
+            // Extracts the child IDs on each ranking page.
+            fn (LengthAwarePaginator $page) => $page->pluck('student_id')
+        )->unique()->values()->all();
+        $scores = collect($this->studentCategoryBreakdown($ids))->keyBy('student_id');
+
+        foreach ($pages as $page) {
+            $page->through(
+                // Adds scores to the existing row without changing its rank.
+                fn (array $row): array => $row + ($scores->get($row['student_id']) ?? ['games' => [], 'total_points' => 0])
+            );
+        }
     }
 
     /**
@@ -983,59 +994,41 @@ public const ECCD_DOMAIN_SHORT = [
     }
 
     // Counts children by stored section key in canonical order.
-    public function sectionLegend($students): array
+    public function sectionLegend(Collection $students): array
     {
         $counts = $students
+            // Uses the unassigned label when the child has no stored section.
             ->groupBy(fn (Student $student) => $student->class_name ?: Student::UNASSIGNED_SECTION)
             ->map->count();
 
+        return $this->sectionLegendFromCounts($counts);
+    }
+
+    // Gives SQL section totals the same order and colors as roster legends.
+    public function sectionLegendFromCounts(Collection $counts): array
+    {
         $labels = collect(array_keys(\App\Support\SectionPlacement::ranges()))
-            ->merge($counts->keys()->reject(fn ($label) => in_array($label, array_keys(\App\Support\SectionPlacement::ranges()), true)))
-            ->reject(fn ($label) => $label === Student::UNASSIGNED_SECTION)
+            ->merge($counts->keys())
+            ->reject(
+                // Moves the unassigned label to the end of the legend.
+                fn ($label) => $label === Student::UNASSIGNED_SECTION
+            )
             ->push(Student::UNASSIGNED_SECTION)
-            ->filter(fn ($label) => $counts->has($label))
+            ->filter(
+                // Omits configured sections with no students.
+                fn ($label) => $counts->has($label)
+            )
             ->unique()
             ->values();
 
         return $labels
+            // Formats the section count with its shared theme color.
             ->map(fn (string $label) => [
                 'label' => $label,
                 'color' => Student::colorForSection($label === Student::UNASSIGNED_SECTION ? null : $label),
-                'total' => $counts->get($label, 0),
+                'total' => (int) $counts->get($label, 0),
             ])
             ->all();
-    }
-
-    /**
-     * Orders student level rows by section, by name, or leaves the ranking the
-     * query produced untouched. Rows may carry their own class_name, or the
-     * section can be looked up from the id map the caller already has.
-     */
-    public function sortStudentRows(array $rows, string $sort, array $sectionByStudent = []): array
-    {
-        if ($sort === 'name') {
-            usort($rows, fn ($a, $b) => strcasecmp((string) ($a['name'] ?? ''), (string) ($b['name'] ?? '')));
-
-            return $rows;
-        }
-
-        if ($sort !== 'section') {
-            return $rows;
-        }
-
-        $sectionFor = function (array $row) use ($sectionByStudent) {
-            if (array_key_exists('class_name', $row)) {
-                return $row['class_name'];
-            }
-
-            return $sectionByStudent[$row['student_id'] ?? null] ?? null;
-        };
-
-        usort($rows, function ($a, $b) use ($sectionFor) {
-            return $this->sectionSortKey($sectionFor($a)) <=> $this->sectionSortKey($sectionFor($b));
-        });
-
-        return $rows;
     }
 
     // Sorts configured age groups first and unassigned children last.
@@ -1069,20 +1062,26 @@ public const ECCD_DOMAIN_SHORT = [
     }
 
     // Orders a paginated child query consistently with the analytics sort options.
-    public function orderStudentQuery(\Illuminate\Database\Eloquent\Builder $students, string $sort): \Illuminate\Database\Eloquent\Builder
+    public function orderStudentQuery(Builder $students, string $sort): Builder
     {
         if ($sort === 'section') {
-            $groups = array_keys(\App\Support\SectionPlacement::ranges());
-            $cases = [];
-            foreach ($groups as $index => $group) {
-                $cases[] = 'WHEN ? THEN '.(int) $index;
-            }
-            $students->orderByRaw('CASE students.class_name '.implode(' ', $cases).' ELSE '.count($groups).' END', $groups)
-                ->orderByRaw("CASE WHEN students.class_name IS NULL OR students.class_name = '' THEN 1 ELSE 0 END")
-                ->orderByRaw('LOWER(students.class_name)');
+            $this->orderStudentSections($students);
         }
 
         return $students->orderByRaw('LOWER(students.first_name)')->orderByRaw('LOWER(students.last_name)')->orderBy('students.id');
+    }
+
+    // Orders canonical age groups first and unassigned children last in SQL.
+    private function orderStudentSections(Builder $students): void
+    {
+        $groups = array_keys(\App\Support\SectionPlacement::ranges());
+        $cases = [];
+        foreach ($groups as $index => $group) {
+            $cases[] = 'WHEN ? THEN '.(int) $index;
+        }
+        $students->orderByRaw('CASE students.class_name '.implode(' ', $cases).' ELSE '.count($groups).' END', $groups)
+            ->orderByRaw("CASE WHEN students.class_name IS NULL OR students.class_name = '' THEN 1 ELSE 0 END")
+            ->orderByRaw('LOWER(students.class_name)');
     }
 
     // Pages the attendance roster in SQL and summarizes only the visible children.
@@ -1149,15 +1148,5 @@ public const ECCD_DOMAIN_SHORT = [
         }
 
         return $rows;
-    }
-
-    /**
-     * Sort a list of rows that carry an avg_pct key, highest first.
-     */
-    private function sortByPct(array $rows, int $limit): array
-    {
-        usort($rows, fn($a, $b) => $b['avg_pct'] <=> $a['avg_pct']);
-
-        return array_slice($rows, 0, $limit);
     }
 }

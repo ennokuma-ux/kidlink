@@ -4,6 +4,9 @@
 return [
     'title' => 'Recommendations',
     'full_list' => 'View all recommendations',
+    'group_total' => '{1} :count recommendation|[2,*] :count recommendations', // TODO translate
+    'group_count' => ':count :label', // TODO translate
+    'view_child_all' => 'View all :count for this child', // TODO translate
     'rule_base' => 'Rule base',
     'pending' => 'Pending',
     'history' => 'History',

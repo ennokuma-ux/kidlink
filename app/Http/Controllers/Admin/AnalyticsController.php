@@ -4,26 +4,37 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Student;
-use App\Services\AnalyticsService;
-use App\Modules\Expert\Services\RecommendationQueries;
 use App\Modules\Analytics\Services\ChartNarrator;
+use App\Modules\Enrollment\EnrollmentRules;
+use App\Modules\Expert\Services\RecommendationQueries;
+use App\Modules\Profiling\Actions\SearchChildAccounts;
+use App\Modules\Profiling\CdwRecordFilters;
+use App\Services\AnalyticsService;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class AnalyticsController extends Controller
 {
-    /**
-     * How the student level tables can be ordered. "performance" leaves the
-     * ranking the query produced untouched.
-     */
+    // Lists the supported SQL sort orders for student rankings.
     public const SORT_OPTIONS = ['section', 'name', 'performance'];
 
+    // Shares analytics queries across the admin views.
     public function __construct(private AnalyticsService $analytics) {}
 
     // Shows analytics for the selected child, section, or cohort.
-    public function index(Request $request, RecommendationQueries $expert, ChartNarrator $narrator)
+    public function index(Request $request, RecommendationQueries $expert, ChartNarrator $narrator): View
     {
-        $allStudents = Student::whereRaw('is_active = true')->get();
-        $availableSections = $this->analytics->availableSections($allStudents);
+        $roster = Student::query()->where('is_active', true);
+        $sectionStats = (clone $roster)
+            ->selectRaw("COALESCE(NULLIF(class_name, ''), ?) AS section_key, COUNT(*) AS total, MAX(id) AS sample_id", [Student::UNASSIGNED_SECTION])
+            ->groupBy('section_key')->orderBy('section_key')->toBase()->get();
+        $availableSections = $this->analytics->availableSections($sectionStats->where('section_key', '!=', Student::UNASSIGNED_SECTION)->map(
+            // Adapts the occupied section keys to the shared section ordering.
+            fn (object $row): array => ['class_name' => $row->section_key]
+        ));
+        $sectionCounts = $sectionStats->pluck('total', 'section_key');
 
         $section = trim((string) $request->query('section', ''));
         if ($section !== '' && ! in_array($section, $availableSections, true)) {
@@ -35,49 +46,32 @@ class AnalyticsController extends Controller
             $sort = 'section';
         }
 
-        $studentParam = $request->query('student');
-        $hasStudent = $studentParam !== null && $studentParam !== ''
-            && $allStudents->contains('id', (int) $studentParam);
+        $studentId = $request->integer('student');
+        $selectedStudent = $studentId > 0 ? (clone $roster)->find($studentId) : null;
+        if ($section !== '' && $selectedStudent?->class_name !== $section) {
+            $selectedStudent = null;
+        }
 
         $scope = match (true) {
-            $hasStudent => 'individual',
+            $selectedStudent !== null => 'individual',
             $section !== '' => 'section',
             $request->query('scope') === 'all' => 'all',
             default => null,
         };
 
         if ($scope === null) {
-            return view('admin.analytics-select', [
-                'availableSections' => $availableSections,
-                'allStudents' => $allStudents->sortBy('name')->values(),
-            ]);
+            return $this->chooser($request, $roster, $availableSections, $sectionStats, $sectionCounts);
         }
 
-        $students = $section === ''
-            ? $allStudents->values()
-            : $allStudents->where('class_name', $section)->values();
-
-
-        $allScoredIds = $allStudents->pluck('id')->all();
-
-        $studentOptions = $students;
-        $selectedStudent = null;
-        $studentId = $request->query('student');
-        if ($studentId !== null && $studentId !== '') {
-            $selectedStudent = $studentOptions->firstWhere('id', (int) $studentId);
-        }
-
-        if ($selectedStudent) {
-            $students = collect([$selectedStudent]);
-        }
-
+        $allScoredIds = $roster->pluck('id')->all();
+        $totalStudents = count($allScoredIds);
         $scopedIds = match (true) {
-            (bool) $selectedStudent => [$selectedStudent->id],
-            $section !== '' => $students->pluck('id')->all(),
+            $selectedStudent !== null => [$selectedStudent->id],
+            $section !== '' => $roster->where('class_name', $section)->pluck('id')->all(),
             default => null,
         };
-
-        $recommendationIds = $scopedIds ?? $allStudents->pluck('id')->all();
+        $analyticsStudentIds = $scopedIds ?? $allScoredIds;
+        $scopeCount = count($analyticsStudentIds);
 
         $system = $this->analytics->systemSummary();
         $summary = $this->analytics->summary($scopedIds);
@@ -86,46 +80,24 @@ class AnalyticsController extends Controller
         $attendanceRate = $this->analytics->attendanceRateTrend($scopedIds, 6);
         $attendancePeriod = $this->analytics->attendancePeriod($scopedIds, (string) $request->query('att_mode', 'week'), $request->query('att_date'));
         $weeklyBreakdown = $attendancePeriod['rows'];
-        // Keeps the rest of the filters when changing the chart period.
-        $attendanceKeep = collect($request->query())->except(['att_mode', 'att_date'])->filter(fn ($value) => is_scalar($value))->all();
-        $analyticsStudentIds = $scopedIds ?? $allStudents->pluck('id')->all();
+        $attendanceKeep = collect($request->query())->except(['att_mode', 'att_date'])->filter(
+            // Keeps scalar query parameters when switching the attendance period.
+            fn ($value) => is_scalar($value)
+        )->all();
         $gamePerformance = $this->analytics->gamePerformance($analyticsStudentIds);
         $eccdBands = $this->analytics->eccdBands($scopedIds);
         $gamePlayTrend = $this->analytics->gamePlayTrend($scopedIds, 8);
-        $teacherWorkload = $this->analytics->teacherWorkload(10);
-        $topStudents = $this->analytics->topStudents(8, $scopedIds);
-        $needsSupport = $this->analytics->studentsNeedingSupport(8, $scopedIds);
+        $teacherWorkload = $this->analytics->teacherWorkload();
+        $topStudents = $this->analytics->topStudents($scopedIds, $sort);
+        $needsSupport = $this->analytics->studentsNeedingSupport($scopedIds, $sort);
+        $firstTopPage = $topStudents->onFirstPage() ? $topStudents : $this->analytics->topStudents($scopedIds, $sort, page: 1);
+        $lowestAccuracy = $selectedStudent === null ? $this->analytics->lowestStudentAccuracy($scopedIds) : null;
+        $this->analytics->attachRankingScores($topStudents, $needsSupport);
         $classDistribution = $this->analytics->classDistribution(null);
-        $recommendations = $expert->top($request->user(), $recommendationIds);
-        $missingRecords = $expert->missing($request->user(), $recommendationIds);
-
-        $breakdownIds = $scopedIds ?? $recommendationIds;
-        $breakdown = collect($this->analytics->studentCategoryBreakdown($breakdownIds))
-            ->keyBy('student_id');
+        $recommendations = $expert->topByChild($request->user(), $analyticsStudentIds);
+        $missingRecords = $expert->missing($request->user(), $analyticsStudentIds);
         $sectionScores = $this->analytics->sectionScoreBreakdown($allScoredIds);
-
-        // Attaches the category scores to both game ranking lists.
-        $attachScores = function (array $rows) use ($breakdown) {
-            // Reads the score summary for this ranked child.
-            return array_map(function (array $row) use ($breakdown) {
-                $scores = $breakdown->get($row['student_id']);
-
-                return array_merge($row, [
-                    'games' => $scores['games'] ?? [],
-                    'domain_overall' => $scores['domain_overall'] ?? null,
-                    'total_points' => $scores['total_points'] ?? 0,
-                ]);
-            }, $rows);
-        };
-
-        $topStudents = $attachScores($topStudents);
-        $needsSupport = $attachScores($needsSupport);
-
-        $topStudents = $this->analytics->sortStudentRows($topStudents, $sort);
-        $needsSupport = $this->analytics->sortStudentRows($needsSupport, $sort);
-
-        $sectionLegend = $this->analytics->sectionLegend($allStudents);
-        $totalStudents = $allStudents->count();
+        $sectionLegend = $this->analytics->sectionLegendFromCounts($sectionCounts);
         $dataQuality = [
             ['label' => __('analytics.dq_no_teacher'), 'count' => $system['unassigned_students'], 'severity' => $system['unassigned_students'] > 0 ? 'high' : 'ok'],
             ['label' => __('analytics.dq_no_parent'), 'count' => $system['unlinked_students'], 'severity' => $system['unlinked_students'] > 0 ? 'medium' : 'ok'],
@@ -137,20 +109,23 @@ class AnalyticsController extends Controller
         // Applies the configured game accuracy label.
         $describe = fn($pct) => $this->analytics->describe((float) $pct);
 
-        $gameRows = collect($gamePerformance)->filter()->map(static fn ($game, $name): array => [
-            'game_type' => $name, 'avg_pct' => data_get($game, 'avg_pct', 0), 'plays' => data_get($game, 'attempts', 0)]);
+        $gameRows = collect($gamePerformance)->filter()->map(
+            // Supplies play counts and accuracy for the chart narration.
+            static fn ($game, $name): array => [
+                'game_type' => $name, 'avg_pct' => data_get($game, 'avg_pct', 0), 'plays' => data_get($game, 'attempts', 0),
+            ]
+        );
         $narration = [
             'growth' => $narrator->roleGrowth($roleGrowth), 'attendance' => $narrator->monthlyRate($attendanceRate),
             'games' => $narrator->weeklyGames($gamePlayTrend), 'weekday' => $narrator->weekdayAbsences($weeklyBreakdown),
             'scaled' => $narrator->scaledBands($eccdBands), 'standard' => $narrator->standardBands($eccdBands),
-            'popularity' => $narrator->gameScores($gameRows, []), 'top' => $narrator->topSection($topStudents),
+            'popularity' => $narrator->gameScores($gameRows, []), 'top' => $narrator->topSection($firstTopPage->getCollection()),
             'classes' => $narrator->distribution(collect($classDistribution)->pluck('total', 'class_name')),
         ];
 
         return view('admin.analytics', compact(
             'narration',
-            'students',
-            'studentOptions',
+            'scopeCount',
             'selectedStudent',
             'system',
             'summary',
@@ -165,6 +140,7 @@ class AnalyticsController extends Controller
             'teacherWorkload',
             'topStudents',
             'needsSupport',
+            'lowestAccuracy',
             'classDistribution',
             'sectionScores',
             'recommendations',
@@ -179,5 +155,26 @@ class AnalyticsController extends Controller
             'sectionLegend',
             'totalStudents'
         ));
+    }
+
+    // Loads the chooser page and one current placement label per occupied section.
+    private function chooser(Request $request, Builder $roster, array $availableSections, Collection $sectionStats, Collection $sectionCounts): View
+    {
+        $filters = $request->validate(['age_group' => EnrollmentRules::ageGroupRule()]);
+        $placements = (clone $roster)->with('currentEnrollment.section')
+            ->whereIntegerInRaw('id', $sectionStats->whereIn('section_key', $availableSections)->pluck('sample_id')->all())
+            ->get()->keyBy('class_name');
+        $children = CdwRecordFilters::age($roster, $filters['age_group'] ?? null)->with('currentEnrollment.section');
+
+        return view('admin.analytics-select', [
+            'availableSections' => $availableSections,
+            'allStudents' => app(SearchChildAccounts::class)->page(
+                $children, trim($request->string('q')->toString()), max(1, $request->integer('page', 1)),
+                CdwRecordFilters::pageSize(),
+            )->withQueryString(),
+            'totalStudents' => $sectionCounts->sum(),
+            'sectionLabels' => $placements,
+            'sectionCounts' => $sectionCounts->all(),
+        ]);
     }
 }

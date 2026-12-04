@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\GameScore;
 use App\Models\Student;
 use App\Models\User;
-use App\Services\AnalyticsService;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -237,8 +236,8 @@ class AnalyticsSectionFilterTest extends TestCase
         $filtered = $this->actingAs($this->admin)->get('/admin/analytics?section=' . urlencode('3 years to 4 years 11 months'));
 
         $this->assertCount(2, $all->viewData('topStudents'));
-        $this->assertSame(['Ben Cruz'], array_column($filtered->viewData('topStudents'), 'name'));
-        $this->assertSame(['Ben Cruz'], array_column($filtered->viewData('needsSupport'), 'name'));
+        $this->assertSame(['Ben Cruz'], $filtered->viewData('topStudents')->pluck('name')->all());
+        $this->assertSame(['Ben Cruz'], $filtered->viewData('needsSupport')->pluck('name')->all());
 
         $sections = collect($filtered->viewData('classDistribution'))->keyBy('class_name');
         $this->assertCount(2, $sections);
@@ -254,7 +253,7 @@ class AnalyticsSectionFilterTest extends TestCase
 
         $response = $this->actingAs($this->admin)->get('/admin/analytics?scope=all&sort=section');
 
-        $this->assertSame(['Zoe Young', 'Ana Young'], array_column($response->viewData('topStudents'), 'name'));
+        $this->assertSame(['Zoe Young', 'Ana Young'], $response->viewData('topStudents')->pluck('name')->all());
     }
 
     // Orders the Super Admin leaderboard alphabetically across sections.
@@ -265,7 +264,7 @@ class AnalyticsSectionFilterTest extends TestCase
 
         $response = $this->actingAs($this->admin)->get('/admin/analytics?scope=all&sort=name');
 
-        $this->assertSame(['Ana Young', 'Zoe Young'], array_column($response->viewData('topStudents'), 'name'));
+        $this->assertSame(['Ana Young', 'Zoe Young'], $response->viewData('topStudents')->pluck('name')->all());
     }
 
     // Keeps the canonical section colors in the Super Admin breakdown.
@@ -304,24 +303,21 @@ class AnalyticsSectionFilterTest extends TestCase
         $this->assertSame(1, $response->viewData('summary')['students']);
     }
 
-    // Checks that service sort helper leaves performance ranking alone.
-    public function test_service_sort_helper_leaves_performance_ranking_alone()
+    // Orders both game rankings by accuracy across pages when that sort is selected.
+    public function test_admin_accuracy_sort_applies_before_pagination(): void
     {
-        $rows = [
-            ['student_id' => 1, 'name' => 'Zoe', 'class_name' => '3 years to 4 years 11 months'],
-            ['student_id' => 2, 'name' => 'Ana', 'class_name' => '2-3 years old'],
-        ];
+        config(['kidlink.analytics.ranking_page_size' => 1]);
+        $this->makeStudent('Ana', 'Young', '2-3 years old', 60);
+        $this->makeStudent('Zoe', 'Young', '3 years to 4 years 11 months', 95);
 
-        $service = app(AnalyticsService::class);
+        $first = $this->actingAs($this->admin)->get('/admin/analytics?scope=all&sort=performance')->assertOk();
+        $second = $this->get('/admin/analytics?scope=all&sort=performance&top_page=2&support_page=2')->assertOk();
 
-        $this->assertSame(
-            [2, 1],
-            array_column($service->sortStudentRows($rows, 'section'), 'student_id')
-        );
-        $this->assertSame(
-            [1, 2],
-            array_column($service->sortStudentRows($rows, 'performance'), 'student_id')
-        );
+        $this->assertSame(['Zoe Young'], $first->viewData('topStudents')->pluck('name')->all());
+        $this->assertSame(['Ana Young'], $second->viewData('topStudents')->pluck('name')->all());
+        $this->assertSame(['Ana Young'], $first->viewData('needsSupport')->pluck('name')->all());
+        $this->assertSame(['Zoe Young'], $second->viewData('needsSupport')->pluck('name')->all());
+        $this->assertSame($first->viewData('narration')['top'], $second->viewData('narration')['top']);
     }
 
     // Offers individual analytics for the CDW's available child.

@@ -105,7 +105,7 @@
 
 {{-- Stated outright, above the stats: a missing record cannot be seen in an average --}}
 <x-intervention-panel :recommendations="$recommendations" :missing-records="$missingRecords"
-    :target="route('teacher.recommendations.index', $selectedStudent ? ['student' => $selectedStudent->id] : [])" />
+    route="teacher.recommendations.index" :student="$selectedStudent" />
 
 {{-- Headline stats --}}
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
