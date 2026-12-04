@@ -131,6 +131,7 @@ Route::middleware(['auth', 'active', 'role:teacher,super_admin'])->prefix('child
     Route::get('/guardians/{guardian}/edit', [GuardianController::class, 'edit'])->can('update', ['guardian', 'student'])->name('guardians.edit');
     Route::put('/guardians/{guardian}', [GuardianController::class, 'update'])->name('guardians.update');
     Route::post('/guardians/{guardian}/link', [GuardianController::class, 'link'])->name('guardians.link');
+    Route::post('/guardians/accounts/{user}/link', [GuardianController::class, 'linkAccount'])->name('guardians.link-account');
     Route::delete('/guardians/{guardian}/link', [GuardianController::class, 'unlink'])->can('manageLink', ['guardian', 'student'])->name('guardians.unlink');
     Route::delete('/guardians/{guardian}', [GuardianController::class, 'destroy'])->can('update', ['guardian', 'student'])->name('guardians.destroy');
 

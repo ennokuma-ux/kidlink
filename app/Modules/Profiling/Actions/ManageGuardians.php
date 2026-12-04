@@ -82,6 +82,19 @@ class ManageGuardians
         });
     }
 
+    // Links a parent login through its existing or newly created guardian profile.
+    public function linkAccount(User $actor, Student $student, User $parent, array $data): void
+    {
+        DB::transaction(function () use ($actor, $student, $parent, $data): void {
+            $child = Student::query()->lockForUpdate()->findOrFail($student->id);
+            Gate::forUser($actor)->authorize('linkGuardianAccount', $child);
+
+            $login = User::query()->lockForUpdate()->findOrFail($parent->id);
+            $guardian = $this->forLogin($login->email, $login->only(['first_name', 'last_name', 'contact']), '');
+            $this->saveLink($child, $guardian, $data, linkOnly: true);
+        });
+    }
+
     // Saves the shared person record and the school-specific relationship together.
     public function update(User $actor, Student $student, Guardian $guardian, array $data): void
     {

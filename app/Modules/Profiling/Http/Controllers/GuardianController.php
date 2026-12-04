@@ -4,6 +4,7 @@ namespace App\Modules\Profiling\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Student;
+use App\Models\User;
 use App\Modules\Profiling\Actions\BrowseProfiles;
 use App\Modules\Profiling\Actions\ManageGuardians;
 use App\Modules\Profiling\ChildAccess;
@@ -20,7 +21,7 @@ use Illuminate\Support\Facades\DB;
 
 class GuardianController extends Controller
 {
-    // Shows the child's guardians and allows an in-scope search for existing guardian records.
+    // Shows the child's current guardians and the available people to link.
     public function index(ProfileSearchRequest $request, Student $student, BrowseProfiles $profiles, ChildAccess $access): View
     {
         $search = trim((string) $request->validated('q'));
@@ -29,7 +30,6 @@ class GuardianController extends Controller
         $sections = $staff->role === 'teacher' ? CdwRecordFilters::sections($staff->id) : collect();
         $childMatches = CdwRecordFilters::children(Student::query()->whereKey($student->id), $request->validated())->exists();
         $guardians = $student->guardians()->when(! $childMatches,
-            // Returns an empty list when the child is outside the chosen filters.
             fn (Builder $people) => $people->whereRaw('1 = 0'))->select('guardians.*')->with('user:id,email')
             ->when($staff->role === 'teacher', fn ($people) => $people->addSelect([
                 'has_other_workers' => Student::forGuardianLogin(DB::raw('guardians.user_id'))
@@ -38,7 +38,7 @@ class GuardianController extends Controller
                 'students as has_other_guardian_children' => fn (Builder $children) => $children->whereNotIn('students.id', clone $outside),
             ]))->orderByPivot('is_primary', 'desc')
             ->orderBy('guardians.id')->paginate(CdwRecordFilters::pageSize())->withQueryString();
-        $matches = $search === '' ? null : $profiles->guardianChoices($student, $staff, $search);
+        $matches = $profiles->guardianChoices($student, $staff, $search);
 
         return view('profiling.guardians.index', compact('student', 'guardians', 'matches', 'search', 'sections'));
     }
@@ -77,6 +77,14 @@ class GuardianController extends Controller
     public function link(LinkGuardianRequest $request, Student $student, Guardian $guardian, ManageGuardians $guardians): RedirectResponse
     {
         $guardians->link($request->user(), $student, $guardian, $request->validated());
+
+        return to_route('children.guardians.index', $student)->with('success', __('profiling.guardian_saved'));
+    }
+
+    // Connects the selected parent account to this child.
+    public function linkAccount(LinkGuardianRequest $request, Student $student, User $user, ManageGuardians $guardians): RedirectResponse
+    {
+        $guardians->linkAccount($request->user(), $student, $user, $request->validated());
 
         return to_route('children.guardians.index', $student)->with('success', __('profiling.guardian_saved'));
     }

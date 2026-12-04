@@ -7,11 +7,7 @@
 <div class="space-y-4">
     <x-school-year.feedback />
     <x-profiling.child-nav :student="$student" />
-    <x-ui.page-header :title="$student->name">
-        <x-slot:actions>
-            <x-ui.button :href="route('children.guardians.create', $student)">{{ __('profiling.add_guardian') }}</x-ui.button>
-        </x-slot:actions>
-    </x-ui.page-header>
+    <x-ui.page-header :title="$student->name" />
 
     @if(auth()->user()->role === 'teacher')
         <form method="GET" action="{{ route('children.guardians.index', $student) }}" class="flex flex-wrap items-end gap-3">
@@ -57,35 +53,57 @@
     <x-school-year.pagination :paginator="$guardians" />
 
     <x-ui.card class="space-y-4">
-        <x-ui.page-header :title="__('profiling.link_guardian')" />
+        <x-ui.page-header :title="__('profiling.link_existing_guardian')" />
         <form action="{{ route('children.guardians.index', $student) }}" method="GET" class="flex flex-wrap items-end gap-3">
             <x-ui.field name="q" :label="__('profiling.search_guardians')" type="search" :value="$search" />
             <x-ui.button type="submit" variant="secondary">{{ __('profiling.search') }}</x-ui.button>
         </form>
-        @if($matches !== null)
-            @forelse($matches as $guardian)
-                <details class="rounded-xl border border-kl-border/40 p-3">
-                    <summary class="kl-focus cursor-pointer font-semibold">{{ $guardian->name }}</summary>
-                    <form method="POST" action="{{ route('children.guardians.link', [$student, $guardian]) }}" class="mt-3 flex flex-wrap items-end gap-3">
-                        @csrf
-                        <x-ui.field as="select" name="relationship" :id="'match-relationship-'.$guardian->id" :label="__('profiling.fields.relationship')" required>
-                            <option value="">{{ __('profiling.placeholder') }}</option>
-                            @foreach(\App\Modules\Profiling\Enums\GuardianRelationship::cases() as $relationship)
-                                <option value="{{ $relationship->value }}">{{ $relationship->label() }}</option>
-                            @endforeach
-                        </x-ui.field>
-                        <label class="flex items-center gap-2 text-sm font-semibold text-kl-ink">
-                            <input class="kl-focus size-4 accent-kl-accent" type="checkbox" name="is_primary" value="1">
-                            {{ __('profiling.primary_guardian') }}
-                        </label>
-                        <x-ui.button type="submit" size="sm">{{ __('profiling.link_guardian') }}</x-ui.button>
-                    </form>
-                </details>
-            @empty
-                <x-ui.empty-state :message="__('profiling.no_guardian_matches')" />
-            @endforelse
-            <x-school-year.pagination :paginator="$matches" />
-        @endif
+        @forelse($matches as $match)
+            @php
+                $linkRoute = $match->kind === \App\Modules\Profiling\Enums\GuardianChoiceKind::Account->value
+                    ? 'children.guardians.link-account'
+                    : 'children.guardians.link';
+            @endphp
+            <details class="rounded-xl border border-kl-border/40 p-3">
+                <summary class="kl-focus cursor-pointer font-semibold">
+                    {{ trim($match->first_name.' '.$match->last_name) ?: __('profiling.unspecified') }}
+                    @if($match->email !== null)
+                        <x-ui.badge variant="info" class="break-all">
+                            {{ __('profiling.guardian_has_login') }} &middot; {{ $match->email }}
+                        </x-ui.badge>
+                    @endif
+                    @if(filled($match->contact))
+                        <span class="block text-sm font-normal text-kl-ink-muted">
+                            {{ __('profiling.fields.contact') }} &middot; {{ $match->contact }}
+                        </span>
+                    @endif
+                    @if($match->child_names->isNotEmpty())
+                        <span class="block text-sm font-normal text-kl-ink-muted">
+                            {{ __('profiling.guardian_linked_children') }} &middot; {{ $match->child_names->join(', ') }}
+                        </span>
+                    @endif
+                </summary>
+                <form method="POST" action="{{ route($linkRoute, [$student, $match->id]) }}" class="mt-3 flex flex-wrap items-end gap-3">
+                    @csrf
+                    <x-ui.field as="select" name="relationship" :id="'match-relationship-'.$match->kind.'-'.$match->id" :label="__('profiling.fields.relationship')" required>
+                        <option value="">{{ __('profiling.placeholder') }}</option>
+                        @foreach(\App\Modules\Profiling\Enums\GuardianRelationship::cases() as $relationship)
+                            <option value="{{ $relationship->value }}">{{ $relationship->label() }}</option>
+                        @endforeach
+                    </x-ui.field>
+                    <label class="flex items-center gap-2 text-sm font-semibold text-kl-ink">
+                        <input class="kl-focus size-4 accent-kl-accent" type="checkbox" name="is_primary" value="1">
+                        {{ __('profiling.primary_guardian') }}
+                    </label>
+                    <x-ui.button type="submit" size="sm">{{ __('profiling.link_guardian') }}</x-ui.button>
+                </form>
+            </details>
+        @empty
+            <x-ui.empty-state :message="__('profiling.no_guardian_matches')" />
+        @endforelse
+        <x-school-year.pagination :paginator="$matches" />
+
+        <x-ui.button variant="secondary" :href="route('children.guardians.create', $student)">{{ __('profiling.add_new_guardian') }}</x-ui.button>
     </x-ui.card>
 </div>
 @endsection

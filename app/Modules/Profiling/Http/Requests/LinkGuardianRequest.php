@@ -9,10 +9,14 @@ use Illuminate\Validation\Rule;
 
 class LinkGuardianRequest extends FormRequest
 {
-    // Allows another link only to a guardian the staff member can already access.
+    // Checks permission for the selected guardian or parent account.
     public function authorize(): bool
     {
-        return $this->user()->can('link', [$this->route('guardian'), $this->route('student')]);
+        $student = $this->route('student');
+
+        return $this->routeIs('children.guardians.link-account')
+            ? $this->user()->can('linkGuardianAccount', $student)
+            : $this->user()->can('link', [$this->route('guardian'), $student]);
     }
 
     // Validates only the properties specific to this child and guardian association.

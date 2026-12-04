@@ -28,7 +28,7 @@
                 <x-profiling.field field="date_of_birth" type="date" :max="today()->toDateString()" :values="$values" />
                 @include('profiling.guardians.details-fields')
                 @unless($guardian)
-                    <x-profiling.field field="login_email" type="email" :help="__('profiling.guardian_login_help')" />
+                    <x-profiling.field field="login_email" type="email" :help="__('profiling.guardian_login_help').' '.__('profiling.guardian_account_link_help')" />
                 @endunless
                 @include('profiling.guardians.link-fields')
             </div>

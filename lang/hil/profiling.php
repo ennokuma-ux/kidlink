@@ -11,7 +11,7 @@ return [
     'identifying_information' => 'Identifying information',
     'legacy_address' => 'Previous address',
     'search_children' => 'Search children by name',
-    'search_guardians' => 'Search existing guardians by name',
+    'search_guardians' => 'Search by name or email', // TODO translate
     'search' => 'Search',
     'clear_filters' => 'Clear filters',
     'all' => 'All',
@@ -50,8 +50,12 @@ return [
     'guardians' => 'Guardians',
     'guardian' => 'Guardian',
     'add_guardian' => 'Add guardian',
+    'add_new_guardian' => 'Add a new guardian (not in the list)', // TODO translate
     'edit_guardian' => 'Edit guardian',
     'link_guardian' => 'Link guardian',
+    'link_existing_guardian' => 'Link an existing parent or guardian', // TODO translate
+    'guardian_has_login' => 'Has login', // TODO translate
+    'guardian_linked_children' => 'Linked children', // TODO translate
     'unlink_guardian' => 'Unlink guardian',
     'archive_guardian' => 'Archive guardian',
     'unlink_confirm' => 'This guardian will lose their link to this child.',
@@ -61,8 +65,9 @@ return [
     'guardian_unlinked' => 'Guardian unlinked.',
     'guardian_archived' => 'Guardian archived.',
     'guardian_empty' => 'This child has no linked guardians.',
-    'no_guardian_matches' => 'No available guardians match this search.',
+    'no_guardian_matches' => 'No available parents or guardians found.', // TODO translate
     'guardian_login_help' => 'Enter the exact email for an existing parent login. KidLink reuses details already on that guardian profile.',
+    'guardian_account_link_help' => 'To attach an existing parent account, use Link an existing parent or guardian on the child\'s Guardians page.', // TODO translate
     'guardian_address_help' => 'Enter an address when it differs from the child’s home address.',
     'remove_guardian_row' => 'Remove guardian from request',
     'additional_guardian' => 'Add another guardian',

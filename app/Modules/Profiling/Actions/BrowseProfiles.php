@@ -6,10 +6,14 @@ use App\Models\Student;
 use App\Models\User;
 use App\Modules\Profiling\ChildAccess;
 use App\Modules\Profiling\CdwRecordFilters;
+use App\Modules\Profiling\Enums\GuardianChoiceKind;
 use App\Modules\Profiling\Enums\StudentAccountSort;
 use App\Modules\Profiling\Models\Guardian;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class BrowseProfiles
 {
@@ -43,25 +47,103 @@ class BrowseProfiles
             ->paginate(CdwRecordFilters::pageSize())->withQueryString();
     }
 
-    // Finds unlinked guardian records available to staff for a known child.
+    // Pages the available guardians and parent logins, then loads their linked children's names.
     public function guardianChoices(Student $student, User $staff, string $search): LengthAwarePaginator
     {
-        return Guardian::query()->whereDoesntHave('students', fn (Builder $children) => $children->whereKey($student->id))
-            ->when($staff->role === 'teacher', fn (Builder $guardians) => $guardians
-                ->whereNull('guardians.user_id')->whereHas('students', fn (Builder $children) => $children
-                    ->whereIn('students.id', $this->access->forCdw($staff)->select('students.id'))))
-            ->tap(fn (Builder $guardians) => $this->matchName($guardians, $search))
-            ->orderBy('last_name')->orderBy('first_name')->orderBy('id')
+        $scope = $staff->role === 'teacher' ? $this->access->forCdw($staff)->select('students.id') : null;
+        $people = $this->guardianRows($student, $scope);
+        if ($staff->role === 'super_admin') {
+            $people->unionAll($this->parentAccountRows());
+        }
+
+        $choices = DB::query()->fromSub($people, 'choices');
+        $this->matchName($choices, $search, ['first_name', 'last_name', 'email']);
+        $page = $choices->orderBy('last_name')->orderBy('first_name')->orderBy('kind')->orderBy('id')
             ->paginate(config('kidlink.profiling.page_size'), pageName: 'matches_page')->withQueryString();
+
+        $idsByKind = $page->getCollection()->groupBy('kind')->map->pluck('id');
+        $children = [
+            GuardianChoiceKind::Guardian->value => $this->guardianChildNames($idsByKind->get(GuardianChoiceKind::Guardian->value, collect()), $scope),
+            GuardianChoiceKind::Account->value => $this->accountChildNames($idsByKind->get(GuardianChoiceKind::Account->value, collect())),
+        ];
+
+        foreach ($page as $choice) {
+            $choice->child_names = $children[$choice->kind]->get($choice->id, collect());
+        }
+
+        return $page;
     }
 
-    // Searches name parts in SQL as individual words.
-    private function matchName(Builder $query, string $search): void
+    // Selects unarchived guardians who do not have a current relationship to this child.
+    private function guardianRows(Student $student, ?Builder $scope): QueryBuilder
+    {
+        return Guardian::query()->leftJoin('users', 'users.id', '=', 'guardians.user_id')
+            ->whereDoesntHave('students', fn (Builder $children) => $children->whereKey($student->id))
+            ->when($scope !== null, fn (Builder $guardians) => $guardians->whereNull('guardians.user_id')
+                ->whereHas('students', fn (Builder $children) => $children->whereIn('students.id', $scope)))
+            ->selectRaw('CAST(? AS varchar) AS kind', [GuardianChoiceKind::Guardian->value])
+            ->addSelect('guardians.id', 'guardians.first_name', 'guardians.last_name', 'users.email', 'guardians.contact')
+            ->toBase();
+    }
+
+    // Selects active parent logins that have never had a guardian profile.
+    private function parentAccountRows(): QueryBuilder
+    {
+        return User::query()->where('role', 'parent')->where('is_active', true)
+            ->whereDoesntHave('guardianProfile', fn (Builder $guardians) => $guardians->withTrashed())
+            ->selectRaw('CAST(? AS varchar) AS kind', [GuardianChoiceKind::Account->value])
+            ->addSelect('users.id', 'users.first_name', 'users.last_name', 'users.email', 'users.contact')
+            ->toBase();
+    }
+
+    // Groups current child names by guardian, respecting the CDW's roster when present.
+    private function guardianChildNames(Collection $ids, ?Builder $scope): Collection
+    {
+        if ($ids->isEmpty()) {
+            return collect();
+        }
+
+        $children = Student::query()->join('guardian_student', 'guardian_student.student_id', '=', 'students.id')
+            ->whereIn('guardian_student.guardian_id', $ids)->whereNull('guardian_student.unlinked_at')
+            ->when($scope !== null, fn (Builder $children) => $children->whereIn('students.id', $scope))
+            ->select('guardian_student.guardian_id as choice_id');
+
+        return $this->choiceChildNames($children);
+    }
+
+    // Groups child names by parent account using both legacy link formats.
+    private function accountChildNames(Collection $ids): Collection
+    {
+        if ($ids->isEmpty()) {
+            return collect();
+        }
+
+        $links = DB::table('parent_student')->whereIn('parent_id', $ids)->select('parent_id', 'student_id')
+            ->union(DB::table('students')->whereIn('parent_id', $ids)->select('parent_id', 'id'));
+        $children = Student::query()->joinSub($links, 'parent_links', 'parent_links.student_id', '=', 'students.id')
+            ->select('parent_links.parent_id as choice_id');
+
+        return $this->choiceChildNames($children);
+    }
+
+    // Reads the display names in one query and groups them by the choice they belong to.
+    private function choiceChildNames(Builder $children): Collection
+    {
+        return $children->addSelect('students.full_name', 'students.first_name', 'students.last_name')
+            ->orderBy('students.last_name')->orderBy('students.first_name')->orderBy('students.id')
+            ->get()->groupBy('choice_id')->map->pluck('name');
+    }
+
+    // Matches each search word against any of the provided name or email columns.
+    private function matchName(Builder|QueryBuilder $query, string $search, array $columns = ['first_name', 'last_name']): void
     {
         $parts = preg_split('/\s+/u', trim($search), -1, PREG_SPLIT_NO_EMPTY);
         foreach ($parts as $part) {
-            $query->where(fn (Builder $names) => $names
-                ->whereLike('first_name', '%'.$part.'%')->orWhereLike('last_name', '%'.$part.'%'));
+            $query->where(function (Builder|QueryBuilder $names) use ($columns, $part): void {
+                foreach ($columns as $column) {
+                    $names->orWhereLike($column, '%'.$part.'%');
+                }
+            });
         }
     }
 }

@@ -30,6 +30,12 @@ class ChildPolicy
         return $this->view($user, $student);
     }
 
+    // Reserves linking a parent account to a child for the Super Admin.
+    public function linkGuardianAccount(User $user, Student $student): bool
+    {
+        return $user->role === 'super_admin' && $this->update($user, $student);
+    }
+
     // Permits only the child's linked parent logins to open the parent profile.
     public function viewAsParent(User $user, Student $student): bool
     {
