@@ -39,13 +39,13 @@ You need Git installed. Open a terminal in the handoff folder.
 git clone KidLink-<version>.bundle kidlink
 cd kidlink
 git log --oneline -1
-git ls-files | grep -i "env"
+git ls-files | grep -E '(^|/)\.env'
 git remote set-url origin https://github.com/<owner>/<repo>.git
 git push -u origin main:revision-2026-12
 ```
 
 - `git log` must show the version in the file name.
-- `git ls-files | grep -i env` must list only `.env.example` and `.env.local.example`.
+- `git ls-files | grep -E '(^|/)\.env'` must list only `.env.example` and `.env.local.example`.
 - Never use `git push --force`.
 
 **Case B: you are starting a new repository.** Create an empty **private** repository on GitHub (no README, no license), then run the same commands but push with `git push -u origin main`.
