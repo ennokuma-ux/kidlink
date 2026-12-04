@@ -2,7 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Student;
 use App\Modules\Profiling\Models\Guardian;
+use App\Modules\SchoolYear\Enums\SchoolYearStatus;
+use App\Modules\SchoolYear\Models\SchoolYear;
+use App\Modules\SchoolYear\Models\Section;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -13,6 +17,82 @@ class ChildProfilingTest extends TestCase
 {
     use CreatesPhaseThreeFixtures;
     use RefreshDatabase;
+
+    // Filters and sorts Super Admin child profiles with the shared roster controls.
+    public function test_admin_can_filter_and_sort_child_profiles(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-02'));
+        $year = $this->createActiveSchoolYear();
+        $worker = $this->account('teacher');
+        $sunflowers = $this->section($year, $worker);
+        $daisies = $this->section($year, $worker, ['name' => 'Daisies']);
+        $previousYear = SchoolYear::create([
+            'label' => '2025-2026', 'starts_on' => '2025-06-01', 'ends_on' => '2026-05-31', 'status' => SchoolYearStatus::Closed,
+        ]);
+        $oldSection = $this->section($previousYear, $worker, ['name' => 'Poppies']);
+
+        $ava = $this->child($worker, attributes: ['first_name' => 'Ava', 'last_name' => 'Zulu', 'date_of_birth' => '2024-01-02']);
+        $ben = $this->child($worker, attributes: ['first_name' => 'Ben', 'last_name' => 'Adler', 'date_of_birth' => '2023-02-02', 'sex' => 'Male']);
+        $cora = $this->child($worker, attributes: ['first_name' => 'Cora', 'last_name' => 'Xavier', 'date_of_birth' => '2022-06-02']);
+        $this->placeChild($ava, $sunflowers);
+        $this->placeChild($ben, $daisies);
+        $this->placeChild($cora, $sunflowers);
+
+        $this->actingAs($this->account('super_admin'));
+        $list = 'admin.children.index';
+        $default = $this->get(route($list))->assertOk()
+            ->assertSeeInOrder([$ben->name, $daisies->display_name, $cora->name, $sunflowers->display_name, $ava->name, '2 years old'])
+            ->assertSee('First name A to Z')->assertSee('Last name A to Z');
+        $this->assertSame([$daisies->id, $sunflowers->id], $default->viewData('sections')->modelKeys());
+        $this->assertTrue($default->viewData('sections')->first()->relationLoaded('schoolYear'));
+
+        $this->get(route($list, ['age_group' => '2-3 years old']))->assertOk()
+            ->assertSee($ava->name)->assertDontSee($ben->name)->assertDontSee($cora->name);
+        $this->get(route($list, ['section' => $daisies->id]))->assertOk()
+            ->assertSee($ben->name)->assertDontSee($ava->name)->assertDontSee($cora->name);
+        $this->get(route($list, ['sex' => 'Male']))->assertOk()
+            ->assertSee($ben->name)->assertDontSee($ava->name)->assertDontSee($cora->name);
+        $this->get(route($list, ['sort' => 'name']))->assertOk()->assertSeeInOrder([$ava->name, $ben->name, $cora->name]);
+        $this->get(route($list, ['sort' => 'age_desc']))->assertOk()->assertSeeInOrder([$cora->name, $ben->name, $ava->name]);
+        $this->getJson(route($list, ['sort' => 'invalid']))->assertUnprocessable()->assertJsonValidationErrors('sort');
+
+        $this->get(route('children.needs-guardian', ['section' => $daisies->id]))->assertOk()
+            ->assertSee($daisies->display_name)->assertSee($sunflowers->display_name)->assertDontSee($oldSection->display_name)
+            ->assertSee($ben->name)->assertDontSee($ava->name)->assertDontSee($cora->name);
+    }
+
+    // Keeps the ECCD and missing-guardian rosters scoped to each CDW's active children.
+    public function test_cdw_profile_lists_keep_their_existing_scope(): void
+    {
+        $year = $this->createActiveSchoolYear();
+        $worker = $this->account('teacher');
+        $other = $this->account('teacher');
+        $ownSection = $this->section($year, $worker);
+        $otherSection = $this->section($year, $other, ['name' => 'Daisies']);
+        $ownChild = $this->child($worker, attributes: ['first_name' => 'Ava']);
+        $otherChild = $this->child($worker, attributes: ['first_name' => 'Bea']);
+        $inactiveChild = $this->child($worker, attributes: ['first_name' => 'Cora', 'is_active' => false]);
+        $this->placeChild($ownChild, $ownSection);
+        $this->placeChild($otherChild, $otherSection);
+        $this->placeChild($inactiveChild, $ownSection);
+
+        $this->actingAs($worker)->get(route('admin.children.index'))->assertForbidden();
+        foreach (['children.needs-guardian', 'teacher.eccd.index'] as $list) {
+            $this->get(route($list))->assertOk()
+                ->assertSee($ownChild->name)->assertDontSee($otherChild->name)->assertDontSee($inactiveChild->name);
+            $this->get(route($list, ['section' => $otherSection->id]))->assertOk()
+                ->assertDontSee($ownChild->name)->assertDontSee($otherChild->name);
+        }
+    }
+
+    // Places a child in a section for the roster filter tests.
+    private function placeChild(Student $child, Section $section): void
+    {
+        $child->enrollments()->create([
+            'school_year_id' => $section->school_year_id, 'section_id' => $section->id,
+            'enrolled_on' => '2026-06-01', 'age_months_at_start' => 40, 'eligibility' => 'eligible', 'status' => 'continuing',
+        ]);
+    }
 
     // Opens the staff profile and edits identification without overwriting the legacy address.
     public function test_staff_can_maintain_the_basic_child_profile(): void

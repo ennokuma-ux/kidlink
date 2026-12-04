@@ -11,6 +11,9 @@ use App\Modules\SchoolYear\CenterSettings;
 use App\Modules\SchoolYear\Models\Section;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 class AttendanceReports
 {
@@ -22,24 +25,24 @@ class AttendanceReports
         private AttendanceDay $day,
     ) {}
 
-    // Loads the calendar day's submitted sheet and a page of the section's attendance rows.
-    public function daily(int|ReportGroup|null $group, CarbonImmutable $date): array
+    // Loads the submitted sheet and the calendar day's attendance rows for viewing or printing.
+    public function daily(int|ReportGroup|null $group, CarbonImmutable $date, bool $print = false): array
     {
         $data = $this->selection($group);
         $section = $data['section'];
         $sheet = $section === null ? null : $this->day->find($section, $date);
         $sheet = $sheet?->status === SheetStatus::Submitted ? $sheet->load('submitter') : null;
-        $rows = $this->during($section, $date, $date->addDay())
-            ->with('student')->orderBy('student_id')->orderBy('id')
-            ->paginate(config('kidlink.attendance.report_page_size'))->withQueryString();
+        $query = $this->during($section, $date, $date->addDay())
+            ->with('student')->orderBy('student_id')->orderBy('id');
+        $rows = $this->reportRows($query, $print);
 
-        return $data + compact('date', 'rows', 'sheet');
+        return $data + compact('date', 'rows', 'sheet', 'print');
     }
 
     // Aggregates the section and per-child monthly totals from the same recorded rows.
-    public function monthly(int|ReportGroup|null $group, CarbonImmutable $month): array
+    public function monthly(int|ReportGroup|null $group, CarbonImmutable $month, bool $print = false): array
     {
-        $data = $this->selection($group) + ['month' => $month];
+        $data = $this->selection($group) + compact('month', 'print');
         $rows = $this->during($data['section'], $month, $month->addMonth());
         $data['totals'] = $this->counts((clone $rows)->toBase());
         $children = $rows->toBase()->join('students', 'students.id', '=', 'attendance.student_id')
@@ -47,15 +50,23 @@ class AttendanceReports
             ->groupBy('students.id', 'students.first_name', 'students.last_name', 'students.full_name')
             ->orderBy('students.last_name')->orderBy('students.first_name')->orderBy('students.id');
         $this->addTotals($children);
-        $data['children'] = $children->paginate(config('kidlink.attendance.report_page_size'))->withQueryString();
+        $data['children'] = $this->reportRows($children, $print);
         if ($data['section'] !== null) {
             $data['rate'] = $this->rate($data['totals']);
-            $data['children']->through(
-                // Adds the published attendance rate to each child in the current page.
-                fn (object $row): object => (object) ((array) $row + ['rate' => $this->rate($row)]));
+            foreach ($data['children'] as $child) {
+                $child->rate = $this->rate($child);
+            }
         }
 
         return $data;
+    }
+
+    // Caps printed rows in SQL and paginates the interactive report.
+    private function reportRows(Builder|QueryBuilder $query, bool $print): Collection|LengthAwarePaginator
+    {
+        return $print
+            ? $query->limit(max(0, config('kidlink.attendance.print_row_limit')))->get()
+            : $query->paginate(config('kidlink.attendance.report_page_size'))->withQueryString();
     }
 
     // Builds a section picker and resolves the named group for unplaced historical marks.

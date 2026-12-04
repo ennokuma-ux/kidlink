@@ -55,6 +55,13 @@ final class CdwRecordFilters
             ->with('schoolYear:id,label')->orderBy('name')->orderByDesc('school_year_id')->orderBy('id')->get();
     }
 
+    // Lists the center's active-year sections for the Super Admin's profile filters.
+    public static function activeSections(): Collection
+    {
+        return app(ActiveSchoolYear::class)->get()?->sections()
+            ->with('schoolYear:id,label')->orderBy('name')->orderBy('id')->get() ?? collect();
+    }
+
     // Returns the common page size for growing CDW record lists.
     public static function pageSize(): int
     {

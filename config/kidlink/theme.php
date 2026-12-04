@@ -26,6 +26,7 @@ return [
         'ink-muted' => '#47566a',
         'border' => '#69788c',
         'focus' => '#154b90',
+        'print-ink' => '#000000',
     ],
     'child' => [
         'primary' => '#6027a8',

@@ -6,6 +6,8 @@ use App\Models\GameScore;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\AnalyticsService;
+use DOMDocument;
+use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
@@ -209,6 +211,20 @@ class AnalyticsSectionFilterTest extends TestCase
             ->assertSee(__('age_groups.younger'));
 
         $this->get('/admin/analytics?scope=all')->assertOk()->assertSee('name="sort"', false);
+    }
+
+    // Keeps the weekly chart, description, and legend together beside the attendance table.
+    public function test_admin_weekly_attendance_groups_the_chart_and_legend_in_one_column(): void
+    {
+        $response = $this->actingAs($this->admin)->get('/admin/analytics?scope=all')->assertOk();
+        $document = new DOMDocument;
+        $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($document);
+        $chartColumn = '//canvas[@id="weeklyBreakdownChart"]/../..';
+
+        $this->assertSame(1, (int) $xpath->evaluate('count('.$chartColumn.'/*[@id="weeklyBreakdownChart-note"])'));
+        $this->assertGreaterThan(0, (int) $xpath->evaluate('count('.$chartColumn.'//*[@data-attendance-mark])'));
+        $this->assertSame(1, (int) $xpath->evaluate('count('.$chartColumn.'/following-sibling::*[1]/table)'));
     }
 
     // Scopes the ranking to one section and keeps the center-wide class counts.

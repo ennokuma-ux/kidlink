@@ -430,29 +430,32 @@ if (searchInput && filterForm) {
     });
 }
 
-document.querySelectorAll('.archive-form').forEach(form => {
-    form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        const name = this.dataset.name || '{{ __('admin_ui.student') }}';  // fallback not critical
-        const restoring = this.dataset.archived === '1';
-        Swal.fire({
-            title: restoring ? '{{ __('admin_ui.restore_account_question') }}' : '{{ __('admin_ui.archive_account_question') }}',
-            text: restoring
-                ? '{{ __('admin_ui.account_will_be_able_to_login', ['name' => ':name']) }}'.replace(':name', name)
-                : '{{ __('admin_ui.account_will_be_signed_out', ['name' => ':name']) }}'.replace(':name', name),
-            icon: restoring ? 'question' : 'warning',
-            showCancelButton: true,
-            confirmButtonColor: restoring ? '#8ac926' : '#ff595e',
-            cancelButtonColor: '#5f6873',
-            confirmButtonText: restoring ? '{{ __('admin_ui.yes_restore') }}' : '{{ __('admin_ui.yes_archive') }}',
-            cancelButtonText: '{{ __('admin_ui.cancel') }}',
-        }).then((result) => {
-            if (result.isConfirmed) {
-                this.submit();
-            }
-        });
+// Confirms an archive or restore using the selected account's name.
+async function confirmArchiveChange(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const name = form.dataset.name || @js(__('admin_ui.student'));
+    const restoring = form.dataset.archived === '1';
+    const result = await Swal.fire({
+        title: restoring ? @js(__('admin_ui.restore_account_question')) : @js(__('admin_ui.archive_account_question')),
+        text: restoring
+            ? @js(__('admin_ui.account_will_be_able_to_login')).replace(':name', name)
+            : @js(__('admin_ui.account_will_be_signed_out')).replace(':name', name),
+        icon: restoring ? 'question' : 'warning',
+        showCancelButton: true,
+        confirmButtonColor: restoring ? 'rgb(var(--kl-success))' : 'rgb(var(--kl-danger))',
+        cancelButtonColor: 'rgb(var(--kl-ink-muted))',
+        confirmButtonText: restoring ? @js(__('admin_ui.yes_restore')) : @js(__('admin_ui.yes_archive')),
+        cancelButtonText: @js(__('admin_ui.cancel')),
     });
-});
+    if (result.isConfirmed) {
+        form.submit();
+    }
+}
+
+for (const form of document.querySelectorAll('.archive-form')) {
+    form.addEventListener('submit', confirmArchiveChange);
+}
 
 const editModal = document.getElementById('editUserModal');
 const editForm = document.getElementById('editUserForm');

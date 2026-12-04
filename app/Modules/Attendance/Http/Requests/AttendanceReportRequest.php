@@ -6,14 +6,15 @@ use App\Modules\Attendance\Enums\ReportGroup;
 
 class AttendanceReportRequest extends AttendancePageRequest
 {
-    // Accepts the historical unplaced group as well as ordinary section IDs.
+    // Validates print mode and accepts the historical unplaced group as a section choice.
     public function rules(): array
     {
+        $rules = parent::rules() + ['print' => ['nullable', 'boolean']];
         if ($this->input('section') === ReportGroup::Unplaced->value) {
-            return ['section' => ['in:'.ReportGroup::Unplaced->value]] + parent::rules();
+            $rules['section'] = ['in:'.ReportGroup::Unplaced->value];
         }
 
-        return parent::rules();
+        return $rules;
     }
 
     // Resolves the requested report group or defers to the default section.

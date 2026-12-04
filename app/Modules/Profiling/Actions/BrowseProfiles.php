@@ -26,8 +26,9 @@ class BrowseProfiles
 
         if ($worker !== null) {
             $children->where('is_active', true);
-            CdwRecordFilters::children($children, $filters);
         }
+        CdwRecordFilters::children($children, $filters);
+
         if (isset($filters['sex'])) {
             $children->where('students.sex', $filters['sex']);
         }

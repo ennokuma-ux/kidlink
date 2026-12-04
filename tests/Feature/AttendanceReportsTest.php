@@ -13,6 +13,60 @@ class AttendanceReportsTest extends TestCase
     use CreatesAttendanceFixtures;
     use RefreshDatabase;
 
+    // Compares both print reports with their paginated views and checks the configured print cap.
+    public function test_attendance_reports_print_a_capped_single_view(): void
+    {
+        $this->startAttendanceDay();
+        config(['kidlink.attendance.report_page_size' => 2]);
+        $one = $this->enrolledChild(attributes: ['first_name' => 'Ava']);
+        $two = $this->enrolledChild(attributes: ['first_name' => 'Bea']);
+        $three = $this->enrolledChild(attributes: ['first_name' => 'Cora']);
+        $this->publish([
+            $one->id => ['status' => 'Present'],
+            $two->id => ['status' => 'Absent'],
+            $three->id => ['status' => 'Present'],
+        ]);
+
+        $this->get(route('admin.attendance.reports.daily', ['print' => 1]))->assertForbidden();
+        $this->get(route('admin.attendance.reports.monthly', ['print' => 1]))->assertForbidden();
+        $this->actingAs($this->account('super_admin'));
+
+        $periods = [
+            'admin.attendance.reports.daily' => ['date' => '2026-06-10'],
+            'admin.attendance.reports.monthly' => ['month' => '2026-06'],
+        ];
+        $pagination = 'aria-label="'.__('school_year.pagination.pages').'"';
+
+        foreach ($periods as $route => $period) {
+            config(['kidlink.attendance.print_row_limit' => 200]);
+            $filters = ['section' => $this->section->id] + $period;
+            $reportUrl = route($route, $filters);
+            $printUrl = route($route, $filters + ['print' => 1]);
+
+            $this->get($reportUrl)->assertOk()->assertSee($one->name)->assertSee($two->name)->assertDontSee($three->name)
+                ->assertSee($pagination, false)->assertSee($printUrl)->assertSee('target="_blank"', false)
+                ->assertDontSee('function printAttendanceReport()', false);
+            $this->get(route($route, $filters + ['page' => 2]))->assertOk()->assertSee($three->name)->assertDontSee($one->name);
+
+            $printed = $this->get($printUrl)->assertOk()
+                ->assertSee($one->name)->assertSee($two->name)->assertSee($three->name)
+                ->assertDontSee($pagination, false)->assertSee($reportUrl)->assertSee(__('attendance.back_to_report'))
+                ->assertSee("window.addEventListener('load', printAttendanceReport, { once: true })", false)
+                ->assertSee('<div data-app-shell ', false)->assertSee('<div data-app-content ', false)
+                ->assertSee('<div data-nav-overlay ', false)->assertSee('id="app-sidebar"', false)
+                ->assertSee('data-app-header>', false)->assertSee('id="kl-offline"', false)->assertSee('id="kl-loader"', false)
+                ->assertSee('data-attendance-mark-icon', false)->assertDontSee('body > div:first-child', false);
+            $this->assertSame(1, substr_count($printed->getContent(), 'window.print()'));
+
+            config(['kidlink.attendance.print_row_limit' => 1]);
+            $this->get(route($route, $filters + ['print' => 1, 'page' => 2]))->assertOk()
+                ->assertSee($one->name)->assertDontSee($two->name)->assertDontSee($three->name)
+                ->assertDontSee($pagination, false);
+
+            $this->getJson(route($route, $filters + ['print' => 'invalid']))->assertUnprocessable()->assertJsonValidationErrors('print');
+        }
+    }
+
     // Checks date scope, section scope and SQL totals for all status types and each child.
     public function test_daily_register_and_monthly_totals_match_the_published_rows(): void
     {

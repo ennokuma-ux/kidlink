@@ -33,10 +33,10 @@
     <link href="{{ \App\Support\Asset::v('css/tailwind.css') }}" rel="stylesheet">
 </head>
 <body class="bg-kl-surface-muted font-sans text-kl-ink antialiased">
-    <div class="flex h-screen h-[100dvh]" x-data="{ navOpen: false }" @keydown.escape.window="navOpen = false">
+    <div data-app-shell class="flex h-screen h-[100dvh]" x-data="{ navOpen: false }" @keydown.escape.window="navOpen = false">
         @include('components.admin_sidebar')
-        <div x-show="navOpen" x-cloak style="display:none;" @click="navOpen = false" class="fixed inset-0 bg-black/50 z-30 md:hidden" aria-hidden="true"></div>
-        <div class="flex-1 flex flex-col overflow-hidden md:ml-64 min-w-0">
+        <div data-nav-overlay x-show="navOpen" x-cloak style="display:none;" @click="navOpen = false" class="fixed inset-0 bg-black/50 z-30 md:hidden" aria-hidden="true"></div>
+        <div data-app-content class="flex-1 flex flex-col overflow-hidden md:ml-64 min-w-0">
             <x-ui.app-header :user="auth()->user()" :sidebar="true">
                 <x-slot:schoolYearBadge><x-school-year.badge :year="$activeSchoolYear" /></x-slot:schoolYearBadge>
                 @yield('page-title', __('page.admin_dashboard'))

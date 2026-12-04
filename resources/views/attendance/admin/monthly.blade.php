@@ -6,21 +6,29 @@
 @include('attendance.admin.print')
 
 @section('content')
+@php
+    $reportRoute = 'admin.attendance.reports.monthly';
+    $reportFilters = ['section' => $selection, 'month' => $month->format('Y-m')];
+@endphp
 <div class="attendance-report mx-auto max-w-6xl space-y-5">
     @include('attendance.admin.report-navigation')
-    <x-ui.card data-no-print class="space-y-4">
-            <x-attendance.section-picker :sections="$sections" :current="$section" target="admin.attendance.reports.monthly"
-                :filters="['month' => $month->format('Y-m')]" :show-year="true" :show-unplaced="true" />
-            <form method="GET" action="{{ route('admin.attendance.reports.monthly') }}" class="flex flex-wrap items-end gap-3">
+    @unless($print)
+        <x-ui.card data-no-print class="space-y-4">
+            <x-attendance.section-picker :sections="$sections" :current="$section" :target="$reportRoute"
+                :filters="['month' => $reportFilters['month']]" :show-year="true" :show-unplaced="true" />
+            <form method="GET" action="{{ route($reportRoute) }}" class="flex flex-wrap items-end gap-3">
                 <input type="hidden" name="section" value="{{ $selection }}">
                 <x-ui.field type="month" name="month" :label="__('attendance.month')" :value="$month->format('Y-m')" />
                 <x-ui.button type="submit" variant="secondary">{{ __('attendance.filter') }}</x-ui.button>
                 @if($children->isNotEmpty())
-                    <x-ui.button onclick="window.print()">{{ __('attendance.print') }}</x-ui.button>
+                    <x-ui.button :href="route($reportRoute, $reportFilters + ['print' => 1])" target="_blank" rel="noopener">
+                        {{ __('attendance.print') }}
+                    </x-ui.button>
                 @endif
             </form>
         </x-ui.card>
-        <x-ui.card class="space-y-5">
+    @endunless
+        <x-ui.card data-report-card class="space-y-5">
             @include('attendance.admin.report-heading', ['heading' => __('attendance.monthly_report'), 'period' => $month->translatedFormat('F Y')])
             @if($totals->recorded)
                 <dl class="flex flex-wrap justify-center gap-5">
@@ -47,7 +55,7 @@
                 :caption="__('attendance.monthly_report')" :is-empty="$children->isEmpty()">
                 <x-slot:empty><x-ui.empty-state :message="__('attendance.empty_report')" /></x-slot:empty>
                 @foreach($children as $child)
-                    <tr>
+                    <tr role="row">
                         <x-ui.table-cell :label="__('attendance.child')">{{ $child->full_name ?? ($child->first_name.' '.$child->last_name) }}</x-ui.table-cell>
                         @foreach($statuses as $status)
                             <x-ui.table-cell :label="$status->label()"><x-attendance.mark :status="$status" /> {{ $child->{strtolower($status->value)} }}</x-ui.table-cell>
@@ -62,10 +70,12 @@
             @if($children->isNotEmpty())
                 @include('attendance.admin.report-signatures', ['worker' => $section?->teacher])
             @endif
-            @if($children->hasPages())
+            @if(!$print && $children->hasPages())
                 <p class="hidden text-center text-sm print:block">{{ __('school_year.pagination.position', ['page' => $children->currentPage(), 'last' => $children->lastPage()]) }}</p>
             @endif
         </x-ui.card>
+    @unless($print)
         <div data-no-print><x-school-year.pagination :paginator="$children" /></div>
+    @endunless
 </div>
 @endsection

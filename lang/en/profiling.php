@@ -18,7 +18,7 @@ return [
     'sort_by' => 'Sort by',
     'account_sort' => [
         'newest' => 'Newest first',
-        'name' => 'Name (A-Z)',
+        'name' => 'First name A to Z',
         'age_asc' => 'Age (youngest first)',
         'age_desc' => 'Age (oldest first)',
         'enrolled' => 'Recently enrolled',

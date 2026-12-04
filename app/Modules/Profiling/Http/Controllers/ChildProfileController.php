@@ -7,6 +7,7 @@ use App\Models\Student;
 use App\Modules\Eccd\Services\EccdChildProgress;
 use App\Modules\Profiling\Actions\BrowseProfiles;
 use App\Modules\Profiling\Actions\SaveChildProfile;
+use App\Modules\Profiling\CdwRecordFilters;
 use App\Modules\Profiling\Http\Requests\ProfileSearchRequest;
 use App\Modules\Profiling\Http\Requests\UpdateChildRequest;
 use App\Modules\Profiling\Models\ChildPhotoReview;
@@ -20,7 +21,11 @@ class ChildProfileController extends Controller
     {
         $search = trim((string) $request->validated('q'));
 
-        return view('profiling.children.index', ['students' => $profiles->children($search), 'search' => $search]);
+        return view('profiling.children.index', [
+            'students' => $profiles->children($search, filters: $request->validated()),
+            'sections' => CdwRecordFilters::activeSections(),
+            'search' => $search,
+        ]);
     }
 
     // Lists children in the caller's scope who still need a complete guardian.
@@ -31,7 +36,7 @@ class ChildProfileController extends Controller
 
         return view('profiling.children.needs-guardian', [
             'students' => $profiles->children($search, $worker, ['needs_guardian' => true] + $request->validated()),
-            'sections' => $worker === null ? collect() : \App\Modules\Profiling\CdwRecordFilters::sections($worker->id),
+            'sections' => $worker === null ? CdwRecordFilters::activeSections() : CdwRecordFilters::sections($worker->id),
             'search' => $search,
         ]);
     }

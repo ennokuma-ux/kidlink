@@ -6,11 +6,44 @@ use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use RecursiveArrayIterator;
+use RecursiveIteratorIterator;
 use Tests\TestCase;
 
 class ArchiveAccountTest extends TestCase
 {
     use RefreshDatabase;
+
+    // Requires Laravel placeholders in every translation array while allowing numeric plural selectors.
+    public function test_translations_use_colon_placeholders(): void
+    {
+        foreach (glob(lang_path('*/*.php')) as $file) {
+            $translations = new RecursiveIteratorIterator(new RecursiveArrayIterator(require $file));
+            foreach ($translations as $key => $value) {
+                if (is_string($value)) {
+                    $this->assertDoesNotMatchRegularExpression('/\{[a-zA-Z_]\w*\}/', $value, "{$file}:{$key}");
+                }
+            }
+        }
+    }
+
+    // Verifies that the archive and restore messages interpolate names and render safely.
+    public function test_archive_dialog_translations_use_the_account_name(): void
+    {
+        foreach (['en', 'fil', 'hil'] as $locale) {
+            $this->assertStringContainsString('Ana Cruz', __('admin_ui.account_will_be_signed_out', ['name' => 'Ana Cruz'], $locale));
+            $this->assertStringContainsString('Ana Cruz', __('admin_ui.account_will_be_able_to_login', ['name' => 'Ana Cruz'], $locale));
+        }
+
+        $admin = $this->makeUser('super_admin', 'admin@test.local');
+        $account = $this->makeUser('parent', 'parent@test.local');
+        $account->update(['first_name' => 'Ana', 'last_name' => "O'Neil"]);
+
+        $this->actingAs($admin)->get(route('admin.users.index'))->assertOk()
+            ->assertSee('data-name="Ana O&#039;Neil"', false)
+            ->assertSee('.replace(\':name\', name)', false)
+            ->assertDontSee('{name}', false);
+    }
 
     private function makeUser(string $role, string $email): User
     {

@@ -72,7 +72,8 @@ return [
     'reject' => 'Reject',
     'approve_consequence' => 'Approval applies the proposed values to the attendance record and records the decision.',
     'reject_consequence' => 'Rejection keeps the current published attendance values and records the decision.',
-    'print' => 'Print this page',
+    'print' => 'Print', // TODO translate
+    'back_to_report' => 'Back to report', // TODO translate
     'signature_cdw' => 'Child Development Worker (CDW)',
     'signature_admin' => 'Super Admin',
     'unavailable' => 'Unavailable',

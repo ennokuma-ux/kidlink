@@ -165,9 +165,11 @@
 <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
     <x-attendance-period-header :period="$attendancePeriod" :keep="$attendanceKeep" />
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        <div class="chart-box"><canvas id="weeklyBreakdownChart" aria-describedby="weeklyBreakdownChart-note"></canvas></div>
-        <x-ui.chart-note id="weeklyBreakdownChart-note" :text="$narration['weekday'] ?? null" />
-        <x-attendance.legend class="mt-3" />
+        <div class="min-w-0">
+            <div class="chart-box"><canvas id="weeklyBreakdownChart" aria-describedby="weeklyBreakdownChart-note"></canvas></div>
+            <x-ui.chart-note id="weeklyBreakdownChart-note" :text="$narration['weekday'] ?? null" />
+            <x-attendance.legend class="mt-3" />
+        </div>
         <x-week-attendance :days="$weeklyBreakdown" :unit="$attendancePeriod['mode'] === 'month' ? 'week' : 'day'" />
     </div>
 </div>
