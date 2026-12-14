@@ -15,9 +15,10 @@ The package never contains `.env`, database backups, `vendor/`, or any password.
 
 - **Code:** all panel revisions (R1 to R6), sections named by age group, the sign-in attempt limit, and security updates of Laravel and Symfony.
 - **Super Admin feedback of 4 December (R7 to R10):** child profile filters and sorting, printable attendance reports that show every record, linking an existing parent or guardian from a list, recommendations grouped by child, page links on every analytics list, the account name in the archive dialog, and production PHP settings so phone photos upload.
+- **New look (UI revision, 15 December 2026):** every screen follows the client's Figma design: one shared sidebar and header for all roles, the new colours, new dashboards for the Super Admin, CDWs and parents, and the new Child Mode game picker and game screens. The games keep their levels, Practice stage and scoring. There are no new settings to add on Render. Figma items that need new features are listed separately for the client and are not part of this deploy.
 - **Uploads:** child photos may now be up to 10 MB (they are cropped to 512 by 512 pixels when saved). Attendance proofs stay at 4 MB. The Docker image now uses PHP's production settings with upload limits above both, so a file that is too large gets a clear KidLink message instead of failing.
-- **Database:** on its first start the new version runs **32 database migrations** automatically (`docker/entrypoint.sh` runs `php artisan migrate --force`). They add school years, sections, guardians, enrollments, attendance sheets and corrections, the ECCD reference tables, and the expert system tables, and they convert the existing records into the new structure. Existing users, children, attendance, and ECCD records are kept.
-- **Rehearsal:** done on 4 December 2026 with that day's production backup, restored into a local PostgreSQL 17.6 copy. All 32 pending migrations ran (54 to 86 applied) with no errors. Every existing table kept its row count (43 users, 32 children, 817 attendance rows, 1,096 ECCD records), and 390 page loads as the Super Admin, both CDWs and two parents gave no server errors. The migrations create the school years 2025-2026 and 2026-2027 as **drafts** with three terms each, 2026-2027 enrollments for 31 children and guardian records for the families, but **no sections**, and 9 children still have no guardian. Section 7 sets these up.
+- **Database:** on its first start the new version runs **34 database migrations** automatically (`docker/entrypoint.sh` runs `php artisan migrate --force`). They add school years, sections, guardians, enrollments, attendance sheets and corrections, the ECCD reference tables, and the expert system tables, plus two indexes that keep the game score pages fast, and they convert the existing records into the new structure. Existing users, children, attendance, and ECCD records are kept.
+- **Rehearsal:** done on 4 December 2026 with that day's production backup, restored into a local PostgreSQL 17.6 copy, and repeated on 15 December 2026 with this version. All 34 pending migrations ran (54 to 88 applied) with no errors. Every existing table kept its row count (43 users, 32 children, 817 attendance rows, 1,096 ECCD records), and 390 page loads as the Super Admin, both CDWs and two parents gave no server errors. The migrations create the school years 2025-2026 and 2026-2027 as **drafts** with three terms each, 2026-2027 enrollments for 31 children and guardian records for the families, but **no sections**, and 9 children still have no guardian. Section 7 sets these up.
 - **Photos and attendance proofs** move to the private Supabase Storage bucket `kidlink-media`. Render's own disk is erased on every deploy and restart, so photos uploaded before this deploy may already be gone; those children show the mascot until a new photo is uploaded.
 - **If a migration fails**, the container now stops instead of starting with a half-updated database. Render then marks the deploy as failed and keeps the previous version running. Go to section 8.
 
@@ -104,7 +105,7 @@ The other `KIDLINK_` settings are listed in `config/kidlink/*.php` with their de
 ## 6. Deploy
 
 1. Click **Manual Deploy**, then **Deploy latest commit**.
-2. Open **Logs**. The build installs packages (a few minutes). On start you should see `Running migrations.` followed by 32 lines ending in `DONE`, then Apache starting.
+2. Open **Logs**. The build installs packages (a few minutes). On start you should see `Running migrations.` followed by 34 lines ending in `DONE`, then Apache starting.
 3. If you see `ERROR: php artisan migrate failed`, stop here. Do not redeploy. Copy the error lines and go to section 8.
 
 ## 7. After-deploy checklist
@@ -122,7 +123,7 @@ Use a private (incognito) browser window. Report each result to the project lead
     6. **Activate 2026-2027.**
     7. **Children needing a guardian:** link a guardian for each of the 9 children with "Link an existing parent or guardian".
 4. **CDW:** sign in. Today's attendance page opens for the CDW's own section. A child's ECCD record opens.
-5. **Parent:** sign in. Dashboard, results, milestones, and attendance open without errors.
+5. **Parent:** sign in. Dashboard, results, milestones, and attendance open without errors. Open **Child Mode**, pick a game and play one round.
 6. **Photo storage:** on a test child (with consent recorded), upload a normal phone photo (2 to 6 MB; before this revision anything over 2 MB failed on Render), check that it shows, then remove it. In Supabase, open Storage, then `kidlink-media`: the photo appears under `children/photos/` after upload and disappears after removal. If the upload fails, open Render's Logs and look for the storage error, then recheck the seven storage settings in section 5a.
 7. **Sign-in limit:** five wrong passwords for one test account show "Too many sign-in attempts"; after a minute the right password works.
 8. Turn **Auto-Deploy** back on only if the team wants every push to deploy.
