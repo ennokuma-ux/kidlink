@@ -24,7 +24,7 @@
                     <button type="submit" name="locale" value="{{ $code }}" title="{{ $language }}"
                         aria-current="{{ app()->getLocale() === $code ? 'true' : 'false' }}"
                         @class(['kl-focus min-h-10 min-w-10 rounded-full px-2 text-xs font-semibold',
-                            'bg-kl-info-container text-kl-on-info-container' => app()->getLocale() === $code,
+                            'bg-kl-surface text-kl-on-accent shadow-sm ring-1 ring-kl-border' => app()->getLocale() === $code,
                             'text-kl-ink-muted hover:bg-kl-surface' => app()->getLocale() !== $code])>
                         {{ strtoupper($code) }}<span class="sr-only"> {{ $language }}</span>
                     </button>

@@ -23,9 +23,6 @@
 
         <div class="flex items-center justify-end gap-1 sm:gap-3">
             <x-lang_switcher segmented />
-            <a href="{{ route('login') }}" class="kl-touch kl-focus hidden items-center rounded-full text-sm font-semibold hover:text-kl-primary xl:inline-flex">
-                {{ __('landing.login') }}
-            </a>
             <x-ui.button :href="route('login')" size="sm" class="whitespace-nowrap sm:!px-6">{{ __('landing.login') }}</x-ui.button>
             <button type="button" id="menuButton" x-ref="menuButton"
                 class="menu-button kl-touch kl-focus inline-flex flex-col items-center justify-center gap-1 rounded-full text-kl-ink hover:bg-kl-surface-muted xl:hidden"

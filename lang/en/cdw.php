@@ -39,6 +39,7 @@ return [
     'parent_guardian' => 'Parent / Guardian',
     'portal_access' => 'Portal access',
     'no_portal' => 'No portal account',
+    'portal_active' => 'Active',
     'check_in' => 'Daily check-in sheet',
     'submit_roll_call' => 'Review and submit',
     'domain_chips' => 'ECCD domains',

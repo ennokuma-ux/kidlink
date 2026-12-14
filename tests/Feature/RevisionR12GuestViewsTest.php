@@ -72,7 +72,7 @@ class RevisionR12GuestViewsTest extends TestCase
 
         $this->assertSame('cdw', $xpath->evaluate('string(//button[@aria-pressed="true"]/@value)'));
         $this->assertSame('Sign in to the CDW Portal', $xpath->evaluate('normalize-space(//p[@aria-live="polite"]/span[@x-show and not(@x-cloak)])'));
-        $this->assertSame("(SY {$year->label})", $xpath->evaluate('normalize-space(//p[@aria-live="polite"]/span[@class="font-mono"])'));
+        $this->assertSame("(SY {$year->label})", $xpath->evaluate('normalize-space(//p[@aria-live="polite"]/span[@data-login-year])'));
         $this->assertSame('Sign in as CDW', $xpath->evaluate('normalize-space(//button[@type="submit"]/span[@x-show and not(@x-cloak)])'));
     }
 

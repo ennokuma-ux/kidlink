@@ -47,7 +47,7 @@
 @endif
 <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <x-ui.stat :label="__('admin_revision.active_users')" :value="$stats['active']" icon="people" :detail="__('admin_ui.students').' · '.$stats['students']" />
-    <x-ui.stat :label="__('admin_ui.teachers')" :value="$stats['teachers']" icon="school" variant="success" />
+    <x-ui.stat :label="__('admin_ui.teachers')" :value="$stats['teachers']" icon="graduation-cap" variant="success" />
     <x-ui.stat :label="__('admin_ui.parents')" :value="$stats['parents']" icon="people" variant="violet" />
     <x-ui.stat :label="__('admin_ui.super_admins')" :value="$stats['admins']" icon="person" variant="warning" />
 </div>
@@ -82,7 +82,7 @@
         <div class="relative flex-1 md:max-w-xs">
             <x-icon name="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-kl-ink-muted" />
             <input type="text" name="search" aria-label="{{ __('admin_ui.search_by_name_or_email') }}" value="{{ request('search') }}" placeholder="{{ __('admin_ui.search_by_name_or_email') }}" autocomplete="off"
-                class="kl-control pl-9">
+                class="kl-control kl-control-icon">
         </div>
         <select name="role" aria-label="{{ __('admin_ui.role') }}" onchange="this.form.submit()" class="kl-control md:w-auto">
             <option value="">{{ __('admin_ui.all_roles') }}</option>

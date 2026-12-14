@@ -28,7 +28,7 @@
         </div>
         <div class="flex max-w-full flex-wrap items-center gap-1 sm:gap-2">
             @if($learnerCount !== null)
-                <x-ui.badge variant="success" class="font-mono" data-cdw-learners>
+                <x-ui.badge variant="success" class="tabular-nums" data-cdw-learners>
                     <x-icon name="people" class="size-4 sm:hidden" />
                     <span class="sm:hidden" aria-hidden="true">{{ $learnerCount }}</span>
                     <span class="sr-only sm:not-sr-only">{{ trans_choice('cdw.learners', $learnerCount) }}</span>

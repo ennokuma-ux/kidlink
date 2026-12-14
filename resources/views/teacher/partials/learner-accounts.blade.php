@@ -30,7 +30,7 @@
                 </x-ui.table-cell>
                 <x-ui.table-cell :label="__('cdw.portal_access')">
                     @if($portalUsers->contains('is_active', true))
-                        <x-ui.badge variant="success">{{ __('teacher.active') }}</x-ui.badge>
+                        <x-ui.badge variant="success">{{ __('cdw.portal_active') }}</x-ui.badge>
                     @elseif($pendingPortal)
                         <x-ui.badge variant="warning">{{ __('cdw.pending_account') }}</x-ui.badge>
                     @else

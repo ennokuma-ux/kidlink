@@ -119,6 +119,11 @@
     padding-inline-end: 3.5rem;
 }
 
+/* Leaves room for a leading icon inside a control, such as a search magnifier. */
+.kl-control.kl-control-icon {
+    padding-inline-start: 2.25rem;
+}
+
 .kl-password-input::-ms-reveal,
 .kl-password-input::-ms-clear,
 .password-entry::-ms-reveal,

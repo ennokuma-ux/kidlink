@@ -20,7 +20,7 @@
                 <x-school-year.status :status="$active->status" />
             @endif
         </div>
-        <x-ui.confirm variant="primary" icon="add" :title="__('school_year.confirm.create_title')"
+        <x-ui.confirm variant="primary" icon="add-circle" :title="__('school_year.confirm.create_title')"
             :consequence="__('school_year.confirm.create_consequence')" :verb="__('school_year.create')"
             :action="route('admin.school-years.store')" :open="$errors->hasAny(['label', 'starts_on', 'ends_on'])">
             <x-ui.field name="label" :label="__('school_year.fields.label')" :help="__('school_year.label_help')"

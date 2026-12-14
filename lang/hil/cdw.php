@@ -39,6 +39,7 @@ return [
     'parent_guardian' => 'Parent / Guardian', // TODO translate
     'portal_access' => 'Portal access', // TODO translate
     'no_portal' => 'No portal account', // TODO translate
+    'portal_active' => 'Active', // TODO translate
     'check_in' => 'Daily check-in sheet', // TODO translate
     'submit_roll_call' => 'Review and submit', // TODO translate
     'domain_chips' => 'ECCD domains', // TODO translate

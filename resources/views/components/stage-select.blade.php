@@ -5,50 +5,20 @@
     'levels' => [],
     'totalScore' => 0,
     'tagline' => null, // override for games whose tagline lives outside lang/game.php
-    'childShell' => false,
 ])
 
 @php
     $mapArt = config("kidlink.games.maps.{$topic}");
-    $catalogGame = \App\Games\GameCatalog::game($game);
     $current = collect($levels)->firstWhere('current', true) ?? collect($levels)->first();
 @endphp
 
 @push('styles')
 <style>
-    @unless($childShell)
-        * { font-family: 'Nunito', sans-serif; }
-        h1, h2, h3, h4 { font-family: 'Fredoka One', cursive; }
-    @endunless
-
     .ss-page {
         --ss-accent: rgb(var(--kl-primary));
         --ss-dark: rgb(var(--kl-ink));
         min-height: 100vh;
     }
-    .ss-header {
-        background: rgb(var(--kl-surface));
-        border-radius: 16px;
-        padding: 16px 24px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
-        border: 1px solid rgb(var(--kl-border) / .35);
-    }
-    .ss-title-icon {
-        display: inline-flex; align-items: center; justify-content: center;
-        width: 44px; height: 44px; border-radius: 14px; color: var(--ss-dark);
-        background: rgb(var(--kl-topic-{{ $topic }})); font-size: 1.6rem; flex: none;
-    }
-    .ss-points {
-        background: rgb(var(--kl-surface)); border-radius: 9999px; padding: 8px 20px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.08); font-weight: 700; color: rgb(var(--kl-ink));
-    }
-    .ss-back {
-        display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px;
-        background: rgb(var(--kl-surface)); border: 1px solid rgb(var(--kl-border) / .35); border-radius: 10px;
-        font-weight: 700; font-size: 0.875rem; color: rgb(var(--kl-ink-muted)); transition: all .2s ease;
-    }
-    .ss-back:hover { border-color: rgb(var(--kl-primary)); color: rgb(var(--kl-primary)); background: rgb(var(--kl-surface-muted)); }
-
     .ss-map {
         position: relative;
         width: 100%;
@@ -127,7 +97,6 @@
     @media (max-width: 768px) {
         .ss-map { aspect-ratio: 4/3; }
         .ss-label { font-size: .56rem; }
-        .ss-header .flex { flex-wrap: wrap; gap: .6rem; }
     }
     @media (max-width: 380px) {
         .ss-node[data-stage="4"] .ss-label { transform: translateX(-20%); }
@@ -138,42 +107,16 @@
 {{-- Welcome mascot: Kido for boys, Linka for girls --}}
 <x-mascot float bounce state="start" :size="230" />
 
-@if($childShell)
-    <x-child.game-header :game="$game" :level="$current['number'] ?? 0" :tier="$current['tier'] ?? null" stage-select>
-        <x-game-audio />
-    </x-child.game-header>
-@endif
+<x-child.game-header :game="$game" :level="$current['number'] ?? 0" :tier="$current['tier'] ?? null" stage-select>
+    <x-game-audio />
+</x-child.game-header>
 
-<div @class(['ss-page bg-kl-surface-muted p-4 md:p-8', 'kl-child-stage kl-child-topic-'.$topic => $childShell])>
+<div class="ss-page bg-kl-surface-muted kl-child-stage kl-child-topic-{{ $topic }} p-4 md:p-8">
     <div class="mx-auto max-w-7xl">
-        @if($childShell)
-            <div class="kl-child-card mb-5 flex flex-wrap items-center justify-between gap-3 p-4">
-                <p class="text-sm text-kl-ink-muted">{{ $tagline ?? __('game.'.$lang.'_tagline') }}</p>
-                <span class="kl-child-pill kl-child-tint">{{ __('game.score_label') }} {{ $totalScore }}</span>
-            </div>
-        @else
-        <div class="mb-6 ss-header">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-4">
-                    <a href="{{ route('student.home') }}" class="ss-back">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                        {{ __('game.games') }}
-                    </a>
-                    <x-game-icon :game="$catalogGame" class="ss-title-icon" />
-                    <div>
-                        <h1 class="text-2xl font-bold text-kl-ink" style="font-family: 'Fredoka One', cursive;">{{ __('game.'.$lang.'_name') }}</h1>
-                        <p class="text-sm text-kl-ink-muted">{{ $tagline ?? __('game.'.$lang.'_tagline') }}</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-3">
-                    <div class="ss-points">
-                        <span class="text-sm font-semibold text-kl-ink"><i class="ico ico-star text-kl-warning" aria-hidden="true"></i> {{ __('game.stars', ['score' => $totalScore ?? 0]) }}</span>
-                    </div>
-                    <x-game-audio />
-                </div>
-            </div>
+        <div class="kl-child-card mb-5 flex flex-wrap items-center justify-between gap-3 p-4">
+            <p class="text-sm text-kl-ink-muted">{{ $tagline ?? __('game.'.$lang.'_tagline') }}</p>
+            <span class="kl-child-pill kl-child-tint">{{ __('game.score_label') }} {{ $totalScore }}</span>
         </div>
-        @endif
 
         <x-games-switcher :topic="$topic" :current="$game" />
 

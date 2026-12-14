@@ -1,5 +1,5 @@
 @php
-    $columns = [__('eccd_checklist.date'), __('attendance.status')];
+    $columns = [__('attendance.date'), __('attendance.status')];
     if ($showArrival ?? false) {
         $columns[] = __('attendance.arrival_time');
     }

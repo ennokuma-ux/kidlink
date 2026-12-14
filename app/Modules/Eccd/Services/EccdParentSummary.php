@@ -46,6 +46,7 @@ class EccdParentSummary
                 'name' => __('eccd.domain_'.config('kidlink.eccd.score_domain_aliases.'.$domain->key, $domain->key)),
                 'score' => $value, 'band' => $band?->label, 'range' => $band?->range_label,
                 'tint' => config('kidlink.eccd.domain_tints.'.$domain->key, 'neutral'),
+                'color' => config('kidlink.eccd.domain_bar_colors.'.$domain->key, 'blue'),
                 'items' => $items,
             ];
         }

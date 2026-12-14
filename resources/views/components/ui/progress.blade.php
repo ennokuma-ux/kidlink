@@ -11,6 +11,8 @@
         'yellow' => '[--kl-progress:var(--kl-brand-yellow)]',
         'blue' => '[--kl-progress:var(--kl-brand-blue)]',
         'purple' => '[--kl-progress:var(--kl-brand-purple)]',
+        'primary' => '[--kl-progress:var(--kl-primary)]',
+        'warning' => '[--kl-progress:var(--kl-warning)]',
         'letters' => '[--kl-progress:var(--kl-topic-letters)]',
         'numbers' => '[--kl-progress:var(--kl-topic-numbers)]',
         'colors' => '[--kl-progress:var(--kl-topic-colors)]',
@@ -23,7 +25,7 @@
 <div {{ $attributes->class('space-y-1.5') }}>
     <div class="flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
         <span class="font-semibold text-kl-ink">{{ $label }}</span>
-        <span class="font-mono text-kl-ink-muted">{{ $valueLabel ?? __('design.progress_percent', ['value' => round($value / $max * 100, 1)]) }}</span>
+        <span @class(['text-kl-ink-muted', 'font-mono' => $valueLabel === null])>{{ $valueLabel ?? __('design.progress_percent', ['value' => round($value / $max * 100, 1)]) }}</span>
     </div>
     <progress @class(['kl-progress block h-4 w-full overflow-hidden rounded-full bg-kl-info-container', $appearance])
         value="{{ $value }}" max="{{ $max }}" aria-label="{{ $label }}" @if($valueLabel !== null) aria-valuetext="{{ $valueLabel }}" @endif></progress>

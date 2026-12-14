@@ -56,6 +56,11 @@
 .ico-folder            { --ico: url('../assets/icons/folder.svg'); }
 .ico-people            { --ico: url('../assets/icons/people.svg'); }
 .ico-pencil            { --ico: url('../assets/icons/pencil.svg'); }
+.ico-settings          { --ico: url('../assets/icons/settings.svg'); }
+.ico-list              { --ico: url('../assets/icons/list.svg'); }
+.ico-notifications     { --ico: url('../assets/icons/notifications.svg'); }
+.ico-search            { --ico: url('../assets/icons/search.svg'); }
+.ico-mail              { --ico: url('../assets/icons/mail.svg'); }
 
 /* Default colours for the floating celebration / spark effects in the games */
 .celebration .ico-star, .fruit-pop .ico-star { color: #ffca3a; }

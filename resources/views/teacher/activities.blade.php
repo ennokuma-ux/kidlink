@@ -19,7 +19,7 @@
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <x-ui.badge variant="warning">{{ __('cdw.today_date', ['date' => today()->translatedFormat('M j, Y')]) }}</x-ui.badge>
     <x-ui.button onclick="document.getElementById('addActivityModal').classList.remove('hidden')">
-        <x-icon name="add" class="size-4" />{{ __('teacher.add_activity') }}
+        <x-icon name="add-circle" class="size-4" />{{ __('teacher.add_activity') }}
     </x-ui.button>
 </div>
 <form method="GET" action="{{ route('teacher.activities.index') }}" class="mb-4 flex flex-wrap items-end gap-3">

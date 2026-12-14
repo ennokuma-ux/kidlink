@@ -2,7 +2,7 @@
 
 return [
 
-    'title' => 'Dia Nagaton\'an ang mga Bata, Ginadumala ang mga Guro, kag Nagakonekta ang mga Ginikanan',
+    'title' => 'Dia Nagaton\'an ang mga Bata, Ginadumala ang mga CDW, kag Nagakonekta ang mga Ginikanan',
 
     'nav_features' => 'Mga Tampok',
     'nav_students' => 'Para sa mga Estudyante',
@@ -12,7 +12,7 @@ return [
     'login' => 'Mag-sign In',
     'get_started' => 'Sugoda',
 
-    'hero' => 'Dia <span class="text-kl-danger">nagaton\'an</span> ang mga bata,<br><span class="text-kl-primary">ginadumala</span> sang mga manunudlo,<br>kag <span class="text-kl-success">nagakonekta</span> ang mga ginikanan',
+    'hero' => 'Dia <span class="text-kl-danger">nagaton\'an</span> ang mga bata,<br><span class="text-kl-primary">ginadumala</span> sang mga CDW,<br>kag <span class="text-kl-success">nagakonekta</span> ang mga ginikanan',
     'hero_subtitle' => 'Ang KidLink isa ka app sa pagdumala sang daycare center nga may gamified nga pagtuon para sa mga estudyante, descriptive analytics para sa mga Child Development Worker (CDW), kag isa ka expert system.',
 
     'features_tag' => 'MGA TAMPOK',

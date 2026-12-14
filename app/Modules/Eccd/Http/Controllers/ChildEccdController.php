@@ -4,6 +4,7 @@ namespace App\Modules\Eccd\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Student;
+use App\Modules\Eccd\Enums\EvaluationStatus;
 use App\Modules\Eccd\Http\Requests\BrowseEccdRequest;
 use App\Modules\Eccd\Services\CurrentTermChecklists;
 use App\Modules\Eccd\Services\EccdChildProgress;
@@ -38,7 +39,7 @@ class ChildEccdController extends Controller
         $currentChecklists = $checklists->forPage($term, $children->getCollection(), $date);
         $chartChild = $request->filled('chart_child')
             ? $access->forCdw($request->user())->where('is_active', true)->findOrFail($request->integer('chart_child'))
-            : $children->firstWhere('id', $currentChecklists->firstWhere('status', \App\Modules\Eccd\Enums\EvaluationStatus::Finalized)?->student_id);
+            : $children->firstWhere('id', $currentChecklists->firstWhere('status', EvaluationStatus::Finalized)?->student_id);
 
         return view('eccd.roster', [
             'children' => $children,

@@ -52,7 +52,7 @@
                     @forelse($assessment['domains'] ?? [] as $domain)
                         @if($domain['score'] !== null)
                             <x-ui.progress :label="$domain['name']" :value="$domain['score']" :max="$assessment['maximum']"
-                                :color="config('kidlink.parent.domain_progress_colors.'.$domain['tint'])"
+                                :color="$domain['color']"
                                 :value-label="$domain['band'] ?? __('eccd_checklist.no_interpretation')" />
                         @else
                             <div class="flex flex-wrap justify-between gap-2 text-sm">

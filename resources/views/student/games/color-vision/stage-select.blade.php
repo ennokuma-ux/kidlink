@@ -5,6 +5,6 @@
 @section('child-shell', '1')
 
 @section('content')
-    <x-stage-select game="color-vision" topic="colors" lang="color_vision" child-shell
+    <x-stage-select game="color-vision" topic="colors" lang="color_vision"
         :levels="$levels" :current-level="$currentLevel ?? 1" :total-score="$totalScore ?? 0" />
 @endsection

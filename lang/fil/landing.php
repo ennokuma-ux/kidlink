@@ -2,7 +2,7 @@
 
 return [
 
-    'title' => 'Kung Saan Natututo ang mga Bata, Namamahala ang mga Guro, at Kumokonekta ang mga Magulang',
+    'title' => 'Kung Saan Natututo ang mga Bata, Namamahala ang mga CDW, at Kumokonekta ang mga Magulang',
 
     'nav_features' => 'Mga Tampok',
     'nav_students' => 'Para sa mga Estudyante',
@@ -12,7 +12,7 @@ return [
     'login' => 'Mag-sign In',
     'get_started' => 'Magsimula',
 
-    'hero' => 'Kung saan <span class="text-kl-danger">natututo</span> ang mga bata,<br><span class="text-kl-primary">namamahala</span> ang mga guro, at<br><span class="text-kl-success">kumokonekta</span> ang mga magulang',
+    'hero' => 'Kung saan <span class="text-kl-danger">natututo</span> ang mga bata,<br><span class="text-kl-primary">namamahala</span> ang mga CDW, at<br><span class="text-kl-success">kumokonekta</span> ang mga magulang',
     'hero_subtitle' => 'Ang KidLink ay isang app para sa pamamahala ng daycare center na may gamified na pag-aaral para sa mga estudyante, descriptive analytics para sa mga Child Development Worker (CDW), at isang expert system.',
 
     'features_tag' => 'MGA TAMPOK',

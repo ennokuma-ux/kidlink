@@ -2,7 +2,7 @@
 
 return [
 
-    'title' => 'Where Kids Learn, Teachers Manage, & Parents Connect',
+    'title' => 'Where Kids Learn, CDWs Manage, & Parents Connect',
 
     'nav_features' => 'Features',
     'nav_students' => 'For Students',
@@ -12,7 +12,7 @@ return [
     'login' => 'Log In',
     'get_started' => 'Get Started',
 
-    'hero' => 'Where Kids <span class="text-kl-danger">Learn</span>,<br>Teachers <span class="text-kl-primary">Manage</span>, &amp;<br>Parents <span class="text-kl-success">Connect</span>',
+    'hero' => 'Where Kids <span class="text-kl-danger">Learn</span>,<br>CDWs <span class="text-kl-primary">Manage</span>, &amp;<br>Parents <span class="text-kl-success">Connect</span>',
     'hero_subtitle' => 'KidLink is a daycare center management app with gamified learning for students, descriptive analytics for Child Development Workers (CDWs), and an expert system.',
 
     'features_tag' => 'FEATURES',

@@ -38,7 +38,7 @@
                         </span>
                     @endforeach
                     @if($activeSchoolYear)
-                        <span class="font-mono">({{ __('school_year.year_badge', ['label' => $activeSchoolYear->label]) }})</span>
+                        <span data-login-year>({{ __('school_year.year_badge', ['label' => $activeSchoolYear->label]) }})</span>
                     @endif
                 </p>
             </div>
