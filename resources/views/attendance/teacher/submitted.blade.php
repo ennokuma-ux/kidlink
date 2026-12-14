@@ -18,7 +18,9 @@
         <p class="text-sm text-kl-ink-muted">{{ __('attendance.submitted_at', ['date' => $sheet->submitted_at->translatedFormat('M j, Y H:i')]) }}</p>
     @endif
 
-    <x-ui.card>
+    @include('attendance.partials.status-counts')
+
+    <x-ui.card :title="__('cdw.check_in')">
         <form method="GET" action="{{ route('teacher.attendance.sheets.show', $sheet) }}" class="mb-4 flex flex-wrap items-end gap-3">
             <x-records.filters :section-field="false" />
             <x-ui.button type="submit" variant="secondary">{{ __('audit.filter') }}</x-ui.button>
@@ -40,7 +42,7 @@
                             <x-ui.badge variant="info">{{ __('attendance.corrected') }}</x-ui.badge>
                         @endif
                     </x-ui.table-cell>
-                    <x-ui.table-cell :label="__('attendance.arrival_time')">{{ $record->arrival_time ? substr($record->arrival_time, 0, 5) : '' }}</x-ui.table-cell>
+                    <x-ui.table-cell :label="__('attendance.arrival_time')" mono>{{ $record->arrival_time ? substr($record->arrival_time, 0, 5) : '' }}</x-ui.table-cell>
                     <x-ui.table-cell :label="__('attendance.reason')" class="break-words">{{ $record->reason }}
                         @if($record->proof_path)
                             <x-attendance.proof :url="route('attendance.proof.record', $record)" />

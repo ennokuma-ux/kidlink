@@ -33,7 +33,7 @@
 </head>
 <body class="bg-kl-background font-sans text-kl-ink print:bg-kl-surface">
 <main class="eccd-print mx-auto max-w-6xl space-y-8 px-4 py-6">
-    <div class="eccd-print-toolbar flex flex-wrap gap-3" data-no-print>
+    <div class="eccd-print-toolbar flex flex-wrap gap-3 rounded-2xl border border-kl-border-soft bg-kl-surface p-3 print:hidden" data-no-print>
         <x-ui.button variant="secondary" :href="route('eccd.evaluations.results', $evaluation)">{{ __('eccd_checklist.results') }}</x-ui.button>
         <x-ui.button onclick="window.print()">{{ __('eccd_checklist.print_action') }}</x-ui.button>
     </div>

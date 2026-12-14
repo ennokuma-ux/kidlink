@@ -333,7 +333,7 @@ class AnalyticsCategoryScoreTest extends TestCase
         $this->assertSame(83, $rows[0]['total_points']);
 
         $html = $this->actingAs($this->admin)->get('/admin/analytics?scope=all')->getContent();
-        $this->assertStringContainsString('>83</td>', $html);
+        $this->assertMatchesRegularExpression('/<td\s+role="cell">\s*<span[^>]*>[^<]*<\/span>\s*<div class="min-w-0 font-mono">83<\/div>/', $html);
     }
 
     // Shows an empty score paginator when the CDW has no enrolled children.

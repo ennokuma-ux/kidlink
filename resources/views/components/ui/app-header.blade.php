@@ -1,4 +1,4 @@
-@props(['user' => null, 'sidebar' => false, 'activeSchoolYear' => null])
+@props(['user' => null, 'sidebar' => false, 'activeSchoolYear' => null, 'learnerCount' => null])
 
 @php($canOpenChildMode = $user && in_array($user->role, config('kidlink.child_mode.roles'), true))
 
@@ -21,12 +21,22 @@
                 @if($sidebar || isset($subtitle))
                     <p class="mt-0.5 text-sm text-kl-ink-muted">{{ $subtitle ?? now()->locale(app()->getLocale())->isoFormat('LL') }}</p>
                 @endif
+                @if($learnerCount !== null && !isset($status) && !isset($schoolYearBadge))
+                    <div class="mt-1"><x-school-year.badge :year="$activeSchoolYear" variant="warning" compact /></div>
+                @endif
             </div>
         </div>
         <div class="flex max-w-full flex-wrap items-center gap-1 sm:gap-2">
+            @if($learnerCount !== null)
+                <x-ui.badge variant="success" class="font-mono" data-cdw-learners>
+                    <x-icon name="people" class="size-4 sm:hidden" />
+                    <span class="sm:hidden" aria-hidden="true">{{ $learnerCount }}</span>
+                    <span class="sr-only sm:not-sr-only">{{ trans_choice('cdw.learners', $learnerCount) }}</span>
+                </x-ui.badge>
+            @endif
             @if(isset($status) || isset($schoolYearBadge))
                 {{ $status ?? $schoolYearBadge }}
-            @elseif($sidebar)
+            @elseif($sidebar && $learnerCount === null)
                 <x-school-year.badge :year="$activeSchoolYear" variant="warning" compact />
             @endif
             @if($user && $user->role !== 'student')

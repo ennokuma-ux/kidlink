@@ -47,10 +47,21 @@ class ListCdwAccounts
 
         $requestCounts = (clone $requests)->toBase()->select('status', DB::raw('count(*) as total'))
             ->groupBy('status')->pluck('total', 'status');
-        $requests->when($tab === AccountsTab::Requests && $search !== '', fn (Builder $query) => $this->matchPerson($query, $search));
+        $pendingParents = (clone $requests)->where('role', 'parent')->where('status', AccountRequestStatus::Pending);
+        $studentsPage = $this->studentPage($activeStudents, AccountsTab::Students, 'students_page');
+        $pendingChildren = (clone $pendingParents)->whereIn('student_id', $studentsPage->getCollection()->modelKeys())
+            ->distinct()->pluck('student_id')->flip();
+        $activeParentCount = User::query()->where('role', 'parent')->where('is_active', true)
+            ->whereExists((clone $family)->whereIn('students.id', clone $assigned)->toBase())->count();
+        $requests->when($tab === AccountsTab::Requests && $search !== '',
+            // Searches requests only when the requests tab is selected.
+            fn (Builder $query) => $this->matchPerson($query, $search));
 
         return [
-            'students' => $this->studentPage($activeStudents, AccountsTab::Students, 'students_page'),
+            'students' => $studentsPage,
+            'pendingChildren' => $pendingChildren,
+            'pendingParentCount' => $pendingParents->count(),
+            'activeParentCount' => $activeParentCount,
             'archivedStudents' => $this->studentPage($archivedStudents, AccountsTab::Archived, 'archived_students_page'),
             'activeParents' => $this->parentPage((clone $parents)->where('is_active', true), $matched, AccountsTab::Parents,
                 $tab === AccountsTab::Parents ? $search : '', 'parents_page'),
@@ -108,10 +119,10 @@ class ListCdwAccounts
         return $sort->apply($query);
     }
 
-    // Pages child accounts with their legacy and normalized guardian names loaded.
+    // Pages child accounts with contact details and current guardian logins loaded.
     private function studentPage(Builder $query, AccountsTab $tab, string $page): LengthAwarePaginator
     {
-        return $query->with(['parents', 'guardians', 'currentEnrollment.section'])->orderByDesc('students.id')
+        return $query->with(['parent', 'parents', 'guardians.user', 'currentEnrollment.section'])->orderByDesc('students.id')
             ->paginate(CdwRecordFilters::pageSize(), pageName: $page)->withQueryString()->appends(['view' => $tab->value]);
     }
 

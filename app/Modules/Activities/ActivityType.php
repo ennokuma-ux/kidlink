@@ -15,4 +15,16 @@ enum ActivityType: string
     {
         return __('teacher.type_'.strtolower($this->value));
     }
+
+    // Maps each planner activity type to a semantic theme tint.
+    public function variant(): string
+    {
+        return match ($this) {
+            self::Lesson => 'info',
+            self::Craft => 'danger',
+            self::Music => 'warning',
+            self::Story => 'violet',
+            self::Movement => 'success',
+        };
+    }
 }

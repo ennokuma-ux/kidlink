@@ -8,6 +8,7 @@
     'icon' => null,
     'variant' => 'info',
     'badgeVariant' => null,
+    'mono' => false,
 ])
 
 <x-ui.card :attributes="$attributes->class('flex h-full flex-col justify-between gap-4')">
@@ -27,7 +28,7 @@
     <div>
         <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
             <div class="flex min-w-0 flex-wrap items-baseline gap-x-2">
-                <p class="text-4xl font-semibold tabular-nums tracking-tight text-kl-ink">{{ $value }}</p>
+                <p @class(['text-3xl font-semibold tabular-nums tracking-tight text-kl-ink sm:text-4xl', 'font-mono' => $mono])>{{ $value }}</p>
                 @if($suffix !== null)
                     <span class="font-mono text-sm text-kl-ink-muted">{{ $suffix }}</span>
                 @endif
@@ -35,6 +36,7 @@
             @isset($badge)
                 <x-ui.badge :variant="$badgeVariant ?? $variant">{{ $badge }}</x-ui.badge>
             @endisset
+            {{ $action ?? '' }}
         </div>
         @if($detail !== null)
             <p class="mt-1 text-sm text-kl-ink-muted">{{ $detail }}</p>

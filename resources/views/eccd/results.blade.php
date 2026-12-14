@@ -35,7 +35,7 @@
     <x-ui.card>
         @include('eccd.partials.score-table', ['assessment' => $evaluation])
     </x-ui.card>
-    <x-ui.card class="space-y-6">
+    <x-ui.card class="space-y-6" :title="__('cdw.charts')">
         @include('eccd.partials.charts')
     </x-ui.card>
 </div>

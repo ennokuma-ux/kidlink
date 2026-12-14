@@ -255,16 +255,17 @@ class ActivityPlannerWeekTest extends TestCase
         $this->assertSame(['Early', 'Late'], $titles);
     }
 
+    // Includes only today's activities from the current week in the planner preview.
     public function test_the_dashboard_only_counts_activities_from_the_current_week(): void
     {
-        // Wednesday, matching the frozen "now" in setUp().
         $this->makeActivity('Today Plan', $this->mondayOf('2026-06-10'), ['day_of_week' => 'Wednesday']);
         $this->makeActivity('Same Day Last Week', $this->mondayOf('2026-06-03'), ['day_of_week' => 'Wednesday']);
         $this->makeActivity('Same Day Next Week', $this->mondayOf('2026-06-17'), ['day_of_week' => 'Wednesday']);
 
         $view = $this->actingAs($this->teacher)->get('/teacher/dashboard')->viewData();
 
-        $this->assertSame(1, $view['activitiesToday']);
+        $this->assertSame(1, $view['cdwSummary']['activities']->total());
+        $this->assertSame('Today Plan', $view['cdwSummary']['activities']->first()->title);
     }
 
     // --- conflict detection -------------------------------------------------

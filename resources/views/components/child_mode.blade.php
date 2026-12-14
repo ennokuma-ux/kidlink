@@ -16,17 +16,17 @@
 
     {{-- The padding sits on an inner wrapper so a click that lands on the dialog itself is a backdrop click. --}}
     <dialog id="child-mode-picker" x-ref="picker" @close="finishPicker()" @click.self="$refs.picker.close()" role="dialog" aria-modal="true"
-        class="theme-child kl-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-kl-border bg-kl-surface p-0 text-kl-ink shadow-xl"
+        class="theme-child kl-dialog m-auto w-[calc(100%-2rem)] max-w-lg rounded-3xl border border-kl-border bg-kl-surface p-0 text-kl-ink shadow-xl"
         aria-labelledby="child-picker-title">
         <div class="p-4 sm:p-6">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-2 border-b border-kl-border-soft pb-3">
             <h2 id="child-picker-title" class="text-xl font-bold">{{ __('child.choose_title') }}</h2>
             <x-ui.button variant="ghost" size="sm" :aria-label="__('child.close')" @click="$refs.picker.close()">
                 <span aria-hidden="true" class="text-2xl">&times;</span>
             </x-ui.button>
         </div>
 
-        <div class="mt-2">
+        <div class="mt-4">
             <x-ui.field name="q" id="child-picker-search" :label="__('child.search_aria')" type="search"
                 :placeholder="__('child.search_placeholder')" :maxlength="config('kidlink.ui.child_picker_query_limit')" autocomplete="off" autofocus
                 x-model="search" @input.debounce.250ms="loadPage(1)" />
@@ -45,7 +45,7 @@
                 <template x-for="account in accounts" :key="account.id">
                     <form method="POST" :action="account.url" @submit="rememberEntry()">
                         @csrf
-                        <button type="submit" class="kl-touch kl-focus flex w-full items-center gap-3 rounded-xl border border-kl-border bg-kl-surface px-3 text-left hover:bg-kl-surface-muted">
+                        <button type="submit" class="kl-touch kl-focus flex w-full items-center gap-3 rounded-2xl border border-kl-border-soft bg-kl-background px-3 text-left hover:bg-kl-info-container">
                             <x-ui.avatar x-bind:src="account.photo_url" x-bind:alt="account.photo_alt" />
                             <span class="min-w-0 flex-1 py-2">
                                 <span class="block break-words font-semibold" x-text="account.name"></span>

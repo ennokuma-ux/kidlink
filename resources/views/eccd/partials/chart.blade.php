@@ -14,13 +14,22 @@
                 <text x="{{ $column['x'] }}" y="{{ $chart['bottom'] + 33 }}" text-anchor="middle" font-size="10" fill="currentColor">{{ $column['date'] }}</text>
             @endif
         @endforeach
-        @foreach($chart['segments'] as [$from, $to])
-            <line x1="{{ $from[0] }}" y1="{{ $from[1] }}" x2="{{ $to[0] }}" y2="{{ $to[1] }}" stroke="currentColor" stroke-width="2" />
-        @endforeach
-        @foreach($chart['points'] as [$x, $y, $value])
-            <path d="M {{ $x - 4 }} {{ $y - 4 }} l 8 8 m -8 0 l 8 -8" stroke="currentColor" stroke-width="2">
-                <title>{{ $value }}</title>
-            </path>
-        @endforeach
+        @if($bars ?? false)
+            @foreach($chart['points'] as [$x, $y, $value])
+                <rect x="{{ $x - 14 }}" y="{{ $y }}" width="28" height="{{ max(1, $chart['bottom'] - $y) }}" rx="4" fill="currentColor">
+                    <title>{{ $value }}</title>
+                </rect>
+                <text x="{{ $x }}" y="{{ $y - 5 }}" text-anchor="middle" font-size="11" fill="currentColor">{{ $value }}</text>
+            @endforeach
+        @else
+            @foreach($chart['segments'] as [$from, $to])
+                <line x1="{{ $from[0] }}" y1="{{ $from[1] }}" x2="{{ $to[0] }}" y2="{{ $to[1] }}" stroke="currentColor" stroke-width="2" />
+            @endforeach
+            @foreach($chart['points'] as [$x, $y, $value])
+                <path d="M {{ $x - 4 }} {{ $y - 4 }} l 8 8 m -8 0 l 8 -8" stroke="currentColor" stroke-width="2">
+                    <title>{{ $value }}</title>
+                </path>
+            @endforeach
+        @endif
     </svg>
 </div>

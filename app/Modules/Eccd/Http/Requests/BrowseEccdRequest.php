@@ -23,6 +23,7 @@ class BrowseEccdRequest extends EccdRequest
         return $selection + CdwRecordFilters::rules() + [
             'sex' => ['nullable', Rule::enum(StudentSex::class)],
             'sort' => ['nullable', Rule::enum(StudentAccountSort::class)],
+            'chart_child' => ['nullable', 'integer', 'min:1'],
             'q' => ['nullable', 'string', 'max:'.config('kidlink.eccd.max_detail_length')],
         ];
     }

@@ -17,15 +17,14 @@
     </x-ui.page-header>
     @include('attendance.partials.feedback')
 
-    <x-ui.card class="space-y-3">
-        <h3 class="font-bold">{{ __('attendance.current') }}</h3>
+    <x-ui.card :title="__('attendance.current')" class="space-y-3">
         <div class="flex flex-wrap items-center gap-2">
             <x-attendance.mark :status="$record->recordedStatus()" />
             @if($record->proof_path)
                 <x-attendance.proof :url="route('attendance.proof.record', $record)" />
             @endif
             @if($record->arrival_time)
-                <span class="text-sm">{{ __('attendance.arrival_time') }} {{ substr($record->arrival_time, 0, 5) }}</span>
+                <span class="text-sm">{{ __('attendance.arrival_time') }} <time class="font-mono">{{ substr($record->arrival_time, 0, 5) }}</time></span>
             @endif
             @if($record->corrected_at)
                 <x-ui.badge variant="info">{{ __('attendance.corrected') }}</x-ui.badge>
@@ -39,8 +38,7 @@
     @if($hasPending)
         <x-ui.alert variant="info">{{ __('attendance.errors.pending') }}</x-ui.alert>
     @else
-        <x-ui.card class="space-y-3">
-            <h3 class="font-bold">{{ __('attendance.request_correction') }}</h3>
+        <x-ui.card :title="__('attendance.request_correction')" class="space-y-3">
             <form method="POST" enctype="multipart/form-data" action="{{ route('teacher.attendance.corrections.store', $record) }}" class="space-y-4"
                 x-data="{ status: @js(old('status', $record->status)), late: @js(\App\Modules\Attendance\Enums\AttendanceStatus::Late->value), excused: @js(\App\Modules\Attendance\Enums\AttendanceStatus::Excused->value) }">
                 @csrf

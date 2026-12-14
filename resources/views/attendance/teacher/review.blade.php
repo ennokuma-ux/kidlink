@@ -15,14 +15,7 @@
     </x-ui.page-header>
     @include('attendance.partials.feedback')
 
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        @foreach(\App\Modules\Attendance\Enums\AttendanceStatus::cases() as $status)
-            <x-ui.card class="space-y-2">
-                <x-attendance.mark :status="$status" />
-                <p class="text-2xl font-bold">{{ $counts[$status->value] ?? 0 }}</p>
-            </x-ui.card>
-        @endforeach
-    </div>
+    @include('attendance.partials.status-counts')
 
     <x-ui.card class="space-y-3">
         <h3 class="font-bold">{{ __('attendance.review_exceptions') }}</h3>
@@ -38,7 +31,7 @@
                             <x-attendance.proof :url="route('attendance.proof.draft', $mark)" />
                         @endif
                         @if($mark->arrival_time)
-                            <span class="text-sm text-kl-ink-muted">{{ substr($mark->arrival_time, 0, 5) }}</span>
+                            <span class="font-mono text-sm text-kl-ink-muted">{{ substr($mark->arrival_time, 0, 5) }}</span>
                         @endif
                     </li>
                 @endforeach

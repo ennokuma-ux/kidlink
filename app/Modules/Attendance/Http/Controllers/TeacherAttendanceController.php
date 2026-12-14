@@ -49,7 +49,11 @@ class TeacherAttendanceController extends Controller
     // Shows the published, read-only sheet and its current correction states.
     public function show(AttendancePageRequest $request, AttendanceSheet $sheet, BrowseAttendance $browse): View
     {
-        return view('attendance.teacher.submitted', ['sheet' => $sheet, 'records' => $browse->submitted($sheet, $request->validated('age_group'))]);
+        return view('attendance.teacher.submitted', [
+            'sheet' => $sheet,
+            'records' => $browse->submitted($sheet, $request->validated('age_group')),
+            'counts' => $sheet->records()->selectRaw('status, COUNT(*) AS total')->groupBy('status')->pluck('total', 'status'),
+        ]);
     }
 
     // Previews the saved draft and the consequences of submitting it.

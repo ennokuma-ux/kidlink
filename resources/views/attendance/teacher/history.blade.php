@@ -4,7 +4,7 @@
 @section('page-title', __('attendance.title'))
 
 @section('content')
-<div class="mx-auto max-w-5xl space-y-5">
+<div class="space-y-6">
     <x-ui.page-header :title="__('attendance.history_title')" :subtitle="$month->translatedFormat('F Y')">
         <x-slot:actions>
             <x-ui.button variant="secondary" :href="route('teacher.attendance.index')">{{ __('attendance.back_to_day') }}</x-ui.button>

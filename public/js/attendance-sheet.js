@@ -5,14 +5,29 @@
         const rows = form.querySelectorAll('[data-attendance-row]');
         const progress = form.querySelector('[data-attendance-progress]');
         const meter = form.querySelector('[data-attendance-meter]');
+        const pills = form.querySelectorAll('[data-attendance-count]');
+        const totalsOutsidePage = new Map();
+        for (const pill of pills) {
+            totalsOutsidePage.set(pill.dataset.attendanceCount, Number(pill.querySelector('[data-attendance-count-value]').textContent));
+        }
+        for (const row of rows) {
+            const saved = row.dataset.savedStatus;
+            if (totalsOutsidePage.has(saved)) {
+                totalsOutsidePage.set(saved, totalsOutsidePage.get(saved) - 1);
+            }
+        }
 
-        // Keeps progress and supporting inputs in sync with the visible roster's marks.
+        // Keeps status counts, progress and supporting inputs in sync with the visible roster's marks.
         const refreshMarks = () => {
             let marked = Number(form.dataset.markedElsewhere);
+            const totals = new Map(totalsOutsidePage);
 
             for (const row of rows) {
                 const status = row.querySelector('input[type="radio"]:checked')?.value;
                 marked += Number(Boolean(status));
+                if (totals.has(status)) {
+                    totals.set(status, totals.get(status) + 1);
+                }
                 row.querySelector('[data-attendance-clear]').disabled = !status;
 
                 for (const details of row.querySelectorAll('[data-attendance-detail]')) {
@@ -31,6 +46,9 @@
             progress.textContent = label;
             meter.value = marked;
             meter.setAttribute('aria-label', label);
+            for (const pill of pills) {
+                pill.querySelector('[data-attendance-count-value]').textContent = totals.get(pill.dataset.attendanceCount);
+            }
         };
 
         // Sets Present only on visible children who are still unmarked.

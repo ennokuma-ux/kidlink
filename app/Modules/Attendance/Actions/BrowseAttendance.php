@@ -65,14 +65,18 @@ class BrowseAttendance
         $roster = $this->marks->recordable($enrolled, $date);
         $total = (clone $roster)->count();
         $alreadyRecorded = $enrolled->count() - $total;
-        $marked = $sheet === null ? 0 : $this->marks->eligible($sheet, $roster)->count();
-        $children = $roster->when($search !== '', fn (Builder $query) => $this->records->matchingChild($query, $search))
+        $counts = $sheet === null ? collect() : $this->marks->eligible($sheet, $roster)
+            ->selectRaw('status, COUNT(*) AS total')->groupBy('status')->toBase()->pluck('total', 'status');
+        $marked = (int) $counts->sum();
+        $children = $roster->when($search !== '',
+            // Filters the displayed page while keeping totals for the full roster.
+            fn (Builder $query) => $this->records->matchingChild($query, $search))
             ->orderBy('last_name')->orderBy('first_name')->orderBy('id')
             ->paginate(config('kidlink.attendance.roster_page_size'))->withQueryString();
 
         $draftMarks = $sheet?->draftMarks()->whereIn('student_id', $children->modelKeys())->get()->keyBy('student_id') ?? collect();
 
-        return compact('children', 'draftMarks', 'marked', 'total', 'alreadyRecorded');
+        return compact('children', 'draftMarks', 'marked', 'total', 'alreadyRecorded', 'counts');
     }
 
     // Lists a worker's sheet history and unlinked legacy marks for one month.

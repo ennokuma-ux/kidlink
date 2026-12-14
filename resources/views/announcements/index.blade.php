@@ -3,13 +3,24 @@
 @section('title', __('announcements.announcements'))
 @section('page-title', __('announcements.announcements'))
 
-@section('page-subtitle', __('admin_revision.announcement_sub'))
+@section('page-subtitle', __(auth()->user()->role === 'teacher' ? 'announcements.post_updates_description' : 'admin_revision.announcement_sub'))
 
 @section('content')
 @php
     $canPost = in_array(auth()->user()->role, ['super_admin', 'admin', 'teacher'], true);
 @endphp
 
+@if(auth()->user()->role === 'teacher')
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        @if($announcements instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator)
+            <x-ui.badge variant="danger">{{ trans_choice('cdw.active_posts', $announcements->total()) }}</x-ui.badge>
+        @endif
+        <div class="ml-auto flex flex-wrap gap-2">
+            <x-ui.button variant="secondary" :href="route('announcements.archived')">{{ __('cdw.archived') }}</x-ui.button>
+            <x-ui.button :href="route('announcements.create')"><x-icon name="megaphone" class="size-4" />{{ __('announcements.new_announcement') }}</x-ui.button>
+        </div>
+    </div>
+@else
 <div class="bg-kl-surface rounded-3xl border border-kl-border-soft p-6 mb-6">
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
@@ -24,7 +35,7 @@
             <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
                 <a href="{{ route('announcements.archived') }}" class="inline-flex items-center gap-2 border border-kl-border-soft text-kl-ink-muted hover:bg-kl-warning-container px-4 py-2.5 rounded-lg transition font-medium">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
-                    {{ __('Archived') }}
+                    {{ __('cdw.archived') }}
                 </a>
                 <a href="{{ route('announcements.create') }}" class="bg-kl-primary hover:bg-kl-primary text-kl-on-primary px-6 py-2.5 rounded-lg transition font-medium">
                     {{ __('announcements.new_announcement_button') }}
@@ -33,6 +44,8 @@
         @endif
     </div>
 </div>
+
+@endif
 
 @if(!$canPost)
     <div class="bg-kl-background border border-kl-border rounded-xl p-4 mb-6 flex items-start gap-3">
@@ -94,18 +107,18 @@
                             @if($announcement->is_pinned)
                                 <span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-kl-warning-container px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-kl-primary">
                                     <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 3a1 1 0 0 1 .7 1.7L15.4 6l.6 5.2 2.2 1.6A1 1 0 0 1 17.6 14.5H13V21a1 1 0 0 1-2 0v-6.5H6.4a1 1 0 0 1-.6-1.7L8 11.2 8.6 6 7.3 4.7A1 1 0 0 1 8 3h8z"/></svg>
-                                    {{ __('Pinned') }}
+                                    {{ __('cdw.announcement_pinned') }}
                                 </span>
                             @endif
                             @if($pollInfo)
                                 <span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-kl-info-container px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-kl-primary">
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 19V6m6 13V10M3 19V13m18 6V3"/></svg>
-                                    {{ __('Poll') }}
+                                    {{ __('cdw.announcement_poll') }}
                                 </span>
                             @endif
                             @if($isNew)
                                 <span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-kl-danger px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-kl-on-primary">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-kl-surface"></span>{{ __('New') }}
+                                    <span class="w-1.5 h-1.5 rounded-full bg-kl-surface"></span>{{ __('cdw.announcement_unread') }}
                                 </span>
                             @endif
                             @if($commentCount)
@@ -130,22 +143,22 @@
                 @if($canArchive)
                     <form method="POST" action="{{ route('announcements.pin', $announcement) }}" class="shrink-0 flex items-center px-1 border-l border-kl-border-soft">
                         @csrf @method('PUT')
-                        <button type="submit" title="{{ $announcement->is_pinned ? __('Unpin') : __('Pin to top') }}" aria-label="{{ $announcement->is_pinned ? __('Unpin') : __('Pin to top') }}"
+                        <button type="submit" title="{{ $announcement->is_pinned ? __('cdw.announcement_unpin') : __('cdw.announcement_pin_to_top') }}" aria-label="{{ $announcement->is_pinned ? __('cdw.announcement_unpin') : __('cdw.announcement_pin_to_top') }}"
                                 aria-pressed="{{ $announcement->is_pinned ? 'true' : 'false' }}"
                                 class="kl-touch kl-focus inline-flex items-center justify-center gap-1.5 px-2 py-2 rounded-full text-sm font-semibold transition {{ $announcement->is_pinned ? 'bg-kl-warning-container text-kl-primary hover:bg-kl-border' : 'text-kl-ink-muted hover:bg-kl-surface-muted' }}">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true" @if($announcement->is_pinned) fill="currentColor" stroke="none" @else fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" @endif><path d="M16 3a1 1 0 0 1 .7 1.7L15.4 6l.6 5.2 2.2 1.6A1 1 0 0 1 17.6 14.5H13V21a1 1 0 0 1-2 0v-6.5H6.4a1 1 0 0 1-.6-1.7L8 11.2 8.6 6 7.3 4.7A1 1 0 0 1 8 3h8z"/></svg>
-                            <span class="hidden sm:inline">{{ $announcement->is_pinned ? __('Unpin') : __('Pin') }}</span>
+                            <span class="hidden sm:inline">{{ $announcement->is_pinned ? __('cdw.announcement_unpin') : __('cdw.announcement_pin') }}</span>
                         </button>
                     </form>
                     <form method="POST" action="{{ route('announcements.archive', $announcement) }}"
-                          data-confirm="{{ __('Archive this announcement? It will leave the board but stays in the archive for teachers and admins.') }}" data-confirm-title="{{ __('Archive announcement') }}"
-                          data-confirm-yes="{{ __('Archive') }}" data-confirm-no="{{ __('announcements.cancel') }}"
+                          data-confirm="{{ __('cdw.announcement_archive_confirmation') }}" data-confirm-title="{{ __('cdw.announcement_archive_title') }}"
+                          data-confirm-yes="{{ __('cdw.announcement_archive') }}" data-confirm-no="{{ __('announcements.cancel') }}"
                           class="shrink-0 flex items-center px-1 border-l border-kl-border-soft">
                         @csrf @method('PUT')
-                        <button type="submit" title="{{ __('Archive') }}" aria-label="{{ __('Archive') }}"
+                        <button type="submit" title="{{ __('cdw.announcement_archive') }}" aria-label="{{ __('cdw.announcement_archive') }}"
                                 class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold text-kl-ink-muted hover:bg-kl-surface-muted transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
-                            <span class="hidden sm:inline">{{ __('Archive') }}</span>
+                            <span class="hidden sm:inline">{{ __('cdw.announcement_archive') }}</span>
                         </button>
                     </form>
                 @endif

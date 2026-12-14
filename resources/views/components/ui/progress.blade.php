@@ -11,6 +11,11 @@
         'yellow' => '[--kl-progress:var(--kl-brand-yellow)]',
         'blue' => '[--kl-progress:var(--kl-brand-blue)]',
         'purple' => '[--kl-progress:var(--kl-brand-purple)]',
+        'letters' => '[--kl-progress:var(--kl-topic-letters)]',
+        'numbers' => '[--kl-progress:var(--kl-topic-numbers)]',
+        'colors' => '[--kl-progress:var(--kl-topic-colors)]',
+        'shapes' => '[--kl-progress:var(--kl-topic-shapes)]',
+        'animals' => '[--kl-progress:var(--kl-topic-animals)]',
         default => '[--kl-progress:var(--kl-brand-green)]',
     };
 @endphp

@@ -2,6 +2,7 @@
 
 @section('title', __('page.dashboard'))
 @section('page-title', __('page.teacher_dashboard'))
+@section('page-subtitle', today()->translatedFormat('l, F j, Y'))
 
 @section('content')
 {{-- Charts size to the screen, not to the card's width: a full-width chart used to
@@ -15,22 +16,20 @@
     [data-partial].is-loading, [data-partial-body].is-loading { opacity: .55; pointer-events: none; transition: opacity .15s; }
 </style>
 
-@unless($scope === 'individual')
-    @include('teacher.partials.headline-cards')
-@endunless
+@include('teacher.partials.dashboard-summary')
 
 @php $teacherScopeStudent = $selectedStudent; @endphp
 <x-analytics-scope-bar route="teacher.dashboard" :scope="$scope" :section="$section" :student="$teacherScopeStudent"
-                       :sort="$sort" :shown="count($students)" :total="$totalStudents" :legend="$sectionLegend" :placements="$sectionLabels" />
+                       :sort="$sort" :shown="$shownStudents" :total="$totalStudents" :legend="$sectionLegend" :placements="$sectionLabels" />
 
 <x-records.legend :standard-bands="$eccdBands['standard']" />
 
 {{-- Narrative summary, written from the live numbers --}}
-<div class="bg-gradient-to-r from-[#fff0e6] to-[#fde8ef] border border-[#ffd9c2] rounded-xl p-5 mb-6">
-    <h3 class="text-sm font-bold text-[#ff8555] uppercase tracking-wide mb-2">
+<div class="bg-gradient-to-r from-kl-warning-container to-kl-danger-container border border-kl-border-soft rounded-3xl p-5 mb-6">
+    <h3 class="text-sm font-bold text-kl-primary uppercase tracking-wide mb-2">
         {{ $selectedStudent ? __('analytics.heading_student_summary') : __('analytics.heading_cohort_summary') }}
     </h3>
-    <p class="text-[#5f6873] leading-relaxed">
+    <p class="text-kl-ink-muted leading-relaxed">
         @if($selectedStudent)
             @if($summary['students'] > 0)
                 @php
@@ -108,44 +107,32 @@
     route="teacher.recommendations.index" :student="$selectedStudent" />
 
 {{-- Headline stats --}}
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
-    <div class="bg-white rounded-xl shadow-sm p-4 border-l-4 border-[#1982c4]">
-        <p class="text-[#5f6873] text-sm">{{ __('analytics.stat_active_students') }}</p>
-        <p class="text-3xl font-bold text-[#182438]">{{ $summary['active_students'] }}</p>
-        <p class="text-xs text-[#6b7280] mt-1">{{ __('analytics.stat_of_enrolled', ['count' => $summary['students']]) }}</p>
-    </div>
-    <div class="bg-white rounded-xl shadow-sm p-4 border-l-4 border-[#8ac926]">
-        <p class="text-[#5f6873] text-sm">{{ __('analytics.stat_avg_game_accuracy') }}</p>
-        <p class="text-3xl font-bold text-[#182438]">{{ $summary['avg_game_pct'] }}%</p>
-        <p class="text-xs text-[#6b7280] mt-1">{{ __('analytics.stat_levels_played', ['count' => $summary['games_played']]) }}</p>
-    </div>
-    <div class="bg-white rounded-xl shadow-sm p-4 border-l-4 border-[#ff8555]">
-        <p class="text-[#5f6873] text-sm">{{ __('analytics.stat_attendance_rate') }}</p>
-        <p class="text-3xl font-bold text-[#182438]">{{ $summary['attendance_rate'] }}%</p>
-        <p class="text-xs text-[#6b7280] mt-1">{{ __('analytics.stat_late_arrivals', ['count' => $summary['late_count']]) }}</p>
-    </div>
-    <div class="bg-white rounded-xl shadow-sm p-4 border-l-4 border-[#ffca3a]">
-        <p class="text-[#5f6873] text-sm">{{ __('analytics.stat_points_awarded') }}</p>
-        <p class="text-3xl font-bold text-[#182438]">{{ number_format($summary['points_awarded']) }}</p>
-        <p class="text-xs text-[#6b7280] mt-1">{{ __('analytics.stat_all_time') }}</p>
-    </div>
+<div class="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+    <x-ui.stat :title="__('analytics.stat_active_students')" :value="$summary['active_students']"
+        :subtitle="__('analytics.stat_of_enrolled', ['count' => $summary['students']])" />
+    <x-ui.stat :title="__('analytics.stat_avg_game_accuracy')" :value="$summary['avg_game_pct'].'%'" variant="violet"
+        :subtitle="__('analytics.stat_levels_played', ['count' => $summary['games_played']])" />
+    <x-ui.stat :title="__('analytics.stat_attendance_rate')" :value="$summary['attendance_rate'].'%'" variant="success"
+        :subtitle="__('analytics.stat_late_arrivals', ['count' => $summary['late_count']])" />
+    <x-ui.stat :title="__('analytics.stat_points_awarded')" :value="number_format($summary['points_awarded'])" variant="warning"
+        :subtitle="__('analytics.stat_all_time')" />
 </div>
 
 {{-- Attendance --}}
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
-    <div class="bg-white rounded-xl shadow-sm p-4">
-        <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.attendance_trend_title') }}</h3>
-        <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.attendance_trend_subtitle') }}</p>
+    <div class="rounded-3xl border border-kl-border-soft bg-kl-surface p-4">
+        <h3 class="text-lg font-semibold text-kl-ink mb-1">{{ __('analytics.attendance_trend_title') }}</h3>
+        <p class="text-xs text-kl-ink-muted mb-4">{{ __('analytics.attendance_trend_subtitle') }}</p>
         <div class="chart-box"><canvas id="attendanceTrendChart" aria-describedby="attendanceTrendChart-note"></canvas></div>
         <x-ui.chart-note id="attendanceTrendChart-note" :text="$narration['attendance'] ?? null" />
 
         <div class="mt-5 pt-4 border-t border-kl-border/40">
             <div class="flex flex-wrap items-baseline justify-between gap-x-3 mb-2">
-                <h4 class="text-sm font-semibold text-[#182438]">{{ __('expert.attendance_by_child') }}</h4>
-                <span class="text-xs text-[#6b7280]">{{ __('expert.attendance_rate') }}</span>
+                <h4 class="text-sm font-semibold text-kl-ink">{{ __('expert.attendance_by_child') }}</h4>
+                <span class="text-xs text-kl-ink-muted">{{ __('expert.attendance_rate') }}</span>
             </div>
             @if($attendanceStudents->isNotEmpty())
-                <ul class="divide-y divide-[#f1e7cc]">
+                <ul class="divide-y divide-kl-border-soft">
                     @foreach($attendanceStudents as $att)
                         @php
                             $rate = $att['rate'];
@@ -160,7 +147,7 @@
                                     <x-records.label :token="$placement?->section_token ?? \App\Models\Student::sectionColorToken($att['class_name'])">
                                         {{ $placement?->section_display ?? \App\Models\Student::sectionLabel($att['class_name']) }}
                                     </x-records.label>
-                                    <p class="text-xs text-[#6b7280]">
+                                    <p class="text-xs text-kl-ink-muted">
                                         @if($att['recorded'] > 0)
                                             {{ __('expert.attendance_counts', $att) }}
                                             @if(!empty($att['last_absent']))
@@ -174,9 +161,9 @@
                                 <div class="w-20 shrink-0 text-right">
                                     @if($rate !== null)
                                         <span class="text-sm font-bold text-kl-info">{{ $rate }}%</span>
-                                        <div class="h-1.5 rounded-full bg-[#f4f2ec] mt-1" role="img" aria-label="{{ __('expert.attendance_value', ['rate' => $rate]) }}"><div class="h-1.5 rounded-full bg-kl-info" style="width: {{ $rate }}%"></div></div>
+                                        <div class="h-1.5 rounded-full bg-kl-surface-muted mt-1" role="img" aria-label="{{ __('expert.attendance_value', ['rate' => $rate]) }}"><div class="h-1.5 rounded-full bg-kl-info" style="width: {{ $rate }}%"></div></div>
                                     @else
-                                        <span class="text-xs text-[#6b7280]">&mdash;</span>
+                                        <span class="text-xs text-kl-ink-muted">&mdash;</span>
                                     @endif
                                 </div>
                             </div>
@@ -185,27 +172,27 @@
                 </ul>
                 <x-school-year.pagination :paginator="$attendanceStudents" />
             @else
-                <p class="text-sm text-[#6b7280] py-4 text-center">{{ __('expert.no_children') }}</p>
+                <p class="text-sm text-kl-ink-muted py-4 text-center">{{ __('expert.no_children') }}</p>
             @endif
         </div>
     </div>
-    <div class="bg-white rounded-xl shadow-sm p-4">
+    <div class="rounded-3xl border border-kl-border-soft bg-kl-surface p-4">
         <x-attendance-period-header :period="$attendancePeriod" :keep="$attendanceKeep" />
         <div class="chart-box"><canvas id="weeklyBreakdownChart" aria-describedby="weeklyBreakdownChart-note"></canvas></div>
         <x-ui.chart-note id="weeklyBreakdownChart-note" :text="$narration['weekday'] ?? null" />
-        <div class="mt-5 pt-4 border-t border-[#f1e7cc]">
+        <div class="mt-5 pt-4 border-t border-kl-border-soft">
             <x-week-attendance :days="$weeklyBreakdown" :unit="$attendancePeriod['mode'] === 'month' ? 'week' : 'day'" />
         </div>
     </div>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-    <div class="bg-white rounded-xl shadow-sm p-6">
+    <div class="rounded-3xl border border-kl-border-soft bg-kl-surface p-6">
         <h3 class="text-lg font-semibold text-kl-ink mb-3">{{ __('expert.scaled_bands') }}</h3>
         <div class="chart-box"><canvas id="eccdScaledBandChart" aria-describedby="eccdScaledBandChart-note" role="img" aria-label="{{ __('expert.scaled_bands') }}"></canvas></div>
         <x-ui.chart-note id="eccdScaledBandChart-note" :text="$narration['scaled'] ?? null" />
     </div>
-    <div class="bg-white rounded-xl shadow-sm p-6">
+    <div class="rounded-3xl border border-kl-border-soft bg-kl-surface p-6">
         <h3 class="text-lg font-semibold text-kl-ink mb-3">{{ __('expert.standard_bands') }}</h3>
         <div class="chart-box"><canvas id="eccdStandardBandChart" aria-describedby="eccdStandardBandChart-note" role="img" aria-label="{{ __('expert.standard_bands') }}"></canvas></div>
         <x-ui.chart-note id="eccdStandardBandChart-note" :text="$narration['standard'] ?? null" />
@@ -213,9 +200,9 @@
 </div>
 @unless($selectedStudent)
 <div class="grid grid-cols-1 gap-5 mb-6">
-    <div class="bg-white rounded-xl shadow-sm p-4">
-        <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.age_dist_title') }}</h3>
-        <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.age_dist_subtitle_cohort') }}</p>
+    <div class="rounded-3xl border border-kl-border-soft bg-kl-surface p-4">
+        <h3 class="text-lg font-semibold text-kl-ink mb-1">{{ __('analytics.age_dist_title') }}</h3>
+        <p class="text-xs text-kl-ink-muted mb-4">{{ __('analytics.age_dist_subtitle_cohort') }}</p>
         <div class="chart-box"><canvas id="ageDistChart" aria-describedby="ageDistChart-note"></canvas></div>
         <x-ui.chart-note id="ageDistChart-note" :text="$narration['age'] ?? null" />
     </div>
@@ -223,67 +210,67 @@
 @endunless
 
 {{-- Game performance --}}
-<div class="bg-white rounded-xl shadow-sm p-4 mb-8">
-    <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.game_perf_breakdown') }}</h3>
-    <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.gp_subtitle') }}</p>
+<div class="rounded-3xl border border-kl-border-soft bg-kl-surface p-4 mb-8">
+    <h3 class="text-lg font-semibold text-kl-ink mb-1">{{ __('analytics.game_perf_breakdown') }}</h3>
+    <p class="text-xs text-kl-ink-muted mb-4">{{ __('analytics.gp_subtitle') }}</p>
     <div class="overflow-x-auto">
         <table class="w-full min-w-[640px]">
-            <thead class="bg-[#fffbf0]">
+            <thead class="bg-kl-surface-muted">
                 <tr>
-                    <th class="px-4 py-3 text-left text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_game') }}</th>
-                    <th class="px-4 py-3 text-center text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_levels_played') }}</th>
-                    <th class="px-4 py-3 text-center text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_avg_accuracy') }}</th>
-                    <th class="px-4 py-3 text-center text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_highest_level') }}</th>
-                    <th class="px-4 py-3 text-left text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_interpretation') }}</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-kl-ink uppercase">{{ __('analytics.th_game') }}</th>
+                    <th class="px-4 py-3 text-center text-xs font-semibold text-kl-ink uppercase">{{ __('analytics.th_levels_played') }}</th>
+                    <th class="px-4 py-3 text-center text-xs font-semibold text-kl-ink uppercase">{{ __('analytics.th_avg_accuracy') }}</th>
+                    <th class="px-4 py-3 text-center text-xs font-semibold text-kl-ink uppercase">{{ __('analytics.th_highest_level') }}</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-kl-ink uppercase">{{ __('analytics.th_interpretation') }}</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-[#f1e7cc]">
+            <tbody class="divide-y divide-kl-border-soft">
                 @forelse($gamePerformance as $game => $stats)
-                <tr class="hover:bg-[#fffbf0] transition">
-                    <td class="px-4 py-3 font-medium text-[#182438] capitalize">{{ $game }}</td>
+                <tr class="hover:bg-kl-surface-muted transition">
+                    <td class="px-4 py-3 font-medium text-kl-ink capitalize">{{ $game }}</td>
                     @if($stats)
-                        <td class="px-4 py-3 text-center text-[#5f6873]">{{ $stats['attempts'] }}</td>
+                        <td class="px-4 py-3 text-center text-kl-ink-muted">{{ $stats['attempts'] }}</td>
                         <td class="px-4 py-3 text-center">
-                            <span class="font-bold text-[#182438]">{{ $stats['avg_pct'] }}%</span>
+                            <span class="font-bold text-kl-ink">{{ $stats['avg_pct'] }}%</span>
                         </td>
-                        <td class="px-4 py-3 text-center text-[#5f6873]">{{ $stats['best_level'] }}</td>
-                        <td class="px-4 py-3 text-[#5f6873]">
+                        <td class="px-4 py-3 text-center text-kl-ink-muted">{{ $stats['best_level'] }}</td>
+                        <td class="px-4 py-3 text-kl-ink-muted">
                             {{ $stats['avg_pct'] >= 75 ? __('analytics.interp_confident') : ($stats['avg_pct'] >= 50 ? __('analytics.interp_progress') : __('analytics.interp_reteach')) }}
                         </td>
                     @else
-                        <td class="px-4 py-3 text-center text-[#6b7280]">0</td>
-                        <td class="px-4 py-3 text-center text-[#6b7280]">-</td>
-                        <td class="px-4 py-3 text-center text-[#6b7280]">-</td>
-                        <td class="px-4 py-3 text-[#6b7280]">{{ __('analytics.not_started') }}</td>
+                        <td class="px-4 py-3 text-center text-kl-ink-muted">0</td>
+                        <td class="px-4 py-3 text-center text-kl-ink-muted">-</td>
+                        <td class="px-4 py-3 text-center text-kl-ink-muted">-</td>
+                        <td class="px-4 py-3 text-kl-ink-muted">{{ __('analytics.not_started') }}</td>
                     @endif
                 </tr>
                 @empty
-                <tr><td colspan="5" class="px-4 py-8 text-center text-[#6b7280]">{{ __('analytics.no_game_data') }}</td></tr>
+                <tr><td colspan="5" class="px-4 py-8 text-center text-kl-ink-muted">{{ __('analytics.no_game_data') }}</td></tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 </div>
 
-<div class="mb-6 rounded-xl bg-white p-4 shadow-sm">
-        <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.weekly_trend_title') }}</h3>
-        <p class="text-xs text-[#6b7280] mb-4">{{ __('analytics.weekly_subtitle_long') }}</p>
+<div class="mb-6 rounded-xl bg-kl-surface p-4 shadow-sm">
+        <h3 class="text-lg font-semibold text-kl-ink mb-1">{{ __('analytics.weekly_trend_title') }}</h3>
+        <p class="text-xs text-kl-ink-muted mb-4">{{ __('analytics.weekly_subtitle_long') }}</p>
         <div class="chart-box chart-box--tall"><canvas id="gamePlayTrendChart" aria-describedby="gamePlayTrendChart-note"></canvas></div>
         <x-ui.chart-note id="gamePlayTrendChart-note" :text="$narration['games'] ?? null" />
 </div>
 
 {{-- Category scores and filters for the currently displayed page. --}}
 @if($scorePager->total() > 0 || $scoreSection !== '')
-<div class="bg-white rounded-xl shadow-sm p-4 mb-8" data-partial="scores">
+<div class="rounded-3xl border border-kl-border-soft bg-kl-surface p-4 mb-8" data-partial="scores">
     @include('teacher.dashboard.partials.scores')
 </div>
 @endif
 
 @unless($selectedStudent)
 {{-- Who is exceeding / struggling, per topic --}}
-<div class="bg-white rounded-xl shadow-sm p-4 mb-8">
-    <h3 class="text-lg font-semibold text-[#182438] mb-1">{{ __('analytics.exceeding_struggling') }}</h3>
-    <p class="text-xs text-[#6b7280] mb-4">
+<div class="rounded-3xl border border-kl-border-soft bg-kl-surface p-4 mb-8">
+    <h3 class="text-lg font-semibold text-kl-ink mb-1">{{ __('analytics.exceeding_struggling') }}</h3>
+    <p class="text-xs text-kl-ink-muted mb-4">
         {{ __('analytics.es_subtitle', [
             'exceeding' => config('kidlink.analytics.game_accuracy.exceeding'),
             'struggling' => config('kidlink.analytics.game_accuracy.struggling'),
@@ -298,8 +285,8 @@
          so changing it makes no request and recomputes nothing. --}}
     <div data-standings>
     <div class="mb-4 flex items-center gap-3">
-        <label class="text-xs font-semibold text-[#5f6873]">Show
-            <select data-standings-filter class="ml-2 rounded-lg border border-[#d8d2c5] px-3 py-2 text-sm">
+        <label class="text-xs font-semibold text-kl-ink-muted">Show
+            <select data-standings-filter class="ml-2 rounded-lg border border-kl-border-soft px-3 py-2 text-sm">
                 <option value="all" @selected($topicType === 'all')>Games and ECCD</option>
                 <option value="game" @selected($topicType === 'game')>Games only</option>
                 <option value="eccd" @selected($topicType === 'eccd')>{{ __('expert.category.eccd') }}</option>
@@ -309,24 +296,24 @@
     @if(count($topicStandings))
     <div class="overflow-x-auto" data-standings-table @if($standingShown === 0) hidden @endif>
         <table class="w-full min-w-[780px]">
-            <thead class="bg-[#fffbf0]">
+            <thead class="bg-kl-surface-muted">
                 <tr>
-                    <th class="px-4 py-3 text-left text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_topic') }}</th>
-                    <th class="px-3 py-3 text-left text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_type') }}</th>
-                    <th class="px-3 py-3 text-center text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_learners') }}</th>
-                    <th class="px-3 py-3 text-center text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_cohort_avg') }}</th>
-                    <th class="px-4 py-3 text-left text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_exceeding') }}</th>
-                    <th class="px-4 py-3 text-left text-xs font-semibold text-[#182438] uppercase">{{ __('analytics.th_struggling') }}</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-kl-ink uppercase">{{ __('analytics.th_topic') }}</th>
+                    <th class="px-3 py-3 text-left text-xs font-semibold text-kl-ink uppercase">{{ __('analytics.th_type') }}</th>
+                    <th class="px-3 py-3 text-center text-xs font-semibold text-kl-ink uppercase">{{ __('analytics.th_learners') }}</th>
+                    <th class="px-3 py-3 text-center text-xs font-semibold text-kl-ink uppercase">{{ __('analytics.th_cohort_avg') }}</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-kl-ink uppercase">{{ __('analytics.th_exceeding') }}</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-kl-ink uppercase">{{ __('analytics.th_struggling') }}</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-[#f1e7cc]">
+            <tbody class="divide-y divide-kl-border-soft">
                 @foreach($topicStandings as $row)
-                <tr class="hover:bg-[#fffbf0] transition align-top" data-basis="{{ $row['basis'] }}" @if(! $standingVisible($row['basis'])) hidden @endif>
-                    <td class="px-4 py-3 font-medium text-[#182438] capitalize">{{ $row['topic'] }}</td>
-                    <td class="px-3 py-3 text-sm text-[#5f6873]">{{ $row['basis'] }}</td>
-                    <td class="px-3 py-3 text-sm text-center text-[#5f6873]">{{ $row['participants'] }}</td>
+                <tr class="hover:bg-kl-surface-muted transition align-top" data-basis="{{ $row['basis'] }}" @if(! $standingVisible($row['basis'])) hidden @endif>
+                    <td class="px-4 py-3 font-medium text-kl-ink capitalize">{{ $row['topic'] }}</td>
+                    <td class="px-3 py-3 text-sm text-kl-ink-muted">{{ $row['basis'] }}</td>
+                    <td class="px-3 py-3 text-sm text-center text-kl-ink-muted">{{ $row['participants'] }}</td>
                     <td class="px-3 py-3 text-center">
-                        <span class="text-sm font-semibold {{ $row['basis'] === 'Domain' ? 'text-kl-ink' : ($row['avg'] >= config('kidlink.analytics.game_accuracy.exceeding') ? 'text-[#8ac926]' : ($row['avg'] < config('kidlink.analytics.game_accuracy.struggling') ? 'text-[#ff595e]' : 'text-[#ffca3a]')) }}">
+                        <span class="text-sm font-semibold {{ $row['basis'] === 'Domain' ? 'text-kl-ink' : ($row['avg'] >= config('kidlink.analytics.game_accuracy.exceeding') ? 'text-kl-success' : ($row['avg'] < config('kidlink.analytics.game_accuracy.struggling') ? 'text-kl-danger' : 'text-kl-warning-container')) }}">
                             {{ $row['avg'] }}{{ $row['basis'] === 'Domain' ? '' : '%' }}
                         </span>
                     </td>
@@ -334,28 +321,28 @@
                         @if(count($row['exceeding']))
                             <div class="flex flex-wrap gap-1.5">
                                 @foreach($row['exceeding'] as $p)
-                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-[#ecf7d6] text-[#3f7d1a] px-2 py-0.5 rounded-full whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-kl-success-container text-kl-on-success-container px-2 py-0.5 rounded-full whitespace-nowrap">
                                     <span class="w-1.5 h-1.5 rounded-full" style="background-color: {{ \App\Models\Student::colorForSection($sectionByStudent[$p['id']] ?? null) }}"></span>
                                     {{ $p['name'] }} · {{ $p['pct'] }}%
                                 </span>
                                 @endforeach
                             </div>
                         @else
-                            <span class="text-xs text-[#6b7280]">-</span>
+                            <span class="text-xs text-kl-ink-muted">-</span>
                         @endif
                     </td>
                     <td class="px-4 py-3">
                         @if(count($row['struggling']))
                             <div class="flex flex-wrap gap-1.5">
                                 @foreach($row['struggling'] as $p)
-                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-[#fde8ef] text-[#ff595e] px-2 py-0.5 rounded-full whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-kl-danger-container text-kl-danger px-2 py-0.5 rounded-full whitespace-nowrap">
                                     <span class="w-1.5 h-1.5 rounded-full" style="background-color: {{ \App\Models\Student::colorForSection($sectionByStudent[$p['id']] ?? null) }}"></span>
                                     {{ $p['name'] }} · {{ $p['pct'] }}%
                                 </span>
                                 @endforeach
                             </div>
                         @else
-                            <span class="text-xs text-[#6b7280]">-</span>
+                            <span class="text-xs text-kl-ink-muted">-</span>
                         @endif
                     </td>
                 </tr>
@@ -364,7 +351,7 @@
         </table>
     </div>
     @endif
-    <p data-standings-empty class="text-sm text-[#6b7280] py-8 text-center" @if($standingShown > 0) hidden @endif>{{ __('analytics.no_scores_recorded') }}</p>
+    <p data-standings-empty class="text-sm text-kl-ink-muted py-8 text-center" @if($standingShown > 0) hidden @endif>{{ __('analytics.no_scores_recorded') }}</p>
     </div>
 </div>
 @endunless
@@ -376,8 +363,8 @@
 @endunless
 
 {{-- Level progression. Picking a student reloads only the table below (DashboardController::partial). --}}
-<div class="bg-white rounded-xl shadow-sm p-4">
-    <h3 class="text-lg font-semibold text-[#182438] mb-3">{{ __('analytics.level_progress_map') }}</h3>
+<div class="rounded-3xl border border-kl-border-soft bg-kl-surface p-4">
+    <h3 class="text-lg font-semibold text-kl-ink mb-3">{{ __('analytics.level_progress_map') }}</h3>
     <form method="GET" action="{{ route('teacher.dashboard') }}" class="mb-4 flex flex-wrap items-end gap-3"
           data-partial-form data-no-loader data-partial-url="{{ route('teacher.dashboard.partial', 'levels') }}" data-partial-target="#levelProgressBody">
         {{-- Only used without JavaScript; with it the live URL is the source of truth. --}}
@@ -405,8 +392,7 @@ const ageDistribution = @json($ageDistribution);
 const gamePlayTrend = @json($gamePlayTrend);
 const gamePerformance = @json($gamePerformance);
 
-const PALETTE = ['#ff8555', '#1982c4', '#8ac926', '#ff595e', '#ffca3a', '#e78cae', '#7c5cbf', '#16a085'];
-const gridColor = 'rgba(24, 36, 56, 0.08)';
+const gridColor = attendanceColor('border-soft');
 
 // Counts are charted as a share (%) of their total, so every axis tops out at 100
 // and a chart can never grow past its box. Tooltips still show the real number.
@@ -443,7 +429,7 @@ new Chart(document.getElementById('attendanceTrendChart'), {
         datasets: [{
             label: L.present_rate,
             data: attendanceRate.map(r => r.rate),
-            borderColor: '#ff8555',
+            borderColor: attendanceColor('primary'),
             backgroundColor: 'rgba(255, 133, 85, 0.12)',
             fill: true,
             tension: 0.35,
@@ -514,7 +500,7 @@ new Chart(document.getElementById('gamePlayTrendChart'), {
         labels: gamePlayTrend.map(r => r.week),
         datasets: [
             { type: 'bar', label: L.levels_played, data: shareOf(gamePlayTrend.map(r => r.plays)), backgroundColor: 'rgba(37, 140, 197, 0.55)', borderRadius: 4, maxBarThickness: 36, yAxisID: 'y' },
-            { type: 'line', label: L.avg_accuracy, data: gamePlayTrend.map(r => r.avg_pct), borderColor: '#8ac926', backgroundColor: '#8ac926', tension: 0.35, yAxisID: 'y1', pointRadius: 3, clip: false }
+            { type: 'line', label: L.avg_accuracy, data: gamePlayTrend.map(r => r.avg_pct), borderColor: attendanceColor('success'), backgroundColor: attendanceColor('success'), tension: 0.35, yAxisID: 'y1', pointRadius: 3, clip: false }
         ]
     },
     options: {

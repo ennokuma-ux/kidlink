@@ -1,8 +1,8 @@
-@props(['name', 'selected' => null, 'section' => null])
+@props(['name', 'selected' => null, 'section' => null, 'label' => null])
 
 <div x-data="{ q: '', matches: [], pending: null, endpoint: @js(route('teacher.records.children')), section: @js($section ?? ''), ageGroup: @js(request('age_group', '')) }" class="relative w-full max-w-sm" data-no-loader>
     <input type="hidden" name="{{ $name }}" value="{{ $selected?->id }}" x-ref="chosen">
-    <x-ui.field :id="'search-'.$name" type="search" :name="'search_'.$name" :label="__('eccd_checklist.find_child')"
+    <x-ui.field :id="'search-'.$name" type="search" :name="'search_'.$name" :label="$label ?? __('eccd_checklist.find_child')"
         autocomplete="off" x-model="q" x-bind:name="null"
         x-on:input.debounce.250ms="
             pending?.abort();

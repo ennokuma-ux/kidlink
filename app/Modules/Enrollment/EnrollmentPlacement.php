@@ -3,6 +3,7 @@
 namespace App\Modules\Enrollment;
 
 use App\Models\Student;
+use App\Models\User;
 use App\Modules\Enrollment\Enums\EnrollmentStatus;
 use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\SchoolYear\Enums\SectionSession;
@@ -14,6 +15,21 @@ use Illuminate\Validation\ValidationException;
 
 class EnrollmentPlacement
 {
+    // Finds active children in the worker's continuing placements for the given school day.
+    public function cdwRoster(User $worker, ?SchoolYear $year, string $date): Builder
+    {
+        $students = Student::query()->where('students.is_active', true);
+
+        return $year === null ? $students->whereRaw('1 = 0') : $students->whereHas('enrollments',
+            // Checks the current section owner and the same date boundary used by attendance.
+            fn (Builder $placements) => $placements->where('school_year_id', $year->id)
+                ->where('status', EnrollmentStatus::Continuing)
+                ->where('enrolled_on', '<=', $date.' 23:59:59')
+                ->whereHas('section',
+                    // Excludes unplaced children and sections assigned to another worker.
+                    fn (Builder $sections) => $sections->where('teacher_id', $worker->id)->where('school_year_id', $year->id)));
+    }
+
     // Selects active children with a continuing placement on the given attendance date.
     public function continuingStudents(int $yearId, int $sectionId, string $date): Builder
     {

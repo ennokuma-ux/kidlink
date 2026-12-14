@@ -1,6 +1,15 @@
 <?php
 
 return [
+    'domain_tints' => [
+        'gross_motor' => 'success',
+        'fine_motor' => 'info',
+        'self_help' => 'neutral',
+        'receptive_language' => 'warning',
+        'expressive_language' => 'warning',
+        'cognitive' => 'violet',
+        'social_emotional' => 'danger',
+    ],
     'page_size' => 20,
     'items_per_page' => (int) env('KIDLINK_ECCD_ITEMS_PER_PAGE', 10),
     'import_chunk_size' => 60,

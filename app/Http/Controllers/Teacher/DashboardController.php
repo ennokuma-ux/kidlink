@@ -3,9 +3,7 @@
 namespace App\Http\Controllers\Teacher;
 
 use App\Http\Controllers\Controller;
-use App\Models\Activity;
 use App\Models\ActivityAttendance;
-use App\Models\Attendance;
 use App\Games\GameProgress;
 use App\Models\GameScore;
 use App\Models\Student;
@@ -15,9 +13,11 @@ use App\Modules\Profiling\ChildAccess;
 use App\Modules\Profiling\CdwRecordFilters;
 use Carbon\Carbon;
 use App\Modules\Analytics\Services\ChartNarrator;
+use App\Modules\Analytics\Services\CdwDashboardSummary;
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Contracts\View\View;
 
 class DashboardController extends Controller
 {
@@ -32,34 +32,22 @@ class DashboardController extends Controller
 
     public function __construct(private AnalyticsService $analytics) {}
 
-    // Shows analytics and current game tiers for the selected CDW scope.
-    public function index(Request $request, RecommendationQueries $expert, ChildAccess $access, GameProgress $gameProgress, ChartNarrator $narrator)
+    // Shows classroom operations above analytics for the selected CDW scope.
+    public function index(Request $request, RecommendationQueries $expert, ChildAccess $access, GameProgress $gameProgress, ChartNarrator $narrator, CdwDashboardSummary $dashboard): View
     {
-        $teacherId = auth()->id();
-        $today = Carbon::today();
-
         $filters = $request->validate(['age_group' => \App\Modules\Enrollment\EnrollmentRules::ageGroupRule()]);
         $roster = CdwRecordFilters::age($access->forCdw($request->user())->where('is_active', true), $filters['age_group'] ?? null);
-        $allStudents = $roster->with('currentEnrollment.section')->orderBy('id')->get();
-        $sectionLabels = $allStudents->keyBy('class_name');
-
-        $totalStudents = $allStudents->count();
-
-        $todayAttendance = Attendance::submitted()->whereDate('date', $today)
-            ->whereIn('student_id', (clone $roster)->reorder()->select('students.id'))
-            ->selectRaw('status, COUNT(*) AS total')->groupBy('status')->pluck('total', 'status');
-        $presentToday = (int) ($todayAttendance['Present'] ?? 0);
-        $absentToday = (int) ($todayAttendance['Absent'] ?? 0);
-
-        $weekStart = $today->copy()->startOfWeek(Carbon::MONDAY);
-        $weekEnd = $weekStart->copy()->addDays(6);
-
-        $activitiesToday = Activity::where('teacher_id', $teacherId)
-            ->where('day_of_week', $today->format('l'))
-            ->whereBetween('week_start', [$weekStart->toDateString(), $weekEnd->toDateString()])
-            ->count();
-
-        $availableSections = $this->analytics->availableSections($allStudents);
+        $sectionTotals = (clone $roster)->toBase()->selectRaw('class_name, COUNT(*) AS total, MAX(students.id) AS label_id')
+            ->groupBy('class_name')->orderByRaw('MIN(students.id)')->get();
+        $sectionLabels = Student::query()->whereKey($sectionTotals->pluck('label_id')->all())
+            ->with('currentEnrollment.section')->get()->keyBy('class_name');
+        $totalStudents = (int) $sectionTotals->sum('total');
+        $counts = $sectionTotals->groupBy(
+            // Combines empty and null legacy section names under the unassigned label.
+            fn (object $entry) => $entry->class_name ?: Student::UNASSIGNED_SECTION
+        )->map->sum('total');
+        $sectionLegend = $this->analytics->sectionLegendFromCounts($counts);
+        $availableSections = $this->analytics->availableSections($sectionTotals);
 
         $section = trim((string) $request->query('section', ''));
         if ($section !== '' && ! in_array($section, $availableSections, true)) {
@@ -73,7 +61,7 @@ class DashboardController extends Controller
 
         $studentParam = $request->query('student');
         $hasStudent = $studentParam !== null && $studentParam !== ''
-            && $allStudents->contains('id', (int) $studentParam);
+            && (clone $roster)->whereKey((int) $studentParam)->exists();
 
         $scope = match (true) {
             $hasStudent => 'individual',
@@ -82,66 +70,52 @@ class DashboardController extends Controller
             default => null,
         };
 
+        $cdwSummary = $dashboard->forCdw($request->user());
         if ($scope === null) {
             return view('teacher.analytics-select', [
                 'totalStudents' => $totalStudents,
-                'presentToday' => $presentToday,
-                'absentToday' => $absentToday,
-                'activitiesToday' => $activitiesToday,
+                'cdwSummary' => $cdwSummary,
                 'availableSections' => $availableSections,
                 'allStudents' => app(\App\Modules\Profiling\Actions\SearchChildAccounts::class)->page(
-                    clone $roster, trim($request->string('q')->toString()), max(1, $request->integer('page', 1)),
+                    (clone $roster)->with('currentEnrollment.section'), trim($request->string('q')->toString()), max(1, $request->integer('page', 1)),
                     CdwRecordFilters::pageSize(), ['students.*'],
                 )->withQueryString(),
                 'sectionLabels' => $sectionLabels,
-                'sectionLegend' => $this->analytics->sectionLegend($allStudents),
+                'sectionLegend' => $sectionLegend,
             ]);
         }
 
-        $students = $section === ''
-            ? $allStudents->values()
-            : $allStudents->where('class_name', $section)->values();
-
-        $sectionStudentIds = $students->pluck('id')->all();
-
-        $selectedStudent = null;
-        $studentId = $request->query('student');
-        if ($studentId !== null && $studentId !== '') {
-            $selectedStudent = $students->firstWhere('id', (int) $studentId);
+        $attendanceRoster = clone $roster;
+        if ($section !== '') {
+            $attendanceRoster->where('class_name', $section);
         }
-
-        if ($selectedStudent) {
-            $students = collect([$selectedStudent]);
+        $selectedStudent = $hasStudent
+            ? (clone $attendanceRoster)->with('currentEnrollment.section')->find((int) $studentParam)
+            : null;
+        if ($selectedStudent !== null) {
+            $attendanceRoster->whereKey($selectedStudent->id);
         }
-
-        $studentIds = $students->pluck('id')->all();
-
-        $sectionByStudent = $allStudents
-            // Indexes the section label for each child in the CDW roster.
-            ->mapWithKeys(fn (Student $student) => [$student->id => $student->class_name])
-            ->all();
+        $sectionByStudent = (clone $attendanceRoster)->orderBy('students.id')->pluck('class_name', 'students.id')->all();
+        $studentIds = array_keys($sectionByStudent);
+        $shownStudents = count($studentIds);
 
         $summary = $this->analytics->summary($studentIds);
         $eccdBands = $this->analytics->eccdBands($studentIds);
         $attendanceRate = $this->analytics->attendanceRateTrend($studentIds, 6);
 
-        $attendanceRoster = (clone $roster)->reorder();
-        if ($section !== '') {
-            $attendanceRoster->where('class_name', $section);
-        }
-        if ($selectedStudent !== null) {
-            $attendanceRoster->whereKey($selectedStudent->id);
-        }
         $attendanceStudents = $this->analytics->attendancePage($attendanceRoster, $sort);
         $attendancePeriod = $this->analytics->attendancePeriod($studentIds, (string) $request->query('att_mode', 'week'), $request->query('att_date'));
         $weeklyBreakdown = $attendancePeriod['rows'];
-        $attendanceKeep = collect($request->query())->except(['att_mode', 'att_date'])->filter(fn ($value) => is_scalar($value))->all();
+        $attendanceKeep = collect($request->query())->except(['att_mode', 'att_date'])->filter(
+            // Keeps only values that can be carried by the period navigation links.
+            fn ($value) => is_scalar($value))->all();
         $gamePerformance = $this->analytics->gamePerformance($studentIds);
         $gamePlayTrend = $this->analytics->gamePlayTrend($studentIds, 8);
         $scores = $this->scoreData($request, $roster, $sectionLabels, $availableSections, $section, $selectedStudent, $sort);
 
         $levelStudentId = $request->query('level_student', $selectedStudent?->id);
-        $levelStudent = $allStudents->firstWhere('id', (int) $levelStudentId);
+        $levelStudent = $levelStudentId === null ? null
+            : (clone $roster)->with('currentEnrollment.section')->find((int) $levelStudentId);
         $levelProgress = $this->levelProgress($levelStudent ? [$levelStudent->id] : []);
         $currentGameLevels = $levelStudent ? ($gameProgress->forStudents([$levelStudent->id], AnalyticsService::GAME_TYPES)[$levelStudent->id] ?? []) : [];
         $recommendations = $expert->topByChild($request->user(), $studentIds);
@@ -150,14 +124,13 @@ class DashboardController extends Controller
         $topicLeaderboards = [];
         if (! $selectedStudent) {
             $topicStandings = $this->analytics->topicStandings($studentIds, 4, ['Game', 'Domain']);
-            $topicLeaderboards = $this->analytics->topicLeaderboards($sectionStudentIds, $sectionByStudent);
+            $topicLeaderboards = $this->analytics->topicLeaderboards($studentIds, $sectionByStudent);
         }
         $topicType = strtolower((string) $request->query('topic_type', 'all'));
         if (! in_array($topicType, ['all', 'game', 'eccd'], true)) $topicType = 'all';
 
         $ageDistribution = $selectedStudent ? [] : $this->ageDistribution($studentIds);
         $ageColors = array_map([Student::class, 'colorForSection'], array_keys(\App\Support\SectionPlacement::ranges()));
-        $sectionLegend = $this->analytics->sectionLegend($allStudents);
         $narration = [
             'attendance' => $narrator->monthlyRate($attendanceRate), 'weekday' => $narrator->weekdayAbsences($weeklyBreakdown),
             'scaled' => $narrator->scaledBands($eccdBands), 'standard' => $narrator->standardBands($eccdBands),
@@ -166,11 +139,9 @@ class DashboardController extends Controller
         ];
         return view('teacher.dashboard', $scores + compact(
             'narration',
+            'cdwSummary',
             'totalStudents',
-            'presentToday',
-            'absentToday',
-            'activitiesToday',
-            'students',
+            'shownStudents',
             'selectedStudent',
             'summary',
             'attendanceRate',

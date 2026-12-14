@@ -2,6 +2,7 @@
 
 @section('title', __('eccd_checklist.checklist'))
 @section('page-title', __('eccd_checklist.title'))
+@section('page-subtitle', $evaluation->student->name)
 
 @section('content')
 @php

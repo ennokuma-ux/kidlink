@@ -222,17 +222,18 @@ class DominantHandTest extends TestCase
         $this->makeStudent($teacher, 'Right', active: false);
 
         $html = $this->actingAs($teacher)->get('/teacher/accounts')->assertOk()->getContent();
+        $document = new \DOMDocument;
+        $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
+        $markup = new \DOMXPath($document);
 
         foreach (Student::HANDS as $hand) {
-            $cell = '<td class="px-6 py-4 text-[#5f6873]">' . $hand . '</td>';
-            $this->assertStringContainsString($cell, $html, "The table has no cell showing {$hand}.");
+            $cells = $markup->query('//*[@id="studentsView"]//td[@role="cell"]//p/span[normalize-space(.)="'.$hand.'"]');
+            $this->assertSame(1, $cells->length, "The learner table does not show {$hand}.");
         }
 
-        $this->assertGreaterThanOrEqual(
-            2,
-            substr_count($html, 'Handedness'),
-            'Handedness should be labelled on both tables.'
-        );
+        $this->assertSame(1, $markup->query('//*[@id="archivedView"]//td[normalize-space(.)="Right"]')->length);
+        $this->assertSame(4, $markup->query('//*[@id="studentsView"]//td//p[contains(., "Handedness")]')->length);
+        $this->assertSame(1, $markup->query('//*[@id="archivedView"]//th[normalize-space(.)="Handedness"]')->length);
     }
 
     public function test_the_student_home_page_shows_the_handedness(): void

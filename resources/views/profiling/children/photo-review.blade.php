@@ -13,12 +13,12 @@
     </x-ui.page-header>
     @if($review->status === \App\Modules\Profiling\Enums\PhotoReviewStatus::Pending)
         <x-ui.card class="space-y-4">
-            <div class="flex flex-wrap gap-4">
-                <div class="space-y-2">
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div class="space-y-2 rounded-2xl bg-kl-surface-muted p-4">
                     <p class="font-semibold">{{ __('photo_reviews.current') }}</p>
                     <x-ui.avatar :student="$student" size="lg" />
                 </div>
-                <div class="space-y-2">
+                <div class="space-y-2 rounded-2xl bg-kl-info-container p-4">
                     <p class="font-semibold">{{ __('photo_reviews.pending') }}</p>
                     <x-ui.avatar :src="route('teacher.photo-reviews.photo', $review)" :alt="__('photo_reviews.pending')" size="lg" />
                 </div>

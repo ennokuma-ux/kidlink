@@ -2,7 +2,7 @@
 
 @section('title', __('expert.title'))
 @section('page-title', __('expert.title'))
-@section('page-subtitle', __('admin_revision.recommendation_sub'))
+@section('page-subtitle', __($admin ? 'admin_revision.recommendation_sub' : 'cdw.recommendations_subtitle'))
 
 @section('content')
     @php
@@ -10,17 +10,17 @@
         $tabFilters = \Illuminate\Support\Arr::except($filters, ['tab', 'status', 'evaluation']);
     @endphp
     <div class="space-y-5">
-        <x-ui.page-header :title="__('expert.title')">
-            <x-slot:actions>
-                @if($admin)
+        @if($admin)
+            <x-ui.page-header :title="__('expert.title')">
+                <x-slot:actions>
                     <x-ui.button :href="route('admin.expert.rules')" variant="secondary">{{ __('expert.rule_base') }}</x-ui.button>
                     <form method="POST" action="{{ route('admin.expert.run') }}">
                         @csrf
                         <x-ui.button type="submit">{{ __('expert.run_now') }}</x-ui.button>
                     </form>
-                @endif
-            </x-slot:actions>
-        </x-ui.page-header>
+                </x-slot:actions>
+            </x-ui.page-header>
+        @endif
         @include('expert.feedback')
         <details id="recommendation-guide" class="rounded-xl border border-kl-border bg-kl-surface p-4" @if($guideOpen) open @endif
             data-guide-url="{{ route('recommendations.guide') }}">
@@ -128,7 +128,7 @@
             </details>
         </x-ui.card>
         <div class="space-y-5" data-ajax-filter-scope>
-            <div class="grid items-start gap-4 xl:grid-cols-2 2xl:grid-cols-3">
+            <div class="grid items-start gap-5 lg:grid-cols-2">
             @forelse($groups as $group)
                 @include('expert.child-group', ['group' => $group, 'reviewable' => !$admin])
             @empty

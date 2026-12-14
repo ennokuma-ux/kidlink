@@ -14,7 +14,7 @@
 @section('page-title', $title)
 
 @section('content')
-<div class="space-y-4">
+<div class="mx-auto max-w-5xl space-y-6">
     <div class="flex flex-wrap gap-2">
         <x-ui.button variant="secondary" size="sm" :href="route('teacher.accounts.index')">{{ __('profiling.back') }}</x-ui.button>
         <x-ui.button variant="secondary" size="sm" :href="route('teacher.account-requests.create', ['role' => $isChild ? 'parent' : 'student'])">

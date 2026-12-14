@@ -5,8 +5,8 @@
 @section('inline-feedback', '1')
 
 @section('content')
-<div class="mx-auto max-w-5xl space-y-5">
-    <x-ui.page-header :title="__('attendance.day_title')" :subtitle="isset($date) ? $date->translatedFormat('l, F j, Y') : null">
+<div class="space-y-6">
+    <x-ui.page-header :title="$section->display_name ?? __('attendance.day_title')" :subtitle="isset($date) ? $date->translatedFormat('l, F j, Y') : null">
         <x-slot:actions>
             @isset($section)
                 <x-ui.badge variant="warning">{{ \App\Modules\Attendance\Enums\SheetStatus::Draft->label() }}</x-ui.badge>
@@ -56,63 +56,76 @@
             <input type="hidden" name="page" value="{{ $children->currentPage() }}">
 
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <p class="font-semibold text-kl-ink" aria-live="polite" data-attendance-progress>{{ __('attendance.progress', compact('marked', 'total')) }}</p>
-                    <progress class="w-44 accent-kl-accent" value="{{ $marked }}" max="{{ $total }}" aria-label="{{ __('attendance.progress', compact('marked', 'total')) }}" data-attendance-meter></progress>
-                </div>
-                <div class="hidden" data-attendance-js>
-                    <x-ui.button variant="secondary" data-attendance-fill>{{ __('attendance.mark_present') }}</x-ui.button>
-                </div>
+                @include('attendance.partials.status-counts')
+                <x-ui.button type="submit" name="review" value="1">{{ __('cdw.submit_roll_call') }}</x-ui.button>
             </div>
 
-            <x-attendance.legend />
+            <x-ui.card :title="__('cdw.check_in')">
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p class="font-semibold text-kl-ink" aria-live="polite" data-attendance-progress>{{ __('attendance.progress', compact('marked', 'total')) }}</p>
+                        <progress class="w-44 accent-kl-accent" value="{{ $marked }}" max="{{ $total }}" aria-label="{{ __('attendance.progress', compact('marked', 'total')) }}" data-attendance-meter></progress>
+                    </div>
+                    <div class="hidden" data-attendance-js>
+                        <x-ui.button variant="secondary" data-attendance-fill>{{ __('attendance.mark_present') }}</x-ui.button>
+                    </div>
+                </div>
 
-            @foreach($children as $child)
-                @php
-                    $draft = $draftMarks->get($child->id);
-                    $key = 'marks.'.$child->id;
-                    $status = $errors->has('revision') ? $draft?->status->value : old($key.'.status', $draft?->status->value);
-                    $reason = $errors->has('revision') ? $draft?->reason : old($key.'.reason', $draft?->reason);
-                    $arrival = substr($draft?->arrival_time ?? '', 0, 5);
-                @endphp
-                <x-ui.card data-attendance-row :data-child-id="$child->id">
-                    <fieldset class="min-w-0 space-y-3">
-                        <legend class="mb-3">
-                            <span class="flex items-center gap-3 font-bold text-kl-ink">
-                                <x-ui.avatar :student="$child" alt="" />
-                                {{ $child->name }}
-                            </span>
-                        </legend>
-                        <input type="hidden" name="marks[{{ $child->id }}][status]" value="">
-                        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                            @foreach(\App\Modules\Attendance\Enums\AttendanceStatus::cases() as $choice)
-                                <x-attendance.choice :status="$choice" name="marks[{{ $child->id }}][status]" :current="$status" />
-                            @endforeach
-                        </div>
-                        <div class="max-w-xs" data-attendance-detail="{{ \App\Modules\Attendance\Enums\AttendanceStatus::Late->value }}">
-                            <x-ui.field type="time" name="marks[{{ $child->id }}][arrival_time]" :label="__('attendance.arrival_time')"
-                                :error-key="$key.'.arrival_time'" :help="__('attendance.cutoff_hint', ['time' => $settings['attendance_late_cutoff']])"
-                                :value="$errors->has('revision') ? $arrival : old($key.'.arrival_time', $arrival)" />
-                        </div>
-                        <div data-attendance-detail="{{ \App\Modules\Attendance\Enums\AttendanceStatus::Excused->value }}">
-                            <x-ui.field as="textarea" name="marks[{{ $child->id }}][reason]" :label="__('attendance.excuse_reason')"
-                                :error-key="$key.'.reason'" rows="2" :maxlength="config('kidlink.attendance.reason_limit')">{{ is_string($reason) ? $reason : '' }}</x-ui.field>
-                            <div class="mt-3 flex flex-wrap items-end gap-3">
-                                @if($draft?->proof_path)
-                                    <x-attendance.proof :url="route('attendance.proof.draft', $draft)" />
-                                @endif
-                                <x-ui.field type="file" name="marks[{{ $child->id }}][proof]" :label="__('attendance.proof')"
-                                    :error-key="$key.'.proof'" accept=".jpg,.jpeg,.png"
-                                    :help="__('attendance.proof_hint', ['limit' => \App\Support\FileSize::megabytesFromKilobytes(config('kidlink.attendance.proof_max_kb'))])"
-                                    :data-proof-required="config('kidlink.attendance.excused_proof_required') && ! $draft?->proof_path ? 'true' : 'false'" />
-                            </div>
-                        </div>
-                        <div class="hidden" data-attendance-js>
-                            <x-ui.button variant="ghost" size="sm" data-attendance-clear>{{ __('attendance.clear_mark') }}</x-ui.button>
-                        </div>
-                    </fieldset>
-                </x-ui.card>
-            @endforeach
+                <x-ui.table :caption="__('cdw.check_in')" :columns="[__('attendance.child'), __('attendance.arrival_time'), __('attendance.status'), __('attendance.actions')]">
+                    @foreach($children as $child)
+                        @php
+                            $draft = $draftMarks->get($child->id);
+                            $key = 'marks.'.$child->id;
+                            $status = $errors->has('revision') ? $draft?->status->value : old($key.'.status', $draft?->status->value);
+                            $reason = $errors->has('revision') ? $draft?->reason : old($key.'.reason', $draft?->reason);
+                            $arrival = substr($draft?->arrival_time ?? '', 0, 5);
+                        @endphp
+                        <tr role="row" data-attendance-row data-child-id="{{ $child->id }}" data-saved-status="{{ $draft?->status->value }}">
+                            <x-ui.table-cell :label="__('attendance.child')">
+                                <span id="attendance-child-{{ $child->id }}" class="flex items-center gap-2 font-semibold">
+                                    <x-ui.avatar :student="$child" alt="" />
+                                    {{ $child->name }}
+                                </span>
+                            </x-ui.table-cell>
+                            <x-ui.table-cell :label="__('attendance.arrival_time')" mono>
+                                <div class="max-w-xs" data-attendance-detail="{{ \App\Modules\Attendance\Enums\AttendanceStatus::Late->value }}">
+                                    <x-ui.field type="time" name="marks[{{ $child->id }}][arrival_time]" :label="__('attendance.arrival_time')"
+                                        :error-key="$key.'.arrival_time'" :help="__('attendance.cutoff_hint', ['time' => $settings['attendance_late_cutoff']])"
+                                        :value="$errors->has('revision') ? $arrival : old($key.'.arrival_time', $arrival)" />
+                                </div>
+                            </x-ui.table-cell>
+                            <x-ui.table-cell :label="__('attendance.status')">
+                                <fieldset aria-labelledby="attendance-child-{{ $child->id }}" class="w-full min-w-40">
+                                    <input type="hidden" name="marks[{{ $child->id }}][status]" value="">
+                                    <div class="grid grid-cols-2 gap-2">
+                                        @foreach(\App\Modules\Attendance\Enums\AttendanceStatus::cases() as $choice)
+                                            <x-attendance.choice :status="$choice" name="marks[{{ $child->id }}][status]" :current="$status" />
+                                        @endforeach
+                                    </div>
+                                </fieldset>
+                            </x-ui.table-cell>
+                            <x-ui.table-cell :label="__('attendance.actions')">
+                                <div data-attendance-detail="{{ \App\Modules\Attendance\Enums\AttendanceStatus::Excused->value }}">
+                                    <x-ui.field as="textarea" name="marks[{{ $child->id }}][reason]" :label="__('attendance.excuse_reason')"
+                                        :error-key="$key.'.reason'" rows="2" :maxlength="config('kidlink.attendance.reason_limit')">{{ is_string($reason) ? $reason : '' }}</x-ui.field>
+                                    <div class="mt-3 flex flex-wrap items-end gap-3">
+                                        @if($draft?->proof_path)
+                                            <x-attendance.proof :url="route('attendance.proof.draft', $draft)" />
+                                        @endif
+                                        <x-ui.field type="file" name="marks[{{ $child->id }}][proof]" :label="__('attendance.proof')"
+                                            :error-key="$key.'.proof'" accept=".jpg,.jpeg,.png"
+                                            :help="__('attendance.proof_hint', ['limit' => \App\Support\FileSize::megabytesFromKilobytes(config('kidlink.attendance.proof_max_kb'))])"
+                                            :data-proof-required="config('kidlink.attendance.excused_proof_required') && ! $draft?->proof_path ? 'true' : 'false'" />
+                                    </div>
+                                </div>
+                                <div class="hidden" data-attendance-js>
+                                    <x-ui.button variant="ghost" size="sm" data-attendance-clear>{{ __('attendance.clear_mark') }}</x-ui.button>
+                                </div>
+                            </x-ui.table-cell>
+                        </tr>
+                    @endforeach
+                </x-ui.table>
+            </x-ui.card>
 
             @include('attendance.partials.draft-actions')
         </form>

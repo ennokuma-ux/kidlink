@@ -211,19 +211,19 @@ class LanguageSwitchTest extends TestCase
         $response->assertDontSee('Sign in as Super Admin');
     }
 
-    /** Dashboard card labels are not navigation, but they are static UI. */
-    public function test_the_teacher_dashboard_labels_translate()
+    // Verifies the localized learner count, attendance values and planner title on the CDW dashboard.
+    public function test_the_teacher_dashboard_labels_translate(): void
     {
         $response = $this->actingAs($this->teacher)
             ->withSession(['locale' => 'fil'])
             ->get('/teacher/dashboard')
             ->assertOk();
 
-        $response->assertSee('Kabuuang Estudyante');
+        $response->assertSeeText('0 Mag-aaral');
         $response->assertSee('Nakapasok Ngayon');
         $response->assertSee('Absent Ngayon');
-        $response->assertSee('Mga Gawain Ngayon');
-        $response->assertDontSee('Total Students');
+        $response->assertSeeText('Plano ng Gawain Ngayong Araw');
+        $response->assertDontSeeText('0 Learners');
     }
 
     // --------------------------------------------------------------- hardening

@@ -1,81 +1,115 @@
 @extends('layouts.teacher')
 
-@section('title', 'Game Assignments')
+@section('title', __('game_assignments.title'))
+@section('page-title', __('game_assignments.title'))
+@section('page-subtitle', __('game_assignments.subtitle'))
+@section('inline-feedback', '1')
 
 @section('content')
-<div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-    <div>
-        <p class="text-sm font-bold uppercase tracking-widest text-[#ff8555]">Learning activities</p>
-        <h1 class="mt-1 text-3xl font-extrabold text-[#182438]">Game Assignments</h1>
-        <p class="mt-2 max-w-3xl text-sm text-gray-500">Choose the games each student or class can access. Games that are not assigned are hidden from students and blocked if they try to open a direct link.</p>
+<div class="space-y-7">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <x-ui.badge variant="violet">{{ trans_choice('cdw.active_games', count($activeGames)) }}</x-ui.badge>
+        <x-ui.button href="#game-assignment-editor">
+            <x-icon name="game-controller" class="size-5" />{{ __('game_assignments.assign') }}
+        </x-ui.button>
     </div>
 
+    <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="{{ __('cdw.active_assignments') }}">
+        @forelse($activeGames as $game)
+            @php
+                $topicTint = match ($game['topic']) {
+                    'letters' => 'bg-kl-topic-letters',
+                    'numbers' => 'bg-kl-topic-numbers',
+                    'colors' => 'bg-kl-topic-colors',
+                    'shapes' => 'bg-kl-topic-shapes',
+                    'animals' => 'bg-kl-topic-animals',
+                    default => 'bg-kl-accent',
+                };
+            @endphp
+            <x-ui.card class="flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <h2 class="text-lg font-semibold">{{ $game['name'] }}</h2>
+                        <p class="text-sm text-kl-ink-muted">{{ __('eccd_terms.topics.'.$game['topic']) }}</p>
+                        @include('teacher.partials.game-assignment-stats')
+                    </div>
+                    <x-game-icon :game="$game" :class="$topicTint.' size-12 shrink-0 rounded-full p-1.5'" />
+                </div>
+                @if($game['average'] !== null)
+                    <x-ui.progress :value="$game['average']" :label="__('eccd_terms.accuracy')" :color="$game['topic']" />
+                @endif
+            </x-ui.card>
+        @empty
+            <x-ui.card class="sm:col-span-2 lg:col-span-3"><x-ui.empty-state :message="__('cdw.no_active_games')" /></x-ui.card>
+        @endforelse
+    </section>
+
     @if(session('success'))
-        <div class="rounded-xl border border-[#d0eb9c] bg-[#f3fae4] px-4 py-3 text-sm font-semibold text-[#3e610c]">{{ session('success') }}</div>
+        <x-ui.alert variant="success" dismissible>{{ session('success') }}</x-ui.alert>
     @endif
     @if($errors->any())
-        <div class="rounded-xl border border-[#ffc9cb] bg-[#fff1f1] px-4 py-3 text-sm text-[#c9343a]">Please review the assignment form and try again.</div>
+        <x-ui.alert variant="danger">{{ __('game_assignments.error') }}</x-ui.alert>
     @endif
 
-    <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-        <h2 class="text-lg font-bold text-[#182438]">What type of assignment would you like to create?</h2>
-        <p class="mt-1 text-sm text-gray-500">Choose an assignment type to show only the fields you need.</p>
+    <section id="game-assignment-editor" tabindex="-1" class="rounded-3xl border border-kl-border-soft bg-kl-surface p-4 sm:p-7">
+        <h2 class="text-lg font-bold text-kl-ink">{{ __('game_assignments.assignment_type') }}</h2>
+        <p class="mt-1 text-sm text-kl-ink-muted">{{ __('game_assignments.assignment_help') }}</p>
         <div class="mt-4 grid gap-3 sm:grid-cols-2">
-            <button type="button" data-assignment-mode="class" aria-pressed="false" class="flex items-start gap-3 rounded-xl border border-gray-200 p-4 text-left transition hover:border-orange-300 hover:bg-orange-50/50 focus:outline-none focus:ring-2 focus:ring-orange-200">
-                <span class="rounded-lg bg-orange-100 p-2 text-orange-700"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 8v6m3-3h-6"/></svg></span>
-                <span><span class="block font-bold text-gray-800">Assign to a class</span><span class="mt-1 block text-sm text-gray-500">Choose a class and the games everyone in it can play.</span></span>
+            <button type="button" data-assignment-mode="class" aria-pressed="false" class="kl-touch flex items-start gap-3 rounded-2xl border border-kl-border-soft p-4 text-left hover:bg-kl-surface-muted aria-pressed:border-kl-focus aria-pressed:bg-kl-accent">
+                <span class="rounded-lg bg-kl-warning-container p-2 text-kl-on-warning-container"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 8v6m3-3h-6"/></svg></span>
+                <span><span class="block font-bold text-kl-ink">{{ __('game_assignments.assign_class') }}</span><span class="mt-1 block text-sm text-kl-ink-muted">{{ __('game_assignments.assign_class_help') }}</span></span>
             </button>
-            <button type="button" data-assignment-mode="individual" aria-pressed="false" class="flex items-start gap-3 rounded-xl border border-gray-200 p-4 text-left transition hover:border-orange-300 hover:bg-orange-50/50 focus:outline-none focus:ring-2 focus:ring-orange-200">
-                <span class="rounded-lg bg-[#d3e8f6] p-2 text-[#0f5483]"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span>
-                <span><span class="block font-bold text-gray-800">Assign to individual students</span><span class="mt-1 block text-sm text-gray-500">Search for a student and choose their games.</span></span>
+            <button type="button" data-assignment-mode="individual" aria-pressed="false" class="kl-touch flex items-start gap-3 rounded-2xl border border-kl-border-soft p-4 text-left hover:bg-kl-surface-muted aria-pressed:border-kl-focus aria-pressed:bg-kl-accent">
+                <span class="rounded-lg bg-kl-accent p-2 text-kl-on-accent"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span>
+                <span><span class="block font-bold text-kl-ink">{{ __('game_assignments.assign_individual') }}</span><span class="mt-1 block text-sm text-kl-ink-muted">{{ __('game_assignments.assign_individual_help') }}</span></span>
             </button>
         </div>
     </section>
 
-    <section id="classAssignmentSection" data-assignment-section="class" class="hidden rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+    <section id="classAssignmentSection" data-assignment-section="class" class="hidden rounded-3xl border border-kl-border-soft bg-kl-surface p-4 sm:p-7">
         <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div><h2 class="text-xl font-bold text-[#182438]">Assign to a whole class</h2><p class="mt-1 text-sm text-gray-500">All current and future students in the selected class taught by you will receive these games.</p></div>
+            <div><h2 class="text-xl font-bold text-kl-ink">{{ __('game_assignments.whole_class') }}</h2><p class="mt-1 text-sm text-kl-ink-muted">{{ __('game_assignments.whole_class_help') }}</p></div>
         </div>
         @if($classNames->isEmpty())
-            <p class="rounded-xl bg-gray-50 p-4 text-sm text-gray-500">No classes have active students assigned to you yet.</p>
+            <p class="rounded-xl bg-kl-surface-muted p-4 text-sm text-kl-ink-muted">{{ __('game_assignments.no_classes') }}</p>
         @else
         <form method="POST" action="{{ route('teacher.game-assignments.class.update') }}" class="space-y-5">
             @csrf @method('PUT')
-            <div class="max-w-md"><label for="class_name" class="mb-1 block text-sm font-semibold text-gray-700">Class</label><select id="class_name" name="class_name" required class="w-full rounded-xl border-gray-300 focus:border-orange-400 focus:ring-orange-300"><option value="">Choose a class</option>@foreach($classNames as $className)<option value="{{ $className }}" @selected(old('class_name') === $className)>{{ $sections->firstWhere('name', $className)?->display_name ?? \App\Models\Student::sectionLabel($className) }}</option>@endforeach</select></div>
+            <div class="max-w-md"><label for="class_name" class="mb-1 block text-sm font-semibold text-kl-ink">{{ __('game_assignments.class') }}</label><select id="class_name" name="class_name" required class="kl-touch w-full rounded-xl border-kl-border focus:border-kl-focus focus:ring-kl-focus"><option value="">{{ __('game_assignments.choose_class') }}</option>@foreach($classNames as $className)<option value="{{ $className }}" @selected(old('class_name') === $className)>{{ $sections->firstWhere('name', $className)?->display_name ?? \App\Models\Student::sectionLabel($className) }}</option>@endforeach</select></div>
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">@foreach($games as $game)
-                <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3 transition hover:border-orange-300 hover:bg-orange-50/40"><input type="checkbox" name="games[]" value="{{ $game['slug'] }}" class="mt-1 rounded border-gray-300 text-orange-500 focus:ring-orange-300"><span><span class="block font-bold text-gray-800">{{ $game['name'] }}</span><span class="mt-0.5 block text-xs text-gray-500">{{ $game['desc'] }}</span></span></label>
+                <label class="kl-touch flex cursor-pointer items-start gap-3 rounded-2xl border border-kl-border-soft p-3 transition hover:border-kl-focus hover:bg-kl-warning-container/40"><input type="checkbox" name="games[]" value="{{ $game['slug'] }}" class="mt-1 rounded border-kl-border text-kl-primary focus:ring-kl-focus"><span><span class="block font-bold text-kl-ink">{{ $game['name'] }}</span><span class="mt-0.5 block text-xs text-kl-ink-muted">{{ $game['desc'] }}</span></span></label>
             @endforeach</div>
-            <button class="rounded-xl bg-[#ff8555] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#f47548]">Save class assignments</button>
-            <p class="text-xs text-gray-500">Saving replaces the selected class's current game list. Leave every game unchecked to remove all class assignments.</p>
+            <x-ui.button type="submit">{{ __('game_assignments.save_class') }}</x-ui.button>
+            <p class="text-xs text-kl-ink-muted">{{ __('game_assignments.save_class_help') }}</p>
         </form>
         @endif
     </section>
 
-    <section id="individualAssignmentSection" data-assignment-section="individual" class="{{ request()->has('individual') ? '' : 'hidden' }} space-y-4">
-        <div><h2 class="text-xl font-bold text-[#182438]">Assign to individual students</h2><p class="mt-1 text-sm text-gray-500">Individual assignments are added alongside class assignments. A student can play a game if it is assigned to them directly or to their class.</p></div>
+    <section id="individualAssignmentSection" data-assignment-section="individual" class="{{ request()->has('individual') ? '' : 'hidden' }} space-y-4 rounded-3xl border border-kl-border-soft bg-kl-surface p-4 sm:p-7">
+        <div><h2 class="text-xl font-bold text-kl-ink">{{ __('game_assignments.assign_individual') }}</h2><p class="mt-1 text-sm text-kl-ink-muted">{{ __('game_assignments.individual_help') }}</p></div>
         @if($students->total() > 0 || $search !== '' || $section !== '')
             <form method="GET" action="{{ route('teacher.game-assignments.index') }}" id="gameAssignmentFilters" class="grid max-w-3xl gap-3 sm:grid-cols-[minmax(0,1fr)_16rem]">
                 <input type="hidden" name="individual" value="1">
                 <div class="relative">
-                    <label for="gameAssignmentStudentSearch" class="mb-1 block text-sm font-semibold text-gray-700">Search students</label>
-                    <span class="pointer-events-none absolute bottom-0 inset-y-auto flex h-[46px] items-center pl-4 text-gray-500"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>
-                    <input id="gameAssignmentStudentSearch" name="search" value="{{ $search }}" type="search" placeholder="Search by student name..." autocomplete="off" class="w-full rounded-xl border border-gray-300 bg-white py-3 pl-11 pr-4 text-sm text-gray-800 shadow-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100">
+                    <label for="gameAssignmentStudentSearch" class="mb-1 block text-sm font-semibold text-kl-ink">{{ __('game_assignments.search') }}</label>
+                    <span class="pointer-events-none absolute bottom-0 inset-y-auto flex h-[46px] items-center pl-4 text-kl-ink-muted"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>
+                    <input id="gameAssignmentStudentSearch" name="search" value="{{ $search }}" type="search" placeholder="{{ __('game_assignments.search_placeholder') }}" autocomplete="off" class="kl-touch w-full rounded-xl border border-kl-border bg-kl-surface py-3 pl-11 pr-4 text-sm text-kl-ink shadow-sm focus:border-kl-focus focus:outline-none focus:ring-2 focus:ring-kl-focus">
                 </div>
                 <x-records.filters :sections="$sections" :section-field="$sections->isNotEmpty()" />
                 @if($sections->isEmpty())
                 <div>
-                    <label for="gameAssignmentSectionFilter" class="mb-1 block text-sm font-semibold text-gray-700">Filter by section</label>
-                    <select id="gameAssignmentSectionFilter" name="section" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm text-gray-800 shadow-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100">
-                        <option value="">All sections</option>
+                    <label for="gameAssignmentSectionFilter" class="mb-1 block text-sm font-semibold text-kl-ink">{{ __('game_assignments.filter_section') }}</label>
+                    <select id="gameAssignmentSectionFilter" name="section" class="kl-touch w-full rounded-xl border border-kl-border bg-kl-surface px-3 py-3 text-sm text-kl-ink shadow-sm focus:border-kl-focus focus:outline-none focus:ring-2 focus:ring-kl-focus">
+                        <option value="">{{ __('game_assignments.all_sections') }}</option>
                         @foreach($classNames as $className)
                             <option value="{{ $className }}" @selected($section === $className)>{{ $sections->firstWhere('name', $className)?->display_name ?? \App\Models\Student::sectionLabel($className) }}</option>
                         @endforeach
-                        <option value="__unassigned" @selected($section === '__unassigned')>Unassigned section</option>
+                        <option value="__unassigned" @selected($section === '__unassigned')>{{ __('game_assignments.unassigned') }}</option>
                     </select>
                 </div>
                 @endif
                 <x-ui.button type="submit" variant="secondary">{{ __('audit.filter') }}</x-ui.button>
-                <p class="text-xs text-gray-500 sm:col-span-2">{{ __('games_progress.showing_students', ['count' => $students->count(), 'total' => $students->total()]) }}</p>
+                <p class="text-xs text-kl-ink-muted sm:col-span-2">{{ __('games_progress.showing_students', ['count' => $students->count(), 'total' => $students->total()]) }}</p>
             </form>
         @endif
         <div id="gameAssignmentStudentList" class="space-y-3">
@@ -84,23 +118,23 @@
                 $directSlugs = ($directAssignments[$student->id] ?? collect())->pluck('game_slug')->all();
                 $classSlugs = ($classAssignments[$student->class_name] ?? collect())->pluck('game_slug')->all();
             @endphp
-            <details class="group rounded-2xl border border-gray-200 bg-white shadow-sm" {{ $loop->first ? 'open' : '' }}>
-                <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-4 sm:p-5"><span><span class="block font-bold text-[#182438]">{{ $student->name }}</span><span class="mt-1 block text-xs text-gray-500"><x-records.label :token="$student->section_token">{{ $student->section_display }}</x-records.label> · {{ count(array_unique(array_merge($directSlugs, $classSlugs))) }} game(s) available including class assignments</span></span><span class="rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-orange-700 group-open:hidden">Edit games</span><span class="hidden rounded-full bg-gray-100 px-3 py-1 text-xs font-bold text-gray-600 group-open:inline">Close</span></summary>
-                <div class="border-t border-gray-100 p-4 sm:p-5">
+            <details class="group rounded-2xl border border-kl-border-soft bg-kl-surface shadow-sm" {{ $loop->first ? 'open' : '' }}>
+                <summary class="kl-touch flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-4 sm:p-5"><span><span class="block font-bold text-kl-ink">{{ $student->name }}</span><span class="mt-1 block text-xs text-kl-ink-muted"><x-records.label :token="$student->section_token">{{ $student->section_display }}</x-records.label> &middot; {{ trans_choice('game_assignments.available', count(array_unique(array_merge($directSlugs, $classSlugs)))) }}</span></span><span class="rounded-full bg-kl-warning-container px-3 py-1 text-xs font-bold text-kl-on-warning-container group-open:hidden">{{ __('game_assignments.edit') }}</span><span class="hidden rounded-full bg-kl-surface-muted px-3 py-1 text-xs font-bold text-kl-ink-muted group-open:inline">{{ __('game_assignments.close') }}</span></summary>
+                <div class="border-t border-kl-border-soft p-4 sm:p-5">
                     <form method="POST" action="{{ route('teacher.game-assignments.student.update', $student) }}" class="space-y-4">
                         @csrf @method('PUT')
                         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">@foreach($games as $game)
-                            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3 transition hover:border-orange-300 hover:bg-orange-50/40"><input type="checkbox" name="games[]" value="{{ $game['slug'] }}" @checked(in_array($game['slug'], $directSlugs, true)) class="mt-1 rounded border-gray-300 text-orange-500 focus:ring-orange-300"><span><span class="block font-bold text-gray-800">{{ $game['name'] }}</span><span class="mt-0.5 block text-xs text-gray-500">{{ in_array($game['slug'], $classSlugs, true) ? 'Also assigned to class' : $game['desc'] }}</span>
+                            <label class="kl-touch flex cursor-pointer items-start gap-3 rounded-2xl border border-kl-border-soft p-3 transition hover:border-kl-focus hover:bg-kl-warning-container/40"><input type="checkbox" name="games[]" value="{{ $game['slug'] }}" @checked(in_array($game['slug'], $directSlugs, true)) class="mt-1 rounded border-kl-border text-kl-primary focus:ring-kl-focus"><span><span class="block font-bold text-kl-ink">{{ $game['name'] }}</span><span class="mt-0.5 block text-xs text-kl-ink-muted">{{ in_array($game['slug'], $classSlugs, true) ? __('game_assignments.class_assignment') : $game['desc'] }}</span>
                                 <x-game-current-level :game="$game['slug']" :level="$gameProgress[$student->id][$game['slug']]['level'] ?? 0" />
                             </span></label>
                         @endforeach</div>
-                        <button class="rounded-xl bg-[#ff8555] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#f47548]">Save student assignments</button>
-                        <p class="text-xs text-gray-500">This saves direct assignments only. Class assignments remain in effect. Leave all unchecked to remove this student's direct assignments.</p>
+                        <x-ui.button type="submit">{{ __('game_assignments.save_student') }}</x-ui.button>
+                        <p class="text-xs text-kl-ink-muted">{{ __('game_assignments.save_student_help') }}</p>
                     </form>
                 </div>
             </details>
         @empty
-            <div class="rounded-xl border border-dashed border-gray-300 bg-white p-6 text-sm text-gray-500">{{ $search !== '' || $section !== '' ? __('games_progress.no_students') : 'No active students are currently assigned to your teacher account.' }}</div>
+            <div class="rounded-xl border border-dashed border-kl-border bg-kl-surface p-6 text-sm text-kl-ink-muted">{{ $search !== '' || $section !== '' ? __('games_progress.no_students') : __('game_assignments.no_learners') }}</div>
         @endforelse
         </div>
         {{ $students->appends(['individual' => 1])->links() }}
@@ -117,10 +151,6 @@ document.addEventListener('DOMContentLoaded', () => {
         modeButtons.forEach(button => {
             const selected = button.dataset.assignmentMode === mode;
             button.setAttribute('aria-pressed', String(selected));
-            button.classList.toggle('border-orange-400', selected);
-            button.classList.toggle('bg-orange-50', selected);
-            button.classList.toggle('ring-1', selected);
-            button.classList.toggle('ring-orange-200', selected);
         });
     };
     modeButtons.forEach(button => button.addEventListener('click', () => setAssignmentMode(button.dataset.assignmentMode)));

@@ -28,7 +28,14 @@
         <div data-nav-overlay x-show="mobileNav && navOpen" x-cloak style="display:none;"
             @click="navOpen = false; await $nextTick(); $refs.navTrigger.focus()" class="fixed inset-0 z-30 bg-kl-ink/50 md:hidden" aria-hidden="true"></div>
         <div data-app-content class="flex min-w-0 flex-1 flex-col overflow-hidden md:ml-[300px]" :inert="mobileNav && navOpen">
-            <x-ui.app-header :user="auth()->user()" :sidebar="true" :active-school-year="$activeSchoolYear">
+            @php
+                $portalUser = auth()->user();
+                $learnerCount = $portalUser->role === 'teacher'
+                    ? ($cdwSummary['learners'] ?? app(\App\Modules\Enrollment\EnrollmentPlacement::class)
+                        ->cdwRoster($portalUser, $activeSchoolYear, today()->toDateString())->count())
+                    : null;
+            @endphp
+            <x-ui.app-header :user="$portalUser" :sidebar="true" :active-school-year="$activeSchoolYear" :learner-count="$learnerCount">
                 @hasSection('page-subtitle')
                     <x-slot:subtitle>@yield('page-subtitle')</x-slot:subtitle>
                 @endif

@@ -17,6 +17,7 @@
         <x-icon :name="$icon" class="mt-0.5 size-5" />
     @endif
     <div class="min-w-0">
+        {{ $eyebrow ?? '' }}
         <div class="font-semibold">{{ $title }}</div>
         {{ $body ?? $slot }}
     </div>
