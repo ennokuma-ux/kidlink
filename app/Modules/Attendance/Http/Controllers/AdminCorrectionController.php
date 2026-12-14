@@ -17,7 +17,13 @@ class AdminCorrectionController extends Controller
     // Shows the Super Admin the filtered queue of correction requests.
     public function index(CorrectionQueueRequest $request, ListAttendanceCorrections $list): View
     {
-        return view('attendance.admin.corrections', ['corrections' => $list->execute($request->validated())]);
+        $filters = $request->validated();
+
+        return view('attendance.admin.corrections', [
+            'corrections' => $list->execute($filters),
+            'counts' => $list->counts($filters),
+            'filters' => $filters,
+        ]);
     }
 
     // Approves a proposal and applies it to the published attendance record.

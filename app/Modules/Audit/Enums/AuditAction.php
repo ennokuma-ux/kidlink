@@ -32,4 +32,21 @@ enum AuditAction: string
     case ExpertRun = 'expert.run';
     case ExpertRuleActivationChanged = 'expert.rule_activation_changed';
     case ExpertFollowedUp = 'expert.followed_up';
+
+    // Identifies the module from the stored action prefix.
+    public function module(): string
+    {
+        return explode('.', $this->value, 2)[0];
+    }
+
+    // Groups all known actions by their persisted module prefix.
+    public static function modules(): array
+    {
+        $modules = [];
+        foreach (self::cases() as $action) {
+            $modules[$action->module()][] = $action->value;
+        }
+
+        return $modules;
+    }
 }

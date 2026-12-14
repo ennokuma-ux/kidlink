@@ -2,9 +2,10 @@
 
 @section('title', __('enrollment.year_title', ['year' => $year->label]))
 @section('page-title', __('enrollment.enrollments'))
+@section('page-subtitle', $year->label)
 
 @section('content')
-<div class="space-y-4">
+<div class="space-y-7">
     <x-school-year.feedback />
     <x-ui.page-header :title="__('enrollment.year_title', ['year' => $year->label])">
         <x-slot:actions>

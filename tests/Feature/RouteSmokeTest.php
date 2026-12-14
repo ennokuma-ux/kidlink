@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Games\GameCatalog;
 use App\Http\Controllers\Teacher\DashboardController;
 use App\Models\Activity;
+use App\Models\Announcement;
+use App\Modules\Profiling\Models\Guardian;
 use App\Models\Attendance;
 use App\Models\Student;
 use App\Models\User;
@@ -64,6 +66,9 @@ class RouteSmokeTest extends TestCase
             'is_active' => true,
         ]);
         $child->parents()->attach($users['parent']);
+        $guardian = Guardian::create(['first_name' => 'Smoke', 'last_name' => 'Guardian', 'contact' => '09170000001']);
+        $child->guardians()->attach($guardian, ['relationship' => 'guardian', 'is_primary' => true]);
+        $announcement = Announcement::create(['author_id' => $users['super_admin']->id, 'title' => 'Opening Week', 'body' => 'Welcome to the center.']);
 
         $activity = Activity::create([
             'teacher_id' => $users['teacher']->id,
@@ -85,7 +90,7 @@ class RouteSmokeTest extends TestCase
         $calendarDay = $schoolYear->calendarDays()->create([
             'date' => '2026-06-01', 'title' => 'Opening day', 'type' => 'event',
         ]);
-        $child->enrollments()->create([
+        $enrollment = $child->enrollments()->create([
             'school_year_id' => $schoolYear->id, 'section_id' => $schoolSection->id,
             'enrolled_on' => '2026-06-01', 'age_months_at_start' => 44, 'eligibility' => 'eligible',
         ]);
@@ -99,6 +104,10 @@ class RouteSmokeTest extends TestCase
             'student_id' => $child->id, 'date' => today()->subDay(), 'status' => 'Absent',
             'marked_by' => $users['teacher']->id, 'attendance_sheet_id' => $submittedSheet->id,
         ]);
+        $attendance->corrections()->create([
+            'requested_by' => $users['teacher']->id, 'from_status' => 'Absent', 'to_status' => 'Excused',
+            'reason' => 'Guardian provided the absence explanation.',
+        ]);
         $evaluation = $this->storedEccdEvaluation($child, ['tested_on' => '2026-06-08']);
         $draftEvaluation = $this->storedEccdEvaluation($child, [
             'sequence' => 2, 'tested_on' => '2026-06-09', 'status' => EvaluationStatus::Draft,
@@ -107,6 +116,10 @@ class RouteSmokeTest extends TestCase
         $this->actingAs($users[$role])->withCookie('kidlink_device_token', 'route-smoke-browser');
         $fixtures = [
             'activity' => $activity,
+            'announcement' => $announcement,
+            'enrollment' => $enrollment,
+            'guardian' => $guardian,
+            'kind' => 'children',
             'level' => 1,
             'student' => $child,
             'user' => $users[$role],
@@ -145,7 +158,14 @@ class RouteSmokeTest extends TestCase
                     || str_starts_with($name, 'eccd.evaluations.') || str_starts_with($name, 'admin.eccd.')
                     || in_array($name, ['children.eccd', 'children.eccd.create', 'parent.milestones.index'], true);
 
-                if ($status >= 500 || ($requiresOk && $status !== 200)) {
+                if ($role === 'super_admin') {
+                    $requiresOk = $requiresOk || str_starts_with($name, 'admin.') || str_starts_with($name, 'announcements.')
+                        || str_starts_with($name, 'children.') || in_array($name, ['notifications.index', 'notifications.settings.edit'], true);
+                }
+
+                $expectedStatus = $role === 'super_admin' && $name === 'notifications.settings.edit' ? 403 : 200;
+
+                if ($status >= 500 || ($requiresOk && $status !== $expectedStatus)) {
                     $exception = $response->baseResponse->exception ?? null;
                     $message = $exception ? ' - '.strtok($exception->getMessage(), "\r\n") : '';
                     $failures[] = "GET {$url} ({$name}) returned HTTP {$status}{$message}";
@@ -174,9 +194,13 @@ class RouteSmokeTest extends TestCase
         ]);
     }
 
-    // Reads the role list from the route middleware, including shared routes.
+    // Includes role-scoped routes and the shared notification pages for the Super Admin.
     private function allowsRole(RegisteredRoute $route, string $role): bool
     {
+        if ($role === 'super_admin' && in_array($route->getName(), ['notifications.index', 'notifications.settings.edit'], true)) {
+            return true;
+        }
+
         foreach ($route->gatherMiddleware() as $middleware) {
             if (is_string($middleware) && str_starts_with($middleware, 'role:')
                 && in_array($role, explode(',', substr($middleware, strlen('role:'))), true)) {
@@ -199,6 +223,7 @@ class RouteSmokeTest extends TestCase
         }
         $variants = match ($route->getName()) {
             'admin.analytics.index', 'teacher.dashboard', 'teacher.analytics.index' => ['scope', [null, 'all']],
+            'admin.attendance.reports.daily', 'admin.attendance.reports.monthly' => ['print', [null, 1]],
             'teacher.dashboard.partial' => ['name', DashboardController::PARTIALS],
             'eccd.evaluations.checklist' => ['domain', [null, 'cognitive']],
             'student.game.show' => ['type', $gameSlugs],

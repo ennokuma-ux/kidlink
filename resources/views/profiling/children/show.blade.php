@@ -3,9 +3,10 @@
 @php $parentView = request()->routeIs('parent.children.show'); @endphp
 @section('title', $student->name)
 @section('page-title', __($parentView ? 'profiling.my_child' : 'profiling.child_profile'))
+@section('page-subtitle', $student->name)
 
 @section('content')
-<div class="space-y-4">
+<div class="space-y-7">
     <x-school-year.feedback />
     @if($parentView)
         <div class="flex flex-wrap gap-2">

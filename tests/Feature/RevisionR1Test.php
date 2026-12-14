@@ -65,8 +65,8 @@ class RevisionR1Test extends TestCase
         $this->assertDatabaseHas('users', ['email' => $fields['email'], 'contact' => '09170000000']);
     }
 
-    // Checks that account reviews render labeled success and danger actions.
-    public function test_account_review_buttons_use_success_and_danger_tokens(): void
+    // Checks that request cards render labeled primary and danger actions.
+    public function test_account_review_buttons_use_primary_and_danger_tokens(): void
     {
         AccountRequest::create([
             'requested_by' => $this->account('teacher')->id, 'role' => 'parent', 'first_name' => 'Ana',
@@ -74,11 +74,12 @@ class RevisionR1Test extends TestCase
         ]);
 
         $this->actingAs($this->account('super_admin'))->get(route('admin.account-requests.index'))->assertOk()
-            ->assertSeeInOrder(['bg-kl-success-container text-kl-on-success-container', __('account_review.approve')], false)
+            ->assertSee(route('admin.account-requests.approve', AccountRequest::sole()))
+            ->assertSeeInOrder(['bg-kl-primary text-kl-on-primary', __('account_review.approve')], false)
             ->assertSeeInOrder(['bg-kl-danger-container text-kl-on-danger-container', __('account_review.reject')], false);
     }
 
-    // Refuses all three Child Mode entry points for both administrative roles.
+    // Refuses all three Child Mode entry points for both administrative roles and checks the enrollment summary.
     public function test_only_parents_and_cdws_can_open_child_mode(): void
     {
         $worker = $this->account('teacher');
@@ -96,7 +97,7 @@ class RevisionR1Test extends TestCase
         }
         $this->get(route('admin.dashboard'))->assertOk()
             ->assertDontSee('data-accounts-url', false)->assertDontSee(route('admin.eccd.index'))
-            ->assertDontSee(__('school_year.enrolled_children'));
+            ->assertSee(__('admin_revision.enrolled_children'))->assertViewHas('enrolledCount', 0);
 
         foreach ([$worker, $parent] as $adult) {
             $this->actingAs($adult)->getJson(route('child-mode.accounts'))->assertOk()->assertJsonPath('accounts.0.id', $child->id);

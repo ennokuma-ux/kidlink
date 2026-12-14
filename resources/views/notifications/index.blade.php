@@ -9,13 +9,13 @@
 @section('page-title', __('notifications.title'))
 
 @section('content')
-<div class="mx-auto max-w-4xl space-y-4">
+<div class="mx-auto max-w-5xl space-y-6">
     @if(session('status'))
         <x-ui.alert>{{ session('status') }}</x-ui.alert>
     @endif
     <div class="flex flex-wrap gap-2">
-        <x-ui.button :href="route('notifications.index')" :variant="$unread ? 'secondary' : 'primary'" :aria-current="$unread ? null : 'page'">{{ __('notifications.all') }}</x-ui.button>
-        <x-ui.button :href="route('notifications.index', ['unread' => 1])" :variant="$unread ? 'primary' : 'secondary'" :aria-current="$unread ? 'page' : null">{{ __('notifications.unread') }}</x-ui.button>
+        <x-ui.button :href="route('notifications.index')" :variant="$unread ? 'secondary' : 'info'" :aria-current="$unread ? null : 'page'">{{ __('notifications.all') }}</x-ui.button>
+        <x-ui.button :href="route('notifications.index', ['unread' => 1])" :variant="$unread ? 'info' : 'secondary'" :aria-current="$unread ? 'page' : null">{{ __('notifications.unread') }}</x-ui.button>
         <form method="POST" action="{{ route('notifications.read-all') }}">
             @csrf
             <x-ui.button type="submit" variant="ghost">{{ __('notifications.mark_all') }}</x-ui.button>
@@ -28,10 +28,10 @@
                     <form method="POST" action="{{ route('notifications.open', $item['id']) }}">
                         @csrf
                         <button class="kl-touch kl-focus flex w-full items-center gap-3 rounded-lg p-3 text-left hover:bg-kl-surface-muted" type="submit">
-                            <x-icon :name="$item['icon']" class="shrink-0 text-2xl text-kl-primary" />
+                            <x-icon :name="$item['icon']" class="grid size-12 shrink-0 place-items-center rounded-full bg-kl-info-container text-xl text-kl-on-info-container" />
                             <span class="min-w-0 flex-1 break-words">
                                 <span class="block font-semibold">{{ $item['text'] }}</span>
-                                <span class="text-sm text-kl-ink-muted">{{ $item['time'] }}</span>
+                                <span class="font-mono text-sm text-kl-ink-muted">{{ $item['time'] }}</span>
                             </span>
                             @if($item['unread'])
                                 <span class="size-2.5 shrink-0 rounded-full bg-kl-primary" aria-label="{{ __('notifications.unread') }}"></span>

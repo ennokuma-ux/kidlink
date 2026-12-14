@@ -13,6 +13,9 @@ class AuditLogController
     {
         $filters = $request->validated();
 
-        return view('admin.audit-logs', ['logs' => $logs->execute($filters), 'filters' => $filters]);
+        return view('admin.audit-logs', [
+            'logs' => $logs->execute($filters), 'filters' => $filters,
+            'moduleCounts' => $logs->moduleCounts(isset($filters['user_id']) ? (int) $filters['user_id'] : null),
+        ]);
     }
 }

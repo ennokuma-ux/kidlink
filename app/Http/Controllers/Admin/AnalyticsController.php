@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Student;
 use App\Modules\Analytics\Services\ChartNarrator;
 use App\Modules\Enrollment\EnrollmentRules;
+use App\Modules\Eccd\Services\EccdAnalytics;
 use App\Modules\Expert\Services\RecommendationQueries;
 use App\Modules\Profiling\Actions\SearchChildAccounts;
 use App\Modules\Profiling\CdwRecordFilters;
@@ -24,7 +25,7 @@ class AnalyticsController extends Controller
     public function __construct(private AnalyticsService $analytics) {}
 
     // Shows analytics for the selected child, section, or cohort.
-    public function index(Request $request, RecommendationQueries $expert, ChartNarrator $narrator): View
+    public function index(Request $request, RecommendationQueries $expert, ChartNarrator $narrator, EccdAnalytics $eccd): View
     {
         $roster = Student::query()->where('is_active', true);
         $sectionStats = (clone $roster)
@@ -86,6 +87,7 @@ class AnalyticsController extends Controller
         )->all();
         $gamePerformance = $this->analytics->gamePerformance($analyticsStudentIds);
         $eccdBands = $this->analytics->eccdBands($scopedIds);
+        $assessmentCount = $eccd->count($analyticsStudentIds);
         $gamePlayTrend = $this->analytics->gamePlayTrend($scopedIds, 8);
         $teacherWorkload = $this->analytics->teacherWorkload();
         $topStudents = $this->analytics->topStudents($scopedIds, $sort);
@@ -136,6 +138,7 @@ class AnalyticsController extends Controller
             'attendanceKeep',
             'gamePerformance',
             'eccdBands',
+            'assessmentCount',
             'gamePlayTrend',
             'teacherWorkload',
             'topStudents',

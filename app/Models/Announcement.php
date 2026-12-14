@@ -98,21 +98,17 @@ class Announcement extends Model
         return $this->tag && isset(self::TAGS[$this->tag]) ? __(self::TAGS[$this->tag]) : null;
     }
 
-    /**
-     * Tailwind classes for the tag badge and the card accent.
-     *
-     * @return array{badge: string, card: string}|null
-     */
+    // Applies the portal's warning and danger tints to tagged notices.
     public function tagStyle(): ?array
     {
         return match ($this->tag) {
             'emergency' => [
-                'badge' => 'bg-[#ff595e] text-white',
-                'card' => 'border-[#ff595e] bg-[#fff5f4]',
+                'badge' => 'bg-kl-danger-container text-kl-on-danger-container',
+                'card' => 'border-kl-danger bg-kl-surface',
             ],
             'urgent' => [
-                'badge' => 'bg-[#ffca3a] text-[#3d2a00]',
-                'card' => 'border-[#ffd97a] bg-[#fffbf0]',
+                'badge' => 'bg-kl-warning-container text-kl-on-warning-container',
+                'card' => 'border-kl-brand-yellow bg-kl-surface',
             ],
             default => null,
         };

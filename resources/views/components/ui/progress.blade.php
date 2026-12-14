@@ -4,6 +4,9 @@
     $max = max(1, $max);
     $value = min($max, max(0, $value));
     $appearance = match ($color) {
+        'section-younger' => '[--kl-progress:var(--kl-section-younger)]',
+        'section-older' => '[--kl-progress:var(--kl-section-older)]',
+        'record-neutral' => '[--kl-progress:var(--kl-record-neutral)]',
         'red' => '[--kl-progress:var(--kl-brand-red)]',
         'yellow' => '[--kl-progress:var(--kl-brand-yellow)]',
         'blue' => '[--kl-progress:var(--kl-brand-blue)]',

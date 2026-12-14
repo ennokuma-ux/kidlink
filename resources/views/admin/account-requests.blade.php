@@ -2,6 +2,7 @@
 
 @section('title', __('account_review.title'))
 @section('page-title', __('account_review.title'))
+@section('page-subtitle', __('account_review.intro'))
 @section('inline-feedback', 'true')
 
 @section('content')
@@ -9,7 +10,12 @@
     $columns = __('account_review.columns');
 @endphp
 
-<div class="space-y-4">
+<div class="space-y-6">
+    <div class="grid gap-4 sm:grid-cols-3">
+        @foreach(['pending', 'approved', 'rejected'] as $status)
+            <x-ui.stat :label="__('account_review.status.'.$status)" :value="$counts[$status]" />
+        @endforeach
+    </div>
     <x-ui.page-header :title="__('account_review.review_heading')" :subtitle="__('account_review.intro')">
         <x-slot:actions>
             <x-ui.badge variant="warning">{{ trans_choice('account_review.pending_count', $pendingCount) }}</x-ui.badge>
@@ -34,9 +40,8 @@
         @endforeach
     </nav>
 
-    <x-ui.card>
-        <x-ui.table :columns="$columns" :caption="__('account_review.title')" :is-empty="$requests->isEmpty()">
-            @foreach($requests as $accountRequest)
+    <div class="grid items-start gap-4 lg:grid-cols-2">
+            @forelse($requests as $accountRequest)
                 @php
                     $name = trim($accountRequest->first_name.' '.$accountRequest->last_name);
                     $childRequest = $accountRequest->role === 'student';
@@ -46,39 +51,37 @@
                         default => 'warning',
                     };
                 @endphp
-                <tr role="row">
-                    <x-ui.table-cell :label="$columns['account']">
-                        <p class="font-semibold">{{ $name }}</p>
+                <x-ui.card class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-lg font-semibold">{{ $name }}</h3>
+                        <x-ui.badge :variant="$statusVariant">{{ __('account_review.status.'.$accountRequest->status) }}</x-ui.badge>
+                    </div>
+                    <div>
                         @if($accountRequest->student)
-                            <p class="mt-1 text-xs text-kl-ink-muted">{{ __('account_review.student_name', ['name' => $accountRequest->student->name]) }}</p>
+                            <p class="mb-1 text-sm text-kl-ink-muted">{{ __('account_review.student_name', ['name' => $accountRequest->student->name]) }}</p>
                         @endif
-                    </x-ui.table-cell>
-                    <x-ui.table-cell :label="$columns['contact']">
                         <p class="break-words">{{ $accountRequest->email }}</p>
                         <p class="mt-1 text-xs text-kl-ink-muted">{{ $accountRequest->contact ?: __('account_review.no_contact') }}</p>
-                    </x-ui.table-cell>
-                    <x-ui.table-cell :label="$columns['type']">
+                    </div>
+                    <div>
                         <x-ui.badge :variant="$childRequest ? 'info' : 'neutral'">
                             {{ __($childRequest ? 'account_review.child' : 'account_review.parent') }}
                         </x-ui.badge>
-                    </x-ui.table-cell>
-                    <x-ui.table-cell :label="$columns['requester']">{{ $accountRequest->requester?->full_name ?? __('account_review.deleted_user') }}</x-ui.table-cell>
-                    <x-ui.table-cell :label="$columns['submitted']">{{ $accountRequest->created_at?->format('M d, Y g:i A') }}</x-ui.table-cell>
-                    <x-ui.table-cell :label="$columns['status']">
-                        <x-ui.badge :variant="$statusVariant">{{ __('account_review.status.'.$accountRequest->status) }}</x-ui.badge>
-                        @if($accountRequest->review_notes)
-                            <p class="mt-2 break-words text-xs text-kl-ink-muted">{{ $accountRequest->review_notes }}</p>
-                        @endif
-                    </x-ui.table-cell>
-                    <x-ui.table-cell :label="$columns['action']">
+                    </div>
+                    <div class="text-sm text-kl-ink-muted">{{ $columns['requester'] }} · {{ $accountRequest->requester?->full_name ?? __('account_review.deleted_user') }}</div>
+                    <div class="font-mono text-sm text-kl-ink-muted">{{ $accountRequest->created_at?->format('M d, Y g:i A') }}</div>
+                    @if($accountRequest->review_notes)
+                        <p class="break-words text-sm text-kl-ink-muted">{{ $accountRequest->review_notes }}</p>
+                    @endif
+                    <div>
                         @if($accountRequest->status === 'pending')
-                            <div class="flex flex-wrap gap-2">
-                                <x-ui.confirm variant="success"
+                            <div class="grid grid-cols-2 gap-2">
+                                <x-ui.confirm variant="primary" trigger-class="w-full"
                                     :action="route('admin.account-requests.approve', $accountRequest)"
                                     :trigger="__('account_review.approve')" :title="__('account_review.approve_title')"
                                     :consequence="__('account_review.approve_consequence', ['name' => $name])"
                                     :verb="__('account_review.approve_verb')" />
-                                <x-ui.confirm
+                                <x-ui.confirm trigger-class="w-full"
                                     :action="route('admin.account-requests.reject', ['accountRequest' => $accountRequest, 'status' => $filter])"
                                     :trigger="__('account_review.reject')" :title="__('account_review.reject_title')"
                                     :consequence="__('account_review.reject_consequence', ['name' => $name])"
@@ -91,11 +94,9 @@
                             <p class="text-xs text-kl-ink-muted">{{ $accountRequest->reviewer?->full_name ?? __('account_review.reviewed') }}</p>
                             <p class="text-xs text-kl-ink-muted">{{ $accountRequest->reviewed_at?->format('M d, Y') }}</p>
                         @endif
-                    </x-ui.table-cell>
-                </tr>
+                    </div>
                 @if($childRequest)
-                    <tr role="row" class="bg-kl-surface-muted">
-                        <td role="cell" colspan="{{ count($columns) }}" class="kl-table-detail">
+                    <div>
                             <details>
                                 <summary class="kl-touch kl-focus cursor-pointer rounded-lg py-3 text-sm font-semibold text-kl-info">
                                     {{ __('account_review.details') }}
@@ -133,12 +134,10 @@
                                 </dl>
                                 @endif
                             </details>
-                        </td>
-                    </tr>
+                    </div>
                 @endif
-            @endforeach
-
-            <x-slot:empty>
+                </x-ui.card>
+            @empty
                 <x-ui.empty-state :message="__($filter === 'pending' ? 'account_review.empty_pending' : 'account_review.empty_filtered')">
                     @if($filter !== 'all')
                         <x-slot:action>
@@ -148,8 +147,8 @@
                         </x-slot:action>
                     @endif
                 </x-ui.empty-state>
-            </x-slot:empty>
-        </x-ui.table>
+            @endforelse
+    </div>
 
         @if($requests->hasPages())
             <nav aria-label="{{ __('account_review.pagination') }}" class="mt-4 flex flex-wrap items-center justify-end gap-2">
@@ -162,7 +161,6 @@
                 @endif
             </nav>
         @endif
-    </x-ui.card>
 </div>
 @endsection
 

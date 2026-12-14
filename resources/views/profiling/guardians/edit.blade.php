@@ -11,9 +11,10 @@
 
 @section('title', $heading)
 @section('page-title', $heading)
+@section('page-subtitle', $student->name)
 
 @section('content')
-<div class="space-y-4">
+<div class="space-y-7">
     <x-school-year.feedback />
     <x-profiling.child-nav :student="$student" />
     <x-ui.card class="space-y-4">

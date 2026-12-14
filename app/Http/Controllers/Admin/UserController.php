@@ -31,29 +31,45 @@ class UserController extends Controller
             ? $request->query('role')
             : '';
 
-        $filtered = User::query()
-            ->when($search !== '', fn (Builder $accounts) => $accounts->whereAny([
-                DB::raw('lower(first_name)'), DB::raw('lower(last_name)'),
-                DB::raw("lower(first_name || ' ' || last_name)"), DB::raw('lower(email)'),
-            ], 'like', '%'.mb_strtolower($search).'%'))
-            ->when($role !== '', fn (Builder $accounts) => $accounts->where('role', $role))
-            ->orderBy('first_name')->orderBy('last_name')->orderBy('id');
+        $filtered = $this->filteredAccounts($search, $role);
         $size = config('kidlink.profiling.admin_account_page_size');
         $users = (clone $filtered)->where('is_active', true)->paginate($size, pageName: 'active_page')->withQueryString();
         $archivedUsers = (clone $filtered)->where('is_active', false)->paginate($size, pageName: 'archived_page')->withQueryString();
 
+        $activeCounts = User::query()->where('is_active', true)->toBase()->selectRaw('role, COUNT(*) AS total')
+            ->groupBy('role')->pluck('total', 'role');
         $stats = [
-            'teachers' => User::where('role', 'teacher')->whereRaw('is_active = true')->count(),
-            'parents' => User::where('role', 'parent')->whereRaw('is_active = true')->count(),
-            'students' => User::where('role', 'student')->whereRaw('is_active = true')->count(),
+            'active' => (int) $activeCounts->sum(),
+            'teachers' => (int) ($activeCounts['teacher'] ?? 0),
+            'parents' => (int) ($activeCounts['parent'] ?? 0),
+            'students' => (int) ($activeCounts['student'] ?? 0),
             'admins' => User::where('role', 'super_admin')->count(),
         ];
+        $pendingApprovals = app(\App\Support\Navigation\BadgeCounts::class)
+            ->count(\App\Support\Navigation\PendingAccountRequests::class, $request->user());
 
         $year = $years->get();
         $sections = $year?->sections()->orderBy('name')->get(['id', 'name', 'age_min_months', 'age_max_months']);
         $addSelections = $this->previousSelections($request, $choices);
 
-        return view('admin.users', compact('users', 'archivedUsers', 'stats', 'year', 'sections', 'addSelections'));
+        return view('admin.users', compact('users', 'archivedUsers', 'stats', 'year', 'sections', 'addSelections', 'pendingApprovals'));
+    }
+
+    // Applies account name, email, and role filters to both account tabs.
+    private function filteredAccounts(string $search, string $role): Builder
+    {
+        $accounts = User::query();
+        if ($search !== '') {
+            $accounts->whereAny([
+                DB::raw('lower(first_name)'), DB::raw('lower(last_name)'),
+                DB::raw("lower(first_name || ' ' || last_name)"), DB::raw('lower(email)'),
+            ], 'like', '%'.mb_strtolower($search).'%');
+        }
+        if ($role !== '') {
+            $accounts->where('role', $role);
+        }
+
+        return $accounts->orderBy('first_name')->orderBy('last_name')->orderBy('id');
     }
 
     // Returns a requested page of children, parents, or Child Development Workers.

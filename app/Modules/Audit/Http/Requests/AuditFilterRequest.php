@@ -12,6 +12,7 @@ class AuditFilterRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'module' => ['nullable', Rule::in(array_keys(AuditAction::modules()))],
             'action' => ['nullable', Rule::enum(AuditAction::class)],
             'user_id' => ['nullable', 'integer', 'min:1'],
         ];

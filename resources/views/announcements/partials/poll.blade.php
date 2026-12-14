@@ -15,16 +15,16 @@
     $inputType = $poll->allow_multiple ? 'checkbox' : 'radio';
 @endphp
 
-<div class="mt-5 rounded-xl border border-[#f1e7cc] bg-[#fffbf0] p-4"
+<div class="mt-5 rounded-xl border border-kl-border-soft bg-kl-table-head p-4"
      x-data="{ results: @js($startOnResults) }">
     <div class="flex items-start gap-3">
-        <span class="mt-0.5 w-8 h-8 rounded-lg bg-[#6a4c93] text-white flex items-center justify-center shrink-0" aria-hidden="true">
+        <span class="mt-0.5 w-8 h-8 rounded-lg bg-kl-on-violet-container text-kl-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6m6 13V10M3 19V13m18 6V3"/></svg>
         </span>
         <div class="min-w-0 flex-1">
-            <p class="text-xs font-semibold uppercase tracking-wide text-[#6a4c93]">{{ __('Poll') }}</p>
-            <h4 class="font-semibold text-[#182438] break-words">{{ $poll->question }}</h4>
-            <p class="text-xs text-[#6b7280] mt-0.5">
+            <p class="text-xs font-semibold uppercase tracking-wide text-kl-on-violet-container">{{ __('Poll') }}</p>
+            <h4 class="font-semibold text-kl-ink break-words">{{ $poll->question }}</h4>
+            <p class="text-xs text-kl-ink-muted mt-0.5">
                 {{ $poll->allow_multiple ? __('Choose all that apply') : __('Choose one') }}
                 @if($poll->closes_at)
                     &middot;
@@ -46,18 +46,18 @@
               action="{{ route('announcements.poll.vote', $announcement) }}" class="mt-4 space-y-2">
             @csrf
             @foreach($poll->options as $option)
-                <label class="flex items-center gap-3 rounded-lg border border-[#f1e7cc] bg-white px-4 py-2.5 cursor-pointer hover:border-[#ff8555] hover:bg-[#fff6f0] transition has-[:checked]:border-[#ff8555] has-[:checked]:bg-[#fff6f0]">
+                <label class="flex items-center gap-3 rounded-lg border border-kl-border-soft bg-kl-surface px-4 py-2.5 cursor-pointer hover:border-kl-primary hover:bg-kl-background transition has-[:checked]:border-kl-primary has-[:checked]:bg-kl-background">
                     <input type="{{ $inputType }}" name="options[]" value="{{ $option->id }}"
                            @checked(in_array($option->id, $mine, true))
-                           class="w-4 h-4 text-[#ff8555] focus:ring-[#ff8555] {{ $poll->allow_multiple ? 'rounded' : '' }}">
-                    <span class="text-sm text-[#182438] break-words">{{ $option->label }}</span>
+                           class="w-4 h-4 text-kl-primary focus:ring-kl-primary {{ $poll->allow_multiple ? 'rounded' : '' }}">
+                    <span class="text-sm text-kl-ink break-words">{{ $option->label }}</span>
                 </label>
             @endforeach
             <div class="flex flex-wrap items-center gap-3 pt-1">
-                <button type="submit" class="px-5 py-2 rounded-lg bg-[#ff8555] text-white text-sm font-semibold hover:bg-[#f47548] transition">
+                <button type="submit" class="px-5 py-2 rounded-lg bg-kl-primary text-kl-on-primary text-sm font-semibold hover:bg-kl-primary transition">
                     {{ $hasVoted ? __('Update my vote') : __('Vote') }}
                 </button>
-                <button type="button" @click="results = true" class="text-sm font-semibold text-[#6a4c93] hover:underline">{{ __('See results') }}</button>
+                <button type="button" @click="results = true" class="text-sm font-semibold text-kl-on-violet-container hover:underline">{{ __('See results') }}</button>
             </div>
         </form>
     @endunless
@@ -72,25 +72,25 @@
             @endphp
             <div>
                 <div class="flex items-baseline justify-between gap-3 text-sm">
-                    <span class="text-[#182438] break-words min-w-0">
+                    <span class="text-kl-ink break-words min-w-0">
                         {{ $option->label }}
                         @if($isMine)
-                            <span class="ml-1 inline-block rounded-full bg-[#ecf7d6] px-2 py-0.5 text-xs font-semibold text-[#2f7a1a] align-middle">{{ __('Your vote') }}</span>
+                            <span class="ml-1 inline-block rounded-full bg-kl-success-container px-2 py-0.5 text-xs font-semibold text-kl-on-success-container align-middle">{{ __('Your vote') }}</span>
                         @endif
                     </span>
-                    <span class="shrink-0 tabular-nums text-[#5f6873]">{{ $count }} &middot; {{ $pct }}%</span>
+                    <span class="shrink-0 tabular-nums text-kl-ink-muted">{{ $count }} &middot; {{ $pct }}%</span>
                 </div>
-                <div class="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-[#f1e7cc]" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $pct }}" aria-label="{{ $option->label }}">
-                    <div class="h-full rounded-full {{ $isMine ? 'bg-[#8ac926]' : 'bg-[#6a4c93]' }}" style="width: {{ $pct }}%"></div>
+                <div class="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-kl-border-soft" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $pct }}" aria-label="{{ $option->label }}">
+                    <div class="h-full rounded-full {{ $isMine ? 'bg-kl-brand-green' : 'bg-kl-on-violet-container' }}" style="width: {{ $pct }}%"></div>
                 </div>
             </div>
         @endforeach
         <div class="flex flex-wrap items-center gap-3 pt-1">
-            <p class="text-xs text-[#6b7280]">
+            <p class="text-xs text-kl-ink-muted">
                 {{ $voters === 1 ? __('1 person voted') : __(':count people voted', ['count' => $voters]) }}
             </p>
             @unless($closed)
-                <button type="button" @click="results = false" class="text-sm font-semibold text-[#6a4c93] hover:underline">
+                <button type="button" @click="results = false" class="text-sm font-semibold text-kl-on-violet-container hover:underline">
                     {{ $hasVoted ? __('Change my vote') : __('Back to voting') }}
                 </button>
             @endunless

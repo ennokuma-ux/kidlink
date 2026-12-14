@@ -2,9 +2,10 @@
 
 @section('title', __('hardening.unplaced_children'))
 @section('page-title', __('hardening.unplaced_children'))
+@section('page-subtitle', $year->label)
 
 @section('content')
-<div class="space-y-4">
+<div class="space-y-7">
     <x-school-year.feedback />
     <x-ui.page-header :title="__('hardening.unplaced_children')" :subtitle="$year->label">
         <x-slot:actions>

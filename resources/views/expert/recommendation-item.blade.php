@@ -18,8 +18,12 @@
             <h3 id="recommendation-{{ $row->id }}" class="text-lg font-bold">{{ \App\Modules\Expert\Services\RuleText::localized($snapshot['name']) }}</h3>
             <p class="text-sm">{{ \App\Modules\Expert\Services\RuleGuide::meaning($snapshot['code'], $snapshot['name']) }}</p>
             <div class="flex flex-wrap items-center gap-2 text-sm">
-                <span class="rounded border border-kl-border px-2 py-0.5 text-xs font-semibold text-kl-ink-muted" title="{{ __('expert.code_tag', ['code' => $snapshot['code']]) }}">{{ $snapshot['code'] }}</span>
-                <x-records.label :token="\App\Support\RecordColors::token('severity', $row->severity->value)">{{ __('expert.severity.'.$row->severity->value) }}</x-records.label>
+                <span class="font-mono text-xs font-semibold text-kl-ink-muted" title="{{ __('expert.code_tag', ['code' => $snapshot['code']]) }}">{{ $snapshot['code'] }}</span>
+                <x-ui.badge :variant="match ($row->severity->value) { 'high' => 'danger', 'medium' => 'warning', default => 'info' }"
+                    :data-color-token="\App\Support\RecordColors::token('severity', $row->severity->value)">{{ __('expert.severity.'.$row->severity->value) }}</x-ui.badge>
+                @if(isset($snapshot['category']))
+                    <x-ui.badge variant="violet">{{ __('expert.category.'.$snapshot['category']) }}</x-ui.badge>
+                @endif
                 <x-ui.badge :variant="$snapshot['status'] === 'draft' ? 'warning' : 'info'">{{ __('expert.rule_status.'.$snapshot['status']) }}</x-ui.badge>
                 <x-ui.badge>{{ __('expert.status.'.$row->status->value) }}</x-ui.badge>
                 @if($row->section)

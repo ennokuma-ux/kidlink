@@ -23,6 +23,38 @@ class BrowseProfiles
     // Searches center profiles or the active children assigned to the given CDW.
     public function children(string $search, ?User $worker = null, array $filters = []): LengthAwarePaginator
     {
+        return $this->matchingChildren($search, $worker, $filters)->with('currentEnrollment.section')->orderBy('students.id')
+            ->paginate(CdwRecordFilters::pageSize())->withQueryString();
+    }
+
+    // Loads one page of profiles and the matching counts for the section chips.
+    public function directory(string $search, array $filters): array
+    {
+        $children = $this->matchingChildren($search, null, $filters);
+        $base = $this->matchingChildren($search, null, array_diff_key($filters, ['section' => true]))->reorder();
+        $sections = CdwRecordFilters::activeSections();
+        $counts = $base->getQuery()->newQuery()->fromSub($base->select('students.id')->toBase(), 'matches')
+            ->join('enrollments', 'enrollments.student_id', '=', 'matches.id')
+            ->whereIn('enrollments.section_id', $sections->pluck('id'))
+            ->selectRaw('enrollments.section_id, COUNT(DISTINCT matches.id) AS total')
+            ->groupBy('enrollments.section_id')->pluck('total', 'enrollments.section_id');
+
+        return [
+            'students' => $children->with([
+                'currentEnrollment.section', 'latestFinalizedEvaluation.interpretation',
+                'primaryGuardians' =>
+                    // Loads at most one primary guardian for each displayed child.
+                    fn ($guardians) => $guardians->limit(1),
+            ])->orderBy('students.id')->paginate(CdwRecordFilters::pageSize())->withQueryString(),
+            'sections' => $sections,
+            'sectionCounts' => $counts,
+            'allCount' => (clone $base)->count(),
+        ];
+    }
+
+    // Shares the directory and needs-guardian filters before pagination.
+    private function matchingChildren(string $search, ?User $worker, array $filters): Builder
+    {
         $children = $worker === null ? Student::query() : $this->access->forCdw($worker);
         if ($search !== '') {
             $this->matchName($children, $search);
@@ -43,8 +75,7 @@ class BrowseProfiles
         $sort = StudentAccountSort::tryFrom($filters['sort'] ?? '') ?? StudentAccountSort::NameAscending;
         $sort->apply($children);
 
-        return $children->with('currentEnrollment.section')->orderBy('students.id')
-            ->paginate(CdwRecordFilters::pageSize())->withQueryString();
+        return $children;
     }
 
     // Pages the available guardians and parent logins, then loads their linked children's names.

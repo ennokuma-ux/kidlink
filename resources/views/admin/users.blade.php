@@ -3,10 +3,14 @@
 @section('title', __('admin_ui.manage_users'))
 @section('page-title', __('admin_ui.manage_accounts'))
 
+@section('page-subtitle', __('admin_revision.users_sub'))
+
 @section('content')
 @php
     $accountView = request('view') === 'archived' ? 'archived' : 'active';
     $submittedAccount = old();
+    $creatingChild = request('create') === 'child';
+    $columns = [__('admin_ui.name'), __('admin_ui.email'), __('admin_ui.role'), __('admin_ui.contact'), __('admin_ui.status'), __('admin_ui.actions')];
     $accountFields = array_diff_key($submittedAccount, array_filter($submittedAccount, 'is_array'));
 @endphp
 <style>
@@ -19,135 +23,107 @@
     }
 </style>
 @if(session('generated_credentials'))
-<div id="generatedCredentials" class="bg-white rounded-xl shadow-sm p-6 mb-6 border-l-4 border-[#ff8555]">
+<div id="generatedCredentials" class="bg-kl-surface rounded-3xl border border-kl-border-soft p-6 mb-6 ">
     <div class="flex items-start justify-between gap-4">
         <div class="min-w-0">
             @if((session('generated_credentials')['role'] ?? null) === 'parent')
-                <h2 class="text-lg font-bold text-[#182438]">{{ __('hardening.parent_login_created') }}</h2>
-                <p class="text-sm text-[#5f6873] mt-1">{{ __('hardening.parent_credentials_help') }}</p>
+                <h2 class="text-lg font-bold text-kl-ink">{{ __('hardening.parent_login_created') }}</h2>
+                <p class="text-sm text-kl-ink-muted mt-1">{{ __('hardening.parent_credentials_help') }}</p>
             @else
-                <h2 class="text-lg font-bold text-[#182438]">{{ __('admin_ui.student_login_created') }}</h2>
-                <p class="text-sm text-[#5f6873] mt-1">{{ __('admin_ui.student_login_created_description') }}</p>
+                <h2 class="text-lg font-bold text-kl-ink">{{ __('admin_ui.student_login_created') }}</h2>
+                <p class="text-sm text-kl-ink-muted mt-1">{{ __('admin_ui.student_login_created_description') }}</p>
             @endif
             <div class="flex flex-wrap items-center gap-3 mt-4">
-                <code class="px-3 py-2 bg-[#fdf3d6] rounded-lg text-sm text-[#182438]">{{ session('generated_credentials')['email'] }}</code>
-                <code class="px-3 py-2 bg-[#fdf3d6] rounded-lg text-sm font-semibold text-[#182438]">{{ session('generated_credentials')['password'] }}</code>
+                <code class="px-3 py-2 bg-kl-table-head rounded-lg text-sm text-kl-ink">{{ session('generated_credentials')['email'] }}</code>
+                <code class="px-3 py-2 bg-kl-table-head rounded-lg text-sm font-semibold text-kl-ink">{{ session('generated_credentials')['password'] }}</code>
                 <button type="button" onclick="navigator.clipboard.writeText(@js(__('admin_ui.email_label') . ': ' . session('generated_credentials')['email'] . PHP_EOL . __('admin_ui.password_label') . ': ' . session('generated_credentials')['password']))"
-                    class="px-4 py-2 border border-[#f1e7cc] rounded-lg text-sm text-[#5f6873] hover:bg-[#fffbf0] transition">{{ __('admin_ui.copy') }}</button>
+                    class="px-4 py-2 border border-kl-border-soft rounded-lg text-sm text-kl-ink-muted hover:bg-kl-table-head transition">{{ __('admin_ui.copy') }}</button>
             </div>
         </div>
         <button type="button" onclick="this.closest('#generatedCredentials').remove()"
-            class="text-[#6b7280] hover:text-[#5f6873] text-2xl leading-none">&times;</button>
+            class="text-kl-ink-muted hover:text-kl-ink-muted text-2xl leading-none">&times;</button>
     </div>
 </div>
 @endif
-<div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+<div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <x-ui.stat :label="__('admin_revision.active_users')" :value="$stats['active']" icon="people" :detail="__('admin_ui.students').' · '.$stats['students']" />
+    <x-ui.stat :label="__('admin_ui.teachers')" :value="$stats['teachers']" icon="school" variant="success" />
+    <x-ui.stat :label="__('admin_ui.parents')" :value="$stats['parents']" icon="people" variant="violet" />
+    <x-ui.stat :label="__('admin_ui.super_admins')" :value="$stats['admins']" icon="person" variant="warning" />
+</div>
+<x-ui.card class="mb-6">
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-            <h2 class="text-xl font-bold text-[#182438]">{{ __('admin_ui.all_accounts') }}</h2>
-            <p class="text-sm text-[#5f6873] mt-1">{{ __('admin_ui.create_manage_teachers_parents') }}</p>
+            <h2 class="text-xl font-bold text-kl-ink">{{ __('admin_ui.all_accounts') }}</h2>
+            <p class="text-sm text-kl-ink-muted mt-1">{{ __('admin_ui.create_manage_teachers_parents') }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-3 self-start md:self-auto">
-            <div class="flex flex-wrap items-center gap-1 bg-[#fdf3d6] rounded-lg p-1 w-full sm:w-auto">
+            <div class="flex flex-wrap items-center gap-1 bg-kl-table-head rounded-lg p-1 w-full sm:w-auto">
                 <button type="button" id="viewActiveBtn" onclick="switchView('active')"
-                    class="px-3 sm:px-5 py-2 rounded-md text-sm font-semibold transition {{ $accountView === 'active' ? 'bg-[#ff8555] text-white' : 'text-[#5f6873] hover:text-[#182438]' }}">
+                    class="kl-touch kl-focus px-3 sm:px-5 py-2 rounded-md text-sm font-semibold transition {{ $accountView === 'active' ? 'bg-kl-primary text-kl-on-primary' : 'text-kl-ink-muted hover:text-kl-ink' }}">
                     {{ __('admin_ui.active') }}
                 </button>
                 <button type="button" id="viewArchivedBtn" onclick="switchView('archived')"
-                    class="px-3 sm:px-5 py-2 rounded-md text-sm font-semibold transition {{ $accountView === 'archived' ? 'bg-[#ff8555] text-white' : 'text-[#5f6873] hover:text-[#182438]' }}">
+                    class="kl-touch kl-focus px-3 sm:px-5 py-2 rounded-md text-sm font-semibold transition {{ $accountView === 'archived' ? 'bg-kl-primary text-kl-on-primary' : 'text-kl-ink-muted hover:text-kl-ink' }}">
                     {{ __('admin_ui.archived') }}
                     @if($archivedUsers->total() > 0)
-                        <span class="ml-1.5 px-1.5 py-0.5 rounded-full bg-[#f1e7cc] text-[#5f6873] text-xs">{{ $archivedUsers->total() }}</span>
+                        <span class="ml-1.5 px-1.5 py-0.5 rounded-full bg-kl-border-soft text-kl-ink-muted text-xs">{{ $archivedUsers->total() }}</span>
                     @endif
                 </button>
             </div>
-            @php
-                try { $pendingApprovals = \App\Models\AccountRequest::where('status', 'pending')->count(); } catch (\Throwable $e) { $pendingApprovals = 0; }
-            @endphp
-            <a href="{{ route('admin.account-requests.index') }}" class="inline-flex items-center gap-2 border border-[#f1e7cc] hover:bg-[#fffbf0] text-[#182438] px-5 py-2.5 rounded-lg transition font-medium">
+            <a href="{{ route('admin.account-requests.index') }}" class="kl-touch kl-focus inline-flex items-center gap-2 border border-kl-border-soft hover:bg-kl-table-head text-kl-ink px-5 py-2.5 rounded-lg transition font-medium">
                 {{ __('admin_ui.pending_approvals') }}
-                @if($pendingApprovals > 0)<span class="min-w-[1.5rem] text-center px-1.5 py-0.5 rounded-full bg-[#ff595e] text-white text-xs font-bold">{{ $pendingApprovals }}</span>@endif
+                @if($pendingApprovals > 0)<span class="min-w-[1.5rem] text-center px-1.5 py-0.5 rounded-full bg-kl-danger-container text-kl-on-danger-container text-xs font-bold">{{ $pendingApprovals }}</span>@endif
             </a>
-            <button onclick="document.getElementById('addUserModal').classList.remove('hidden')" class="bg-[#ff8555] hover:bg-[#f47548] text-white px-6 py-2.5 rounded-lg transition font-medium">
-                {{ __('admin_ui.create_account') }}
-            </button>
         </div>
     </div>
     <form id="accountFilterForm" method="GET" action="{{ route('admin.users.index') }}" class="mt-4 flex flex-col md:flex-row md:items-center gap-3">
         <input type="hidden" name="view" value="{{ $accountView }}">
         <div class="relative flex-1 md:max-w-xs">
-            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#6b7280]">⌕</span>
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ __('admin_ui.search_by_name_or_email') }}" autocomplete="off"
-                class="w-full pl-9 pr-4 py-2.5 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
+            <x-icon name="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-kl-ink-muted" />
+            <input type="text" name="search" aria-label="{{ __('admin_ui.search_by_name_or_email') }}" value="{{ request('search') }}" placeholder="{{ __('admin_ui.search_by_name_or_email') }}" autocomplete="off"
+                class="kl-control pl-9">
         </div>
-        <select name="role" onchange="this.form.submit()" class="px-4 py-2.5 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
+        <select name="role" aria-label="{{ __('admin_ui.role') }}" onchange="this.form.submit()" class="kl-control md:w-auto">
             <option value="">{{ __('admin_ui.all_roles') }}</option>
             <option value="teacher" {{ request('role') == 'teacher' ? 'selected' : '' }}>{{ __('admin_ui.teacher') }}</option>
             <option value="parent" {{ request('role') == 'parent' ? 'selected' : '' }}>{{ __('admin_ui.parent') }}</option>
             <option value="student" {{ request('role') == 'student' ? 'selected' : '' }}>{{ __('admin_ui.student') }}</option>
             <option value="super_admin" {{ request('role') == 'super_admin' ? 'selected' : '' }}>{{ __('admin_ui.super_admin') }}</option>
         </select>
-        <button type="submit" class="bg-[#ff8555] hover:bg-[#f47548] text-white px-5 py-2.5 rounded-lg transition font-medium">{{ __('admin_ui.filter') }}</button>
+        <button type="submit" class="kl-button rounded-full bg-kl-primary px-5 py-2.5 font-semibold text-kl-on-primary hover:brightness-95">{{ __('admin_ui.filter') }}</button>
+            <x-ui.button class="md:ml-auto" aria-haspopup="dialog" aria-controls="addUserModal" onclick="document.getElementById('addUserModal').classList.remove('hidden')">
+                {{ __('admin_revision.add_user') }}
+            </x-ui.button>
     </form>
-</div>
+</x-ui.card>
 
-<div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-6">
-    <div class="bg-white rounded-xl shadow-sm p-4 text-center border-l-4 border-[#1982c4]">
-        <p class="text-2xl font-bold text-[#182438]">{{ $stats['teachers'] }}</p>
-        <p class="text-sm text-[#5f6873]">{{ __('admin_ui.teachers') }}</p>
-    </div>
-    <div class="bg-white rounded-xl shadow-sm p-4 text-center border-l-4 border-[#8ac926]">
-        <p class="text-2xl font-bold text-[#8ac926]">{{ $stats['parents'] }}</p>
-        <p class="text-sm text-[#5f6873]">{{ __('admin_ui.parents') }}</p>
-    </div>
-    <div class="bg-white rounded-xl shadow-sm p-4 text-center border-l-4 border-[#ff595e]">
-        <p class="text-2xl font-bold text-[#ff595e]">{{ $stats['students'] }}</p>
-        <p class="text-sm text-[#5f6873]">{{ __('admin_ui.students') }}</p>
-    </div>
-    <div class="bg-white rounded-xl shadow-sm p-4 text-center border-l-4 border-[#ffca3a]">
-        <p class="text-2xl font-bold text-[#ffca3a]">{{ $stats['admins'] }}</p>
-        <p class="text-sm text-[#5f6873]">{{ __('admin_ui.super_admins') }}</p>
-    </div>
-</div>
-
-<div id="activeView" class="{{ $accountView === 'active' ? '' : 'hidden' }} bg-white rounded-xl shadow-sm overflow-hidden">
+<div id="activeView" class="{{ $accountView === 'active' ? '' : 'hidden' }} bg-kl-surface rounded-3xl border border-kl-border-soft overflow-hidden">
     <div class="overflow-x-auto">
-        <table class="w-full">
-            <thead class="bg-[#fffbf0]">
-                <tr>
-                    <th class="px-6 py-4 text-left text-sm font-semibold text-[#182438]">{{ __('admin_ui.name') }}</th>
-                    <th class="px-6 py-4 text-left text-sm font-semibold text-[#182438]">{{ __('admin_ui.email') }}</th>
-                    <th class="px-6 py-4 text-left text-sm font-semibold text-[#182438]">{{ __('admin_ui.role') }}</th>
-                    <th class="px-6 py-4 text-left text-sm font-semibold text-[#182438]">{{ __('admin_ui.contact') }}</th>
-                    <th class="px-6 py-4 text-center text-sm font-semibold text-[#182438]">{{ __('admin_ui.status') }}</th>
-                    <th class="px-6 py-4 text-center text-sm font-semibold text-[#182438]">{{ __('admin_ui.actions') }}</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-[#f1e7cc]">
+        <x-ui.table :columns="$columns" :caption="__('admin_ui.all_accounts')">
                 @forelse($users as $user)
-                <tr class="hover:bg-[#fffbf0] transition">
-                    <td class="px-6 py-4">
+                <tr role="row">
+                    <x-ui.table-cell :label="$columns[0]">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 bg-[#ff8555] rounded-full flex items-center justify-center text-white font-bold text-sm">
+                            <div class="w-10 h-10 bg-kl-primary rounded-full flex items-center justify-center text-kl-on-primary font-bold text-sm">
                                 {{ strtoupper(substr($user->first_name, 0, 1)) }}{{ strtoupper(substr($user->last_name, 0, 1)) }}
                             </div>
-                            <span class="font-medium text-[#182438]">{{ $user->full_name }}</span>
+                            <span class="font-medium text-kl-ink">{{ $user->full_name }}</span>
                         </div>
-                    </td>
-                    <td class="px-6 py-4 text-[#5f6873]">{{ $user->email }}</td>
-                    <td class="px-6 py-4">
-                        <span class="px-3 py-1 rounded-full text-xs font-semibold capitalize
-                            {{ $user->role === 'teacher' ? 'bg-[#d3e8f6] text-[#0f5483]' : ($user->role === 'parent' ? 'bg-[#e6f4c8] text-[#4f7a0f]' : ($user->role === 'super_admin' ? 'bg-[#e8e0f0] text-[#473163]' : 'bg-[#fff0bf] text-[#8a6500]')) }}">
+                    </x-ui.table-cell>
+                    <x-ui.table-cell :label="$columns[1]">{{ $user->email }}</x-ui.table-cell>
+                    <x-ui.table-cell :label="$columns[2]">
+                        <x-ui.badge :variant="match ($user->role) { 'teacher' => 'info', 'parent' => 'violet', 'super_admin', 'admin' => 'warning', default => 'neutral' }">
                             {{ __($user->role === 'admin' ? 'admin_ui.super_admin' : 'admin_ui.'.$user->role) }}
-                        </span>
-                    </td>
-                    <td class="px-6 py-4 text-[#5f6873]">{{ $user->contact ?? __('design.not_available') }}</td>
-                    <td class="px-6 py-4 text-center">
-                        <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $user->is_active ? 'bg-[#e6f4c8] text-[#4f7a0f]' : 'bg-[#f1e7cc] text-[#5f6873]' }}">
+                        </x-ui.badge>
+                    </x-ui.table-cell>
+                    <x-ui.table-cell :label="$columns[3]">{{ $user->contact ?? __('design.not_available') }}</x-ui.table-cell>
+                    <x-ui.table-cell :label="$columns[4]">
+                        <x-ui.badge :variant="$user->is_active ? 'success' : 'neutral'">
                             {{ $user->is_active ? __('admin_ui.active') : __('admin_ui.inactive') }}
-                        </span>
-                    </td>
-                    <td class="px-6 py-4">
+                        </x-ui.badge>
+                    </x-ui.table-cell>
+                    <x-ui.table-cell :label="$columns[5]">
                         <div class="flex items-center justify-center gap-2">
                             @if($user->id !== auth()->id() && $user->role !== 'super_admin')
                             @php($editData = $user->only(['first_name', 'last_name', 'email', 'contact', 'role', 'is_active']) + [
@@ -155,125 +131,111 @@
                             ])
                             <button type="button" title="{{ __('admin_ui.edit') }}"
                                 data-edit='@json($editData)'
-                                class="edit-user-btn w-9 h-9 rounded-lg border border-[#f1e7cc] hover:bg-[#fffbf0] transition text-[#1982c4]">
+                                class="edit-user-btn kl-touch kl-focus rounded-full border border-kl-border-soft hover:bg-kl-table-head transition text-kl-primary">
                                 <svg class="w-4 h-4 mx-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>
                             </button>
                             <form method="POST" action="{{ route('admin.users.archive', $user) }}" class="archive-form" data-name="{{ $user->full_name }}" data-archived="0">
                                 @csrf @method('PUT')
                                 <button type="submit" title="{{ __('admin_ui.archive') }}"
-                                    class="w-9 h-9 rounded-lg border border-[#f1e7cc] hover:bg-[#fffbf0] transition text-[#1982c4]">
-                                    <img src="{{ asset('assets/icons/file-tray-stacked.svg') }}" alt="Paused" class="inline-block h-5 w-5">
+                                    class="kl-touch kl-focus rounded-full border border-kl-border-soft hover:bg-kl-table-head transition text-kl-primary">
+                                    <img src="{{ asset('assets/icons/file-tray-stacked.svg') }}" alt="" class="inline-block h-5 w-5">
                                 </button>
                             </form>
                             @else
-                            <span class="text-xs text-[#6b7280]">{{ __('design.not_available') }}</span>
+                            <span class="text-xs text-kl-ink-muted">{{ __('design.not_available') }}</span>
                             @endif
                         </div>
-                    </td>
+                    </x-ui.table-cell>
                 </tr>
                 @empty
-                <tr><td colspan="6" class="px-6 py-12 text-center text-[#6b7280]">{{ __('admin_ui.no_accounts_found') }}</td></tr>
+                <tr role="row"><td role="cell" colspan="6" class="px-6 py-12 text-center text-kl-ink-muted">{{ __('admin_ui.no_accounts_found') }}</td></tr>
                 @endforelse
-            </tbody>
-        </table>
+        </x-ui.table>
     </div>
     <div class="mt-3">{{ $users->links() }}</div>
 </div>
 
 <div id="archivedView" class="{{ $accountView === 'archived' ? '' : 'hidden' }}">
-    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-        <div class="px-6 py-4 bg-[#fffbf0] border-b border-[#f1e7cc]">
-            <h3 class="text-sm font-bold text-[#182438]">{{ __('admin_ui.archived_accounts') }}</h3>
-            <p class="text-xs text-[#5f6873] mt-0.5">{{ __('admin_ui.archived_accounts_description') }}</p>
+    <div class="bg-kl-surface rounded-3xl border border-kl-border-soft overflow-hidden">
+        <div class="px-6 py-4 bg-kl-table-head border-b border-kl-border-soft">
+            <h3 class="text-sm font-bold text-kl-ink">{{ __('admin_ui.archived_accounts') }}</h3>
+            <p class="text-xs text-kl-ink-muted mt-0.5">{{ __('admin_ui.archived_accounts_description') }}</p>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full">
-                <thead class="bg-[#fffbf0]">
-                    <tr>
-                        <th class="px-6 py-4 text-left text-sm font-semibold text-[#182438]">{{ __('admin_ui.name') }}</th>
-                        <th class="px-6 py-4 text-left text-sm font-semibold text-[#182438]">{{ __('admin_ui.email') }}</th>
-                        <th class="px-6 py-4 text-left text-sm font-semibold text-[#182438]">{{ __('admin_ui.role') }}</th>
-                        <th class="px-6 py-4 text-left text-sm font-semibold text-[#182438]">{{ __('admin_ui.contact') }}</th>
-                        <th class="px-6 py-4 text-center text-sm font-semibold text-[#182438]">{{ __('admin_ui.status') }}</th>
-                        <th class="px-6 py-4 text-center text-sm font-semibold text-[#182438]">{{ __('admin_ui.actions') }}</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-[#f1e7cc]">
+            <x-ui.table :columns="$columns" :caption="__('admin_ui.all_accounts')">
                     @forelse($archivedUsers as $user)
-                    <tr class="hover:bg-[#fffbf0] transition">
-                        <td class="px-6 py-4">
+                    <tr role="row">
+                        <x-ui.table-cell :label="$columns[0]">
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 bg-[#c9ced6] rounded-full flex items-center justify-center text-white font-bold text-sm">
+                                <div class="w-10 h-10 bg-kl-border rounded-full flex items-center justify-center text-kl-on-primary font-bold text-sm">
                                     {{ strtoupper(substr($user->first_name, 0, 1)) }}{{ strtoupper(substr($user->last_name, 0, 1)) }}
                                 </div>
-                                <span class="font-medium text-[#5f6873]">{{ $user->full_name }}</span>
+                                <span class="font-medium text-kl-ink-muted">{{ $user->full_name }}</span>
                             </div>
-                        </td>
-                        <td class="px-6 py-4 text-[#5f6873]">{{ $user->email }}</td>
-                        <td class="px-6 py-4">
-                            <span class="px-3 py-1 rounded-full text-xs font-semibold capitalize
-                                {{ $user->role === 'teacher' ? 'bg-[#d3e8f6] text-[#0f5483]' : ($user->role === 'parent' ? 'bg-[#e6f4c8] text-[#4f7a0f]' : ($user->role === 'super_admin' ? 'bg-[#e8e0f0] text-[#473163]' : 'bg-[#fff0bf] text-[#8a6500]')) }}">
+                        </x-ui.table-cell>
+                        <x-ui.table-cell :label="$columns[1]">{{ $user->email }}</x-ui.table-cell>
+                        <x-ui.table-cell :label="$columns[2]">
+                            <x-ui.badge :variant="match ($user->role) { 'teacher' => 'info', 'parent' => 'violet', 'super_admin', 'admin' => 'warning', default => 'neutral' }">
                                 {{ __($user->role === 'admin' ? 'admin_ui.super_admin' : 'admin_ui.'.$user->role) }}
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 text-[#5f6873]">{{ $user->contact ?? __('design.not_available') }}</td>
-                        <td class="px-6 py-4 text-center">
-                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#f1e7cc] text-[#5f6873]">{{ __('admin_ui.archived') }}</span>
-                        </td>
-                        <td class="px-6 py-4">
+                            </x-ui.badge>
+                        </x-ui.table-cell>
+                        <x-ui.table-cell :label="$columns[3]">{{ $user->contact ?? __('design.not_available') }}</x-ui.table-cell>
+                        <x-ui.table-cell :label="$columns[4]">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-kl-border-soft text-kl-ink-muted">{{ __('admin_ui.archived') }}</span>
+                        </x-ui.table-cell>
+                        <x-ui.table-cell :label="$columns[5]">
                             <div class="flex items-center justify-center">
                                 <form method="POST" action="{{ route('admin.users.archive', $user) }}" class="archive-form" data-name="{{ $user->full_name }}" data-archived="1">
                                     @csrf @method('PUT')
                                     <button type="submit" title="{{ __('admin_ui.restore') }}"
-                                        class="w-9 h-9 rounded-lg border border-[#f1e7cc] hover:bg-[#fffbf0] transition text-[#6fa51c]">
+                                        class="kl-touch kl-focus rounded-full border border-kl-border-soft hover:bg-kl-table-head transition text-kl-on-success-container">
                                         ▶
                                     </button>
                                 </form>
                             </div>
-                        </td>
+                        </x-ui.table-cell>
                     </tr>
                     @empty
-                    <tr><td colspan="6" class="px-6 py-12 text-center text-[#6b7280]">{{ __('admin_ui.no_archived_accounts') }}</td></tr>
+                    <tr role="row"><td role="cell" colspan="6" class="px-6 py-12 text-center text-kl-ink-muted">{{ __('admin_ui.no_archived_accounts') }}</td></tr>
                     @endforelse
-                </tbody>
-            </table>
+        </x-ui.table>
         </div>
     </div>
     <div class="mt-3">{{ $archivedUsers->links() }}</div>
 </div>
 
-<div id="addUserModal" class="fixed inset-0 bg-black/50 flex items-start sm:items-center justify-center z-50 p-4 overflow-y-auto {{ $errors->any() && old('role') ? '' : 'hidden' }}">
-    <div class="bg-white rounded-2xl p-5 sm:p-8 w-full max-w-md max-h-[90vh] flex flex-col">
+<div id="addUserModal" role="dialog" aria-modal="true" aria-labelledby="addUserTitle" class="fixed inset-0 bg-kl-ink/50 flex items-start sm:items-center justify-center z-50 p-4 overflow-y-auto {{ ($errors->any() && old('role')) || $creatingChild ? '' : 'hidden' }}">
+    <div class="bg-kl-surface rounded-2xl p-5 sm:p-8 w-full max-w-md max-h-[90vh] flex flex-col">
         <div class="flex justify-between items-center mb-6 shrink-0">
-            <h3 class="text-xl font-bold text-[#182438]">{{ __('admin_ui.create_account_title') }}</h3>
-            <button onclick="this.closest('#addUserModal').classList.add('hidden')" class="text-[#6b7280] hover:text-[#5f6873] text-2xl">&times;</button>
+            <h3 id="addUserTitle" class="text-xl font-bold text-kl-ink">{{ __('admin_ui.create_account_title') }}</h3>
+            <button type="button" aria-label="{{ __('design.dismiss') }}" onclick="this.closest('#addUserModal').classList.add('hidden')" class="kl-touch kl-focus text-kl-ink-muted hover:text-kl-ink-muted text-2xl">&times;</button>
         </div>
         <form method="POST" action="{{ route('admin.users.store') }}" class="space-y-4 overflow-y-auto pr-1 -mr-2">
             @csrf
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.first_name') }}</label>
-                    <input type="text" name="first_name" value="{{ $accountFields['first_name'] ?? '' }}" required class="kl-control">
+                    <label for="addFirstName" class="block text-sm font-medium text-kl-ink mb-2">{{ __('admin_ui.first_name') }}</label>
+                    <input id="addFirstName" type="text" name="first_name" value="{{ $accountFields['first_name'] ?? '' }}" required class="kl-control">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.last_name') }}</label>
-                    <input type="text" name="last_name" value="{{ $accountFields['last_name'] ?? '' }}" required class="kl-control">
+                    <label for="addLastName" class="block text-sm font-medium text-kl-ink mb-2">{{ __('admin_ui.last_name') }}</label>
+                    <input id="addLastName" type="text" name="last_name" value="{{ $accountFields['last_name'] ?? '' }}" required class="kl-control">
                 </div>
             </div>
             <div>
-                <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.email') }}</label>
-                <input type="email" name="email" value="{{ $accountFields['email'] ?? '' }}" required class="kl-control">
+                <label for="addEmail" class="block text-sm font-medium text-kl-ink mb-2">{{ __('admin_ui.email') }}</label>
+                <input id="addEmail" type="email" name="email" value="{{ $accountFields['email'] ?? '' }}" required class="kl-control">
             </div>
             <div class="grid grid-cols-2 gap-4">
                 <div id="addPasswordField">
-                    <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.password') }}</label>
+                    <label for="addPassword" class="block text-sm font-medium text-kl-ink mb-2">{{ __('admin_ui.password') }}</label>
                     <x-ui.password-input name="password" id="addPassword" required :minlength="config('kidlink.ui.password_min_length')" autocomplete="new-password" />
                 </div>
                 <div>
                     <label for="addRole" class="block text-sm font-medium text-kl-ink mb-2">{{ __('admin_ui.role') }}</label>
                     <select id="addRole" name="role" required class="kl-control">
                         @foreach(config('kidlink.ui.creatable_account_roles') as $role)
-                            <option value="{{ $role }}" @selected(old('role') === $role)>{{ __('admin_ui.'.$role) }}</option>
+                            <option value="{{ $role }}" @selected(old('role', $creatingChild ? 'student' : null) === $role)>{{ __('admin_ui.'.$role) }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -327,48 +289,48 @@
                 </details>
             </fieldset>
             <div class="flex justify-end gap-3 pt-4">
-                <button type="button" onclick="this.closest('#addUserModal').classList.add('hidden')" class="px-6 py-2.5 border border-[#f1e7cc] rounded-lg text-[#5f6873] hover:bg-[#fffbf0] transition">{{ __('admin_ui.cancel') }}</button>
-                <button type="submit" class="px-6 py-2.5 bg-[#ff8555] text-white rounded-lg hover:bg-[#f47548] transition font-medium">{{ __('admin_ui.create_account_title') }}</button>
+                <button type="button" onclick="this.closest('#addUserModal').classList.add('hidden')" class="px-6 py-2.5 border border-kl-border-soft rounded-lg text-kl-ink-muted hover:bg-kl-table-head transition">{{ __('admin_ui.cancel') }}</button>
+                <button type="submit" class="px-6 py-2.5 bg-kl-primary text-kl-on-primary rounded-lg hover:bg-kl-primary transition font-medium">{{ __('admin_ui.create_account_title') }}</button>
             </div>
         </form>
     </div>
 </div>
 
-<div id="editUserModal" class="fixed inset-0 bg-black/50 flex items-start sm:items-center justify-center z-50 hidden p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl p-5 sm:p-8 w-full max-w-lg max-h-[90vh] overflow-y-auto">
+<div id="editUserModal" role="dialog" aria-modal="true" aria-labelledby="editUserTitle" class="fixed inset-0 bg-kl-ink/50 flex items-start sm:items-center justify-center z-50 hidden p-4 overflow-y-auto">
+    <div class="bg-kl-surface rounded-2xl p-5 sm:p-8 w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div class="flex justify-between items-center mb-6">
-            <h3 class="text-xl font-bold text-[#182438]">{{ __('admin_ui.edit_account') }}</h3>
-            <button onclick="this.closest('#editUserModal').classList.add('hidden')" class="text-[#6b7280] hover:text-[#5f6873] text-2xl">&times;</button>
+            <h3 id="editUserTitle" class="text-xl font-bold text-kl-ink">{{ __('admin_ui.edit_account') }}</h3>
+            <button type="button" aria-label="{{ __('design.dismiss') }}" onclick="this.closest('#editUserModal').classList.add('hidden')" class="kl-touch kl-focus text-kl-ink-muted hover:text-kl-ink-muted text-2xl">&times;</button>
         </div>
         <form method="POST" id="editUserForm" class="space-y-4">
             @csrf @method('PUT')
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.first_name') }}</label>
-                    <input type="text" name="first_name" id="editFirstName" required class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
+                    <label for="editFirstName" class="block text-sm font-medium text-kl-ink mb-2">{{ __('admin_ui.first_name') }}</label>
+                    <input type="text" name="first_name" id="editFirstName" required class="w-full px-4 py-3 border border-kl-border-soft rounded-lg focus:ring-2 focus:ring-kl-primary outline-none">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.last_name') }}</label>
-                    <input type="text" name="last_name" id="editLastName" required class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
+                    <label for="editLastName" class="block text-sm font-medium text-kl-ink mb-2">{{ __('admin_ui.last_name') }}</label>
+                    <input type="text" name="last_name" id="editLastName" required class="w-full px-4 py-3 border border-kl-border-soft rounded-lg focus:ring-2 focus:ring-kl-primary outline-none">
                 </div>
             </div>
             <div>
-                <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.email') }}</label>
-                <input type="email" name="email" id="editEmail" required class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
+                <label for="editEmail" class="block text-sm font-medium text-kl-ink mb-2">{{ __('admin_ui.email') }}</label>
+                <input type="email" name="email" id="editEmail" required class="w-full px-4 py-3 border border-kl-border-soft rounded-lg focus:ring-2 focus:ring-kl-primary outline-none">
             </div>
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.contact_optional') }}</label>
-                    <input type="text" name="contact" id="editContact" class="w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none">
+                <label for="editContact" class="block text-sm font-medium text-kl-ink mb-2">{{ __('admin_ui.contact_optional') }}</label>
+                    <input type="text" name="contact" id="editContact" class="w-full px-4 py-3 border border-kl-border-soft rounded-lg focus:ring-2 focus:ring-kl-primary outline-none">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-[#182438] mb-2">{{ __('admin_ui.new_password_optional') }}</label>
-                    <input type="password" name="password" id="editPassword" autocomplete="off" class="password-entry w-full px-4 py-3 border-2 border-[#e7dcc5] rounded-xl focus:border-[#ff8555] focus:ring-2 focus:ring-[#ff8555] outline-none" placeholder="{{ __('admin_ui.leave_blank_to_keep') }}">
+                    <label for="editPassword" class="block text-sm font-medium text-kl-ink mb-2">{{ __('admin_ui.new_password_optional') }}</label>
+                    <input type="password" name="password" id="editPassword" autocomplete="off" class="password-entry w-full px-4 py-3 border-2 border-kl-border-soft rounded-xl focus:border-kl-primary focus:ring-2 focus:ring-kl-primary outline-none" placeholder="{{ __('admin_ui.leave_blank_to_keep') }}">
                 </div>
             </div>
             <label class="flex items-center gap-3 cursor-pointer">
-                <input type="checkbox" name="is_active" id="editIsActive" value="1" class="w-5 h-5 text-[#ff8555] rounded focus:ring-[#ff8555]">
-                <span class="text-sm font-medium text-[#182438]">{{ __('admin_ui.account_is_active') }}</span>
+                <input type="checkbox" name="is_active" id="editIsActive" value="1" class="w-5 h-5 text-kl-primary rounded focus:ring-kl-primary">
+                <span class="text-sm font-medium text-kl-ink">{{ __('admin_ui.account_is_active') }}</span>
             </label>
 
             <div id="editHandField" class="hidden">
@@ -390,8 +352,8 @@
             <p id="editChoicesFailed" role="alert" class="hidden text-sm font-semibold text-kl-danger">{{ __('hardening.account_search_failed') }}</p>
 
             <div class="flex justify-end gap-3 pt-4">
-                <button type="button" onclick="this.closest('#editUserModal').classList.add('hidden')" class="px-6 py-2.5 border border-[#f1e7cc] rounded-lg text-[#5f6873] hover:bg-[#fffbf0] transition">{{ __('admin_ui.cancel') }}</button>
-                <button type="submit" class="px-6 py-2.5 bg-[#ff8555] text-white rounded-lg hover:bg-[#f47548] transition font-medium">{{ __('admin_ui.save_changes') }}</button>
+                <button type="button" onclick="this.closest('#editUserModal').classList.add('hidden')" class="px-6 py-2.5 border border-kl-border-soft rounded-lg text-kl-ink-muted hover:bg-kl-table-head transition">{{ __('admin_ui.cancel') }}</button>
+                <button type="submit" class="px-6 py-2.5 bg-kl-primary text-kl-on-primary rounded-lg hover:bg-kl-primary transition font-medium">{{ __('admin_ui.save_changes') }}</button>
             </div>
         </form>
     </div>

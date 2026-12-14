@@ -48,6 +48,30 @@ final class RecommendationQueries
         };
     }
 
+    // Counts pending recommendations and ranks rules by priority and affected children.
+    public function dashboard(User $actor): array
+    {
+        $pending = $this->visible($actor)->reorder()->where('status', RecommendationStatus::Pending->value);
+        $rules = (clone $pending)->toBase()->select('rule_id')->groupBy('rule_id')
+            ->selectRaw('COUNT(DISTINCT student_id) AS children, MIN('.self::SEVERITY_RANK.') AS severity_rank', [
+                Severity::High->value, Severity::Medium->value,
+            ])->orderBy('severity_rank')->orderByDesc('children')->orderBy('rule_id')
+            ->limit(config('kidlink.dashboard.top_rules'))->get();
+        $details = ExpertRule::query()->whereKey($rules->pluck('rule_id')->all())->get()->keyBy('id');
+
+        return [
+            'pending' => $pending->count(),
+            'active_rules' => ExpertRule::query()->where('active', true)->count(),
+            'rules' => $rules->filter(
+                // Skips a rule if it disappeared after the summary query.
+                fn (stdClass $row): bool => $details->has($row->rule_id)
+            )->map(
+                // Attaches the rules in the database's priority order.
+                fn (stdClass $row): array => ['rule' => $details[$row->rule_id], 'children' => (int) $row->children, 'high' => (int) $row->severity_rank === 0]
+            ),
+        ];
+    }
+
     // Provides the list and bounded filter choices for the recommendation screen.
     public function page(User $actor, array $filters): array
     {

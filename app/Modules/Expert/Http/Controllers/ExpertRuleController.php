@@ -18,7 +18,10 @@ final class ExpertRuleController
     {
         Gate::authorize('manage', ExpertRule::class);
 
-        return view('expert.rules', ['rules' => ExpertRule::query()->orderBy('id')->get()]);
+        return view('expert.rules', [
+            'rules' => ExpertRule::query()->orderBy('id')->get(),
+            'activeRuleCount' => ExpertRule::query()->where('active', true)->count(),
+        ]);
     }
 
     // Changes one rule's active state.

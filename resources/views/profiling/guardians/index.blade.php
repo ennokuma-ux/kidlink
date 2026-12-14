@@ -2,9 +2,10 @@
 
 @section('title', __('profiling.guardians'))
 @section('page-title', __('profiling.guardians'))
+@section('page-subtitle', $student->name)
 
 @section('content')
-<div class="space-y-4">
+<div class="space-y-7">
     <x-school-year.feedback />
     <x-profiling.child-nav :student="$student" />
     <x-ui.page-header :title="$student->name" />

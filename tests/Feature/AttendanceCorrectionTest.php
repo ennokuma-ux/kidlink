@@ -52,8 +52,11 @@ class AttendanceCorrectionTest extends TestCase
 
         $this->actingAs($admin)->get(route('admin.attendance.corrections.index'))->assertOk()
             ->assertSee('Checked the sign-in register')
-            ->assertSeeInOrder(['bg-kl-danger-container text-kl-on-danger-container', __('attendance.reject')], false)
-            ->assertSeeInOrder(['bg-kl-success-container text-kl-on-success-container', __('attendance.approve')], false);
+            ->assertSee('name="review_note"', false)
+            ->assertSeeInOrder([
+                'data-table-body', 'bg-kl-primary text-kl-on-primary', __('attendance.approve'),
+                'bg-kl-danger-container text-kl-on-danger-container', __('attendance.reject'),
+            ], false);
         $this->post(route('admin.attendance.corrections.approve', $correction), ['review_note' => 'Verified against the original log'])->assertRedirect();
         $record->refresh();
         $this->assertSame('Late', $record->status);

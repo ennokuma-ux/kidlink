@@ -192,6 +192,22 @@ class Student extends Model
             ->withPivot('relationship', 'is_primary', 'unlinked_at')->withTimestamps();
     }
 
+    // Lists only the guardians marked primary on an active link.
+    public function primaryGuardians(): BelongsToMany
+    {
+        return $this->guardians()->wherePivot('is_primary', true)->orderBy('guardians.id');
+    }
+
+    // Finds the latest locked ECCD evaluation by test date and then ID.
+    public function latestFinalizedEvaluation(): HasOne
+    {
+        return $this->hasOne(\App\Modules\Eccd\Models\EccdEvaluation::class)->ofMany(
+            ['tested_on' => 'max', 'id' => 'max'],
+            // Excludes draft or reopened evaluations from both ranking steps.
+            fn (Builder $evaluations) => $evaluations->finalized(),
+        );
+    }
+
     // Lists the child's current guardians.
     public function guardians(): BelongsToMany
     {

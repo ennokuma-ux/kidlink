@@ -2,6 +2,7 @@
 
 @section('title', __('attendance.daily_report'))
 @section('page-title', __('attendance.reports_title'))
+@section('page-subtitle', __('attendance.daily_report'))
 
 @include('attendance.admin.print')
 

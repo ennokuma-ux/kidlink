@@ -2,6 +2,7 @@
 
 @section('title', __('records.needs_guardian'))
 @section('page-title', __('records.needs_guardian'))
+@section('page-subtitle', __('admin_revision.child_sub'))
 
 @section('content')
 <x-ui.card class="space-y-4">

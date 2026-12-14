@@ -2,9 +2,10 @@
 
 @section('title', __('profiling.attendance'))
 @section('page-title', __('profiling.attendance'))
+@section('page-subtitle', $student->name)
 
 @section('content')
-<div class="space-y-4">
+<div class="space-y-7">
     <x-profiling.child-nav :student="$student" />
     <x-ui.page-header :title="$student->name" />
     <x-ui.card>

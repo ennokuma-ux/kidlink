@@ -2,7 +2,9 @@
 
 namespace App\Modules\SchoolYear\Models;
 
+use App\Modules\SchoolYear\Enums\AssessmentTermStatus;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +21,18 @@ class AssessmentTerm extends Model
         $numbered = __('eccd_terms.term', ['number' => $this->number]);
 
         return $this->name === null ? $numbered : __('eccd_terms.named_term', ['term' => $numbered, 'name' => $this->name]);
+    }
+
+    // Classifies the term using inclusive calendar dates.
+    public function statusOn(CarbonInterface $date): AssessmentTermStatus
+    {
+        $day = $date->toDateString();
+
+        return match (true) {
+            $day < $this->starts_on->toDateString() => AssessmentTermStatus::Upcoming,
+            $day > $this->ends_on->toDateString() => AssessmentTermStatus::Closed,
+            default => AssessmentTermStatus::InProgress,
+        };
     }
 
     // Stores the first day as a plain date so text comparisons on SQLite include it.

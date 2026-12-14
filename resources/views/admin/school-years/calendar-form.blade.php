@@ -2,6 +2,7 @@
 
 @section('title', __($day ? 'school_year.edit_calendar_day' : 'school_year.add_calendar_day'))
 @section('page-title', __($day ? 'school_year.edit_calendar_day' : 'school_year.add_calendar_day'))
+@section('page-subtitle', __('school_year.year_badge', ['label' => $year->label]))
 @section('inline-feedback', '1')
 
 @section('content')
@@ -9,7 +10,7 @@
     $backUrl = route('admin.school-years.show', $year).'#calendar';
     $saveUrl = $day ? route('admin.school-years.calendar.update', [$year, $day]) : route('admin.school-years.calendar.store', $year);
 @endphp
-<div class="mx-auto max-w-3xl space-y-4">
+<div class="mx-auto max-w-3xl space-y-7">
     <x-ui.button variant="secondary" size="sm" :href="$backUrl">{{ __('school_year.back_to_year', ['label' => $year->label]) }}</x-ui.button>
     <x-school-year.feedback />
     <x-ui.card>

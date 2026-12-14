@@ -2,6 +2,7 @@
 
 @section('title', __('enrollment.enrollment'))
 @section('page-title', __('enrollment.enrollment'))
+@section('page-subtitle', $student->name)
 
 @section('content')
 @php
@@ -13,7 +14,7 @@
         $nutrition[$field] = $enrollment->$field === null ? null : __($enrollment->$field ? 'profiling.yes' : 'profiling.no');
     }
 @endphp
-<div class="space-y-4">
+<div class="space-y-7">
     <x-school-year.feedback />
     <x-profiling.child-nav :student="$student" />
     <x-ui.page-header :title="$student->name" :subtitle="$enrollment->schoolYear->label">

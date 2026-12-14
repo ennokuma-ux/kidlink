@@ -3,6 +3,7 @@
     'consequence',
     'verb',
     'trigger' => null,
+    'triggerClass' => null,
     'icon' => null,
     'variant' => 'danger',
     'cancelLabel' => null,
@@ -17,7 +18,7 @@
 @endphp
 
 <div {{ $attributes }} x-data="{ entered: '' }">
-    <x-ui.button :variant="$variant" size="sm" x-ref="confirmTrigger" aria-haspopup="dialog"
+    <x-ui.button :variant="$variant" size="sm" :class="$triggerClass" x-ref="confirmTrigger" aria-haspopup="dialog"
         :aria-controls="$dialogId" @click="entered = ''; $refs.confirmDialog.showModal()">
         @if($icon)<x-icon :name="$icon" />@endif
         {{ $trigger ?? $verb }}

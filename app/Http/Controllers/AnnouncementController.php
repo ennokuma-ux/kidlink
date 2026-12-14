@@ -27,7 +27,10 @@ class AnnouncementController extends Controller
         $unreadAnnouncements = $inbox->readAnnouncements($request->user(), $visible, $announcements->modelKeys());
         $pollData = $this->pollData($announcements, $request->user()->id);
 
-        return view('announcements.index', compact('announcements', 'unreadAnnouncements', 'pollData'));
+        $compose = in_array($request->user()->role, ['super_admin', 'teacher'], true);
+        $selected = $compose ? $this->selectedAudienceSection($request, $audiences) : null;
+
+        return view('announcements.index', compact('announcements', 'unreadAnnouncements', 'pollData', 'compose', 'selected'));
     }
 
     // Opens one visible post and clears only that post's indicator.
@@ -63,9 +66,15 @@ class AnnouncementController extends Controller
     // Displays the post form and restores a previously selected section.
     public function create(Request $request, AnnouncementAudiences $audiences): View
     {
-        $selected = $audiences->sectionsFor($request->user())->find((int) $request->old('section_id'), ['id', 'name']);
+        $selected = $this->selectedAudienceSection($request, $audiences);
 
         return view('announcements.create', compact('selected'));
+    }
+
+    // Restores a failed form's section only when the author can post to it.
+    private function selectedAudienceSection(Request $request, AnnouncementAudiences $audiences): ?\App\Modules\SchoolYear\Models\Section
+    {
+        return $audiences->sectionsFor($request->user())->find((int) $request->old('section_id'), ['id', 'name']);
     }
 
     // Returns a bounded, role-scoped section search for the post form.

@@ -6,10 +6,11 @@
     <title>{{ $evaluation->instrument->label() }} | {{ $student->name }}</title>
     <x-theme-tokens />
     <x-brand-icon />
+    <link rel="stylesheet" href="{{ \App\Support\Asset::v('css/fonts.css') }}">
     <link rel="stylesheet" href="{{ \App\Support\Asset::v('css/tailwind.css') }}">
     <style>
         .eccd-print table { width: 100%; border-collapse: collapse; }
-        .eccd-print th, .eccd-print td { border: 1px solid #a9b2bf; padding: .35rem; vertical-align: top; }
+        .eccd-print th, .eccd-print td { border: 1px solid rgb(var(--kl-border)); padding: .35rem; vertical-align: top; }
         .eccd-print dt { font-weight: 600; }
         .eccd-print dd { margin: 0 0 .75rem; overflow-wrap: anywhere; }
         .eccd-print thead { display: table-header-group; }
@@ -19,7 +20,7 @@
         .eccd-print .eccd-chart-figure { break-inside: avoid; }
         @page { size: A4 landscape; margin: 12mm; }
         @media print {
-            .eccd-print { max-width: none; padding: 0; font: 10pt/1.35 system-ui, sans-serif; color: #182438; }
+            .eccd-print { max-width: none; padding: 0; font: 10pt/1.35 system-ui, sans-serif; color: rgb(var(--kl-ink)); }
             .eccd-print-toolbar { display: none; }
             .eccd-print-section { break-before: page; }
             .eccd-print h2, .eccd-print h3, .eccd-print caption { break-after: avoid; }
@@ -30,14 +31,14 @@
         }
     </style>
 </head>
-<body class="bg-kl-surface text-kl-ink">
+<body class="bg-kl-background font-sans text-kl-ink print:bg-kl-surface">
 <main class="eccd-print mx-auto max-w-6xl space-y-8 px-4 py-6">
-    <div class="eccd-print-toolbar flex flex-wrap gap-3">
+    <div class="eccd-print-toolbar flex flex-wrap gap-3" data-no-print>
         <x-ui.button variant="secondary" :href="route('eccd.evaluations.results', $evaluation)">{{ __('eccd_checklist.results') }}</x-ui.button>
         <x-ui.button onclick="window.print()">{{ __('eccd_checklist.print_action') }}</x-ui.button>
     </div>
 
-    <section aria-labelledby="profile-title">
+    <section class="rounded-3xl border border-kl-border-soft bg-kl-surface p-4 sm:p-7 print:rounded-none print:border-0 print:p-0" aria-labelledby="profile-title">
         <h1 class="text-2xl font-bold">{{ __('eccd_checklist.source_text', ['text' => $booklet->title]) }}</h1>
         <h2 id="profile-title" class="mt-5 text-xl font-bold">{{ __('eccd_checklist.source_text', ['text' => $profile['title']]) }}</h2>
         <p class="my-3 text-sm">{{ __('eccd_checklist.record_profile_date', ['date' => $evaluation->tested_on->toDateString()]) }}</p>
@@ -51,7 +52,7 @@
         </dl>
     </section>
 
-    <section class="eccd-print-section space-y-5" aria-labelledby="checklist-title">
+    <section class="eccd-print-section space-y-5 rounded-3xl border border-kl-border-soft bg-kl-surface p-4 sm:p-7 print:rounded-none print:border-0 print:p-0" aria-labelledby="checklist-title">
         <h2 id="checklist-title" class="text-xl font-bold">{{ __('eccd_checklist.checklist') }}</h2>
         <p class="text-sm">{{ __('eccd_checklist.checklist_legend') }}</p>
         @foreach($domains as $domain)
@@ -96,7 +97,7 @@
         @endforeach
     </section>
 
-    <section class="eccd-print-section space-y-4" aria-labelledby="notes-title">
+    <section class="eccd-print-section space-y-4 rounded-3xl border border-kl-border-soft bg-kl-surface p-4 sm:p-7 print:rounded-none print:border-0 print:p-0" aria-labelledby="notes-title">
         <h2 id="notes-title" class="text-xl font-bold">{{ __('eccd_checklist.source_text', ['text' => $notes['title']]) }}</h2>
         @foreach($assessments as $assessment)
             <article class="eccd-note">
@@ -118,7 +119,7 @@
         @endforeach
     </section>
 
-    <section class="eccd-print-section space-y-5" aria-labelledby="results-title">
+    <section class="eccd-print-section space-y-5 rounded-3xl border border-kl-border-soft bg-kl-surface p-4 sm:p-7 print:rounded-none print:border-0 print:p-0" aria-labelledby="results-title">
         <h2 id="results-title" class="text-xl font-bold">{{ __('eccd_checklist.results') }}</h2>
         @foreach($assessments as $assessment)
             <article class="eccd-note">

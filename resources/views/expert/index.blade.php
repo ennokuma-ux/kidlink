@@ -2,6 +2,7 @@
 
 @section('title', __('expert.title'))
 @section('page-title', __('expert.title'))
+@section('page-subtitle', __('admin_revision.recommendation_sub'))
 
 @section('content')
     @php
@@ -127,11 +128,13 @@
             </details>
         </x-ui.card>
         <div class="space-y-5" data-ajax-filter-scope>
+            <div class="grid items-start gap-4 xl:grid-cols-2 2xl:grid-cols-3">
             @forelse($groups as $group)
                 @include('expert.child-group', ['group' => $group, 'reviewable' => !$admin])
             @empty
                 <x-ui.empty-state :message="__('expert.empty')" />
             @endforelse
+            </div>
             <x-school-year.pagination :paginator="$recommendations" />
         </div>
     </div>

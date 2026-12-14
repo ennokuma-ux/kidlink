@@ -10,6 +10,7 @@
 @php
     $appearance = match ($variant) {
         'secondary' => 'border-kl-border bg-kl-surface text-kl-primary hover:bg-kl-surface-muted',
+        'info' => 'border-transparent bg-kl-info-container text-kl-on-info-container hover:brightness-95',
         'success' => 'border-transparent bg-kl-success-container text-kl-on-success-container hover:brightness-95',
         'warning' => 'border-kl-brand-yellow bg-kl-warning-container text-kl-on-warning-container hover:brightness-95',
         'danger' => 'border-transparent bg-kl-danger-container text-kl-on-danger-container hover:brightness-95',

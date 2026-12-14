@@ -1,4 +1,4 @@
-@props(['title', 'body' => null, 'variant' => 'info', 'icon' => null])
+@props(['title', 'body' => null, 'variant' => 'info', 'icon' => null, 'href' => null])
 
 @php
     $appearance = match ($variant) {
@@ -11,7 +11,8 @@
     };
 @endphp
 
-<div {{ $attributes->class(['flex items-start gap-2.5 rounded-2xl border p-4', $appearance]) }}>
+<{{ $href ? 'a' : 'div' }} @if($href) href="{{ $href }}" @endif
+    {{ $attributes->class(['flex items-start gap-2.5 rounded-2xl border p-4', $appearance, 'kl-focus hover:brightness-95' => $href]) }}>
     @if($icon)
         <x-icon :name="$icon" class="mt-0.5 size-5" />
     @endif
@@ -19,4 +20,4 @@
         <div class="font-semibold">{{ $title }}</div>
         {{ $body ?? $slot }}
     </div>
-</div>
+</{{ $href ? 'a' : 'div' }}>

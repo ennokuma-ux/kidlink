@@ -21,10 +21,8 @@ class ChildProfileController extends Controller
     {
         $search = trim((string) $request->validated('q'));
 
-        return view('profiling.children.index', [
-            'students' => $profiles->children($search, filters: $request->validated()),
-            'sections' => CdwRecordFilters::activeSections(),
-            'search' => $search,
+        return view('profiling.children.index', $profiles->directory($search, $request->validated()) + [
+            'search' => $search, 'filters' => $request->validated(),
         ]);
     }
 
