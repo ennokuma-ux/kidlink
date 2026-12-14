@@ -113,7 +113,7 @@ return [
     'find_lowercase_x' => 'Find the lowercase ":letter"!',
     'tap_all_lowercase' => 'Tap all the lowercase letters that match the capital letter!',
     'nice_match' => 'Nice! ":letter" matches!',
-    'keep_looking' => 'Not that one , keep looking!',
+    'keep_looking' => 'Not that one, keep looking!',
     'round_complete_next' => 'Round complete! Here comes round :number!',
 
     'numbers_stage_title' => 'Numbers Adventure - Stage Select',
@@ -142,7 +142,7 @@ return [
     'drag_into_hole' => 'Drag each shape into its matching hole!',
     'drag_into_bucket' => 'Drag each paint drop into the bucket of the matching color!',
     'shape_fits' => 'Great job! The :name fits right in!',
-    'shape_doesnt_fit' => 'That shape doesn\'t fit there , try again!',
+    'shape_doesnt_fit' => 'That shape doesn\'t fit there, try again!',
     'drop_shape' => 'Drop the shape onto a hole!',
     'level_complete_shapes' => 'Level complete! Amazing sorting!',
 ];

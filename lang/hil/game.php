@@ -113,7 +113,7 @@ return [
     'find_lowercase_x' => 'Pangitaon ang gamay nga ":letter"!',
     'tap_all_lowercase' => 'Pinduta ang tanan nga gamay nga letra nga angay sa dako nga letra!',
     'nice_match' => 'Nami! Ang ":letter" angay gid!',
-    'keep_looking' => 'Indi na , mangita ka pa!',
+    'keep_looking' => 'Indi na, mangita ka pa!',
     'round_complete_next' => 'Tapos na ang round! Diri na ang round :number!',
 
     'numbers_stage_title' => 'Numero Adventure - Pili nga Level',
@@ -142,7 +142,7 @@ return [
     'drag_into_hole' => 'I-drag ang bawat porma paingon sa iya nga butas!',
     'drag_into_bucket' => 'I-drag ang kada patak sang pintura paingon sa timba sang pareho nga kolor!',
     'shape_fits' => 'Ga maayo! Ang :name angay gid diri!',
-    'shape_doesnt_fit' => 'Indi magbagay ang porma diri , sulay pa subli!',
+    'shape_doesnt_fit' => 'Indi magbagay ang porma diri, sulay pa subli!',
     'drop_shape' => 'Ibutang ang porma sa butas!',
     'level_complete_shapes' => 'Tapos na ang level! Ga maayo gid ang pag-ayos mo!',
 ];

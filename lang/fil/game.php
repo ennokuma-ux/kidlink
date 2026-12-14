@@ -113,7 +113,7 @@ return [
     'find_lowercase_x' => 'Hanapin ang maliit na ":letter"!',
     'tap_all_lowercase' => 'Pindutin ang lahat ng maliit na letrang tumutugma sa malaking letra!',
     'nice_match' => 'Maganda! Tugma ang ":letter"!',
-    'keep_looking' => 'Hindi iyon , magpatuloy sa paghahanap!',
+    'keep_looking' => 'Hindi iyon, magpatuloy sa paghahanap!',
     'round_complete_next' => 'Tapos na ang round! Narito ang round :number!',
 
     'numbers_stage_title' => 'Numero Adventure - Pili ng Antas',
@@ -142,7 +142,7 @@ return [
     'drag_into_hole' => 'I-drag ang bawat hugis papunta sa kanyang butas!',
     'drag_into_bucket' => 'I-drag ang bawat patak ng pintura papunta sa timba ng kaparehong kulay!',
     'shape_fits' => 'Magaling! Ang :name ay kasyang-kasya!',
-    'shape_doesnt_fit' => 'Hindi kasya ang hugis doon , subukan muli!',
+    'shape_doesnt_fit' => 'Hindi kasya ang hugis doon, subukan muli!',
     'drop_shape' => 'Ibaba ang hugis sa butas!',
     'level_complete_shapes' => 'Tapos na ang antas! Ang galing ng pag-uuri mo!',
 ];
