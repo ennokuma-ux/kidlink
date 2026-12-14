@@ -28,7 +28,8 @@
                     @class(['kl-touch kl-focus px-2 text-xs font-semibold transition',
                         'rounded-full' => $segmented,
                         'rounded-lg' => ! $segmented,
-                        'bg-kl-accent text-kl-on-accent' => $active,
+                        'bg-kl-info-container text-kl-on-info-container' => $active && $segmented,
+                        'bg-kl-accent text-kl-on-accent' => $active && ! $segmented,
                         'text-kl-ink-muted hover:bg-kl-surface hover:text-kl-ink' => ! $active])>
                 {{ strtoupper($code) }}<span class="sr-only"> {{ $label }}</span>
             </button>

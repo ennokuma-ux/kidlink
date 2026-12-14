@@ -1,228 +1,239 @@
 @extends('layouts.app')
 
 @section('title', __('landing.title'))
-
-@push('styles')
-<style>
-    html { scroll-behavior: smooth; }
-    .menu-button.active span:nth-child(1) { transform: translateY(4px) rotate(45deg); }
-    .menu-button.active span:nth-child(2) { opacity: 0; }
-    .menu-button.active span:nth-child(3) { transform: translateY(-4px) rotate(-45deg); }
-    .menu-button span { transition: all .2s ease; }
-</style>
-@endpush
+@section('needs-alpine', 'true')
 
 @section('content')
-<header class="navbar sticky top-0 z-20 h-[70px] border-b border-kl-border/40 bg-kl-surface">
-    <div class="max-w-[1120px] h-full mx-auto flex items-center px-6">
-        <a href="{{ url('/') }}" class="kl-focus">
-            <x-brand-logo />
+<header class="navbar sticky top-0 z-20 border-b border-kl-border bg-kl-surface"
+    x-data="{ menuOpen: false }" x-on:click.outside="menuOpen = false"
+    x-on:keydown.escape="if (menuOpen) { menuOpen = false; $refs.menuButton.focus(); }">
+    <div class="mx-auto flex min-h-20 max-w-[100rem] items-center justify-between gap-2 px-3 sm:px-8 xl:grid xl:grid-cols-[1fr_auto_1fr]">
+        <a href="{{ route('home') }}" class="kl-touch kl-focus inline-flex w-fit items-center gap-1.5 rounded-full text-lg font-semibold tracking-tight sm:gap-3 sm:text-xl">
+            <x-brand-logo size="h-8 sm:h-11" aria-hidden="true" />
+            {{ __('landing.brand_name') }}
         </a>
 
-        <nav class="hidden md:flex items-center gap-[30px] mx-auto">
-            <a href="#features" class="py-2 text-[13.5px] font-medium text-kl-ink-muted transition hover:text-kl-ink kl-focus">{{ __('landing.nav_features') }}</a>
-            <a href="#students" class="py-2 text-[13.5px] font-medium text-kl-ink-muted transition hover:text-kl-ink kl-focus">{{ __('landing.nav_students') }}</a>
-            <a href="#teachers" class="py-2 text-[13.5px] font-medium text-kl-ink-muted transition hover:text-kl-ink kl-focus">{{ __('landing.nav_teachers') }}</a>
-            <a href="#parents" class="py-2 text-[13.5px] font-medium text-kl-ink-muted transition hover:text-kl-ink kl-focus">{{ __('landing.nav_parents') }}</a>
-            <a href="#about" class="py-2 text-[13.5px] font-medium text-kl-ink-muted transition hover:text-kl-ink kl-focus">{{ __('landing.nav_about') }}</a>
+        <nav class="hidden items-center gap-5 text-sm font-semibold text-kl-ink-muted xl:flex" aria-label="{{ __('common.main_navigation') }}">
+            <a href="#features" class="kl-touch kl-focus inline-flex items-center rounded-full hover:text-kl-primary">{{ __('landing.nav_features') }}</a>
+            <a href="#students" class="kl-touch kl-focus inline-flex items-center rounded-full hover:text-kl-primary">{{ __('landing.nav_students') }}</a>
+            <a href="#teachers" class="kl-touch kl-focus inline-flex items-center rounded-full hover:text-kl-primary">{{ __('landing.nav_teachers') }}</a>
+            <a href="#parents" class="kl-touch kl-focus inline-flex items-center rounded-full hover:text-kl-primary">{{ __('landing.nav_parents') }}</a>
+            <a href="#about" class="kl-touch kl-focus inline-flex items-center rounded-full hover:text-kl-primary">{{ __('landing.nav_about') }}</a>
         </nav>
 
-        <div class="flex items-center gap-3 ml-auto md:ml-0">
-            <x-lang_switcher />
-            <a href="{{ route('login') }}" class="flex items-center justify-center h-[34px] px-4 rounded-full bg-kl-accent text-sm font-semibold text-kl-on-accent kl-focus transition hover:brightness-95">{{ __('landing.login') }}</a>
+        <div class="flex items-center justify-end gap-1 sm:gap-3">
+            <x-lang_switcher segmented />
+            <a href="{{ route('login') }}" class="kl-touch kl-focus hidden items-center rounded-full text-sm font-semibold hover:text-kl-primary xl:inline-flex">
+                {{ __('landing.login') }}
+            </a>
+            <x-ui.button :href="route('login')" size="sm" class="whitespace-nowrap sm:!px-6">{{ __('landing.login') }}</x-ui.button>
+            <button type="button" id="menuButton" x-ref="menuButton"
+                class="menu-button kl-touch kl-focus inline-flex flex-col items-center justify-center gap-1 rounded-full text-kl-ink hover:bg-kl-surface-muted xl:hidden"
+                aria-label="{{ __('design.open_menu') }}" aria-expanded="false" aria-controls="mobileNav"
+                x-bind:aria-expanded="menuOpen" x-on:click="menuOpen = !menuOpen">
+                <span class="h-0.5 w-5 rounded-full bg-current"></span>
+                <span class="h-0.5 w-5 rounded-full bg-current"></span>
+                <span class="h-0.5 w-5 rounded-full bg-current"></span>
+            </button>
         </div>
-
-        <button class="menu-button md:hidden ml-auto flex flex-col gap-[3px] w-[27px] h-[27px] items-center justify-center bg-transparent border-0 kl-focus" id="menuButton" aria-label="{{ __('design.open_menu') }}" aria-expanded="false" aria-controls="mobileNav">
-            <span class="block w-4 h-[1.5px] bg-kl-ink"></span>
-            <span class="block w-4 h-[1.5px] bg-kl-ink"></span>
-            <span class="block w-4 h-[1.5px] bg-kl-ink"></span>
-        </button>
     </div>
 
-    <div class="mobile-nav hidden flex-col md:hidden px-6 py-5 border-t border-kl-border/40 bg-kl-surface" id="mobileNav">
-        <a href="#features" class="text-[16px] font-medium text-kl-ink kl-focus">{{ __('landing.nav_features') }}</a>
-        <a href="#students" class="text-[16px] font-medium text-kl-ink kl-focus">{{ __('landing.nav_students') }}</a>
-        <a href="#teachers" class="text-[16px] font-medium text-kl-ink kl-focus">{{ __('landing.nav_teachers') }}</a>
-        <a href="#parents" class="text-[16px] font-medium text-kl-ink kl-focus">{{ __('landing.nav_parents') }}</a>
-        <a href="#about" class="text-[16px] font-medium text-kl-ink kl-focus">{{ __('landing.nav_about') }}</a>
-        <a href="{{ route('login') }}" class="text-[16px] rounded-full bg-kl-accent px-5 py-2.5 text-center font-medium text-kl-on-accent kl-focus">{{ __('landing.login') }}</a>
-    </div>
+    <nav id="mobileNav" class="mobile-nav absolute inset-x-0 top-full flex flex-col border-y border-kl-border bg-kl-surface px-4 py-2 text-sm font-semibold text-kl-ink-muted xl:hidden"
+        aria-label="{{ __('common.main_navigation') }}" x-show="menuOpen" x-cloak x-on:click="if ($event.target.closest('a')) menuOpen = false">
+        <a href="#features" class="kl-touch kl-focus flex items-center rounded-full px-3 hover:bg-kl-surface-muted">{{ __('landing.nav_features') }}</a>
+        <a href="#students" class="kl-touch kl-focus flex items-center rounded-full px-3 hover:bg-kl-surface-muted">{{ __('landing.nav_students') }}</a>
+        <a href="#teachers" class="kl-touch kl-focus flex items-center rounded-full px-3 hover:bg-kl-surface-muted">{{ __('landing.nav_teachers') }}</a>
+        <a href="#parents" class="kl-touch kl-focus flex items-center rounded-full px-3 hover:bg-kl-surface-muted">{{ __('landing.nav_parents') }}</a>
+        <a href="#about" class="kl-touch kl-focus flex items-center rounded-full px-3 hover:bg-kl-surface-muted">{{ __('landing.nav_about') }}</a>
+        <x-ui.button :href="route('login')" size="sm" class="my-2 self-start">{{ __('landing.login') }}</x-ui.button>
+    </nav>
 </header>
 
 <main id="main">
-
-<section class="relative flex items-center justify-center overflow-hidden min-h-[420px] px-5 py-[60px]" style="background: linear-gradient(125deg, #f9f3d5 0%, #e3f1f2 38%, #e3f2f4 65%, #f9e9ed 100%);">
-    <div class="absolute w-[230px] h-[230px] rounded-full blur-[70px] opacity-20 pointer-events-none" style="background: #f5e5a6; left: -100px; top: 20px;"></div>
-    <div class="absolute w-[230px] h-[230px] rounded-full blur-[70px] opacity-20 pointer-events-none" style="background: #b8dfe7; right: 5%; top: -120px;"></div>
-    <div class="absolute w-[230px] h-[230px] rounded-full blur-[70px] opacity-20 pointer-events-none" style="background: #f0ccd6; right: -80px; bottom: -120px;"></div>
-
-    <div class="relative z-[2] w-full max-w-[700px] px-5 flex flex-col items-center text-center">
-        <div class="w-[10px] h-[10px] rounded-full mb-6" style="background: rgba(220, 211, 195, 0.55);"></div>
-
-        <h1 class="font-extrabold tracking-tight leading-[1.05] text-[clamp(38px,5vw,52px)]" style="color: #182438;">
-            {!! __('landing.hero') !!}
-        </h1>
-
-        <p class="max-w-[520px] mt-6 text-[16px] leading-[1.75]" style="color: #5f6873;">
-            {{ __('landing.hero_subtitle') }}
-        </p>
-
-        <a href="{{ route('login') }}" class="flex items-center justify-center h-[48px] min-w-[130px] px-[30px] mt-8 rounded-full text-[16px] font-semibold transition hover:brightness-95 hover:-translate-y-0.5" style="background: #ff6b35; color: #ffffff; box-shadow: 0 4px 12px rgba(255,133,85,0.14);">{{ __('landing.get_started') }}</a>
-
-        <div class="mt-10 flex items-end justify-center gap-6 sm:gap-10">
-            <x-mascot mascot="kido" state="happy" :size="116" bounce eager />
-            <x-mascot mascot="linka" state="wave" :size="116" bounce eager />
+    <section class="flex items-center justify-center border-b border-kl-border bg-gradient-to-br from-kl-warning-container via-kl-info-container to-kl-danger-container px-4 py-20 text-center lg:min-h-[38.5rem]">
+        <div class="mx-auto max-w-[43rem]">
+            <div class="mx-auto grid size-14 place-items-center rounded-full border border-kl-border bg-kl-surface" aria-hidden="true">
+                <x-brand-logo size="h-7" />
+            </div>
+            <h1 class="mt-7 text-[clamp(1.875rem,3vw,2.625rem)] font-semibold leading-[1.16] tracking-tight">
+                {!! __('landing.hero') !!}
+            </h1>
+            <p class="mt-7 text-base leading-relaxed text-kl-ink-muted sm:text-lg">{{ __('landing.hero_subtitle') }}</p>
+            <x-ui.button :href="route('login')" class="mt-7 !px-8 !py-3">{{ __('landing.get_started') }}</x-ui.button>
         </div>
-        <p class="mt-4 text-[14px] font-medium" style="color: #5f6873;">{{ __('mascot.landing_hello') }}</p>
-    </div>
-</section>
+    </section>
 
-<section class="py-[90px] px-5" id="features" style="background: #fff8e7;">
-    <div class="max-w-[640px] mx-auto text-center">
-        <span class="block text-[13px] font-bold mb-4" style="color: #c2410c;">{{ __('landing.features_tag') }}</span>
-        <h2 class="text-[34px] font-extrabold tracking-tight leading-[1.15]" style="color: #182438;">{{ __('landing.features_title') }}</h2>
-        <p class="max-w-[480px] mx-auto mt-[18px] text-[15px] leading-[1.7]" style="color: #5f6873;">
-            {{ __('landing.features_subtitle') }}
-        </p>
-    </div>
+    <section id="features" class="scroll-mt-20 border-b border-kl-border px-4 py-16 sm:px-8 lg:px-[5vw] lg:py-[4.75rem]">
+        <div class="mx-auto max-w-[90rem]">
+            <div class="mx-auto max-w-[40rem] text-center">
+                <span class="text-sm font-semibold text-kl-danger">{{ __('landing.features_tag') }}</span>
+                <h2 class="mt-1 text-3xl font-semibold tracking-tight sm:text-[2rem]">{{ __('landing.features_title') }}</h2>
+                <p class="mt-2 leading-relaxed text-kl-ink-muted">{{ __('landing.features_subtitle') }}</p>
+            </div>
 
-    <div class="max-w-[1120px] mx-auto mt-14 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-        <article class="bg-white border border-[#f1e7cc] rounded-[14px] p-[30px] min-h-[190px] shadow-sm">
-            <div class="w-[44px] h-[44px] flex items-center justify-center rounded-[10px] mb-[18px] text-[18px] bg-[#fcf3d7]" style="color: #ffca3a;"><i class="ico ico-sparkles text-[22px]" aria-hidden="true"></i></div>
-            <h3 class="text-[17px] font-bold leading-[1.3]" style="color: #182438;">{{ __('landing.feature_gamified_title') }}</h3>
-            <p class="mt-2.5 text-[13.5px] leading-[1.65]" style="color: #5f6873;">
-                {{ __('landing.feature_gamified_body') }}
-            </p>
-        </article>
-
-        <article class="bg-white border border-[#f1e7cc] rounded-[14px] p-[30px] min-h-[190px] shadow-sm">
-            <div class="w-[44px] h-[44px] flex items-center justify-center rounded-[10px] mb-[18px] bg-[#e1f0f8]" style="color: #3d86b0;"><i class="ico ico-grid text-[22px]" aria-hidden="true"></i></div>
-            <h3 class="text-[17px] font-bold leading-[1.3]" style="color: #182438;">{{ __('landing.feature_analytics_title') }}</h3>
-            <p class="mt-2.5 text-[13.5px] leading-[1.65]" style="color: #5f6873;">
-                {{ __('landing.feature_analytics_body') }}
-            </p>
-        </article>
-
-        <article class="bg-white border border-[#f1e7cc] rounded-[14px] p-[30px] min-h-[190px] shadow-sm">
-            <div class="w-[44px] h-[44px] flex items-center justify-center rounded-[10px] mb-[18px] bg-[#f0e7fa]" style="color: #8a4fc0;"><i class="ico ico-lightbulb text-[22px]" aria-hidden="true"></i></div>
-            <h3 class="text-[17px] font-bold leading-[1.3]" style="color: #182438;">{{ __('landing.feature_expert_title') }}</h3>
-            <p class="mt-2.5 text-[13.5px] leading-[1.65]" style="color: #5f6873;">
-                {{ __('landing.feature_expert_body') }}
-            </p>
-        </article>
-
-        <article class="bg-white border border-[#f1e7cc] rounded-[14px] p-[30px] min-h-[190px] shadow-sm">
-            <div class="w-[44px] h-[44px] flex items-center justify-center rounded-[10px] mb-[18px] bg-[#ecf7d6]" style="color: #3f9560;"><i class="ico ico-graduation-cap text-[22px]" aria-hidden="true"></i></div>
-            <h3 class="text-[17px] font-bold leading-[1.3]" style="color: #182438;">{{ __('landing.feature_roles_title') }}</h3>
-            <p class="mt-2.5 text-[13.5px] leading-[1.65]" style="color: #5f6873;">
-                {{ __('landing.feature_roles_body') }}
-            </p>
-        </article>
-
-        <article class="bg-white border border-[#f1e7cc] rounded-[14px] p-[30px] min-h-[190px] shadow-sm">
-            <div class="w-[44px] h-[44px] flex items-center justify-center rounded-[10px] mb-[18px] bg-[#fde8ef]" style="color: #d0618c;"><i class="ico ico-lock-closed text-[22px]" aria-hidden="true"></i></div>
-            <h3 class="text-[17px] font-bold leading-[1.3]" style="color: #182438;">{{ __('landing.feature_secure_title') }}</h3>
-            <p class="mt-2.5 text-[13.5px] leading-[1.65]" style="color: #5f6873;">
-                {{ __('landing.feature_secure_body') }}
-            </p>
-        </article>
-
-        <article class="bg-white border border-[#f1e7cc] rounded-[14px] p-[30px] min-h-[190px] shadow-sm">
-            <div class="w-[44px] h-[44px] flex items-center justify-center rounded-[10px] mb-[18px] bg-[#fff0e6]" style="color: #d9772f;"><i class="ico ico-megaphone text-[22px]" aria-hidden="true"></i></div>
-            <h3 class="text-[17px] font-bold leading-[1.3]" style="color: #182438;">{{ __('landing.feature_updates_title') }}</h3>
-            <p class="mt-2.5 text-[13.5px] leading-[1.65]" style="color: #5f6873;">
-                {{ __('landing.feature_updates_body') }}
-            </p>
-        </article>
-    </div>
-</section>
-
-<section class="py-[90px] px-5" id="about" style="background: #fff8e7;">
-    <div class="max-w-[640px] mx-auto text-center mb-16">
-        <span class="block text-[13px] font-bold mb-4" style="color: #182438;">{{ __('landing.about_tag') }}</span>
-        <h2 class="text-[34px] font-extrabold tracking-tight leading-[1.15]" style="color: #182438;">{{ __('landing.about_title') }}</h2>
-        <p class="max-w-[480px] mx-auto mt-[18px] text-[15px] leading-[1.7]" style="color: #5f6873;">
-            {{ __('landing.about_subtitle') }}
-        </p>
-    </div>
-
-    <div class="max-w-[1080px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-[64px] items-center mb-14" id="students">
-        <div class="w-full h-[200px] rounded-[16px]" style="background: #f8edca;"></div>
-        <div>
-            <span class="inline-flex px-3 py-1.5 rounded-full text-[12px] font-bold mb-4" style="color: #8a5a00; background: #fff0cf;">{{ __('landing.students_tag') }}</span>
-            <h3 class="text-[27px] font-extrabold tracking-tight leading-[1.25]" style="color: #182438;">{{ __('landing.students_title') }}</h3>
-            <p class="mt-4 max-w-[380px] text-[15px] leading-[1.75]" style="color: #5f6873;">
-                {{ __('landing.students_body') }}
-            </p>
+            <div class="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
+                <x-ui.card class="space-y-4">
+                    <span class="grid size-12 place-items-center rounded-[1.25rem] bg-kl-warning-container text-kl-on-warning-container">
+                        <x-icon name="game-controller" class="size-5" />
+                    </span>
+                    <div>
+                        <h3 class="text-lg font-semibold">{{ __('landing.feature_gamified_title') }}</h3>
+                        <p class="mt-1 leading-relaxed text-kl-ink-muted">{{ __('landing.feature_gamified_body') }}</p>
+                    </div>
+                </x-ui.card>
+                <x-ui.card class="space-y-4">
+                    <span class="grid size-12 place-items-center rounded-[1.25rem] bg-kl-info-container text-kl-on-info-container">
+                        <x-icon name="grid" class="size-5" />
+                    </span>
+                    <div>
+                        <h3 class="text-lg font-semibold">{{ __('landing.feature_analytics_title') }}</h3>
+                        <p class="mt-1 leading-relaxed text-kl-ink-muted">{{ __('landing.feature_analytics_body') }}</p>
+                    </div>
+                </x-ui.card>
+                <x-ui.card class="space-y-4">
+                    <span class="grid size-12 place-items-center rounded-[1.25rem] bg-kl-violet-container text-kl-on-violet-container">
+                        <x-icon name="lightbulb" class="size-5" />
+                    </span>
+                    <div>
+                        <h3 class="text-lg font-semibold">{{ __('landing.feature_expert_title') }}</h3>
+                        <p class="mt-1 leading-relaxed text-kl-ink-muted">{{ __('landing.feature_expert_body') }}</p>
+                    </div>
+                </x-ui.card>
+                <x-ui.card class="space-y-4">
+                    <span class="grid size-12 place-items-center rounded-[1.25rem] bg-kl-success-container text-kl-on-success-container">
+                        <x-icon name="people" class="size-5" />
+                    </span>
+                    <div>
+                        <h3 class="text-lg font-semibold">{{ __('landing.feature_roles_title') }}</h3>
+                        <p class="mt-1 leading-relaxed text-kl-ink-muted">{{ __('landing.feature_roles_body') }}</p>
+                    </div>
+                </x-ui.card>
+                <x-ui.card class="space-y-4">
+                    <span class="grid size-12 place-items-center rounded-[1.25rem] bg-kl-danger-container text-kl-on-danger-container">
+                        <x-icon name="lock-closed" class="size-5" />
+                    </span>
+                    <div>
+                        <h3 class="text-lg font-semibold">{{ __('landing.feature_secure_title') }}</h3>
+                        <p class="mt-1 leading-relaxed text-kl-ink-muted">{{ __('landing.feature_secure_body') }}</p>
+                    </div>
+                </x-ui.card>
+                <x-ui.card class="space-y-4">
+                    <span class="grid size-12 place-items-center rounded-[1.25rem] bg-kl-warning-container text-kl-on-warning-container">
+                        <x-icon name="megaphone" class="size-5" />
+                    </span>
+                    <div>
+                        <h3 class="text-lg font-semibold">{{ __('landing.feature_updates_title') }}</h3>
+                        <p class="mt-1 leading-relaxed text-kl-ink-muted">{{ __('landing.feature_updates_body') }}</p>
+                    </div>
+                </x-ui.card>
+            </div>
         </div>
-    </div>
+    </section>
 
-    <div class="max-w-[1080px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-[64px] items-center mb-14" id="teachers">
-        <div class="md:order-2 w-full h-[200px] rounded-[16px]" style="background: #d3e4eb;"></div>
-        <div class="md:order-1">
-            <span class="inline-flex px-3 py-1.5 rounded-full text-[12px] font-bold mb-4" style="color: #2c6a8f; background: #e1f0f7;">{{ __('landing.teachers_tag') }}</span>
-            <h3 class="text-[27px] font-extrabold tracking-tight leading-[1.25]" style="color: #182438;">{{ __('landing.teachers_title') }}</h3>
-            <p class="mt-4 max-w-[380px] text-[15px] leading-[1.75]" style="color: #5f6873;">
-                {{ __('landing.teachers_body') }}
-            </p>
+    <section id="about" class="scroll-mt-20 border-b border-kl-border bg-kl-surface-muted px-4 py-16 sm:px-8 lg:px-[5vw] lg:py-[4.75rem]">
+        <div class="mx-auto max-w-[90rem]">
+            <div class="mx-auto max-w-[40rem] text-center">
+                <span class="text-sm font-semibold text-kl-danger">{{ __('landing.about_tag') }}</span>
+                <h2 class="mt-1 text-3xl font-semibold tracking-tight sm:text-[2rem]">{{ __('landing.about_title') }}</h2>
+                <p class="mt-2 leading-relaxed text-kl-ink-muted">{{ __('landing.about_subtitle') }}</p>
+            </div>
+
+            <div class="mt-12 space-y-14 lg:mt-[4.75rem] lg:space-y-[4.75rem]">
+                <section id="students" class="grid scroll-mt-24 items-center gap-6 md:grid-cols-2 lg:gap-9">
+                    <div class="min-w-0 space-y-3 rounded-3xl border border-kl-brand-yellow bg-kl-warning-container p-4 sm:p-7">
+                        <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                            <div class="grid justify-items-center gap-2 rounded-2xl border border-kl-border-soft bg-kl-surface p-3 text-lg font-medium sm:p-4">
+                                <div class="max-w-full rounded-full border border-kl-border p-1">
+                                    <x-mascot mascot="kido" state="happy" :size="102" class="max-w-full [&_img]:filter-none" />
+                                </div>
+                                <span>{{ __('landing.kido') }}</span>
+                            </div>
+                            <div class="grid justify-items-center gap-2 rounded-2xl border border-kl-border-soft bg-kl-surface p-3 text-lg font-medium sm:p-4">
+                                <div class="max-w-full rounded-full border border-kl-border p-1">
+                                    <x-mascot mascot="linka" state="wave" :size="102" class="max-w-full [&_img]:filter-none" />
+                                </div>
+                                <span>{{ __('landing.linka') }}</span>
+                            </div>
+                        </div>
+                        <p class="text-center text-sm text-kl-on-warning-container">{{ __('mascot.landing_hello') }}</p>
+                        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-kl-border-soft bg-kl-surface px-4 py-2">
+                            <span class="text-sm font-semibold">
+                                {!! __('landing.playable_games', ['count' => count(\App\Games\GameCatalog::all())]) !!}
+                            </span>
+                            <x-ui.button :href="route('login')" variant="warning" size="sm">{{ __('landing.play_now') }}</x-ui.button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <x-ui.badge variant="warning" class="uppercase">{{ __('landing.students_tag') }}</x-ui.badge>
+                        <h3 class="mt-4 text-2xl font-semibold tracking-tight">{{ __('landing.students_title') }}</h3>
+                        <p class="mt-4 leading-relaxed text-kl-ink-muted">{{ __('landing.students_body') }}</p>
+                        <a href="{{ route('login') }}" class="kl-touch kl-focus mt-2 inline-flex items-center gap-2 rounded-full font-semibold text-kl-primary hover:underline">
+                            {{ __('landing.explore_child_mode') }}
+                            <x-icon name="arrow-forward" class="size-4" />
+                        </a>
+                    </div>
+                </section>
+
+                <section id="teachers" class="grid scroll-mt-24 items-center gap-6 md:grid-cols-2 lg:gap-9">
+                    <div>
+                        <x-ui.badge variant="info" class="uppercase">{{ __('landing.teachers_tag') }}</x-ui.badge>
+                        <h3 class="mt-4 text-2xl font-semibold tracking-tight">{{ __('landing.teachers_title') }}</h3>
+                        <p class="mt-4 leading-relaxed text-kl-ink-muted">{{ __('landing.teachers_body') }}</p>
+                        <div class="mt-2 flex flex-wrap items-center gap-x-5">
+                            <a href="{{ route('login', ['role' => 'cdw']) }}" class="kl-touch kl-focus inline-flex items-center gap-2 rounded-full font-semibold text-kl-primary hover:underline">
+                                {{ __('landing.cdw_sign_in') }}
+                                <x-icon name="arrow-forward" class="size-4" />
+                            </a>
+                            <a href="{{ route('login', ['role' => 'super_admin']) }}" class="kl-touch kl-focus inline-flex items-center rounded-full font-semibold text-kl-ink-muted hover:underline">
+                                {{ __('landing.admin_sign_in') }}
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4 rounded-3xl border border-kl-brand-blue bg-kl-info-container p-4 sm:p-7">
+                        <x-ui.tile :title="__('landing.preview_attendance')" variant="neutral" icon="calendar" class="!bg-kl-surface" />
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <x-ui.tile :title="__('landing.preview_eccd')" variant="violet" icon="clipboard" class="!border-kl-border-soft !bg-kl-surface" />
+                            <x-ui.tile :title="__('landing.preview_recommendations')" variant="violet" icon="lightbulb" class="!border-kl-border-soft !bg-kl-surface" />
+                        </div>
+                    </div>
+                </section>
+
+                <section id="parents" class="grid scroll-mt-24 items-center gap-6 md:grid-cols-2 lg:gap-9">
+                    <div class="space-y-4 rounded-3xl border border-kl-brand-green bg-kl-success-container p-4 sm:p-7">
+                        <x-ui.tile :title="__('landing.preview_child_progress')" variant="neutral" icon="checkmark-circle" class="!bg-kl-surface" />
+                        <x-ui.tile :title="__('landing.preview_milestones')" variant="neutral" icon="flag" class="!bg-kl-surface" />
+                    </div>
+
+                    <div>
+                        <x-ui.badge variant="success" class="uppercase">{{ __('landing.parents_tag') }}</x-ui.badge>
+                        <h3 class="mt-4 text-2xl font-semibold tracking-tight">{{ __('landing.parents_title') }}</h3>
+                        <p class="mt-4 leading-relaxed text-kl-ink-muted">{{ __('landing.parents_body') }}</p>
+                        <a href="{{ route('login', ['role' => 'parent']) }}" class="kl-touch kl-focus mt-2 inline-flex items-center gap-2 rounded-full font-semibold text-kl-primary hover:underline">
+                            {{ __('landing.parent_sign_in') }}
+                            <x-icon name="arrow-forward" class="size-4" />
+                        </a>
+                    </div>
+                </section>
+            </div>
         </div>
-    </div>
+    </section>
 
-    <div class="max-w-[1080px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-[64px] items-center" id="parents">
-        <div class="w-full h-[200px] rounded-[16px]" style="background: #d6ead8;"></div>
-        <div>
-            <span class="inline-flex px-3 py-1.5 rounded-full text-[12px] font-bold mb-4" style="color: #2a6f37; background: #e1f1e3;">{{ __('landing.parents_tag') }}</span>
-            <h3 class="text-[27px] font-extrabold tracking-tight leading-[1.25]" style="color: #182438;">{{ __('landing.parents_title') }}</h3>
-            <p class="mt-4 max-w-[380px] text-[15px] leading-[1.75]" style="color: #5f6873;">
-                {{ __('landing.parents_body') }}
-            </p>
-        </div>
-    </div>
-</section>
-
-<section class="relative flex items-center justify-center overflow-hidden min-h-[280px] px-5 py-[80px]" style="background: linear-gradient(120deg, #f7f4da 0%, #e3f2f3 45%, #f7edef 100%);">
-    <div class="absolute w-[230px] h-[230px] rounded-full blur-[70px] opacity-20 pointer-events-none" style="background: #f3dfa0; left: -100px; bottom: -120px;"></div>
-    <div class="absolute w-[230px] h-[230px] rounded-full blur-[70px] opacity-20 pointer-events-none" style="background: #b8dfe5; left: 45%; top: -150px;"></div>
-    <div class="absolute w-[230px] h-[230px] rounded-full blur-[70px] opacity-20 pointer-events-none" style="background: #efcbd5; right: -100px; bottom: -110px;"></div>
-
-    <div class="relative z-[2] text-center">
-        <h2 class="text-[34px] font-extrabold tracking-tight leading-[1.15]" style="color: #182438;">{{ __('landing.cta_title') }}</h2>
-        <p class="max-w-[420px] mx-auto mt-[18px] text-[15px] leading-[1.75]" style="color: #5f6873;">
-            {{ __('landing.cta_subtitle') }}
-        </p>
-        <a href="{{ route('login') }}" class="flex items-center justify-center h-[48px] min-w-[130px] px-[30px] mt-[30px] rounded-full text-[16px] font-semibold transition hover:brightness-95 hover:-translate-y-0.5" style="background: #ff6b35; color: #ffffff; box-shadow: 0 4px 12px rgba(255,133,85,0.14);">{{ __('landing.get_started') }}</a>
-    </div>
-</section>
-
+    <section class="border-b border-kl-border bg-gradient-to-r from-kl-success-container via-kl-info-container to-kl-warning-container px-4 py-16 text-center lg:py-[4.75rem]">
+        <h2 class="text-3xl font-semibold tracking-tight sm:text-[2rem]">{{ __('landing.cta_title') }}</h2>
+        <p class="mx-auto mt-4 max-w-2xl leading-relaxed text-kl-ink-muted">{{ __('landing.cta_subtitle') }}</p>
+        <x-ui.button :href="route('login')" class="mt-5 !px-8 !py-3">{{ __('landing.get_started') }}</x-ui.button>
+    </section>
 </main>
 
-<footer class="bg-white border-t border-[#eeeeeb]">
-    <div class="max-w-[1120px] mx-auto px-6 min-h-[72px] flex items-center justify-between">
-        <a href="{{ url('/') }}" class="text-[17px] font-extrabold tracking-tight">
-            <span style="color: #1b2738;">Kid</span><strong style="color: #c2410c;">Link</strong>
+<footer class="bg-kl-surface">
+    <div class="mx-auto flex min-h-[4.5rem] max-w-[100rem] flex-wrap items-center justify-between gap-x-5 px-4 py-2 sm:px-8">
+        <a href="{{ route('home') }}" class="kl-touch kl-focus inline-flex items-center gap-3 rounded-full text-lg font-semibold tracking-tight">
+            <x-brand-logo size="h-8" aria-hidden="true" />
+            {{ __('landing.brand_name') }}
         </a>
-        <p class="text-[13.5px]" style="color: #5f6873;">{{ __('landing.footer_tagline', ['year' => date('Y')]) }}</p>
+        <p class="text-sm text-kl-ink-muted">{{ __('landing.footer_tagline', ['year' => date('Y')]) }}</p>
     </div>
 </footer>
 @endsection
-
-@push('scripts')
-<script>
-    const menuButton = document.getElementById('menuButton');
-    const mobileNav = document.getElementById('mobileNav');
-
-    menuButton.addEventListener('click', () => {
-        mobileNav.classList.toggle('hidden');
-        menuButton.classList.toggle('active');
-        menuButton.setAttribute('aria-expanded', menuButton.classList.contains('active') ? 'true' : 'false');
-    });
-
-    document.querySelectorAll('.mobile-nav a').forEach(link => {
-        link.addEventListener('click', () => {
-            mobileNav.classList.add('hidden');
-            menuButton.classList.remove('active');
-            menuButton.setAttribute('aria-expanded', 'false');
-        });
-    });
-</script>
-@endpush

@@ -9,26 +9,27 @@ class LoginBackToLandingTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_login_page_offers_a_link_back_to_the_landing_page()
+    // Shows the landing link with its updated sign-in label.
+    public function test_login_page_offers_a_link_back_to_the_landing_page(): void
     {
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('Back to Home')
+            ->assertSee('Back to Landing')
             ->assertSee(route('home'), false);
     }
 
-    public function test_the_back_link_leaves_the_login_form_and_keeps_it_usable()
+    // Checks that the outline back link stays an anchor and the login form still posts.
+    public function test_the_back_link_leaves_the_login_form_and_keeps_it_usable(): void
     {
         $response = $this->get(route('login'));
         $html = $response->getContent();
 
-        // The home link must be an anchor, not something that submits the login form.
         $this->assertMatchesRegularExpression(
-            '/<a[^>]*href="'.preg_quote(route('home'), '/').'"[^>]*>\s*<svg/i',
+            '/<a[^>]*href="'.preg_quote(route('home'), '/').'"[^>]*>\s*<i[^>]*ico-arrow-forward[^>]*><\/i>\s*Back to Landing\s*<\/a>/i',
             $html,
             'Expected a standalone home anchor with the back arrow icon.'
         );
-        $this->assertStringNotContainsString('Back to Home</button>', $html);
+        $this->assertDoesNotMatchRegularExpression('/Back to Landing\s*<\/button>/', $html);
         $this->assertStringContainsString('action="'.route('login').'"', $html);
     }
 

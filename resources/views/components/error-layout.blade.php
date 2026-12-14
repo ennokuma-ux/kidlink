@@ -23,83 +23,105 @@
     <x-theme-tokens />
     <title>{{ $title }}</title>
     <style>
+        @font-face {
+            font-family: Inter;
+            font-weight: 100 900;
+            font-display: swap;
+            src: url('{{ asset('fonts/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2') }}') format('woff2');
+        }
         :root { color-scheme: light; }
+        *, *::before, *::after { box-sizing: border-box; }
         body {
+            display: grid;
+            min-height: 100vh;
+            place-items: center;
             margin: 0;
-            padding: 2.5rem 1.5rem;
-            font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            padding: clamp(1rem, 5vw, 3rem);
+            font-family: Inter, system-ui, sans-serif;
             line-height: 1.6;
-            background: rgb(var(--kl-surface-muted));
-            color: rgb(var(--kl-ink));
+            background: rgb(var(--kl-background));
+            color: rgb(var(--kl-ink-muted));
         }
-        .card {
-            max-width: 40rem;
-            margin: 0 auto;
+        .kl-error-card {
+            width: 100%;
+            max-width: 38rem;
+            min-width: 0;
             background: rgb(var(--kl-surface));
-            border: 1px solid #e2e5ea;
-            border-radius: 12px;
-            padding: 2rem;
+            border: 1px solid rgb(var(--kl-border-soft));
+            border-radius: 1.5rem;
+            padding: clamp(1.25rem, 5vw, 2.5rem);
+            overflow-wrap: anywhere;
         }
-        .tag {
+        .kl-error-heading { margin-bottom: 1.25rem; text-align: center; }
+        .kl-error-mascot { margin: 0 auto .75rem; line-height: 0; }
+        .kl-error-tag {
             display: inline-block;
             font-size: .75rem;
             font-weight: 600;
             letter-spacing: .04em;
             text-transform: uppercase;
-            color: #8a4b00;
-            background: #fff4e0;
-            border: 1px solid #ffd9a0;
+            color: rgb(var(--kl-on-warning-container));
+            background: rgb(var(--kl-warning-container));
+            border: 1px solid rgb(var(--kl-brand-yellow));
             border-radius: 999px;
-            padding: .2rem .6rem;
-            margin-bottom: .9rem;
+            padding: .25rem .75rem;
         }
-        h1 { margin: 0 0 .5rem; font-size: 1.4rem; }
-        h2 { font-size: .95rem; margin: 1.6rem 0 .5rem; }
+        h1, h2, strong { color: rgb(var(--kl-ink)); }
+        h1 { margin: .75rem 0 0; font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.2; font-weight: 600; letter-spacing: -.025em; }
+        h2 { font-size: 1rem; margin: 1.6rem 0 .5rem; }
         p { margin: 0 0 1rem; }
-        code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; }
-        code { background: #f0f1f4; border-radius: 4px; padding: .1rem .3rem; }
+        code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: .875rem; }
+        code { background: rgb(var(--kl-table-head)); border-radius: .25rem; padding: .1rem .3rem; }
         pre {
-            background: #1f2430;
-            color: #e8eaed;
-            border-radius: 8px;
+            background: rgb(var(--kl-table-head));
+            border: 1px solid rgb(var(--kl-border-soft));
+            color: rgb(var(--kl-ink));
+            border-radius: 1rem;
             padding: .8rem 1rem;
             overflow-x: auto;
         }
         ol { margin: 0; padding-left: 1.2rem; }
         li { margin-bottom: .6rem; }
-        .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.4rem 0 .5rem; }
+        .kl-error-actions { display: flex; flex-wrap: wrap; gap: .625rem; margin-top: 1.5rem; }
         .btn {
-            display: inline-block;
+            display: inline-flex;
+            min-height: 48px;
+            min-width: 48px;
+            align-items: center;
+            justify-content: center;
             font: inherit;
             font-weight: 600;
             text-decoration: none;
-            border-radius: 8px;
-            padding: .65rem 1.1rem;
+            text-align: center;
+            border-radius: 999px;
+            padding: .625rem 1.25rem;
             cursor: pointer;
         }
-        .btn-primary { background: rgb(var(--kl-accent)); color: rgb(var(--kl-on-accent)); border: 1px solid rgb(var(--kl-accent)); }
+        .btn-primary { background: rgb(var(--kl-primary)); color: rgb(var(--kl-on-primary)); border: 1px solid rgb(var(--kl-primary)); }
         .btn-primary:hover { filter: brightness(.94); }
         .btn:focus-visible { outline: 3px solid rgb(var(--kl-focus)); outline-offset: 2px; }
-        .btn-quiet { background: rgb(var(--kl-surface)); color: rgb(var(--kl-ink)); border: 1px solid #d5d8de; }
+        .btn-quiet { background: rgb(var(--kl-surface)); color: rgb(var(--kl-primary)); border: 1px solid rgb(var(--kl-border)); }
         .btn-quiet:hover { background: rgb(var(--kl-surface-muted)); }
-        .muted { color: #6b7280; font-size: .85rem; }
+        .muted { color: rgb(var(--kl-ink-muted)); font-size: .875rem; }
+        .kl-error-footnote { margin: 1rem 0 0; }
     </style>
 </head>
 <body>
-<div class="card">
-    @if($tag)<span class="tag">{{ $tag }}</span>@endif
-    @if($heading)<h1>{{ $heading }}</h1>@endif
-
-    <div style="margin: 0 0 1rem;">{{-- Friendly mascot, no database access required --}}<x-mascot mascot="kido" state="question" :size="96" /></div>
+<main class="kl-error-card">
+    <header class="kl-error-heading">
+        <div class="kl-error-mascot"><x-mascot mascot="kido" state="question" :size="96" /></div>
+        @if($tag)<span class="kl-error-tag">{{ $tag }}</span>@endif
+        @if($heading)<h1>{{ $heading }}</h1>@endif
+    </header>
 
     {{ $slot }}
 
-    <div class="actions">
+    <div class="kl-error-actions">
         {{ $actions }}
         <a class="btn {{ $homeClass }}" href="{{ $homeUrl }}">{{ $homeLabel }}</a>
     </div>
 
-    @if($footnote)<p class="muted">{{ $footnote }}</p>@endif
-</div>
+    @if($footnote)<p class="muted kl-error-footnote">{{ $footnote }}</p>@endif
+</main>
 </body>
 </html>

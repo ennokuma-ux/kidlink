@@ -17,10 +17,9 @@
     <link href="{{ \App\Support\Asset::v('css/mascot.css') }}" rel="stylesheet">
     <link href="{{ \App\Support\Asset::v('css/icons.css') }}" rel="stylesheet">
     <x-swal-lazy :prefetch="auth()->check()" />
-    {{-- Alpine is only used behind the login; the landing and sign-in pages skip its 56 KB. --}}
-    @auth
+    @if(auth()->check() || View::hasSection('needs-alpine'))
     <script defer src="{{ \App\Support\Asset::v('js/alpine.min.js') }}"></script>
-    @endauth
+    @endif
     <script defer src="{{ \App\Support\Asset::v('js/mascot.js') }}"></script>
     <style>
         body { font-family: 'Inter', sans-serif; }

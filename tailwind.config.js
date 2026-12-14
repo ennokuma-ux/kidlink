@@ -2,6 +2,7 @@ export default {
     content: [
         './app/**/*.php',
         './resources/views/**/*.blade.php',
+        './lang/*/landing.php',
         './public/js/ajax-filters.js',
         './public/js/confirm-swal.js',
         './public/js/dash-views.js',

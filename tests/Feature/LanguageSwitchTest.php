@@ -194,20 +194,21 @@ class LanguageSwitchTest extends TestCase
         }
     }
 
-    /** The login form is static UI text, so it has to switch too. */
-    public function test_the_login_page_translates_its_form()
+    // Verifies that the revised sign-in heading, action and form still follow the locale.
+    public function test_the_login_page_translates_its_form(): void
     {
         $response = $this->withSession(['locale' => 'fil'])
             ->get('/login')
             ->assertOk();
 
-        $response->assertSee('Maligayang Pagbabalik');
-        $response->assertSee('Mag-sign In');
+        $response->assertSee('Mag-sign in sa KidLink');
+        $response->assertSee('Mag-sign in bilang Super Admin');
+        $response->assertSee('Panatilihin akong naka-sign in');
         $response->assertSee('Wala pang account?');
         $response->assertSee('placeholder="Ilagay ang iyong email"', false);
         $response->assertSee('placeholder="Ilagay ang iyong password"', false);
-        $response->assertDontSee('Welcome Back');
-        $response->assertDontSee('>Sign In<');
+        $response->assertDontSee('Sign in to KidLink');
+        $response->assertDontSee('Sign in as Super Admin');
     }
 
     /** Dashboard card labels are not navigation, but they are static UI. */

@@ -63,5 +63,11 @@ class AppServiceProvider extends ServiceProvider
             function (LayoutView $view): void {
                 $view->with('activeSchoolYear', auth()->check() ? $this->app->make(ActiveSchoolYear::class)->get() : null);
             });
+
+        View::composer('auth.login',
+            // Supplies the public sign-in subtitle with the current school year.
+            function (LayoutView $view): void {
+                $view->with('activeSchoolYear', $this->app->make(ActiveSchoolYear::class)->get());
+            });
     }
 }
