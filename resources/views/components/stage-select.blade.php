@@ -5,17 +5,21 @@
     'levels' => [],
     'totalScore' => 0,
     'tagline' => null, // override for games whose tagline lives outside lang/game.php
+    'childShell' => false,
 ])
 
 @php
     $mapArt = config("kidlink.games.maps.{$topic}");
     $catalogGame = \App\Games\GameCatalog::game($game);
+    $current = collect($levels)->firstWhere('current', true) ?? collect($levels)->first();
 @endphp
 
 @push('styles')
 <style>
-    * { font-family: 'Nunito', sans-serif; }
-    h1, h2, h3, h4 { font-family: 'Fredoka One', cursive; }
+    @unless($childShell)
+        * { font-family: 'Nunito', sans-serif; }
+        h1, h2, h3, h4 { font-family: 'Fredoka One', cursive; }
+    @endunless
 
     .ss-page {
         --ss-accent: rgb(var(--kl-primary));
@@ -134,8 +138,20 @@
 {{-- Welcome mascot: Kido for boys, Linka for girls --}}
 <x-mascot float bounce state="start" :size="230" />
 
-<div class="ss-page bg-kl-surface-muted p-4 md:p-8">
+@if($childShell)
+    <x-child.game-header :game="$game" :level="$current['number'] ?? 0" :tier="$current['tier'] ?? null" stage-select>
+        <x-game-audio />
+    </x-child.game-header>
+@endif
+
+<div @class(['ss-page bg-kl-surface-muted p-4 md:p-8', 'kl-child-stage kl-child-topic-'.$topic => $childShell])>
     <div class="mx-auto max-w-7xl">
+        @if($childShell)
+            <div class="kl-child-card mb-5 flex flex-wrap items-center justify-between gap-3 p-4">
+                <p class="text-sm text-kl-ink-muted">{{ $tagline ?? __('game.'.$lang.'_tagline') }}</p>
+                <span class="kl-child-pill kl-child-tint">{{ __('game.score_label') }} {{ $totalScore }}</span>
+            </div>
+        @else
         <div class="mb-6 ss-header">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-4">
@@ -157,6 +173,7 @@
                 </div>
             </div>
         </div>
+        @endif
 
         <x-games-switcher :topic="$topic" :current="$game" />
 
@@ -181,7 +198,7 @@
                     $tag = $level['unlocked'] ? 'a' : 'div';
                 @endphp
                 <{{ $tag }} @if($level['unlocked']) href="{{ $level['route'] }}" @endif
-                    class="ss-node {{ $level['unlocked'] ? 'is-open' : 'is-locked' }} {{ $state }}"
+                    class="ss-node {{ $level['unlocked'] ? 'is-open kl-focus' : 'is-locked' }} {{ $state }}"
                     style="left: {{ $level['left'] }}; top: {{ $level['top'] }};"
                     title="{{ $title }}" aria-label="{{ $title }}" data-stage="{{ $level['number'] }}"
                     @if($level['current']) aria-current="step" @endif>
@@ -206,10 +223,7 @@
                 </{{ $tag }}>
             @endforeach
 
-            @php
-                $current = collect($levels)->firstWhere('current', true) ?? collect($levels)->first();
-                $last = collect($levels)->last();
-            @endphp
+            @php($last = collect($levels)->last())
             @if($current)
                 <div class="ss-here" style="left: {{ $current['left'] }}; top: {{ $current['top'] }};"><span></span></div>
             @endif

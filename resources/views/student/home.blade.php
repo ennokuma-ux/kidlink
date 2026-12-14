@@ -1,16 +1,17 @@
 @extends('layouts.app')
 
 @section('title', __('student.home_title'))
-@section('body-class', 'theme-child bg-kl-background text-kl-ink')
+@section('body-class', 'kl-child-shell')
+@section('child-shell', '1')
 
 @section('content')
-@php
-    $homeStats = ['total_points' => $totalPoints, 'games_played' => $totalGames, 'streak' => $streak, 'avg_score' => $avgScore];
-@endphp
-<main class="mx-auto min-h-screen max-w-6xl space-y-6 px-4 py-5 sm:px-6" x-data="{
+<div x-data="{
     stats: @js($homeStats),
     notices: @js($notificationIndicators),
     label: @js(__('notifications.count', ['count' => '{count}'])),
+    topic: 'all',
+    todayOne: @js(trans_choice('child_game.points_today', 1, ['count' => '{count}'])),
+    todayMany: @js(trans_choice('child_game.points_today', 0, ['count' => '{count}'])),
     timer: null,
     pending: false,
     // Refreshes stats and notification indicators in the same request.
@@ -38,147 +39,146 @@
         clearInterval(this.timer);
     }
 }" @focus.window="refresh()" @visibilitychange.document="refresh()">
-    <header class="flex flex-wrap items-center justify-between gap-3">
+    <x-child.topbar :student="$student">
         <x-game-audio :student="$student" />
         <a href="{{ route('notifications.index') }}" data-child-notifications data-unread-count="{{ $notificationIndicators['unread'] }}"
-            class="kl-focus relative inline-flex size-16 shrink-0 items-center justify-center rounded-2xl border border-kl-border bg-kl-surface text-kl-ink"
+            class="kl-focus relative inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-kl-border bg-kl-surface-muted text-kl-ink"
             @if(!$notificationIndicators['unread']) style="display:none" @endif
             x-show="notices.unread > 0" :data-unread-count="notices.unread"
             aria-label="{{ __('notifications.count', ['count' => $notificationIndicators['unread']]) }}" :aria-label="label.replace('{count}', notices.unread)">
-            <x-notifications.bell-icon class="size-9" />
-            <span aria-hidden="true" class="absolute -right-2 -top-2 rounded-full bg-kl-accent px-2 text-xl font-black text-kl-on-accent"
+            <x-notifications.bell-icon class="size-6" />
+            <span aria-hidden="true" class="absolute -right-2 -top-2 rounded-full bg-kl-accent px-2 font-black text-kl-on-accent"
                 x-text="notices.unread > 99 ? '99+' : notices.unread">{{ $notificationIndicators['unread'] > 99 ? '99+' : $notificationIndicators['unread'] }}</span>
         </a>
-        @if(session('parent_user_id'))
-            <x-ui.button :href="route('child-mode.exit-form')" variant="secondary" size="sm">
-                {{ __('student.exit_child_mode') }}
-            </x-ui.button>
-        @endif
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <x-ui.button type="submit" variant="secondary" size="sm">
-                <svg aria-hidden="true" class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                </svg>
-                {{ __('student.logout') }}
-            </x-ui.button>
-        </form>
-    </header>
+    </x-child.topbar>
 
-    <x-ui.card class="flex flex-wrap items-center gap-4 border-kl-primary/35">
-        <x-mascot :mascot="\App\Support\Mascot::forSex($student->sex)" :size="80" state="happy" aria-hidden="true" />
-        <div class="min-w-0 flex-1 basis-40">
-            <h1 class="text-3xl font-extrabold text-kl-ink" style="font-family: 'Fredoka One', cursive;">{{ __('student.my_games') }}</h1>
-            <p id="student-game-instruction" class="mt-1 text-lg text-kl-ink-muted">
-                {{ $games ? __('design.choose_game') : __('design.no_games_hint') }}
-            </p>
-        </div>
-        <div id="student-speech-control" hidden>
-            <x-ui.button id="student-read-aloud" variant="secondary" :aria-label="__('design.read_instruction')"
-                aria-describedby="student-game-instruction" data-read-aloud>
-                <svg aria-hidden="true" class="size-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5 6 9H3v6h3l5 4V5zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
-                </svg>
-                {{ __('design.read_aloud') }}
-            </x-ui.button>
-        </div>
-    </x-ui.card>
+    <main class="mx-auto max-w-screen-2xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+        <section class="kl-child-card kl-child-topic-letters kl-child-tint kl-child-topic-border flex flex-wrap items-center gap-4 p-5 sm:p-6">
+            <div class="flex shrink-0 items-center -space-x-2" aria-hidden="true">
+                <x-mascot mascot="kido" :size="64" circle class="kl-child-avatar border-kl-brand-blue" />
+                <x-mascot mascot="linka" :size="64" circle class="kl-child-avatar border-kl-brand-purple" />
+            </div>
+            <div class="min-w-0 flex-1 basis-56">
+                <h1 class="text-2xl font-bold">{{ __('child_game.pick_game') }}</h1>
+                <p id="student-game-instruction" class="mt-1">
+                    {{ __('child_game.pick_game_hint', ['section' => $student->section_display]) }}
+                </p>
+            </div>
+            <span class="kl-child-pill border border-kl-brand-yellow bg-kl-surface text-kl-ink sm:text-lg" data-child-points-today>
+                <x-icon name="star" class="text-kl-warning" />
+                <span x-text="(stats.points_today === 1 ? todayOne : todayMany).replace('{count}', stats.points_today)">{{ trans_choice('child_game.points_today', $homeStats['points_today']) }}</span>
+            </span>
+            <div id="student-speech-control" hidden>
+                <x-ui.button id="student-read-aloud" variant="secondary" size="sm" :aria-label="__('design.read_instruction')"
+                    aria-describedby="student-game-instruction" data-read-aloud>
+                    <svg aria-hidden="true" class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5 6 9H3v6h3l5 4V5zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
+                    </svg>
+                    {{ __('design.read_aloud') }}
+                </x-ui.button>
+            </div>
+        </section>
 
-    @if($games)
-        <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            @foreach($games as $game)
-                @php
-                    $gameName = __('tutorial_stage.games.'.$game['slug'].'.name');
-                @endphp
-                <li class="min-w-0">
-                    <a href="{{ route('student.games.' . $game['slug'] . '.stage-select') }}"
-                        class="kl-touch kl-focus group flex h-full flex-col rounded-2xl border border-kl-border/60 bg-kl-surface text-kl-ink shadow-sm transition hover:shadow-md"
-                        aria-labelledby="home-game-{{ $game['slug'] }}">
-                        <div class="relative flex h-28 shrink-0 items-center justify-center rounded-t-2xl text-5xl"
-                            style="background-color: rgb(var(--kl-topic-{{ $game['topic'] }}));">
-                            <x-game-icon :game="$game" class="size-20" />
+        <div role="group" aria-label="{{ __('child_game.categories') }}" class="flex flex-wrap gap-2">
+            <button type="button" class="kl-child-filter kl-focus" data-child-category="all" data-count="{{ count($games) }}"
+                @click="topic = 'all'" aria-pressed="true" :aria-pressed="topic === 'all'">
+                {{ trans_choice('child_game.all_games', count($games)) }}
+            </button>
+            @foreach($topicCounts as $gameTopic => $count)
+                <button type="button" class="kl-child-filter kl-focus" data-child-category="{{ $gameTopic }}" data-count="{{ $count }}"
+                    @click="topic = @js($gameTopic)" aria-pressed="false" :aria-pressed="topic === @js($gameTopic)">
+                    {{ __('child_game.topic_count', ['topic' => __('child_game.topics.'.$gameTopic), 'count' => $count]) }}
+                </button>
+            @endforeach
+        </div>
+
+        @if($games)
+            <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-child-game-grid>
+                @foreach($games as $game)
+                    <li class="kl-child-card kl-child-topic-border kl-child-topic-{{ $game['topic'] }} flex min-w-0 flex-col p-5 text-center sm:p-6"
+                        data-child-game="{{ $game['slug'] }}" data-child-topic="{{ $game['topic'] }}"
+                        x-show="topic === 'all' || topic === @js($game['topic'])">
+                        <div class="flex min-h-7 flex-wrap justify-end gap-2">
                             <span data-game-ribbon="{{ $game['slug'] }}" data-new="{{ in_array($game['slug'], $notificationIndicators['new_games'], true) ? 'true' : 'false' }}"
                                 @unless(in_array($game['slug'], $notificationIndicators['new_games'], true)) style="display:none" @endunless
                                 x-show="notices.new_games.includes(@js($game['slug']))"
-                                class="absolute right-2 top-2 rounded-lg bg-kl-accent px-2 py-1 text-base font-extrabold text-kl-on-accent">{{ __('notifications.new_game') }}</span>
-                        </div>
-                        <div class="flex flex-1 flex-col gap-3 p-4">
-                            <div>
-                                <h2 id="home-game-{{ $game['slug'] }}" class="text-xl font-bold">{{ $gameName }}</h2>
-                                <p class="mt-1 text-sm text-kl-ink-muted">{{ __('tutorial_stage.games.'.$game['slug'].'.goal') }}</p>
-                            </div>
-                            <p class="text-sm font-semibold text-kl-ink-muted">
-                                @if($game['played'] > 0)
-                                    {{ __('student.level') }} {{ $game['highestLevel'] }} &middot; {{ number_format($game['points']) }} {{ __('student.pts') }}
-
-                                @endif
-                            </p>
-                            <span class="kl-touch mt-auto inline-flex items-center justify-center gap-2 rounded-xl bg-kl-primary px-3 text-lg font-bold text-kl-on-primary group-hover:brightness-110">
-                                <x-icon name="game-controller" />
-                                {{ $game['played'] > 0 ? __('student.continue') : __('student.play') }}
+                                class="kl-child-pill bg-kl-info-container text-kl-on-info-container">{{ __('notifications.new_game') }}</span>
+                            <span class="kl-child-pill kl-child-tint" data-child-game-level="{{ $game['highestLevel'] }}">
+                                {{ $game['highestLevel'] > 0 ? __('child_game.level', ['level' => $game['highestLevel']]) : __('child_game.new') }}
                             </span>
                         </div>
-                    </a>
-                </li>
-            @endforeach
-        </ul>
-    @else
-        <x-ui.card>
-            <x-ui.empty-state :message="__('design.no_games')" icon="game-controller" />
-        </x-ui.card>
-    @endif
-
-    <x-ui.card>
-        <h2 class="text-xl font-bold">{{ $student->first_name }} {{ $student->last_name }}</h2>
-        <p class="mt-1 text-sm text-kl-ink-muted">{{ __('student.age') }} {{ $student->age }} {{ __('student.years_word') }} | {{ __('student.class_label') }} {{ $student->class_name ? $student->section_display : __('design.not_available') }} | {{ __('student.hand_label') }} {{ $student->handLabel() }}</p>
-    </x-ui.card>
-
-    @php
-        $statLabels = [
-            'total_points' => __('student.stat_total_points'),
-            'games_played' => __('student.stat_games_played'),
-            'streak' => __('student.stat_win_streak'),
-            'avg_score' => __('student.stat_avg_score'),
-        ];
-    @endphp
-    <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
-        @foreach($homeStats as $key => $value)
-            @php
-                $suffix = $key === 'avg_score' ? '%' : '';
-            @endphp
-            <x-ui.card>
-                <p class="text-sm font-semibold text-kl-ink-muted">{{ $statLabels[$key] }}</p>
-                <p class="mt-1 text-2xl font-bold tabular-nums" x-text="stats.{{ $key }} + '{{ $suffix }}'">{{ $value }}{{ $suffix }}</p>
-            </x-ui.card>
-        @endforeach
-    </div>
-
-    @if($recentActivity->isNotEmpty())
-        <x-ui.card>
-            <h2 class="text-xl font-bold">{{ __('student.recent_activity') }}</h2>
-            <ul class="mt-2 divide-y divide-kl-border/40">
-                @foreach($recentActivity as $activity)
-                    @php
-                        $activityGame = \App\Games\GameCatalog::game($activity->game_type);
-                    @endphp
-                    <li class="flex items-center gap-3 py-3">
-                        <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-kl-surface-muted text-xl text-kl-primary">
-                            <x-icon :name="$activityGame['icon'] ?? 'game-controller'" />
-                        </span>
-                        <div class="min-w-0 flex-1">
-                            <p class="font-semibold">
-                                {{ $activityGame ? __('tutorial_stage.games.'.$activityGame['slug'].'.name') : __('design.unknown_game') }}
-                                &middot; {{ __('student.level') }} {{ $activity->level }}
-                            </p>
-                            <p class="text-sm text-kl-ink-muted">{{ $activity->created_at->diffForHumans() }}</p>
+                        <div class="kl-child-tint mx-auto mb-4 mt-3 grid size-20 place-items-center rounded-3xl border border-kl-border">
+                            <x-game-icon :game="$game" class="size-16" />
                         </div>
-                        <span class="text-sm font-bold text-kl-success">+{{ $activity->points_earned }} {{ __('student.pts') }}</span>
+                        <h2 id="home-game-{{ $game['slug'] }}" class="text-xl font-bold sm:text-2xl">{{ \App\Games\GameCatalog::childTitle($game) }}</h2>
+                        <p class="mb-4 mt-1 flex-1 text-sm text-kl-ink-muted sm:text-base">{{ $game['desc'] }}</p>
+                        <x-ui.button :href="route('student.games.'.$game['slug'].'.stage-select')" class="w-full"
+                            aria-labelledby="play-game-{{ $game['slug'] }} home-game-{{ $game['slug'] }}">
+                            <x-icon name="play-circle" />
+                            <span id="play-game-{{ $game['slug'] }}">{{ __('child_game.play_now') }}</span>
+                        </x-ui.button>
                     </li>
                 @endforeach
             </ul>
-        </x-ui.card>
-    @endif
-</main>
+            <div class="kl-child-card p-5" x-cloak x-show="topic !== 'all' && !(@js($topicCounts)[topic])">
+                <x-ui.empty-state :message="__('design.no_games')" icon="game-controller" />
+            </div>
+        @else
+            <div class="kl-child-card p-5">
+                <x-ui.empty-state :message="__('design.no_games')" icon="game-controller">
+                    <x-slot:action><p class="text-sm text-kl-ink-muted">{{ __('design.no_games_hint') }}</p></x-slot:action>
+                </x-ui.empty-state>
+            </div>
+        @endif
+
+        @php
+            $statLabels = [
+                'total_points' => __('student.stat_total_points'),
+                'games_played' => __('student.stat_games_played'),
+                'streak' => __('student.stat_win_streak'),
+                'avg_score' => __('student.stat_avg_score'),
+            ];
+        @endphp
+        <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+            @foreach($statLabels as $key => $label)
+                @php($suffix = $key === 'avg_score' ? '%' : '')
+                <div class="kl-child-card p-5">
+                    <p class="text-sm font-semibold text-kl-ink-muted">{{ $label }}</p>
+                    <p class="mt-1 text-2xl font-bold tabular-nums" x-text="stats.{{ $key }} + '{{ $suffix }}'">{{ $homeStats[$key] }}{{ $suffix }}</p>
+                </div>
+            @endforeach
+        </div>
+
+        @if($recentActivity->isNotEmpty())
+            <section class="kl-child-card p-5">
+                <h2 class="text-xl font-bold">{{ __('student.recent_activity') }}</h2>
+                <ul class="mt-2 divide-y divide-kl-border/40">
+                    @foreach($recentActivity as $activity)
+                        @php($activityGame = \App\Games\GameCatalog::game($activity->game_type))
+                        <li class="flex items-center gap-3 py-3">
+                            <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-kl-surface-muted text-xl text-kl-primary">
+                                <x-icon :name="$activityGame['icon'] ?? 'game-controller'" />
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <p class="font-semibold">
+                                    {{ $activityGame ? \App\Games\GameCatalog::childTitle($activityGame) : __('design.unknown_game') }}
+                                    &middot; {{ __('child_game.level', ['level' => $activity->level]) }}
+                                </p>
+                                <p class="text-sm text-kl-ink-muted">{{ $activity->created_at->diffForHumans() }}</p>
+                            </div>
+                            <span class="text-sm font-bold text-kl-success">+{{ $activity->points_earned }} {{ __('student.pts') }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
+        <div class="kl-child-card p-5">
+            <h2 class="text-xl font-bold">{{ $student->name }}</h2>
+            <p class="mt-1 text-sm text-kl-ink-muted">{{ __('student.age') }} {{ $student->age }} {{ __('student.years_word') }} | {{ __('student.class_label') }} {{ $student->class_name ? $student->section_display : __('design.not_available') }} | {{ __('student.hand_label') }} {{ $student->handLabel() }}</p>
+        </div>
+    </main>
+</div>
 @endsection
 
 @push('scripts')

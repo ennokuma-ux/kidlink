@@ -121,4 +121,10 @@ class GameCatalog
 
         return null;
     }
+
+    // Uses the Child Mode display title where the team supplied one.
+    public static function childTitle(array $game): string
+    {
+        return trans('child_game.titles')[$game['slug']] ?? $game['name'];
+    }
 }

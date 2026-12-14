@@ -1,156 +1,37 @@
 @extends('layouts.app')
 
 @section('title', $practice ? __('games_progress.practice') : __('game.whats_missing_play_title', ['level' => $level]))
+@section('body-class', 'kl-child-shell kl-child-play')
+@section('child-shell', '1')
 
 @section('content')
-{{-- In-game mascot buddy: reacts to correct/wrong/next-stage feedback --}}
+<x-child.game-header game="whats-missing" :level="$level" :tier="$settings->tier ?? null">
+    <x-game-kit game="whats-missing" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
+</x-child.game-header>
+
 <x-mascot buddy side state="start" :size="200" />
 <x-tutorial-stage :settings="$settings" game="whats-missing" />
-@if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
-<div class="min-h-screen bg-kl-surface-muted p-4 md:p-8">
-    <div class="mx-auto max-w-4xl">
-        <div class="mb-5 flex flex-wrap items-center gap-3">
-            <x-game-map-link game="whats-missing" />
-            <div>
-                <h1 class="text-2xl font-bold text-gray-800" style="font-family: 'Fredoka One', cursive;">{{ $levelData['title'] }}</h1>
-                <p class="text-sm text-gray-500 mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
-                @unless($practice)<x-game-stage-help game="whats-missing" />@endunless
-            </div>
-            <div class="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2">
-                <x-game-kit game="whats-missing" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
-            </div>
+<main class="mx-auto max-w-[70rem] px-4 py-6 sm:px-6 sm:py-8">
+    <div class="kl-child-game kl-child-topic-numbers space-y-6">
+        <x-child.round-card :total="$totalRounds" :instruction="__('game.instructions_whats_missing')" />
+
+        <div id="arena" class="space-y-6">
+            <x-child.prompt-card :label="__('child_game.look_at_sequence')" :caption="__('child_game.missing_prompt')">
+                <div id="sequence" class="kl-child-prompt-items"></div>
+            </x-child.prompt-card>
+            <div id="choices" class="kl-child-answer-grid"></div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
-            <span class="bg-[#eaf4fb] text-[#146aa3] border-2 border-[#a9d2ec] px-3 py-1 rounded-full text-xs font-extrabold">{{ __('game.round') }} <span id="roundNum">1</span> / <span id="roundTotal">{{ $totalRounds }}</span></span>
-            @unless($practice)
-            <div class="bg-white rounded-xl shadow-sm px-5 py-2 border border-gray-200 flex items-center gap-2">
-                <span class="text-gray-500 font-semibold text-sm">{{ __('game.score_label') }}</span>
-                <span class="text-2xl font-bold text-gray-800" id="scoreDisplay">{{ $score ?? 0 }}</span>
-                <span class="text-gray-500 font-medium text-sm">/ {{ $levelData['questions'] }}</span>
-            </div>
-            <span class="inline-flex items-center gap-1.5 bg-white rounded-xl shadow-sm px-5 py-2 border border-gray-200">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#ff595e]"></span>
-                <span class="text-gray-500 font-semibold text-sm">{{ __('game.mistakes_label') }}</span>
-                <span class="font-bold text-gray-800 text-sm" id="mistakesDisplay">{{ $mistakes ?? 0 }}</span>
-            </span>
-            @endunless
-        </div>
-
-        <div id="arena" class="mx-auto" style="width: min(92vw, 640px);">
-            <div class="bg-white border-2 border-gray-200 rounded-3xl p-6 md:p-8 mb-6 shadow-lg text-center">
-                <div id="sequence" class="flex flex-wrap justify-center items-center gap-4 md:gap-5" style="min-height: 80px;"></div>
-            </div>
-            <div id="choices" class="flex flex-wrap justify-center items-center gap-3 md:gap-4" style="min-height: 80px;"></div>
-        </div>
-
-        <div class="text-center mt-6" style="min-height: 44px;">
-            <p id="feedbackText" class="text-lg font-bold text-gray-500 transition-all">{{ __('game.instructions_whats_missing') }}</p>
-        </div>
+        <p id="feedbackText" class="min-h-6 text-center font-bold text-kl-ink-muted" role="status">{{ __('game.instructions_whats_missing') }}</p>
+        <x-child.stage-details game="whats-missing" :level-data="$levelData" :practice="$practice" :score="$score ?? 0" :mistakes="$mistakes ?? 0" />
     </div>
-</div>
+</main>
 
-<style>
-.number-box {
-    width: clamp(56px, 10vw, 72px);
-    height: clamp(56px, 10vw, 72px);
-    border-radius: 16px;
-    background: #f8fafc;
-    border: 3px solid #d6eaf7;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: clamp(1.75rem, 5vw, 2.5rem);
-    color: #1f2937;
-    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.08);
-    transition: all 0.2s ease;
-}
-.number-box.empty {
-    background: #fef3c7;
-    border: 3px dashed #ffca3a;
-    color: transparent;
-    position: relative;
-}
-.number-box.empty::after {
-    content: '?';
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #b45309;
-    font-size: clamp(2rem, 5vw, 2.75rem);
-}
-.number-box.revealed {
-    background: #ecf7d6;
-    border-color: #6fa51c;
-    color: #166534;
-    transform: scale(1.08);
-}
-.choice-btn {
-    min-width: clamp(48px, 10vw, 64px);
-    min-height: clamp(48px, 10vw, 64px);
-    padding: 0 12px;
-    border-radius: 9999px;
-    background: white;
-    border: 3px solid #d6eaf7;
-    color: #1f2937;
-    font-weight: 800;
-    font-size: clamp(1.25rem, 4vw, 1.75rem);
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-    cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-    user-select: none;
-}
-.choice-btn:hover {
-    transform: scale(1.06);
-    border-color: #1982c4;
-    box-shadow: 0 8px 18px rgba(59, 130, 246, 0.15);
-}
-.choice-btn:active {
-    transform: scale(0.98);
-}
-.choice-btn.correct {
-    background: #8ac926;
-    border-color: #6fa51c;
-    color: white;
-    pointer-events: none;
-}
-.choice-btn.wrong {
-    background: #ff595e;
-    border-color: #b91c1c;
-    color: white;
-    pointer-events: none;
-    animation: shake 0.4s ease;
-}
-@keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-8px); }
-    50% { transform: translateX(8px); }
-    75% { transform: translateX(-5px); }
-}
-.celebration {
-    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    font-size: 3.5rem; z-index: 1000; pointer-events: none;
-    animation: floatUp 1s ease-out forwards;
-}
-@keyframes floatUp {
-    0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
-    30% { opacity: 1; transform: translate(-50%, -55%) scale(1.15); }
-    100% { opacity: 0; transform: translate(-50%, -120%) scale(1); }
-}
-.overlay-card {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.4);
-    display: flex; align-items: center; justify-content: center;
-    z-index: 900; backdrop-filter: blur(4px);
-}
-.overlay-card .card {
-    background: white; border-radius: 24px; padding: 40px 48px;
-    text-align: center; max-width: 400px; box-shadow: 0 24px 60px rgba(0,0,0,0.25);
-}
-</style>
+<template id="child-answer-template">
+    <x-child.answer-tile class="choice-btn" :caption="__('child_game.tap_number')" />
+</template>
+@endsection
 
 @push('scripts')
 <script>
@@ -185,22 +66,28 @@
     const scoreDisplay = document.getElementById('scoreDisplay');
     const mistakesDisplay = document.getElementById('mistakesDisplay');
     const roundNumEl = document.getElementById('roundNum');
+    const progressFill = document.getElementById('progressFill');
+    const answerTemplate = document.getElementById('child-answer-template');
 
     function showCelebration(name) {
         if (window.KidLinkFx) KidLinkFx.celebrate(name);
     }
 
+    // Updates the visible and announced response to a choice.
     function setFeedback(message, color) {
         feedbackText.textContent = message;
-        feedbackText.style.color = color || '#6b7280';
+        feedbackText.style.color = color || '';
     }
 
+    // Renders the score, mistakes and progress from the current game state.
     function updateHUD() {
         scoreDisplay.textContent = score;
         mistakesDisplay.textContent = mistakes;
         roundNumEl.textContent = currentRound + 1;
+        progressFill.value = currentRound + 1;
     }
 
+    // Draws the number sequence and the answer tiles for its gap.
     function loadRound(roundIndex) {
         const round = rounds[roundIndex];
         playing = true;
@@ -217,19 +104,17 @@
         });
 
         choicesEl.innerHTML = '';
-        round.choices.forEach(function (choice) {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'choice-btn';
-            btn.textContent = choice;
+        for (const choice of round.choices) {
+            const btn = answerTemplate.content.firstElementChild.cloneNode(true);
+            btn.querySelector('[data-child-answer-glyph]').textContent = choice;
             btn.addEventListener('click', function () {
                 handleChoice(btn, choice, round);
             });
             choicesEl.appendChild(btn);
-        });
+        }
 
         updateHUD();
-        setFeedback(L.instructions_whats_missing, '#6b7280');
+        setFeedback(L.instructions_whats_missing);
     }
 
     function revealAnswer(round) {
@@ -257,7 +142,7 @@
             revealAnswer(round);
             score++;
             window.KidLinkGame.answer(true);
-            setFeedback(L.missing_found.replace(':number', round.answer), '#8ac926');
+            setFeedback(L.missing_found.replace(':number', round.answer), 'rgb(var(--kl-success))');
             showCelebration('star');
             disableChoices();
             setTimeout(function () {
@@ -267,7 +152,7 @@
             btn.classList.add('wrong');
             mistakes++;
             window.KidLinkGame.answer(false);
-            setFeedback(L.missing_try_again, '#ff595e');
+            setFeedback(L.missing_try_again, 'rgb(var(--kl-danger))');
             setTimeout(function () {
                 btn.classList.remove('wrong');
             }, 500);
@@ -287,11 +172,10 @@
         }, 700);
     }
 
+    // Shows the completion feedback and passes the result to the shared game kit.
     function finishLevel() {
         showCelebration('sparkles');
-        setFeedback(L.level_complete_whats_missing, '#1982c4');
-
-        // The result card shows at once; the score is saved behind it.
+        setFeedback(L.level_complete_whats_missing, 'rgb(var(--kl-success))');
         KidLinkGame.finish({ score: score, total: totalQuestions, mistakes: mistakes });
     }
 
@@ -315,4 +199,3 @@
     loadRound(0);
 </script>
 @endpush
-@endsection

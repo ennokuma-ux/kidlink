@@ -30,6 +30,13 @@
             @endif
         }
     @endforeach
+    @foreach(config('kidlink.games.topic_themes') as $topic => $tokens)
+        .kl-child-topic-{{ $topic }} {
+            --kl-child-topic-border: var(--kl-{{ $tokens['border'] }});
+            --kl-child-topic-surface: var(--kl-{{ $tokens['surface'] }});
+            --kl-child-topic-ink: var(--kl-{{ $tokens['ink'] }});
+        }
+    @endforeach
     .theme-child {
         @foreach($theme['child'] as $role => $hex)
             --kl-{{ $role }}: {{ $channels($hex) }};

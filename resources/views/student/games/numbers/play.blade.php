@@ -1,322 +1,37 @@
 @extends('layouts.app')
 
 @section('title', $practice ? __('games_progress.practice') : __('game.numbers_play_title', ['level' => $level]))
-
-@push('styles')
-<style>
-    @import url('/css/fonts.css');
-
-    * { font-family: 'Nunito', sans-serif; }
-    h1, h2, h3 { font-family: 'Fredoka One', cursive; }
-
-    .game-bg {
-        min-height: 100vh;
-    }
-
-    .btn-secondary {
-        background: white;
-        color: #5f6873;
-        padding: 10px 20px;
-        border-radius: 10px;
-        font-weight: 700;
-        border: 1px solid #e0e7ef;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-
-    .btn-secondary:hover { border-color: #ffca3a; color: #ffca3a; background: #fffbeb; }
-
-    .btn-primary {
-        background: #ffca3a;
-        color: white;
-        padding: 12px 28px;
-        border-radius: 12px;
-        font-weight: 800;
-        border: none;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        font-size: 1.05rem;
-    }
-
-    .btn-primary:hover { background: #e6b020; }
-
-    .progress-bar { height: 10px; background: #fde68a; border-radius: 6px; overflow: hidden; }
-    .progress-fill {
-        height: 100%;
-        background: linear-gradient(90deg, #ffca3a, #e6b020);
-        border-radius: 6px;
-        transition: width 0.4s ease;
-    }
-
-    .round-badge {
-        background: #fffbeb;
-        color: #e6b020;
-        border: 2px solid #fcd34d;
-        padding: 5px 14px;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 800;
-    }
-
-    .score-display {
-        font-family: 'Fredoka One', cursive;
-        font-size: 2rem;
-        color: #182438;
-    }
-
-    .arena { width: min(92vw, 560px); margin: 0 auto; }
-
-    .board {
-        background: white;
-        border: 3px solid #fcd34d;
-        border-radius: 28px;
-        padding: 32px 20px;
-        box-shadow: 0 12px 30px rgba(245, 158, 11, 0.12);
-        margin-bottom: 22px;
-        text-align: center;
-        min-height: 260px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .question-text {
-        font-family: 'Fredoka One', cursive;
-        font-size: 1.4rem;
-        color: #182438;
-        margin-bottom: 20px;
-    }
-
-    .objects-grid {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 10px;
-        max-width: 360px;
-        margin: 0 auto;
-    }
-
-    .game-object-icon { width: 1em; height: 1em; object-fit: contain; vertical-align: middle; }
-    .object-item {
-        font-size: 2.2rem;
-        animation: popIn 0.3s ease backwards;
-        cursor: pointer;
-        transition: transform 0.15s ease;
-        user-select: none;
-        -webkit-user-select: none;
-        touch-action: manipulation;
-    }
-
-    .object-item:hover { transform: scale(1.2); }
-    .object-item:active { transform: scale(0.9); }
-    .object-item.counted { transform: scale(1.15); filter: brightness(1.1); }
-
-    .fruit-pop {
-        position: absolute;
-        pointer-events: none;
-        font-size: 1.2rem;
-        z-index: 100;
-        animation: fruitBurst 0.6s ease-out forwards;
-    }
-
-    @keyframes fruitBurst {
-        0% { opacity: 1; transform: scale(0.5) translateY(0); }
-        50% { opacity: 1; transform: scale(1.3) translateY(-20px); }
-        100% { opacity: 0; transform: scale(0.8) translateY(-45px); }
-    }
-
-    @keyframes popIn {
-        0% { opacity: 0; transform: scale(0.3) rotate(-10deg); }
-        70% { transform: scale(1.1) rotate(3deg); }
-        100% { opacity: 1; transform: scale(1) rotate(0deg); }
-    }
-
-    .tray {
-        background: white;
-        border: 2px solid #fcd34d;
-        border-radius: 28px;
-        padding: 20px 16px;
-        box-shadow: 0 12px 30px rgba(245, 158, 11, 0.08);
-    }
-
-    .tray-label {
-        text-align: center;
-        font-weight: 700;
-        color: #92400e;
-        margin-bottom: 12px;
-        font-size: 0.9rem;
-    }
-
-    #trayRow {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 12px;
-    }
-
-    .tray-item {
-        width: 72px;
-        height: 72px;
-        border-radius: 18px;
-        background: #fffbeb;
-        border: 2px solid #fcd34d;
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
-        -webkit-user-select: none;
-        user-select: none;
-        touch-action: manipulation;
-        font-family: 'Fredoka One', cursive;
-        font-size: 28px;
-        color: #92400e;
-    }
-
-    .tray-item:hover {
-        transform: scale(1.06);
-        border-color: #ffca3a;
-        box-shadow: 0 10px 22px rgba(245, 158, 11, 0.25);
-        background: #fef3c7;
-    }
-
-    .tray-item.correct {
-        background: #ecf7d6;
-        border-color: #8ac926;
-        color: #15803d;
-        pointer-events: none;
-        transform: scale(1.05);
-        animation: correctPop 0.35s ease;
-    }
-
-    .tray-item.wrong {
-        animation: shake 0.4s ease;
-        border-color: #ff595e;
-        background: #fef2f2;
-        color: #dc2626;
-    }
-
-    @keyframes shake {
-        0%, 100% { transform: translateX(0); }
-        25% { transform: translateX(-9px); }
-        50% { transform: translateX(9px); }
-        75% { transform: translateX(-6px); }
-    }
-
-    @keyframes correctPop {
-        0% { transform: scale(1); }
-        50% { transform: scale(1.15); }
-        100% { transform: scale(1.05); }
-    }
-
-    .celebration {
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        font-size: 3.5rem;
-        z-index: 1000;
-        pointer-events: none;
-        animation: floatUp 1s ease-out forwards;
-    }
-
-    @keyframes floatUp {
-        0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
-        30% { opacity: 1; transform: translate(-50%, -55%) scale(1.15); }
-        100% { opacity: 0; transform: translate(-50%, -120%) scale(1); }
-    }
-
-    .overlay-card {
-        position: fixed;
-        inset: 0;
-        background: rgba(24, 36, 56, 0.55);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 900;
-        backdrop-filter: blur(3px);
-    }
-
-    .overlay-card .card {
-        background: white;
-        border-radius: 24px;
-        padding: 40px 48px;
-        text-align: center;
-        max-width: 420px;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
-        animation: fadeIn 0.3s ease;
-    }
-
-    @keyframes fadeIn {
-        from { opacity: 0; transform: scale(0.92); }
-        to { opacity: 1; transform: scale(1); }
-    }
-
-    .feedback-banner {
-        transition: all 0.3s ease;
-        font-weight: 700;
-    }
-</style>
-@endpush
+@section('body-class', 'kl-child-shell kl-child-play')
+@section('child-shell', '1')
 
 @section('content')
-{{-- In-game mascot buddy: reacts to correct/wrong/next-stage feedback --}}
+<x-child.game-header game="numbers" :level="$level" :tier="$settings->tier ?? null">
+    <x-game-kit game="numbers" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
+</x-child.game-header>
+
 <x-mascot buddy side state="start" :size="200" />
 <x-tutorial-stage :settings="$settings" game="numbers" />
-@if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
-<div class="game-bg bg-kl-surface-muted p-4 md:p-8">
-    <div class="mx-auto max-w-4xl">
-        <div class="mb-5 flex flex-wrap items-center gap-3">
-            <x-game-map-link game="numbers" />
-            <div>
-                <h1 class="text-2xl font-bold text-[#182438]" style="font-family: 'Fredoka One', cursive;">{{ $levelData['title'] }}</h1>
-                <p class="text-sm text-[#92400e] mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
-                @unless($practice)<x-game-stage-help game="numbers" />@endunless
-            </div>
-            <div class="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2">
-                <x-game-kit game="numbers" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
-            </div>
+<main class="mx-auto max-w-[70rem] px-4 py-6 sm:px-6 sm:py-8">
+    <div class="kl-child-game kl-child-topic-numbers space-y-6">
+        <x-child.round-card :total="$totalRounds" :instruction="__('game.instructions_numbers')" />
+
+        <div id="arena" class="space-y-6">
+            <x-child.prompt-card :caption="__('game.tap_correct_number')">
+                <x-slot:label><span class="question-text" id="questionText">{{ __('game.how_many') }}</span></x-slot:label>
+                <div class="objects-grid kl-child-prompt-items" id="objectsGrid"></div>
+            </x-child.prompt-card>
+            <div id="trayRow" class="kl-child-answer-grid"></div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
-            <span class="round-badge">{{ __('game.round') }} <span id="roundNum">1</span> / <span id="roundTotal">{{ $totalRounds }}</span></span>
-            @unless($practice)
-            <div class="bg-white rounded-xl shadow-sm px-5 py-2 border border-[#fcd34d] flex items-center gap-2">
-                <span class="text-[#92400e] font-semibold text-sm">{{ __('game.score_label') }}</span>
-                <span class="score-display" id="scoreDisplay">{{ $score ?? 0 }}</span>
-                <span class="text-[#92400e] font-medium text-sm">/ {{ $totalRounds }}</span>
-            </div>
-            <span class="inline-flex items-center gap-1.5 bg-white rounded-xl shadow-sm px-5 py-2 border border-[#fcd34d]">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#ff595e]"></span>
-                <span class="text-[#92400e] font-semibold text-sm">{{ __('game.mistakes_label') }}</span>
-                <span class="font-bold text-[#182438] text-sm" id="mistakesDisplay">{{ $mistakes ?? 0 }}</span>
-            </span>
-            @endunless
-        </div>
-
-        <div class="progress-bar mb-6">
-            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
-        </div>
-
-        <div class="arena" id="arena">
-            <div class="board">
-                <div class="question-text" id="questionText">{{ __('game.how_many') }}</div>
-                <div class="objects-grid" id="objectsGrid"></div>
-            </div>
-            <div class="tray">
-                <div class="tray-label">{{ __('game.tap_correct_number') }}</div>
-                <div id="trayRow"></div>
-            </div>
-        </div>
-
-        <div class="text-center mt-6 min-h-[44px]">
-            <p id="feedbackText" class="feedback-banner text-lg text-[#92400e]">{{ __('game.instructions_numbers') }}</p>
-        </div>
+        <p id="feedbackText" class="min-h-6 text-center font-bold text-kl-ink-muted" role="status">{{ __('game.instructions_numbers') }}</p>
+        <x-child.stage-details game="numbers" :level-data="$levelData" :practice="$practice" :score="$score ?? 0" :mistakes="$mistakes ?? 0" />
     </div>
-</div>
+</main>
+
+<template id="child-answer-template">
+    <x-child.answer-tile class="tray-item" :caption="__('child_game.tap_number')" />
+</template>
 @endsection
 
 @push('scripts')
@@ -354,21 +69,24 @@
     const trayRow = document.getElementById('trayRow');
     const feedbackText = document.getElementById('feedbackText');
     const progressFill = document.getElementById('progressFill');
+    const answerTemplate = document.getElementById('child-answer-template');
 
     function showCelebration(name) {
         if (window.KidLinkFx) KidLinkFx.celebrate(name);
     }
 
+    // Updates the visible and announced response to a choice.
     function setFeedback(message, color) {
         feedbackText.textContent = message;
-        feedbackText.style.color = color || '#92400e';
+        feedbackText.style.color = color || '';
     }
 
+    // Renders the score, mistakes and progress from the current game state.
     function updateHUD() {
         document.getElementById('scoreDisplay').textContent = score;
         document.getElementById('mistakesDisplay').textContent = mistakes;
         document.getElementById('roundNum').textContent = (currentRound + 1);
-        progressFill.style.width = Math.round((currentRound / totalRounds) * 100) + '%';
+        progressFill.value = currentRound + 1;
     }
 
     // Animates the same picture the child just counted.
@@ -385,6 +103,7 @@
         setTimeout(function() { bigPop.remove(); }, 700);
     }
 
+    // Draws the countable objects and number tiles for the current prompt.
     function loadRound(roundIndex) {
         var round = rounds[roundIndex];
         playing = true;
@@ -411,19 +130,19 @@
         }
 
         trayRow.innerHTML = '';
-        round.options.forEach(function(num) {
-            var el = document.createElement('div');
-            el.className = 'tray-item';
-            el.textContent = num;
-            el.dataset.num = num;
-            el.addEventListener('pointerdown', function(e) {
-                handleTap(e, el, num, round);
+        for (const num of round.options) {
+            const tile = answerTemplate.content.firstElementChild.cloneNode(true);
+            tile.querySelector('[data-child-answer-glyph]').textContent = num;
+            tile.dataset.num = num;
+            tile.addEventListener('pointerdown', (event) => handleTap(event, tile, num, round));
+            tile.addEventListener('click', (event) => {
+                if (event.detail === 0) handleTap(event, tile, num, round);
             });
-            trayRow.appendChild(el);
-        });
+            trayRow.appendChild(tile);
+        }
 
         updateHUD();
-        setFeedback(L.count_then_tap, '#92400e');
+        setFeedback(L.count_then_tap);
     }
 
     // Checks the selected number against the counted objects.
@@ -438,7 +157,7 @@
             el.classList.add('correct');
             score++;
             window.KidLinkGame.answer(true);
-            setFeedback(L.correct_count.replace(':count', num).replace(':name', round.name), '#8ac926');
+            setFeedback(L.correct_count.replace(':count', num).replace(':name', round.name), 'rgb(var(--kl-success))');
             showCelebration('star');
 
             setTimeout(function() {
@@ -446,7 +165,7 @@
                 if (currentRound >= totalRounds) {
                     finishLevel();
                 } else {
-                    setFeedback(L.great_counting, '#ffca3a');
+                    setFeedback(L.great_counting, 'rgb(var(--kl-success))');
                     showCelebration('star');
                     setTimeout(function() { loadRound(currentRound); }, 700);
                 }
@@ -455,18 +174,17 @@
             el.classList.add('wrong');
             mistakes++;
             window.KidLinkGame.answer(false);
-            setFeedback(L.not_quite, '#ff595e');
+            setFeedback(L.not_quite, 'rgb(var(--kl-danger))');
             setTimeout(function() { el.classList.remove('wrong'); }, 500);
         }
 
         updateHUD();
     }
 
+    // Shows the completion feedback and passes the result to the shared game kit.
     function finishLevel() {
         showCelebration('sparkles');
-        setFeedback(L.level_complete_numbers, '#ffca3a');
-
-        // The result card shows at once; the score is saved behind it.
+        setFeedback(L.level_complete_numbers, 'rgb(var(--kl-success))');
         KidLinkGame.finish({ score: score, total: totalRounds, mistakes: mistakes });
     }
 

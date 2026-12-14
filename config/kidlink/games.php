@@ -2,6 +2,16 @@
 
 return [
     'assignment_page_size' => 20,
+    'recent_activity_limit' => 5,
+    'streak_window' => 5,
+    'streak_win_fraction' => 0.5,
+    'topic_themes' => [
+        'letters' => ['border' => 'brand-yellow', 'surface' => 'warning-container', 'ink' => 'on-warning-container'],
+        'numbers' => ['border' => 'brand-green', 'surface' => 'success-container', 'ink' => 'on-success-container'],
+        'colors' => ['border' => 'brand-red', 'surface' => 'danger-container', 'ink' => 'on-danger-container'],
+        'shapes' => ['border' => 'brand-purple', 'surface' => 'violet-container', 'ink' => 'on-violet-container'],
+        'animals' => ['border' => 'brand-green', 'surface' => 'success-container', 'ink' => 'on-success-container'],
+    ],
     'unlock_min_accuracy' => (int) env('KIDLINK_GAMES_UNLOCK_MIN_ACCURACY', 60),
     'mascot_reaction_ms' => ['correct' => 950, 'wrong' => 420, 'encourage' => 1050],
     'final_answer_pause_ms' => 350,

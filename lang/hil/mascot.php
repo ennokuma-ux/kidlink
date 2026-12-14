@@ -9,4 +9,5 @@ return [
     'buddy_encourage' => 'Hinay-hinay lang. Kaya mo ini!',
     'buddy_next' => 'Nahimo mo! Sa masunod nga lebel!',
     'landing_hello' => 'Kilalaha sila Kido kag Linka, ang inyo mga abyan sa pagtuon!',
+    'names' => ['kido' => 'Kido', 'linka' => 'Linka'],
 ];

@@ -32,6 +32,7 @@
     <x-child-transition />
     @endif
     @auth
+        @unless(View::hasSection('child-shell'))
         <header class="flex flex-wrap items-center justify-between gap-2 border-b border-kl-border/40 bg-kl-surface px-4 py-1.5">
             <x-brand-logo />
             <div class="flex flex-wrap items-center gap-2">
@@ -41,6 +42,7 @@
                 @endif
             </div>
         </header>
+        @endunless
     @endauth
     @yield('content')
 
