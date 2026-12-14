@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'skip_to_content' => 'Skip to main content',
+    'portal_navigation' => 'Portal navigation',
+    'progress_percent' => ':value%',
     'open_menu' => 'Open navigation',
     'account_menu' => 'Account menu',
     'announcement_bell' => '{0} Announcements, no unread posts|{1} Announcements, 1 unread post|[2,*] Announcements, :count unread posts',
@@ -34,6 +37,18 @@ return [
     'contact_saved' => 'Contact updated!',
     'password_saved' => 'Password changed!',
     'kit' => [
+        'success_button' => 'Success button',
+        'warning_button' => 'Warning button',
+        'neutral_button' => 'Neutral button',
+        'violet_badge' => 'ECCD',
+        'password' => 'Password',
+        'progress' => 'Progress',
+        'checklist' => 'Setup checklist',
+        'setup_task' => 'Center settings',
+        'setup_detail' => 'Center profile reviewed',
+        'controls_subtitle' => 'Account form controls and actions',
+        'avatar' => 'Avatar',
+        'email_alerts' => 'Email alerts',
         'title' => 'KidLink UI kit',
         'controls' => 'Buttons and fields',
         'small' => 'Small',

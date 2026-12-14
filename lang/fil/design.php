@@ -2,6 +2,9 @@
 
 // TODO translate
 return [
+    'skip_to_content' => 'Skip to main content', // TODO translate
+    'portal_navigation' => 'Portal navigation', // TODO translate
+    'progress_percent' => ':value%', // TODO translate
     'open_menu' => 'Open navigation',
     'account_menu' => 'Account menu',
     'announcement_bell' => '{0} Announcements, no unread posts|{1} Announcements, 1 unread post|[2,*] Announcements, :count unread posts',
@@ -35,6 +38,18 @@ return [
     'contact_saved' => 'Contact updated!',
     'password_saved' => 'Password changed!',
     'kit' => [
+        'success_button' => 'Success button', // TODO translate
+        'warning_button' => 'Warning button', // TODO translate
+        'neutral_button' => 'Neutral button', // TODO translate
+        'violet_badge' => 'ECCD', // TODO translate
+        'password' => 'Password', // TODO translate
+        'progress' => 'Progress', // TODO translate
+        'checklist' => 'Setup checklist', // TODO translate
+        'setup_task' => 'Center settings', // TODO translate
+        'setup_detail' => 'Center profile reviewed', // TODO translate
+        'controls_subtitle' => 'Account form controls and actions', // TODO translate
+        'avatar' => 'Avatar', // TODO translate
+        'email_alerts' => 'Email alerts', // TODO translate
         'title' => 'KidLink UI kit',
         'controls' => 'Buttons and fields',
         'small' => 'Small',

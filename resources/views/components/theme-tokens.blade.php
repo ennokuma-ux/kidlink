@@ -13,6 +13,9 @@
         @foreach($theme['identity'] as $role => $hex)
             --kl-identity-{{ $role }}: {{ $channels($hex) }};
         @endforeach
+        @foreach($theme['brand'] as $role => $hex)
+            --kl-brand-{{ $role }}: {{ $channels($hex) }};
+        @endforeach
         @foreach($theme['topics'] as $topic => $hex)
             --kl-topic-{{ $topic }}: {{ $channels($hex) }};
         @endforeach

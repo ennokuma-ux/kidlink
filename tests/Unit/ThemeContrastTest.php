@@ -21,11 +21,22 @@ class ThemeContrastTest extends TestCase
             ['focus', 'surface', 3.0],
             ['focus', 'surface-muted', 3.0],
             ['focus', 'accent', 3.0],
-            ['border', 'surface', 3.0],
+            ['focus', 'background', 3.0],
+            ['ink', 'background', 4.5],
+            ['ink-muted', 'table-head', 4.5],
             ['success', 'surface', 4.5],
             ['warning', 'surface', 4.5],
             ['danger', 'surface', 4.5],
             ['info', 'surface', 4.5],
+            ['info', 'info-container', 4.5],
+            ['success', 'success-container', 4.5],
+            ['warning', 'warning-container', 4.5],
+            ['danger', 'danger-container', 4.5],
+            ['on-info-container', 'info-container', 4.5],
+            ['on-success-container', 'success-container', 4.5],
+            ['on-warning-container', 'warning-container', 4.5],
+            ['on-danger-container', 'danger-container', 4.5],
+            ['on-violet-container', 'violet-container', 4.5],
         ];
 
         foreach (['adult', 'child'] as $name) {
@@ -36,6 +47,10 @@ class ThemeContrastTest extends TestCase
             foreach ($theme['topics'] as $topic => $background) {
                 yield "$name ink on $topic" => [$theme[$name]['ink'], $background, 3.0];
             }
+        }
+
+        foreach (['red', 'yellow'] as $badge) {
+            yield "sidebar ink on $badge" => [$theme['adult']['ink'], $theme['brand'][$badge], 4.5];
         }
     }
 

@@ -74,8 +74,8 @@ class RevisionR1Test extends TestCase
         ]);
 
         $this->actingAs($this->account('super_admin'))->get(route('admin.account-requests.index'))->assertOk()
-            ->assertSeeInOrder(['bg-kl-success text-kl-surface', __('account_review.approve')], false)
-            ->assertSeeInOrder(['bg-kl-danger text-kl-surface', __('account_review.reject')], false);
+            ->assertSeeInOrder(['bg-kl-success-container text-kl-on-success-container', __('account_review.approve')], false)
+            ->assertSeeInOrder(['bg-kl-danger-container text-kl-on-danger-container', __('account_review.reject')], false);
     }
 
     // Refuses all three Child Mode entry points for both administrative roles.
@@ -158,7 +158,7 @@ class RevisionR1Test extends TestCase
 
         $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()
             ->assertSee('data-unread-count="1"', false)
-            ->assertSee('bg-kl-accent px-1.5 py-0.5 text-xs font-bold tabular-nums text-kl-on-accent">1</span>', false);
+            ->assertSee('bg-kl-info-container px-1.5 py-0.5 font-mono text-xs font-bold text-kl-on-info-container">1</span>', false);
     }
 
     // Verifies the exact R4 month boundaries for placement and the two analytics buckets.

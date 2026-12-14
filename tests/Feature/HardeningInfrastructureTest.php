@@ -82,10 +82,11 @@ class HardeningInfrastructureTest extends TestCase
         $sidebar = new DOMXPath($document);
         $css = file_get_contents(public_path('css/icons.css'));
 
-        foreach (['admin.children.index'] as $name) {
-            $url = route($name);
+        foreach (config('kidlink.navigation.super_admin.items') as $item) {
+            $url = route($item['route']);
             $icons = $sidebar->query("//*[@id='app-sidebar']//a[@href='$url']/i");
             $this->assertSame(1, $icons->length);
+            $this->assertStringContainsString('ico-'.$item['icon'], $icons->item(0)->getAttribute('class'));
             $this->assertMatchesRegularExpression('/\bico-([a-z-]+)\b/', $icons->item(0)->getAttribute('class'));
             preg_match('/\bico-([a-z-]+)\b/', $icons->item(0)->getAttribute('class'), $icon);
             $rule = '/\.'.preg_quote($icon[0], '/').'\s*\{\s*--ico:\s*url\(\x27([^\x27]+)\x27\)/';

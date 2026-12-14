@@ -25,7 +25,7 @@
     <dialog id="{{ $dialogId }}" x-ref="confirmDialog" @close="$refs.confirmTrigger.focus()"
             @if($open) x-init="$el.showModal()" @endif
             aria-labelledby="{{ $dialogId }}-title" aria-describedby="{{ $dialogId }}-consequence"
-            class="kl-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-kl-border bg-kl-surface p-5 text-kl-ink shadow-xl sm:p-6">
+            class="kl-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl border border-kl-border-soft bg-kl-surface p-5 text-kl-ink shadow-xl sm:p-7">
         <h2 id="{{ $dialogId }}-title" class="text-lg font-bold">{{ $title }}</h2>
         <p id="{{ $dialogId }}-consequence" class="mt-2 text-sm leading-relaxed text-kl-ink-muted">{{ $consequence }}</p>
         <form method="{{ $action ? 'POST' : 'dialog' }}" class="mt-4 space-y-4"

@@ -2,18 +2,23 @@
 
 namespace App\Modules\SchoolYear\Actions;
 
-use App\Models\AccountRequest;
 use App\Models\User;
 use App\Modules\SchoolYear\ActiveSchoolYear;
 use App\Modules\SchoolYear\CenterSettings;
+use App\Support\Navigation\BadgeCounts;
+use App\Support\Navigation\PendingAccountRequests;
 
 class GetSetupDashboard
 {
-    // Receives the services that supply the year and settings review state.
-    public function __construct(private ActiveSchoolYear $activeSchoolYear, private CenterSettings $settings) {}
+    // Receives the services that supply the checklist and pending request count.
+    public function __construct(
+        private ActiveSchoolYear $activeSchoolYear,
+        private CenterSettings $settings,
+        private BadgeCounts $badges,
+    ) {}
 
     // Reads the setup checklist and summarizes the active year.
-    public function execute(): array
+    public function execute(User $actor): array
     {
         $year = $this->activeSchoolYear->get();
         $sectionCount = $year?->sections()->count() ?? 0;
@@ -29,7 +34,7 @@ class GetSetupDashboard
             ],
             'sectionCount' => $sectionCount,
             'assignedCdwCount' => $year?->sections()->whereHas('activeTeacher')->distinct()->count('teacher_id') ?? 0,
-            'pendingAccountRequests' => AccountRequest::query()->where('status', 'pending')->count(),
+            'pendingAccountRequests' => $this->badges->count(PendingAccountRequests::class, $actor),
         ];
     }
 }

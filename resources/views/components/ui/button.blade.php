@@ -9,13 +9,13 @@
 
 @php
     $appearance = match ($variant) {
-        'secondary' => 'border-kl-border bg-kl-surface text-kl-ink hover:bg-kl-surface-muted',
-        'success' => 'border-transparent bg-kl-success text-kl-surface hover:brightness-90',
-        'warning' => 'border-transparent bg-kl-warning text-kl-surface hover:brightness-90',
-        'danger' => 'border-transparent bg-kl-danger text-kl-surface hover:brightness-90',
-        'neutral' => 'border-transparent bg-kl-ink-muted text-kl-surface hover:brightness-90',
+        'secondary' => 'border-kl-border bg-kl-surface text-kl-primary hover:bg-kl-surface-muted',
+        'success' => 'border-transparent bg-kl-success-container text-kl-on-success-container hover:brightness-95',
+        'warning' => 'border-kl-brand-yellow bg-kl-warning-container text-kl-on-warning-container hover:brightness-95',
+        'danger' => 'border-transparent bg-kl-danger-container text-kl-on-danger-container hover:brightness-95',
+        'neutral' => 'border-transparent bg-kl-surface-muted text-kl-ink hover:brightness-95',
         'ghost' => 'border-transparent text-kl-ink hover:bg-kl-surface-muted',
-        default => 'border-transparent bg-kl-primary text-kl-on-primary hover:brightness-110',
+        default => 'border-transparent bg-kl-primary text-kl-on-primary hover:brightness-95',
     };
     $spacing = match ($size) {
         'sm' => 'px-3 py-2 text-sm',
@@ -24,7 +24,7 @@
     };
     $inactive = $loading || $disabled;
     $attributes = $attributes->class([
-        'kl-button inline-flex items-center justify-center gap-2 rounded-xl border text-center font-semibold transition',
+        'kl-button inline-flex items-center justify-center gap-2 rounded-full border text-center font-semibold transition',
         $appearance,
         $spacing,
     ])->merge(['aria-busy' => $loading ? 'true' : null]);

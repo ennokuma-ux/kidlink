@@ -34,7 +34,7 @@
 
 <div class="space-y-1.5">
     <div class="flex flex-wrap items-center gap-2">
-        <label for="{{ $id }}" class="text-sm font-semibold text-kl-ink">
+        <label for="{{ $id }}" class="text-sm font-semibold text-kl-ink-muted">
             {{ $label }}
             @if($required)
                 <span class="text-kl-danger" aria-hidden="true">*</span>
@@ -42,7 +42,7 @@
         </label>
         @if($tooltip)
             <details class="relative">
-                <summary class="kl-touch kl-focus kl-disclosure inline-flex cursor-pointer items-center justify-center rounded-xl border border-kl-border text-base font-bold text-kl-info hover:bg-kl-surface-muted"
+                <summary class="kl-touch kl-focus kl-disclosure inline-flex cursor-pointer items-center justify-center rounded-full border border-kl-border text-base font-bold text-kl-info hover:bg-kl-surface-muted"
                          aria-label="{{ __('design.help_for', ['field' => $label]) }}">?</summary>
                 <p id="{{ $id }}-tip" class="absolute left-0 z-20 mt-2 w-52 max-w-[55vw] rounded-xl border border-kl-border bg-kl-surface p-3 text-sm text-kl-ink shadow-md">
                     {{ $tooltip }}

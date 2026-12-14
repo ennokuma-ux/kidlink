@@ -1,7 +1,7 @@
-@props(['user'])
+@props(['user', 'portal' => false])
 @php($summary = app(\App\Modules\Notifications\Services\NotificationInbox::class)->summary($user))
 
-<details class="relative shrink-0" data-notifications-bell
+<details class="shrink-0 sm:relative" data-notifications-bell
     x-data="{
         summary: @js($summary),
         timer: null,
@@ -32,15 +32,17 @@
     @focus.window="refresh()" @visibilitychange.document="refresh()"
     @click.outside="$el.open = false"
     @keydown.escape.stop="if ($el.open) { $el.open = false; $refs.trigger.focus(); }">
-    <summary x-ref="trigger" class="kl-disclosure kl-touch kl-focus inline-flex cursor-pointer items-center gap-1 rounded-xl border border-kl-border bg-kl-surface px-2 text-kl-ink"
+    <summary x-ref="trigger" class="kl-disclosure kl-touch kl-focus relative inline-flex cursor-pointer items-center justify-center rounded-full border border-kl-border bg-kl-surface text-kl-ink-muted hover:bg-kl-surface-muted"
         aria-label="{{ __('notifications.count', ['count' => $summary['unread']]) }}"
         :aria-label="label.replace('{count}', summary.unread)" :data-unread-count="summary.unread" data-unread-count="{{ $summary['unread'] }}">
         <x-notifications.bell-icon class="size-5 shrink-0" />
         <span aria-hidden="true" @if(!$summary['unread']) style="display:none" @endif
             x-show="summary.unread > 0" x-text="summary.unread > 99 ? '99+' : summary.unread"
-            class="rounded-lg bg-kl-accent px-1.5 py-0.5 text-xs font-bold tabular-nums text-kl-on-accent">{{ $summary['unread'] > 99 ? '99+' : $summary['unread'] }}</span>
+            class="absolute -right-1 -top-1 rounded-full bg-kl-info-container px-1.5 py-0.5 font-mono text-xs font-bold text-kl-on-info-container">{{ $summary['unread'] > 99 ? '99+' : $summary['unread'] }}</span>
     </summary>
-    <div class="fixed inset-x-3 top-28 z-30 max-h-[65dvh] overflow-y-auto rounded-xl border border-kl-border bg-kl-surface p-3 shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80">
+    <div @class(['inset-x-3 z-30 mt-2 max-h-[65dvh] overflow-y-auto rounded-2xl border border-kl-border-soft bg-kl-surface p-3 shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:w-80',
+        'absolute top-full' => $portal,
+        'fixed top-20' => ! $portal])>
         <div class="mb-2 flex flex-wrap items-center justify-between gap-1">
             <h2 class="font-bold">{{ __('notifications.title') }}</h2>
             <form method="POST" action="{{ route('notifications.read-all') }}" x-show="summary.unread > 0">

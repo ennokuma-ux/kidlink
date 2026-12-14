@@ -1,51 +1,49 @@
-@props(['user' => null, 'sidebar' => false])
+@props(['user' => null, 'sidebar' => false, 'activeSchoolYear' => null])
 
-@php
-    $canOpenChildMode = $user && in_array($user->role, config('kidlink.child_mode.roles'), true);
-@endphp
+@php($canOpenChildMode = $user && in_array($user->role, config('kidlink.child_mode.roles'), true))
 
-<header {{ $attributes->class('border-b border-kl-border/40 bg-kl-surface px-4 py-2 text-kl-ink sm:px-6') }} data-app-header>
+<header {{ $attributes->class('relative z-10 shrink-0 border-b border-kl-border bg-kl-surface px-4 py-3 text-kl-ink sm:px-7 xl:py-5') }} data-app-header>
     <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div class="flex min-w-0 flex-1 basis-48 items-center gap-3">
             @if($sidebar)
-                <x-ui.button variant="secondary" size="sm" class="shrink-0 md:hidden"
+                <x-ui.button variant="ghost" size="sm" class="shrink-0 md:hidden" x-ref="navTrigger"
                     aria-controls="app-sidebar" ::aria-expanded="navOpen"
-                    :aria-label="__('design.open_menu')" @click="navOpen = !navOpen">
+                    :aria-label="__('design.open_menu')" @click="navOpen = !navOpen; if (navOpen) { await $nextTick(); $refs.navClose.focus(); }">
                     <svg aria-hidden="true" class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                     </svg>
                 </x-ui.button>
+            @else
+                <x-brand-logo />
             @endif
-            <x-brand-logo />
-            <h1 class="min-w-0 break-words text-lg font-bold sm:text-2xl">{{ $slot }}</h1>
+            <div class="min-w-0">
+                <h1 class="break-words text-xl font-semibold tracking-tight sm:text-2xl xl:text-[2rem] xl:leading-tight">{{ $slot }}</h1>
+                @if($sidebar || isset($subtitle))
+                    <p class="mt-0.5 text-sm text-kl-ink-muted">{{ $subtitle ?? now()->locale(app()->getLocale())->isoFormat('LL') }}</p>
+                @endif
+            </div>
         </div>
-        <div class="flex max-w-full flex-wrap items-center gap-2">
-            {{ $schoolYearBadge ?? '' }}
-            @if($user && $user->role !== 'student')
-                <x-notifications.bell :user="$user" />
+        <div class="flex max-w-full flex-wrap items-center gap-1 sm:gap-2">
+            @if(isset($status) || isset($schoolYearBadge))
+                {{ $status ?? $schoolYearBadge }}
+            @elseif($sidebar)
+                <x-school-year.badge :year="$activeSchoolYear" variant="warning" compact />
             @endif
-            <x-lang_switcher />
+            @if($user && $user->role !== 'student')
+                <x-notifications.bell :user="$user" :portal="$sidebar" />
+            @endif
+            <x-lang_switcher :segmented="$sidebar" />
             @if($canOpenChildMode)
                 @include('components.child_mode')
             @endif
             @if($user)
-                <details class="relative" x-data @click.outside="$el.open = false"
-                    @keydown.escape.stop="if ($el.open) { $el.open = false; $refs.accountSummary.focus(); }">
-                    <summary x-ref="accountSummary" class="kl-disclosure kl-touch kl-focus inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-kl-border bg-kl-surface-muted px-2 font-semibold text-kl-ink"
-                             aria-label="{{ __('design.account_menu') }}">
-                        <span aria-hidden="true">{{ mb_strtoupper(mb_substr($user->full_name, 0, 1)) }}</span>
-                        <svg aria-hidden="true" class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6"/>
-                        </svg>
-                    </summary>
-                    <div class="absolute right-0 z-20 mt-2 w-56 max-w-[75vw] rounded-xl border border-kl-border bg-kl-surface p-3 shadow-lg">
-                        <p class="mb-2 break-words text-sm text-kl-ink-muted">{{ __('header.welcome', ['name' => $user->full_name]) }}</p>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <x-ui.button type="submit" variant="secondary" size="sm" class="w-full">{{ __('header.logout') }}</x-ui.button>
-                        </form>
-                    </div>
-                </details>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <x-ui.button type="submit" variant="danger" size="sm" :aria-label="__('header.logout')">
+                        <x-icon name="arrow-forward" class="size-4" />
+                        <span class="sr-only xl:not-sr-only">{{ __('header.logout') }}</span>
+                    </x-ui.button>
+                </form>
             @endif
         </div>
     </div>

@@ -28,7 +28,7 @@
     @stack('styles')
     <link href="{{ \App\Support\Asset::v('css/tailwind.css') }}" rel="stylesheet">
 </head>
-<body @class(['theme-child' => auth()->user()?->role === 'student', 'bg-kl-surface-muted text-kl-ink antialiased', View::yieldContent('body-class')])>
+<body @class(['theme-child' => auth()->user()?->role === 'student', 'bg-kl-background text-kl-ink antialiased', View::yieldContent('body-class')])>
     @if(auth()->check() && auth()->user()->role === 'student')
     <x-child-transition />
     @endif

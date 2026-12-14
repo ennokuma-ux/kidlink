@@ -2,7 +2,7 @@
 
 @section('title', __('notifications.title'))
 @section('theme-color', config('kidlink.theme.child.primary'))
-@section('body-class', 'theme-child bg-kl-surface-muted text-kl-ink')
+@section('body-class', 'theme-child bg-kl-background text-kl-ink')
 
 @section('content')
 <main class="mx-auto min-h-screen max-w-3xl space-y-5 px-4 py-5" x-data="{

@@ -1,14 +1,43 @@
-@props(['label', 'value', 'detail' => null, 'icon' => null])
+@props([
+    'label' => null,
+    'title' => null,
+    'value',
+    'detail' => null,
+    'subtitle' => null,
+    'suffix' => null,
+    'icon' => null,
+    'variant' => 'info',
+    'badgeVariant' => null,
+])
 
-<x-ui.card {{ $attributes }}>
-    <div class="flex items-center gap-2 text-sm font-semibold text-kl-ink-muted">
+<x-ui.card :attributes="$attributes->class('flex h-full flex-col justify-between gap-4')">
+    <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+            <p class="font-semibold text-kl-ink">{{ $title ?? $label }}</p>
+            @if($subtitle !== null)
+                <p class="mt-1 text-sm text-kl-ink-muted">{{ $subtitle }}</p>
+            @endif
+        </div>
         @if($icon)
-            <x-icon :name="$icon" />
+            <x-ui.badge :variant="$variant" class="size-11 shrink-0 justify-center">
+                <x-icon :name="$icon" class="size-5" />
+            </x-ui.badge>
         @endif
-        <span>{{ $label }}</span>
     </div>
-    <p class="mt-1 text-3xl font-bold tabular-nums text-kl-ink">{{ $value }}</p>
-    @if($detail)
-        <p class="mt-1 text-sm text-kl-ink-muted">{{ $detail }}</p>
-    @endif
+    <div>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+            <div class="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                <p class="text-4xl font-semibold tabular-nums tracking-tight text-kl-ink">{{ $value }}</p>
+                @if($suffix !== null)
+                    <span class="font-mono text-sm text-kl-ink-muted">{{ $suffix }}</span>
+                @endif
+            </div>
+            @isset($badge)
+                <x-ui.badge :variant="$badgeVariant ?? $variant">{{ $badge }}</x-ui.badge>
+            @endisset
+        </div>
+        @if($detail !== null)
+            <p class="mt-1 text-sm text-kl-ink-muted">{{ $detail }}</p>
+        @endif
+    </div>
 </x-ui.card>

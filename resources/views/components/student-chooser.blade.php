@@ -45,14 +45,14 @@
                 </div>
                 <div class="max-h-[58vh] overflow-y-auto space-y-2 pr-1">
                     <template x-for="student in filtered" :key="student.id">
-                        <a :href="student.url" class="kidlink-student-option group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 transition duration-150 hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300"
-                           :class="student.id === selectedId ? 'border-slate-500 is-current' : ''">
-                            <span class="kidlink-avatar grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gray-100 text-sm font-bold text-gray-700" x-text="student.name.trim().charAt(0).toUpperCase()"></span>
+                        <a :href="student.url" class="kidlink-student-option kl-touch kl-focus group flex items-center gap-3 rounded-2xl border bg-kl-surface px-4 py-3.5 text-kl-ink transition hover:border-kl-primary"
+                           :class="student.id === selectedId ? 'border-kl-primary is-current' : 'border-kl-border'">
+                            <span class="kidlink-avatar grid size-10 shrink-0 place-items-center rounded-full bg-kl-info-container text-sm font-bold text-kl-on-info-container" x-text="student.name.trim().charAt(0).toUpperCase()"></span>
                             <span class="min-w-0 flex-1">
-                                <span class="block truncate font-semibold text-slate-800" x-text="student.name"></span>
-                                <span class="mt-0.5 block truncate text-xs text-slate-500" x-text="student.section || 'Student'"></span>
+                                <span class="block truncate font-semibold text-kl-ink" x-text="student.name"></span>
+                                <span class="mt-0.5 block truncate text-xs text-kl-ink-muted" x-text="student.section || 'Student'"></span>
                             </span>
-                            <span x-show="student.id === selectedId" class="kidlink-chip shrink-0 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-gray-600">{{ __('analytics.chooser_current') }}</span>
+                            <span x-show="student.id === selectedId" class="kidlink-chip shrink-0 rounded-full bg-kl-surface-muted px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-kl-ink-muted">{{ __('analytics.chooser_current') }}</span>
                             <svg x-show="student.id !== selectedId" class="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 18 6-6-6-6"/></svg>
                         </a>
                     </template>

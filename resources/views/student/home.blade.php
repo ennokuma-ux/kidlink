@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', __('student.home_title'))
-@section('body-class', 'theme-child bg-kl-surface-muted text-kl-ink')
+@section('body-class', 'theme-child bg-kl-background text-kl-ink')
 
 @section('content')
 @php

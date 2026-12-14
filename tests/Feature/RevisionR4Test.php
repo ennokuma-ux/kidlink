@@ -259,10 +259,8 @@ class RevisionR4Test extends TestCase
     public function test_sidebar_icons_and_child_notification_pictures_exist_on_disk(): void
     {
         $css = file_get_contents(public_path('css/icons.css'));
-        foreach (['parent', 'teacher', 'admin'] as $role) {
-            $sidebar = file_get_contents(resource_path('views/components/'.$role.'_sidebar.blade.php'));
-            preg_match_all('/(?:<x-icon name="|assets\/icons\/|,\s*\x27)([a-z-]+)(?="|\.svg|\x27\])/', $sidebar, $matches);
-            foreach (array_unique($matches[1]) as $name) {
+        foreach (config('kidlink.navigation') as $navigation) {
+            foreach (array_unique(array_column($navigation['items'], 'icon')) as $name) {
                 $this->assertFileExists(public_path('assets/icons/'.$name.'.svg'));
                 $this->assertStringContainsString('.ico-'.$name, $css);
             }

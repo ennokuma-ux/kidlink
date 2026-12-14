@@ -130,6 +130,7 @@ class LanguageSwitchTest extends TestCase
 
     // -------------------------------------------------------------- rendering
 
+    // Checks translated navigation and the portal label in Filipino.
     public function test_the_interface_renders_in_filipino(): void
     {
         $response = $this->actingAs($this->teacher)
@@ -138,12 +139,13 @@ class LanguageSwitchTest extends TestCase
             ->assertOk();
 
         $response->assertSee('Maligayang pagdating, Test Teacher');
-        $response->assertSee('Portal ng Guro');
+        $response->assertSee('CDW Portal');
         $response->assertSee('Pagdalo', false);
         $response->assertSee('Listahan ng ECCD');
         $response->assertSee('Plano ng Gawain');
     }
 
+    // Checks translated navigation and the portal label in Hiligaynon.
     public function test_the_interface_renders_in_hiligaynon(): void
     {
         $response = $this->actingAs($this->teacher)
@@ -152,11 +154,12 @@ class LanguageSwitchTest extends TestCase
             ->assertOk();
 
         $response->assertSee('Maayong pag-abut, Test Teacher');
-        $response->assertSee('Portal sang Guru');
+        $response->assertSee('CDW Portal');
         $response->assertSee('Listahan sang ECCD');
         $response->assertSee('Plano sang Gawain');
     }
 
+    // Checks the English portal label and navigation after selecting English.
     public function test_english_is_unchanged_by_the_switcher(): void
     {
         $response = $this->actingAs($this->teacher)
@@ -165,7 +168,7 @@ class LanguageSwitchTest extends TestCase
             ->assertOk();
 
         $response->assertSee('Welcome, Test Teacher');
-        $response->assertSee('Teacher Portal');
+        $response->assertSee('CDW Portal');
         $response->assertSee('Activity Planner');
     }
 

@@ -2,7 +2,7 @@
 
 @section('title', __('student.exit_child_mode'))
 @section('theme-color', config('kidlink.theme.child.primary'))
-@section('body-class', 'theme-child bg-kl-surface-muted text-kl-ink')
+@section('body-class', 'theme-child bg-kl-background text-kl-ink')
 
 @section('content')
 <main class="mx-auto max-w-lg p-6">

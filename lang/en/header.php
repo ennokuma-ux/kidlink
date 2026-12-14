@@ -2,5 +2,5 @@
 
 return array (
   'welcome' => 'Welcome, :name',
-  'logout' => 'Logout',
+  'logout' => 'Log Out',
 );

@@ -10,6 +10,7 @@ use App\Modules\Expert\Models\InterventionShare;
 use App\Modules\Notifications\Enums\NotificationType as Type;
 use App\Support\GameAssignmentAccess;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\App;
@@ -107,12 +108,24 @@ class NotificationInbox
     // Clears currently visible announcement notices, returning new badges for the rows on this page.
     public function readAnnouncements(User $user, Builder $visible, array $pageIds): array
     {
-        $unread = $user->unreadNotifications()->where('type', Type::AnnouncementPosted->notificationClass())
-            ->where('subject_type', Announcement::class)->whereIn('subject_id', $visible->selectRaw('CAST(announcements.id AS TEXT)'));
+        $unread = $this->unreadAnnouncements($user, $visible);
         $new = $pageIds === [] ? [] : (clone $unread)->whereIn('subject_id', array_map('strval', $pageIds))->pluck('subject_id')->all();
         $unread->update(['read_at' => now()]);
 
         return $new;
+    }
+
+    // Counts the owner's unread notices for announcements still visible on the board.
+    public function unreadAnnouncementCount(User $user): int
+    {
+        return $this->unreadAnnouncements($user, $this->audiences->visibleTo($user)->active())->count();
+    }
+
+    // Matches unread announcement notifications to posts within the supplied scope.
+    private function unreadAnnouncements(User $user, Builder $visible): MorphMany
+    {
+        return $user->unreadNotifications()->where('type', Type::AnnouncementPosted->notificationClass())
+            ->where('subject_type', Announcement::class)->whereIn('subject_id', $visible->selectRaw('CAST(announcements.id AS TEXT)'));
     }
 
     // Returns the child badge count and unread game ribbons in the existing stats payload.

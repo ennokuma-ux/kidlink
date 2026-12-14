@@ -4,7 +4,7 @@
     @if($mascot)
         <x-mascot aria-hidden="true" :size="96" />
     @elseif($icon)
-        <span class="text-2xl text-kl-info"><x-icon :name="$icon" /></span>
+        <span class="inline-grid size-12 place-items-center rounded-full bg-kl-info-container text-xl text-kl-on-info-container"><x-icon :name="$icon" /></span>
     @endif
     <p class="max-w-prose font-semibold">{{ $message }}</p>
     @isset($action)

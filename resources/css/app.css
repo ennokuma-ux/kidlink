@@ -12,6 +12,14 @@
         font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     }
 
+    button:disabled, input[type="submit"]:disabled {
+        @apply cursor-not-allowed opacity-60;
+    }
+
+    [x-cloak] {
+        display: none;
+    }
+
     /* A visible, high-contrast focus ring for keyboard users on every control.
        KidLink is used by children and teachers on tablets, so this is also the
        "you are here" marker when a keyboard or switch device is attached. */
@@ -37,7 +45,7 @@
         z-index: 100;
         display: inline-flex;
         align-items: center;
-        min-height: 2.75rem;
+        min-height: 3rem;
         padding: 0.75rem 1.25rem;
         border-radius: 0.75rem;
         background: rgb(var(--kl-primary));
@@ -58,6 +66,24 @@
     min-width: var(--kl-target, 48px);
     min-height: var(--kl-target, 48px);
     touch-action: manipulation;
+}
+
+/* Preserve contrast in legacy controls until their pages adopt the shared buttons. */
+:where(button, a, input[type="submit"], [role="button"]):is([class~="bg-orange-500"], [class~="bg-[#ff8555]"], [class~="bg-[#f47548]"]),
+:is([class~="bg-[#ff8555]"], [class~="bg-[#f47548]"])[class~="text-white"] {
+    @apply bg-kl-brand-yellow text-kl-ink;
+}
+
+:where(button, a, input[type="submit"], [role="button"]):is([class~="bg-orange-500"], [class~="bg-[#ff8555]"], [class~="bg-[#f47548]"]):hover {
+    @apply bg-kl-warning-container text-kl-on-warning-container;
+}
+
+@media (pointer: coarse), (max-width: 767px) {
+    main :is(button, [role="button"], select, input[type="submit"], input[type="button"], textarea),
+    main input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"]),
+    main :is(a.text-sm, a.text-xs, label:has(> input:is([type="checkbox"], [type="radio"]))) {
+        min-height: var(--kl-target, 48px);
+    }
 }
 
 .theme-child {
@@ -86,7 +112,7 @@
 }
 
 .kl-control {
-    @apply w-full rounded-xl border border-kl-border bg-kl-surface px-3 py-2 text-base text-kl-ink placeholder:text-kl-ink-muted;
+    @apply w-full rounded-xl border border-kl-border-soft bg-kl-background px-3 py-2 text-base text-kl-ink placeholder:text-kl-ink-muted focus:border-kl-primary;
 }
 
 .kl-control.kl-password-input {
@@ -94,12 +120,15 @@
 }
 
 .kl-password-input::-ms-reveal,
-.kl-password-input::-ms-clear {
+.kl-password-input::-ms-clear,
+.password-entry::-ms-reveal,
+.password-entry::-ms-clear,
+.password-entry::-webkit-credentials-auto-fill-button {
     display: none;
 }
 
 .kl-password-toggle {
-    @apply absolute top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-lg;
+    @apply kl-touch absolute top-1/2 inline-flex -translate-y-1/2 items-center justify-center rounded-full;
     inset-inline-end: 0.25rem;
 }
 
@@ -146,12 +175,19 @@
 }
 
 .kl-table tbody > tr + tr {
-    border-top: 1px solid rgb(var(--kl-border) / .35);
+    @apply border-t border-kl-border-soft;
 }
+
+.kl-table :is(time, code) { @apply font-mono; }
 
 .kl-table-label {
     display: none;
 }
+
+.kl-progress { appearance: none; }
+.kl-progress::-webkit-progress-bar { background: transparent; }
+.kl-progress::-webkit-progress-value { border-radius: 9999px; background-color: rgb(var(--kl-progress)); }
+.kl-progress::-moz-progress-bar { border-radius: 9999px; background-color: rgb(var(--kl-progress)); }
 
 @media (max-width: 1023px) {
     .kl-table, .kl-table tbody, .kl-table tr {
@@ -194,8 +230,8 @@
     max-width: 100%;
     padding: 0.15em 0.3em;
     border-radius: 0.3em;
-    background: white;
-    color: #182438;
+    background: rgb(var(--kl-surface));
+    color: rgb(var(--kl-ink));
     font-size: clamp(0.625rem, 2vw, 0.8rem);
     font-weight: 800;
     line-height: 1.12;

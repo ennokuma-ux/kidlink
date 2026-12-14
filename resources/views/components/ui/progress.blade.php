@@ -1,0 +1,22 @@
+@props(['label', 'value', 'max' => 100, 'color' => 'green', 'valueLabel' => null])
+
+@php
+    $max = max(1, $max);
+    $value = min($max, max(0, $value));
+    $appearance = match ($color) {
+        'red' => '[--kl-progress:var(--kl-brand-red)]',
+        'yellow' => '[--kl-progress:var(--kl-brand-yellow)]',
+        'blue' => '[--kl-progress:var(--kl-brand-blue)]',
+        'purple' => '[--kl-progress:var(--kl-brand-purple)]',
+        default => '[--kl-progress:var(--kl-brand-green)]',
+    };
+@endphp
+
+<div {{ $attributes->class('space-y-1.5') }}>
+    <div class="flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
+        <span class="font-semibold text-kl-ink">{{ $label }}</span>
+        <span class="font-mono text-kl-ink-muted">{{ $valueLabel ?? __('design.progress_percent', ['value' => round($value / $max * 100, 1)]) }}</span>
+    </div>
+    <progress @class(['kl-progress block h-4 w-full overflow-hidden rounded-full bg-kl-info-container', $appearance])
+        value="{{ $value }}" max="{{ $max }}" aria-label="{{ $label }}" @if($valueLabel !== null) aria-valuetext="{{ $valueLabel }}" @endif></progress>
+</div>

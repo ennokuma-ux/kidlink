@@ -7,10 +7,11 @@
 @endphp
 
 <div x-data="kidlinkChildPicker" data-accounts-url="{{ route('child-mode.accounts') }}">
-    <x-ui.button variant="secondary" size="sm" x-ref="pickerTrigger" aria-haspopup="dialog"
+    <x-ui.button variant="warning" size="sm" x-ref="pickerTrigger" aria-haspopup="dialog"
+        :aria-label="__('child.mode')"
         aria-controls="child-mode-picker" @click="openPicker()">
         <x-icon name="game-controller" class="text-lg" />
-        {{ __('child.mode') }}
+        <span class="sr-only xl:not-sr-only">{{ __('child.mode') }}</span>
     </x-ui.button>
 
     {{-- The padding sits on an inner wrapper so a click that lands on the dialog itself is a backdrop click. --}}

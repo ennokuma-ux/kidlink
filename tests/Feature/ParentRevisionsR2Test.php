@@ -163,13 +163,13 @@ class ParentRevisionsR2Test extends TestCase
         $parent = $this->account('parent');
         $this->linkGuardian($child, $parent);
         $guardianScreen = $this->get(route('children.guardians.index', $child))->assertOk()
-            ->assertSee('bg-kl-ink-muted')->assertSee('ico-unlink')
-            ->assertSee('bg-kl-danger')->assertSee('ico-archive')
+            ->assertSeeInOrder(['bg-kl-surface-muted text-kl-ink', 'ico-unlink'], false)
+            ->assertSeeInOrder(['bg-kl-danger-container text-kl-on-danger-container', 'ico-archive'], false)
             ->assertSee(__('profiling.unlink_confirm'))->assertSee(__('profiling.archive_confirm'));
 
         $this->assertLastSettingsLink($guardianScreen->getContent(), route('teacher.settings.index'));
         $parentScreen = $this->actingAs($parent)->get(route('parent.children.show', $child))->assertOk()
-            ->assertSee('ico-person')->assertSee('ico-notepad')->assertSee('<body class="bg-kl-surface ', false);
+            ->assertSee('ico-person')->assertSee('ico-notepad')->assertSee('<body class="bg-kl-background ', false);
         $this->assertLastSettingsLink($parentScreen->getContent(), route('notifications.settings.edit'));
         $admin = $this->actingAs($this->account('super_admin'))->get(route('admin.center-settings.edit'))->assertOk();
         $this->assertLastSettingsLink($admin->getContent(), route('admin.center-settings.edit'));
@@ -197,13 +197,13 @@ class ParentRevisionsR2Test extends TestCase
         return ['photo' => UploadedFile::fake()->image($file), 'guardian_consent' => '1'];
     }
 
-    // Checks the sidebar's final link and its preceding divider.
+    // Checks that Settings remains the final touch-sized link in the sidebar.
     private function assertLastSettingsLink(string $html, string $url): void
     {
         $start = strpos($html, '<nav', strpos($html, 'id="app-sidebar"'));
         $sidebar = substr($html, $start, strpos($html, '</nav>', $start) - $start);
-        preg_match_all('/href="([^"]+)"/', $sidebar, $links);
+        preg_match_all('/<a\b[^>]*href="([^"]+)"[^>]*>/', $sidebar, $links);
         $this->assertSame($url, end($links[1]));
-        $this->assertGreaterThan(strrpos($sidebar, '<hr'), strrpos($sidebar, $url));
+        $this->assertStringContainsString('kl-touch', end($links[0]));
     }
 }
