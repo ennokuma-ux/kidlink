@@ -77,7 +77,7 @@ class ParentResultsMilestonesAttendanceTest extends TestCase
     }
 
     // Shows the late status and its color on the recorded date.
-    public function test_attendance_calendar_marks_recorded_days(): void
+    public function test_attendance_table_marks_recorded_days(): void
     {
         $day = now()->startOfMonth();
 
@@ -87,7 +87,7 @@ class ParentResultsMilestonesAttendanceTest extends TestCase
 
         $this->assertStringContainsString('kl-attendance-late', $html);
         $this->assertStringContainsString('ico-calendar', $html);
-        $this->assertStringContainsString('aria-label="'.$day->translatedFormat('l, F j, Y').', '.__('attendance.marks.Late').'"', $html);
+        $this->assertStringContainsString('<time datetime="'.$day->toDateString().'">'.$day->translatedFormat('M j, Y').'</time>', $html);
     }
 
     // Checks the rate across submitted present, late, absent, and excused marks.

@@ -2,157 +2,178 @@
 
 @section('title', __('parent_ui.results_title'))
 @section('page-title', __('parent_ui.results_title'))
+@section('page-subtitle', __('parent_ui.child_results', ['name' => $child->first_name]))
 
 @section('content')
-@if(!$child)
-<div class="bg-[#fff9e6] border-l-4 border-[#ffd04a] p-6 rounded-lg mb-6">
-    <p class="text-[#8a6500]">{{ __('parent_ui.no_child_selected') }}</p>
-</div>
-@else
-@include('components.child_selector', ['children' => $children, 'child' => $child])
-
 @php
-    $tier = fn (int $pct) => $pct >= 80
-        ? ['solid' => '#8ac926', 'bg' => '#ecf7d6', 'fg' => '#6fa51c', 'label' => __('parent_ui.label_excellent')]
-        : ($pct >= 60
-            ? ['solid' => '#1982c4', 'bg' => '#d6eaf7', 'fg' => '#1982c4', 'label' => __('parent_ui.label_good')]
-            : ['solid' => '#ff595e', 'bg' => '#fee2e2', 'fg' => '#dc2626', 'label' => __('parent_ui.label_needs_work')]);
+    $columns = [__('parent_ui.game_or_activity'), __('eccd_checklist.date'), __('parent_ui.score')];
+    $strongest = ($assessment['domains'] ?? collect())->whereNotNull('score')->sortByDesc('score')->first();
 @endphp
-
-<div class="mb-6">
-    <h2 class="text-xl font-bold text-gray-800">{{ __('parent_ui.child_results', ['name' => $child->first_name]) }}</h2>
-    <p class="text-gray-500 text-sm">{{ __('parent_ui.results_subtitle', ['name' => $child->first_name]) }}</p>
-</div>
-
-<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-    <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-[#1982c4]">
-        <p class="text-gray-500 text-xs font-semibold uppercase">{{ __('parent_ui.stat_avg_accuracy') }}</p>
-        <p class="text-2xl font-bold text-gray-800 mt-1">{{ $avgAccuracy }}%</p>
+<div class="space-y-6">
+    <x-parent.child-switcher :children="$children" :child="$child" :search="$childSearch" />
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <x-ui.stat :title="__('parent_ui.eccd_result')" :value="$assessment['band']?->label ?? __('parent_ui.not_assessed')" icon="trophy" variant="violet" />
+        <x-ui.stat :title="__('parent_ui.strongest_domain')" :subtitle="$strongest['name'] ?? null"
+            :value="$strongest['score'] ?? __('design.not_available')" icon="star" mono>
+            @if($strongest && $strongest['band'])
+                <x-slot:badge>{{ $strongest['band'] }}</x-slot:badge>
+            @endif
+        </x-ui.stat>
+        <x-ui.stat :title="__('parent_ui.games_completed')" :value="$completedGames" icon="game-controller" mono
+            :detail="__('parent_ui.completed_levels_count', ['count' => $stats->levels])" />
     </div>
-    <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-[#8ac926]">
-        <p class="text-gray-500 text-xs font-semibold uppercase">{{ __('parent_ui.stat_levels_completed') }}</p>
-        <p class="text-2xl font-bold text-[#6fa51c] mt-1">{{ $totalLevels }}</p>
-    </div>
-    <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-[#ffca3a]">
-        <p class="text-gray-500 text-xs font-semibold uppercase">{{ __('parent_ui.stat_games_played') }}</p>
-        <p class="text-2xl font-bold text-[#e6b020] mt-1">{{ $byGame->count() }}</p>
-    </div>
-    <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-orange-500">
-        <p class="text-gray-500 text-xs font-semibold uppercase">{{ __('parent_ui.stat_best_game') }}</p>
-        <p class="text-lg font-bold text-orange-600 mt-1 truncate">{{ $bestGame['game'] ?? '—' }}</p>
-    </div>
-</div>
 
-@if($totalLevels > 0)
-<div class="flex flex-wrap gap-2 mb-8 text-xs font-bold">
-    <span class="px-3 py-1 rounded-full" style="background:#ecf7d6;color:#6fa51c;">{{ __('parent_ui.stat_excellent') }}: {{ $excellent }}</span>
-    <span class="px-3 py-1 rounded-full" style="background:#d6eaf7;color:#1982c4;">{{ __('parent_ui.stat_good') }}: {{ $good }}</span>
-    <span class="px-3 py-1 rounded-full" style="background:#fee2e2;color:#dc2626;">{{ __('parent_ui.stat_needs_work') }}: {{ $needsWork }}</span>
-</div>
-@else
-<div class="mb-8"></div>
-@endif
-
-@if($totalLevels === 0)
-<div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-8">
-    <p class="text-gray-500 text-center py-8">{{ __('parent_ui.no_game_scores', ['name' => $child->first_name]) }}</p>
-</div>
-@else
-
-{{-- Progress by game --}}
-<div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-8">
-    <h3 class="text-lg font-bold text-gray-800 mb-4">{{ __('parent_ui.by_game') }}</h3>
-    <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-            <thead>
-                <tr class="text-left text-xs font-semibold uppercase text-gray-500 border-b border-gray-100">
-                    <th class="py-2 pr-4">{{ __('parent_ui.col_game') }}</th>
-                    <th class="py-2 px-4 text-center">{{ __('parent_ui.col_levels') }}</th>
-                    <th class="py-2 px-4 text-center">{{ __('parent_ui.col_highest_level') }}</th>
-                    <th class="py-2 px-4 text-center">{{ __('parent_ui.col_mistakes') }}</th>
-                    <th class="py-2 pl-4 w-48">{{ __('parent_ui.col_accuracy') }}</th>
-                </tr>
-            </thead>
-            <tbody>
+    <x-ui.card :title="__('parent_ui.activity_game_scores')" class="space-y-4">
+        @if((int) $stats->levels > 0)
+            <div class="flex flex-wrap gap-2" data-ajax-filter-scope>
+                <x-ui.button size="sm" :variant="$game === '' ? 'info' : 'secondary'"
+                    :href="route('parent.results.index', ['child_id' => $child->id])">{{ __('parent_ui.filter_all') }}</x-ui.button>
                 @foreach($byGame as $row)
-                @php $t = $tier($row['accuracy']); @endphp
-                <tr class="{{ $loop->last ? '' : 'border-b border-gray-50' }}">
-                    <td class="py-3 pr-4 font-semibold text-gray-700">{{ $row['game'] }}</td>
-                    <td class="py-3 px-4 text-center text-gray-600">{{ $row['levels'] }}</td>
-                    <td class="py-3 px-4 text-center text-gray-600">{{ $row['highest_level'] }}</td>
-                    <td class="py-3 px-4 text-center text-gray-600">{{ $row['mistakes'] }}</td>
-                    <td class="py-3 pl-4">
-                        <div class="flex items-center gap-2">
-                            <div class="flex-1 bg-gray-100 rounded-full h-2">
-                                <div class="h-2 rounded-full" style="width: {{ $row['accuracy'] }}%; background: {{ $t['solid'] }};"></div>
-                            </div>
-                            <span class="text-xs font-bold w-10 text-right" style="color: {{ $t['fg'] }};">{{ $row['accuracy'] }}%</span>
-                        </div>
-                    </td>
-                </tr>
+                    <x-ui.button size="sm" :variant="$game === $row->game_type ? 'info' : 'secondary'"
+                        :href="route('parent.results.index', ['child_id' => $child->id, 'game' => $row->game_type])">{{ \App\Games\ParentGameResults::title($row->game_type) }}</x-ui.button>
                 @endforeach
-            </tbody>
-        </table>
-    </div>
-</div>
+            </div>
+        @endif
+        <x-ui.table :columns="$columns" :caption="__('parent_ui.recent_game_scores')" :is-empty="$history->isEmpty()">
+            <x-slot:empty><x-ui.empty-state :message="__('parent_ui.no_game_scores', ['name' => $child->first_name])" /></x-slot:empty>
+            @foreach($history as $item)
+                <tr>
+                    <x-ui.table-cell :label="$columns[0]">
+                        <p class="font-semibold">{{ $item['game'] }} · {{ __('parent_ui.level_label', ['n' => $item['level']]) }}</p>
+                        <p class="mt-1 text-xs text-kl-ink-muted">
+                            {{ __('parent_ui.score_of', ['score' => $item['score'], 'total' => $item['total']]) }}
+                            · {{ trans_choice('parent_ui.mistakes_count', $item['mistakes'], ['count' => $item['mistakes']]) }}
+                            @if($item['time']) · {{ $item['time'] }} @endif
+                        </p>
+                    </x-ui.table-cell>
+                    <x-ui.table-cell :label="$columns[1]" mono>
+                        <time datetime="{{ $item['played_at']?->toDateString() }}">{{ $item['played_at']?->translatedFormat('M j, Y') }}</time>
+                    </x-ui.table-cell>
+                    <x-ui.table-cell :label="$columns[2]">
+                        <x-parent.score-pill :score="$item['accuracy']" percent />
+                    </x-ui.table-cell>
+                </tr>
+            @endforeach
+        </x-ui.table>
+        <x-school-year.pagination :paginator="$history" />
 
-{{-- Recent game scores --}}
-<div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-8">
-    <h3 class="text-lg font-bold text-gray-800 mb-4">{{ __('parent_ui.recent_game_scores') }}</h3>
+        <h3 class="text-lg font-semibold">{{ __('parent_ui.classroom_scores') }}</h3>
+        <x-ui.table :columns="$columns" :caption="__('parent_ui.classroom_scores')" :is-empty="$activityResults->isEmpty()">
+            <x-slot:empty><x-ui.empty-state :message="__('parent_ui.no_scored_activities')" /></x-slot:empty>
+            @foreach($activityResults as $item)
+                <tr>
+                    <x-ui.table-cell :label="$columns[0]">{{ $item->activity?->title ?? __('parent_ui.activity_fallback') }}</x-ui.table-cell>
+                    <x-ui.table-cell :label="$columns[1]" mono>
+                        <time datetime="{{ $item->created_at?->toDateString() }}">{{ $item->created_at?->translatedFormat('M j, Y') }}</time>
+                    </x-ui.table-cell>
+                    <x-ui.table-cell :label="$columns[2]"><x-parent.score-pill :score="(int) round($item->score)" /></x-ui.table-cell>
+                </tr>
+            @endforeach
+        </x-ui.table>
+        <x-school-year.pagination :paginator="$activityResults" />
+    </x-ui.card>
 
-    <div class="flex flex-wrap gap-2 mb-4" data-ajax-filter-scope>
-        <a href="{{ route('parent.results.index', ['child_id' => $child->id]) }}"
-           class="px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $game === '' ? 'bg-orange-500 text-white' : 'bg-white text-gray-500 border border-gray-200 hover:border-orange-300' }}">{{ __('parent_ui.filter_all') }}</a>
-        @foreach($byGame as $row)
-        <a href="{{ route('parent.results.index', ['child_id' => $child->id, 'game' => $row['game_type']]) }}"
-           class="px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $game === $row['game_type'] ? 'bg-orange-500 text-white' : 'bg-white text-gray-500 border border-gray-200 hover:border-orange-300' }}">{{ $row['game'] }}</a>
-        @endforeach
-    </div>
-
-    @foreach($history as $item)
-    @php $t = $tier($item['accuracy']); @endphp
-    <div class="flex items-center gap-4 p-4 {{ $loop->last ? '' : 'border-b border-gray-50' }}">
-        <div class="w-12 h-12 rounded-xl flex items-center justify-center font-bold text-sm text-white flex-shrink-0" style="background: {{ $t['solid'] }};">
-            {{ $item['accuracy'] }}%
-        </div>
-        <div class="flex-1 min-w-0">
-            <p class="text-sm font-semibold text-gray-700 truncate">{{ $item['game'] }} · {{ __('parent_ui.level_label', ['n' => $item['level']]) }}</p>
-            <p class="text-xs text-gray-500">
-                {{ __('parent_ui.score_of', ['score' => $item['score'], 'total' => $item['total']]) }}
-                · {{ trans_choice('parent_ui.mistakes_count', $item['mistakes'], ['count' => $item['mistakes']]) }}
-                @if($item['time']) · {{ $item['time'] }} @endif
-                · {{ $item['played_at']?->translatedFormat('M j, Y') }}
+    <x-ui.card :title="__('eccd_checklist.scaled_chart')">
+        @if($assessment && $assessment['chart']['points'] !== [])
+            <p class="mb-4 text-sm text-kl-ink-muted">
+                {{ $assessment['evaluation']->instrument->label() }} ·
+                <time datetime="{{ $assessment['evaluation']->tested_on->toDateString() }}">{{ $assessment['evaluation']->tested_on->translatedFormat('M j, Y') }}</time>
             </p>
-        </div>
-        <span class="px-3 py-1 rounded-full text-xs font-bold flex-shrink-0" style="background: {{ $t['bg'] }}; color: {{ $t['fg'] }};">{{ $t['label'] }}</span>
-    </div>
-    @endforeach
+            <div @class(['grid gap-4', '2xl:grid-cols-2' => $assessment['terms']->isNotEmpty()])>
+                <figure class="min-w-0 rounded-2xl bg-kl-surface-muted p-4">
+                    <figcaption class="mb-3 font-semibold">{{ __('parent_ui.domain_score_line') }}</figcaption>
+                    @include('eccd.partials.chart', ['chart' => $assessment['chart'], 'chartLabel' => __('parent_ui.domain_score_line')])
+                </figure>
+                @if($assessment['terms']->isNotEmpty())
+                    <figure class="min-w-0 rounded-2xl bg-kl-surface-muted p-4">
+                        <figcaption class="mb-3 font-semibold">{{ __('parent_ui.term_score_bars') }}</figcaption>
+                        <div class="overflow-x-auto">
+                            <div class="relative h-72 min-w-[30rem]">
+                                <canvas id="parent-term-scores" role="img" aria-label="{{ __('parent_ui.term_score_bars') }}"></canvas>
+                            </div>
+                        </div>
+                        <details class="mt-3 text-sm">
+                            <summary class="kl-focus cursor-pointer font-semibold">{{ __('parent_ui.term_score_values') }}</summary>
+                            @php($scoreColumns = [__('eccd_checklist.domain'), ...$assessment['terms']->pluck('label')->all()])
+                            <x-ui.table :columns="$scoreColumns" :caption="__('parent_ui.term_score_values')" class="mt-3">
+                                @foreach($assessment['domains'] as $index => $domain)
+                                    <tr>
+                                        <x-ui.table-cell :label="$scoreColumns[0]">{{ $domain['name'] }}</x-ui.table-cell>
+                                        @foreach($assessment['terms'] as $term)
+                                            <x-ui.table-cell :label="$term['label']" mono>{{ $term['values'][$index] ?? __('design.not_available') }}</x-ui.table-cell>
+                                        @endforeach
+                                    </tr>
+                                @endforeach
+                            </x-ui.table>
+                        </details>
+                    </figure>
+                @endif
+            </div>
+        @else
+            <x-ui.empty-state :message="__($assessment ? 'eccd_checklist.no_chart' : 'eccd_checklist.no_finalized')" />
+        @endif
+    </x-ui.card>
 
-    @if($scores->count() > $historyLimit && $game === '')
-    <p class="text-xs text-gray-500 text-center mt-4">{{ __('parent_ui.showing_latest', ['count' => $historyLimit]) }}</p>
+    @if((int) $stats->levels > 0)
+        <x-ui.card :title="__('parent_ui.by_game')" class="space-y-4">
+            <dl class="flex flex-wrap gap-4 text-sm">
+                <div><dt>{{ __('parent_ui.stat_avg_accuracy') }}</dt><dd class="font-mono font-semibold">{{ $stats->average }}%</dd></div>
+                <div><dt>{{ __('parent_ui.label_excellent') }}</dt><dd><x-ui.badge variant="success">{{ $stats->excellent }}</x-ui.badge></dd></div>
+                <div><dt>{{ __('parent_ui.label_good') }}</dt><dd><x-ui.badge variant="info">{{ $stats->good }}</x-ui.badge></dd></div>
+                <div><dt>{{ __('parent_ui.label_needs_work') }}</dt><dd><x-ui.badge variant="warning">{{ $stats->needs_work }}</x-ui.badge></dd></div>
+                <div><dt>{{ __('parent_ui.stat_best_game') }}</dt><dd class="font-semibold">{{ \App\Games\ParentGameResults::title($byGame->sortByDesc('accuracy')->first()->game_type) }}</dd></div>
+            </dl>
+            @php($gameColumns = [__('parent_ui.col_game'), __('parent_ui.col_levels'), __('parent_ui.col_highest_level'), __('parent_ui.col_mistakes'), __('parent_ui.col_accuracy')])
+            <x-ui.table :columns="$gameColumns" :caption="__('parent_ui.by_game')">
+                @foreach($byGame as $row)
+                    <tr>
+                        <x-ui.table-cell :label="$gameColumns[0]">{{ \App\Games\ParentGameResults::title($row->game_type) }}</x-ui.table-cell>
+                        <x-ui.table-cell :label="$gameColumns[1]" mono>{{ $row->levels }}</x-ui.table-cell>
+                        <x-ui.table-cell :label="$gameColumns[2]" mono>{{ $row->highest_level }}</x-ui.table-cell>
+                        <x-ui.table-cell :label="$gameColumns[3]" mono>{{ $row->mistakes ?? 0 }}</x-ui.table-cell>
+                        <x-ui.table-cell :label="$gameColumns[4]" mono>
+                            <div class="flex items-center gap-2">
+                                <progress class="kl-progress h-2 w-20 rounded-full bg-kl-info-container [--kl-progress:var(--kl-brand-blue)]" value="{{ $row->accuracy }}" max="100"
+                                    aria-label="{{ __('parent_ui.col_accuracy') }}"></progress>
+                                <span>{{ $row->accuracy }}%</span>
+                            </div>
+                        </x-ui.table-cell>
+                    </tr>
+                @endforeach
+            </x-ui.table>
+        </x-ui.card>
     @endif
 </div>
-@endif
-
-{{-- Teacher-scored classroom activities (secondary) --}}
-@if($activityResults->isNotEmpty())
-<div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-    <h3 class="text-lg font-bold text-gray-800 mb-4">{{ __('parent_ui.classroom_scores') }}</h3>
-    @foreach($activityResults as $item)
-    @php $t = $tier((int) round($item->score ?? 0)); @endphp
-    <div class="flex items-center gap-4 p-4 {{ $loop->last ? '' : 'border-b border-gray-50' }}">
-        <div class="w-12 h-12 rounded-xl flex items-center justify-center font-bold text-sm text-white flex-shrink-0" style="background: {{ $t['solid'] }};">
-            {{ round($item->score ?? 0) }}
-        </div>
-        <div class="flex-1">
-            <p class="text-sm font-semibold text-gray-700">{{ $item->activity->title ?? __('parent_ui.activity_fallback') }}</p>
-            <p class="text-xs text-gray-500">{{ $item->created_at->diffForHumans() }}</p>
-        </div>
-        <span class="px-3 py-1 rounded-full text-xs font-bold" style="background: {{ $t['bg'] }}; color: {{ $t['fg'] }};">{{ $t['label'] }}</span>
-    </div>
-    @endforeach
-</div>
-@endif
-
-@endif
 @endsection
+
+@if($assessment && $assessment['chart']['points'] !== [] && $assessment['terms']->isNotEmpty())
+    @push('scripts')
+        <script src="{{ \App\Support\Asset::v('js/chart.umd.min.js') }}"></script>
+        <script data-page-script>
+            {
+                const theme = getComputedStyle(document.documentElement);
+                const colors = @js(config('kidlink.parent.term_chart_colors'));
+                const terms = @js($assessment['terms']);
+                new Chart(document.getElementById('parent-term-scores'), {
+                    type: 'bar',
+                    data: {
+                        labels: @js($assessment['domains']->pluck('name')),
+                        datasets: terms.map(
+                            // Uses a distinct theme color for each published term.
+                            (term, index) => ({
+                                label: term.label,
+                                data: term.values,
+                                backgroundColor: 'rgb(' + theme.getPropertyValue('--kl-' + colors[index % colors.length]).trim() + ')',
+                                borderRadius: 3
+                            })
+                        )
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true, max: @js($assessment['maximum']), ticks: { precision: 0 } } }
+                    }
+                });
+            }
+        </script>
+    @endpush
+@endif

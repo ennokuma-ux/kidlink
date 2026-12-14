@@ -3,160 +3,117 @@
 @section('title', __('page.dashboard'))
 @section('page-title', __('page.parent_dashboard'))
 
+@if($child)
+    @section('page-subtitle', implode(' · ', array_filter([$child->name, $child->section_display, today()->translatedFormat('M j, Y')])))
+    @section('page-status')
+        <x-parent.attendance-status :status="$register['status']" data-today-attendance />
+    @endsection
+@endif
+
 @section('content')
-{{-- Charts size to the screen, not to the card's width: a full-width chart used to
-     grow as tall as it was wide. Chart.js fills this box (maintainAspectRatio is off). --}}
-<style>
-    .chart-box { position: relative; width: 100%; height: clamp(190px, 30vh, 320px); }
-    .chart-box--tall { height: clamp(230px, 38vh, 400px); }
-</style>
-
-@if(!isset($child) || !$child)
-<div class="bg-[#fff9e6] border-l-4 border-[#ffd04a] p-6 rounded-lg mb-6">
-    <p class="text-[#8a6500]">{{ __('dashboard.no_children') }}</p>
-</div>
-@else
-@include('components.child_selector', ['children' => $children, 'child' => $child])
-
-{{-- Child profile card --}}
-<x-ui.card class="mb-6">
-    <div class="flex items-center gap-6">
-        <x-ui.avatar :student="$child" size="md" />
-        <div>
-            <h2 class="text-2xl font-bold text-kl-ink">
-                <a class="kl-focus underline decoration-kl-accent underline-offset-4" href="{{ route('parent.children.show', $child) }}">{{ $child->name }}</a>
-            </h2>
-            <p class="text-gray-500">{{ __('dashboard.age') }} {{ $child->age }} | {{ __('dashboard.class_label') }} {{ $child->class_name ? $child->section_display : __('design.not_available') }} | {{ __('student.hand_label') }} {{ $child->handLabel() }}</p>
-            @if($child->teacher)<p class="text-gray-500 text-sm">{{ __('dashboard.teacher_label') }} {{ $child->teacher->full_name ?? 'N/A' }}</p>@endif
-            <p class="text-gray-500 text-sm">{{ __('dashboard.enrolled') }} {{ $child->enrolled_date?->format('M d, Y') ?? 'N/A' }}</p>
-        </div>
-    </div>
-</x-ui.card>
-
-<div class="flex items-center justify-between mb-6">
-    <div>
-        <h2 class="text-xl font-bold text-gray-800">{{ __('analytics.analytics_title_for', ['name' => $child->first_name]) }}</h2>
-        <p class="text-gray-500 text-sm">{{ __('analytics.analytics_subtitle') }}</p>
-    </div>
-</div>
-
-{{-- Headline stats: overall average, attendance, domain mastery and engagement --}}
-<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
-    <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-[#1982c4]">
-        <p class="text-gray-500 text-xs font-semibold uppercase">{{ __('analytics.stat_overall_average') }}</p>
-        <p class="text-2xl font-bold text-gray-800 mt-1">{{ round($overallAvg) }}%</p>
-    </div>
-    <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-[#8ac926]">
-        <p class="text-gray-500 text-xs font-semibold uppercase">{{ __('analytics.stat_attendance_rate') }}</p>
-        <p class="text-2xl font-bold text-[#6fa51c] mt-1">{{ $attendanceRate }}%</p>
-    </div>
-    <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-[#6a4c93]">
-        <p class="text-gray-500 text-xs font-semibold uppercase">{{ __('expert.standard_score') }}</p>
-        <p class="text-2xl font-bold text-[#583d7c] mt-1">{{ $standardScore ?? __('analytics.not_started') }}</p>
-    </div>
-    <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-orange-500">
-        <p class="text-gray-500 text-xs font-semibold uppercase">{{ __('analytics.stat_activities_scored') }}</p>
-        <p class="text-2xl font-bold text-gray-800 mt-1">{{ $scoredActivities }}</p>
-    </div>
-    <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-[#ff595e]">
-        <p class="text-gray-500 text-xs font-semibold uppercase">{{ __('dashboard.absences') }}</p>
-        <p class="text-2xl font-bold text-[#e8454a] mt-1">{{ $absentCount }}</p>
-    </div>
-    <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-[#ffca3a]">
-        <p class="text-gray-500 text-xs font-semibold uppercase">{{ __('dashboard.late') }}</p>
-        <p class="text-2xl font-bold text-[#e6b020] mt-1">{{ $lateCount }}</p>
-    </div>
-</div>
-
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-        <h3 class="text-lg font-semibold text-gray-800 mb-1">{{ __('analytics.score_trend') }}</h3>
-        <p class="text-xs text-gray-500 mb-4">{{ __('analytics.recorded_days', ['count' => $scoreTrend->count()]) }}</p>
-        @if($scoreTrend->count())
-        <div class="chart-box"><canvas id="scoreTrendChart" aria-describedby="scoreTrendChart-note"></canvas></div>
-        <x-ui.chart-note id="scoreTrendChart-note" :text="$narration['score'] ?? null" />
-        @else
-        <div class="h-[220px] flex items-center justify-center text-sm text-gray-500 bg-gray-50 rounded-lg">{{ __('analytics.no_game_scores') }}</div>
-        @endif
-    </div>
-    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-        <h3 class="text-lg font-semibold text-gray-800 mb-3">{{ __('expert.scaled_bands') }}</h3>
-        <div class="chart-box"><canvas id="eccdScaledBandChart" aria-describedby="eccdScaledBandChart-note" role="img" aria-label="{{ __('expert.scaled_bands') }}"></canvas></div>
-        <x-ui.chart-note id="eccdScaledBandChart-note" :text="$narration['scaled'] ?? null" />
-    </div>
-</div>
-
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-        <h3 class="text-lg font-semibold text-gray-800 mb-3">{{ __('expert.standard_bands') }}</h3>
-        <div class="chart-box"><canvas id="eccdStandardBandChart" aria-describedby="eccdStandardBandChart-note" role="img" aria-label="{{ __('expert.standard_bands') }}"></canvas></div>
-        <x-ui.chart-note id="eccdStandardBandChart-note" :text="$narration['standard'] ?? null" />
-    </div>
-    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-        <h3 class="text-lg font-semibold text-gray-800 mb-1">{{ __('analytics.area_performance') }}</h3>
-        <p class="text-xs text-gray-500 mb-4">{{ __('analytics.area_subtitle') }}</p>
-        @if($areaScores->count())
-        <div class="chart-box"><canvas id="areaPerformanceChart" aria-describedby="areaPerformanceChart-note"></canvas></div>
-        <x-ui.chart-note id="areaPerformanceChart-note" :text="$narration['areas'] ?? null" />
-        @else
-        <div class="h-[240px] flex items-center justify-center text-sm text-gray-500 bg-gray-50 rounded-lg">{{ __('analytics.no_activity_scores') }}</div>
-        @endif
-    </div>
-</div>
-
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-        <h3 class="text-lg font-semibold text-gray-800 mb-1">{{ __('analytics.game_performance') }}</h3>
-        <p class="text-xs text-gray-500 mb-4">{{ __('analytics.sessions_played', ['count' => $totalPlays]) }}</p>
-        @if($gamePerformance->count())
-        <div class="chart-box"><canvas id="gamePerformanceChart" aria-describedby="gamePerformanceChart-note"></canvas></div>
-        <x-ui.chart-note id="gamePerformanceChart-note" :text="$narration['games'] ?? null" />
-        @else
-        <div class="h-[240px] flex items-center justify-center text-sm text-gray-500 bg-gray-50 rounded-lg">{{ __('analytics.no_games_played') }}</div>
-        @endif
-    </div>
-    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-        <h3 class="text-lg font-semibold text-gray-800 mb-1">{{ __('analytics.attendance_trend') }}</h3>
-        <p class="text-xs text-gray-500 mb-4">{{ __('analytics.last_8_weeks') }}</p>
-        @if($attendanceTrend->count())
-        <div class="chart-box"><canvas id="attendanceTrendChart" aria-describedby="attendanceTrendChart-note"></canvas></div>
-        <x-ui.chart-note id="attendanceTrendChart-note" :text="$narration['attendance'] ?? null" />
-        <x-attendance.legend class="mt-3" />
-        @else
-        <div class="h-[240px] flex items-center justify-center text-sm text-gray-500 bg-gray-50 rounded-lg">{{ __('analytics.no_attendance_recent') }}</div>
-        @endif
-    </div>
-</div>
-
-<div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-    <h3 class="text-lg font-semibold text-gray-800 mb-4">{{ __('analytics.insights') }}</h3>
-    @if(count($insights))
-    <ul class="space-y-3">
-        @foreach($insights as $insight)
-        <li class="flex items-start gap-3 text-sm text-gray-600">
-            <span class="mt-0.5 w-2 h-2 rounded-full bg-[#1982c4] flex-shrink-0"></span>
-            <span>{{ $insight }}</span>
-        </li>
-        @endforeach
-    </ul>
+<div class="space-y-6">
+    @if(!$child)
+        <x-ui.card><x-ui.empty-state :message="__('dashboard.no_children')" /></x-ui.card>
     @else
-    <p class="text-gray-500 text-sm">{{ __('analytics.no_data_recorded') }}</p>
+        <x-parent.child-switcher :children="$children" :child="$child" :search="$childSearch" />
+        @php($cdw = $child->currentEnrollment?->section?->teacher ?? $child->teacher)
+        <x-parent.banner :title="$child->name" variant="warning">
+            <x-slot:avatar>
+                @if($child->photo_path && $child->photo_consent_at)
+                    <x-ui.avatar :student="$child" size="md" />
+                @else
+                    <x-ui.avatar :initials="mb_strtoupper(mb_substr($child->first_name, 0, 1).mb_substr($child->last_name, 0, 1))" size="md" />
+                @endif
+            </x-slot:avatar>
+            <x-slot:status><x-parent.attendance-status :status="$register['status']" /></x-slot:status>
+            <x-slot:action><x-ui.button variant="secondary" :href="route('parent.children.show', $child)">{{ __('parent_ui.view_child_profile') }}</x-ui.button></x-slot:action>
+            {{ implode(' · ', array_filter([
+                $child->date_of_birth ? trans_choice('profiling.age_years', $child->age) : null,
+                $child->section_display,
+                $cdw ? __('parent_ui.cdw_name', ['name' => $cdw->full_name]) : null,
+            ])) }}
+            <p class="mt-1 text-sm">{{ __('student.hand_label') }} {{ $child->handLabel() }}</p>
+        </x-parent.banner>
+
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <x-ui.stat :title="__('parent_ui.monthly_attendance')" :subtitle="today()->translatedFormat('F Y')"
+                :value="($register['present'] + $register['late']).' / '.$register['total']" icon="calendar" variant="success" mono data-month-attendance />
+            <x-ui.stat :title="__('parent_ui.eccd_result')" :value="$assessment['band']?->label ?? __('parent_ui.not_assessed')"
+                :subtitle="$assessment ? trans_choice('parent_ui.assessed_domains', $assessment['domains']->whereNotNull('score')->count()) : null"
+                icon="trophy" variant="violet" data-eccd-summary />
+            <x-ui.stat :title="__('parent_ui.latest_game')" :subtitle="$latestGame['game'] ?? null"
+                :value="$latestGame ? $latestGame['accuracy'].'%' : __('parent_ui.no_game_result')"
+                :detail="$latestGame ? __('parent_ui.level_label', ['n' => $latestGame['level']]) : null" icon="game-controller" data-game-summary />
+        </div>
+
+        <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <div class="space-y-6">
+                <x-ui.card :title="__('parent_ui.developmental_milestones')" class="space-y-4">
+                    @forelse($assessment['domains'] ?? [] as $domain)
+                        @if($domain['score'] !== null)
+                            <x-ui.progress :label="$domain['name']" :value="$domain['score']" :max="$assessment['maximum']"
+                                :color="config('kidlink.parent.domain_progress_colors.'.$domain['tint'])"
+                                :value-label="$domain['band'] ?? __('eccd_checklist.no_interpretation')" />
+                        @else
+                            <div class="flex flex-wrap justify-between gap-2 text-sm">
+                                <span class="font-semibold">{{ $domain['name'] }}</span>
+                                <x-ui.badge>{{ __('eccd_checklist.no_official_score') }}</x-ui.badge>
+                            </div>
+                        @endif
+                    @empty
+                        <x-ui.empty-state :message="__('eccd_checklist.no_finalized')" />
+                    @endforelse
+                </x-ui.card>
+
+                <x-ui.card :title="__('parent_ui.recent_attendance')">
+                    <x-slot:actions>
+                        <x-ui.button size="sm" variant="ghost" :href="route('parent.attendance.index', ['child_id' => $child->id])">{{ __('parent_ui.attendance_title') }}</x-ui.button>
+                    </x-slot:actions>
+                    @include('parent.partials.attendance-table', ['records' => $register['recent'], 'showArrival' => $register['recent']->pluck('arrival_time')->filter()->isNotEmpty(), 'caption' => __('parent_ui.recent_attendance')])
+                </x-ui.card>
+            </div>
+
+            <x-ui.card :title="__('announcements.announcements')">
+                <x-slot:actions>
+                    @if($unreadCount > 0)
+                        <x-ui.badge variant="danger">{{ __('parent_ui.unread_count', ['count' => $unreadCount]) }}</x-ui.badge>
+                    @endif
+                </x-slot:actions>
+                <ul class="divide-y divide-kl-border-soft">
+                    @forelse($announcements as $announcement)
+                        <li class="py-3 first:pt-0 last:pb-0">
+                            <div class="flex flex-wrap items-baseline justify-between gap-2">
+                                <a class="kl-focus font-semibold hover:underline" href="{{ route('announcements.show', $announcement) }}">{{ $announcement->title }}</a>
+                                <time class="font-mono text-sm text-kl-ink-muted" datetime="{{ $announcement->created_at->toDateString() }}">{{ $announcement->created_at->translatedFormat('M j') }}</time>
+                            </div>
+                            <p class="mt-1 line-clamp-2 break-words text-sm text-kl-ink-muted">{{ $announcement->body }}</p>
+                        </li>
+                    @empty
+                        <li><x-ui.empty-state :message="__('announcements.no_announcements_yet')" /></li>
+                    @endforelse
+                </ul>
+            </x-ui.card>
+        </div>
+
+        @include('parent.partials.analytics')
     @endif
 </div>
-@endif
 @endsection
 
 @push('scripts')
 @if($child)
 <script src="{{ \App\Support\Asset::v('js/chart.umd.min.js') }}"></script>
 <script data-page-script>
-Chart.defaults.maintainAspectRatio = false;
-const scoreTrend = {!! json_encode($scoreTrend) !!};
-const areaScores = {!! json_encode($areaScores) !!};
-const gamePerformance = {!! json_encode($gamePerformance) !!};
+const theme = getComputedStyle(document.documentElement);
+// Converts the shared RGB theme token into a color for Chart.js.
+const chartColor = (token, opacity = 1) => `rgb(${theme.getPropertyValue('--kl-' + token).trim()} / ${opacity})`;
+const scoreTrend = @js($scoreTrend);
+const areaScores = @js($areaScores);
+const gamePerformance = @js($gamePerformance);
 @php($gameNames = array_column(\App\Games\GameCatalog::all(), 'name', 'slug'))
 const gameNames = @json($gameNames);
-const attendanceTrend = {!! json_encode($attendanceTrend) !!};
+const attendanceTrend = @js($attendanceTrend);
+// Checks whether an analytics chart is available on this page.
 const has = id => !!document.getElementById(id);
 
 const L = {
@@ -177,13 +134,13 @@ if (has('scoreTrendChart')) {
             datasets: [{
                 label: L.score,
                 data: scoreTrend.map(r => Math.round(Number(r.avg_score))),
-                borderColor: '#1982c4',
+                borderColor: chartColor('brand-blue'),
                 tension: 0.3,
                 fill: true,
-                backgroundColor: 'rgba(59,130,246,0.1)'
+                backgroundColor: chartColor('brand-blue', 0.12)
             }]
         },
-        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100 } } }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100 } } }
     });
 }
 
@@ -197,12 +154,12 @@ if (has('areaPerformanceChart')) {
             datasets: [{
                 label: L.average,
                 data: Object.values(areaScores).map(v => Math.round(Number(v))),
-                backgroundColor: '#1982c4',
+                backgroundColor: chartColor('brand-blue'),
                 borderRadius: 4
             }]
         },
         options: {
-            responsive: true,
+            responsive: true, maintainAspectRatio: false,
             indexAxis: 'y',
             plugins: { legend: { display: false } },
             scales: { x: { min: 0, max: 100 } }
@@ -217,11 +174,11 @@ if (has('gamePerformanceChart') && gamePerformance.length) {
             // Uses the localized catalogue label for each scored game.
             labels: gamePerformance.map(game => gameNames[game.game_type] ?? game.game_type),
             datasets: [
-                { label: L.avg_score_pct, data: gamePerformance.map(g => Math.round(Number(g.avg_pct) || 0)), backgroundColor: '#1982c4', borderRadius: 4 },
-                { label: L.sessions, data: gamePerformance.map(g => Number(g.plays)), backgroundColor: '#b3d6ee', borderRadius: 4 }
+                { label: L.avg_score_pct, data: gamePerformance.map(g => Math.round(Number(g.avg_pct) || 0)), backgroundColor: chartColor('brand-blue'), borderRadius: 4 },
+                { label: L.sessions, data: gamePerformance.map(g => Number(g.plays)), backgroundColor: chartColor('brand-blue', 0.35), borderRadius: 4 }
             ]
         },
-        options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
     });
 }
 
@@ -241,7 +198,7 @@ if (has('attendanceTrendChart') && attendanceTrend.length) {
                 })
             )
         },
-        options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
     });
 }
 </script>

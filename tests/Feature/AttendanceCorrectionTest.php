@@ -90,7 +90,10 @@ class AttendanceCorrectionTest extends TestCase
         $response = $this->actingAs($parent)->get(route('parent.attendance.index'))->assertOk()->assertSee(__('attendance.corrected'));
         $this->assertSame(1, $response->viewData('late'));
         $this->assertSame(0, $response->viewData('absent'));
-        $this->assertTrue(collect($response->viewData('monthlyChart'))->firstWhere('date', today()->toDateString())['corrected']);
+        $published = $response->viewData('attendances')->sole();
+        $this->assertSame(today()->toDateString(), $published->date->toDateString());
+        $this->assertNotNull($published->corrected_at);
+        $response->assertSeeInOrder([today()->translatedFormat('M j, Y'), __('attendance.marks.Late'), __('attendance.corrected')]);
     }
 
     // Rejects a correction without changing the publication and shows the decision in history.

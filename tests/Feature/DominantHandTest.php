@@ -252,6 +252,7 @@ class DominantHandTest extends TestCase
         );
     }
 
+    // Keeps the child's handedness visible in the redesigned dashboard banner.
     public function test_the_parent_dashboard_shows_the_handedness(): void
     {
         $parent = $this->makeUser('parent', 'parent@test.local');
@@ -259,12 +260,7 @@ class DominantHandTest extends TestCase
         $student = $this->makeStudent($teacher, 'Not yet established');
         $student->parents()->attach($parent->id);
 
-        $html = $this->actingAs($parent)->get('/parent/dashboard')->assertOk()->getContent();
-
-        $this->assertStringContainsString(
-            '| Handedness Not yet established',
-            $html,
-            'The parent view should include the handedness next to age and class.'
-        );
+        $this->actingAs($parent)->get('/parent/dashboard')->assertOk()
+            ->assertSee(__('student.hand_label').' '.$student->handLabel());
     }
 }

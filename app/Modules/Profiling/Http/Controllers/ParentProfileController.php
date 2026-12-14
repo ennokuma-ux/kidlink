@@ -16,19 +16,28 @@ use Illuminate\Support\Facades\Gate;
 
 class ParentProfileController extends Controller
 {
-    // Lists the authenticated parent's linked children with paging.
-    public function children(Request $request): View
+    // Shows a sole linked child's profile or pages a chooser for multiple children.
+    public function children(Request $request, EccdChildProgress $progress): View
     {
         $students = Student::forGuardianLogin($request->user()->id)
             ->orderBy('last_name')->orderBy('first_name')->orderBy('id')->paginate(config('kidlink.profiling.page_size'));
 
-        return view('profiling.children.index', ['students' => $students, 'search' => '']);
+        if ($students->total() === 1 && $students->isNotEmpty()) {
+            return $this->child($students->first(), $progress);
+        }
+
+        return view('parent.children', compact('students'));
     }
 
     // Shows the linked child's profile, published results, and pending photo status.
     public function child(Student $student, EccdChildProgress $progress): View
     {
-        return view('profiling.children.show', [
+        $student->load(['currentEnrollment.schoolYear', 'currentEnrollment.section.teacher', 'teacher']);
+        $guardians = $student->guardians()->orderByPivot('is_primary', 'desc')->orderBy('guardians.id')
+            ->paginate(config('kidlink.profiling.page_size'), pageName: 'guardians_page')->withQueryString();
+
+        return view('parent.child', [
+            'guardians' => $guardians,
             'student' => $student,
             'pendingPhoto' => ChildPhotoReview::query()->where('student_id', $student->id)->pending()->exists(),
             'progress' => $progress->forChild($student),
@@ -44,7 +53,7 @@ class ParentProfileController extends Controller
         ]);
         Gate::authorize('updateOwn', $guardian);
 
-        return view('profiling.guardians.own', ['guardian' => $guardian]);
+        return view('parent.profile-edit', ['guardian' => $guardian, 'user' => $user]);
     }
 
     // Saves the details only for the parent associated with the authenticated login.

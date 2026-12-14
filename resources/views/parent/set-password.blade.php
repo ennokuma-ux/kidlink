@@ -3,7 +3,8 @@
 @section('title', __('hardening.set_password'))
 
 @section('content')
-<main id="main" class="grid min-h-[calc(100svh-4rem)] place-items-center px-4 py-10">
+<x-ui.rainbow class="!h-2 !gap-0 !rounded-none" />
+<main id="main" class="grid min-h-[calc(100svh-4rem)] place-items-center px-4 pb-12 pt-6 sm:pt-12">
     <x-ui.card class="w-full max-w-[34rem] space-y-6 !p-5 sm:!p-10">
         <div class="text-center">
             <x-brand-logo size="h-16 sm:h-[4.5rem]" class="mx-auto" />

@@ -3,7 +3,10 @@
 @section('title', __('announcements.announcements'))
 @section('page-title', __('announcements.announcements'))
 
-@section('page-subtitle', __(auth()->user()->role === 'teacher' ? 'announcements.post_updates_description' : 'admin_revision.announcement_sub'))
+@php
+    $parentBoard = auth()->user()->role === 'parent';
+@endphp
+@section('page-subtitle', __($parentBoard ? 'parent_ui.announcements_subtitle' : (auth()->user()->role === 'teacher' ? 'announcements.post_updates_description' : 'admin_revision.announcement_sub')))
 
 @section('content')
 @php
@@ -20,7 +23,7 @@
             <x-ui.button :href="route('announcements.create')"><x-icon name="megaphone" class="size-4" />{{ __('announcements.new_announcement') }}</x-ui.button>
         </div>
     </div>
-@else
+@elseif(!$parentBoard)
 <div class="bg-kl-surface rounded-3xl border border-kl-border-soft p-6 mb-6">
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
@@ -47,7 +50,7 @@
 
 @endif
 
-@if(!$canPost)
+@if(!$canPost && !$parentBoard)
     <div class="bg-kl-background border border-kl-border rounded-xl p-4 mb-6 flex items-start gap-3">
         <svg class="w-5 h-5 text-kl-primary flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         <p class="text-sm text-kl-ink-muted">{{ __('announcements.announcements_posted_info') }}</p>
@@ -73,22 +76,26 @@
             $isNew = in_array((string) $announcement->id, $unreadAnnouncements, true);
             $authorName = $announcement->author?->full_name ?? __('announcements.removed_account');
             $commentCount = $announcement->comments->count();
-            $startOpen = ($single ?? false) || (int) session('open_announcement') === $announcement->id;
+            $startOpen = $parentBoard || ($single ?? false) || (int) session('open_announcement') === $announcement->id;
             $tagStyle = $announcement->tagStyle();
             $tagLabel = $announcement->tagLabel();
             $pollInfo = $pollData[$announcement->id] ?? null;
         @endphp
         <article id="announcement-{{ $announcement->id }}" x-data="{ open: @js($startOpen) }"
-                 class="rounded-3xl overflow-hidden transition {{ $tagStyle ? 'border-2 '.$tagStyle['card'] : 'bg-kl-surface border border-kl-border-soft' }}"
+                 class="rounded-3xl overflow-hidden transition {{ $tagStyle ? 'border-2 '.$tagStyle['card'] : ($parentBoard && $isNew ? 'bg-kl-warning-container border border-kl-brand-yellow' : 'bg-kl-surface border border-kl-border-soft') }}"
                  @unless($tagStyle) :class="open ? 'border-kl-border' : ''" @endunless>
             {{-- The whole announcement is this bar; click it to read the rest --}}
             <div class="flex items-stretch">
                 <button type="button" @click="open = !open" :aria-expanded="open.toString()"
                         :title="open ? @js(__('announcements.read_less')) : @js(__('announcements.read_more'))"
                         class="kl-touch kl-focus flex-1 min-w-0 flex items-center gap-3 sm:gap-4 p-4 text-left hover:bg-kl-warning-container transition">
-                    <span class="w-10 h-10 bg-kl-primary rounded-full flex items-center justify-center text-kl-on-primary font-bold text-sm shrink-0">
-                        {{ strtoupper(mb_substr($authorName, 0, 1)) }}
-                    </span>
+                    @if($parentBoard)
+                        <x-ui.badge :variant="$isNew ? 'warning' : 'info'" class="size-12 shrink-0 justify-center"><x-icon name="megaphone" class="size-5" /></x-ui.badge>
+                    @else
+                        <span class="w-10 h-10 bg-kl-primary rounded-full flex items-center justify-center text-kl-on-primary font-bold text-sm shrink-0">
+                            {{ strtoupper(mb_substr($authorName, 0, 1)) }}
+                        </span>
+                    @endif
                     <span class="flex-1 min-w-0">
                         <span class="mb-1 flex flex-wrap gap-2">
                             <x-ui.badge :variant="$announcement->audience === \App\Modules\Notifications\Enums\AnnouncementAudience::Families ? 'violet' : 'info'">{{ __('notifications.audiences.'.$announcement->audience->value) }}</x-ui.badge>
@@ -117,9 +124,7 @@
                                 </span>
                             @endif
                             @if($isNew)
-                                <span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-kl-danger px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-kl-on-primary">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-kl-surface"></span>{{ __('cdw.announcement_unread') }}
-                                </span>
+                                <x-ui.badge variant="danger">{{ __('cdw.announcement_unread') }}</x-ui.badge>
                             @endif
                             @if($commentCount)
                                 <span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-kl-surface-muted px-2 py-0.5 text-xs font-semibold text-kl-ink-muted">
@@ -165,7 +170,7 @@
             </div>
 
             {{-- Full message and the conversation under it --}}
-            <div x-show="open" x-cloak style="display:none;" class="px-5 pb-5 pt-4 border-t border-kl-border-soft">
+            <div x-show="open" x-cloak style="display:none;" class="px-5 pb-5 pt-4 border-t border-kl-border-soft {{ $parentBoard ? 'sm:px-7 sm:pb-7' : '' }}">
                 <p class="text-sm text-kl-ink whitespace-pre-line leading-relaxed">{{ $announcement->body }}</p>
 
                 @if($pollInfo)

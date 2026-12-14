@@ -10,7 +10,26 @@ use Illuminate\Database\Eloquent\Builder;
 
 class ReadParentAttendance
 {
-    // Builds the selected child's calendar and recent monthly totals from published attendance.
+    // Summarizes today's mark, the current month and the most recent published records.
+    public function dashboard(Student $child): array
+    {
+        $today = CarbonImmutable::today();
+        $query = Attendance::submitted()->where('student_id', $child->id);
+        $throughToday = $query->where('date', '<', $today->addDay()->toDateString());
+        $status = (clone $throughToday)->where('date', '>=', $today->toDateString())->value('status');
+        $counts = (clone $throughToday)->where('date', '>=', $today->startOfMonth()->toDateString())
+            ->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $recent = $throughToday->orderByDesc('date')->orderByDesc('id')
+            ->limit(config('kidlink.parent.recent_attendance'))->get(['date', 'status', 'arrival_time', 'corrected_at']);
+
+        return $this->counts($counts->all()) + [
+            'status' => $status === null ? null : AttendanceStatus::from($status),
+            'total' => (int) $counts->sum(),
+            'recent' => $recent,
+        ];
+    }
+
+    // Builds the selected child's daily attendance and recent monthly totals.
     public function execute(Student $child, mixed $requestedMonth): array
     {
         $thisMonth = CarbonImmutable::today()->startOfMonth();
@@ -18,17 +37,14 @@ class ReadParentAttendance
         $query = Attendance::submitted()->where('student_id', $child->id);
         $attendances = (clone $query)->where('date', '>=', $month->toDateString())
             ->where('date', '<', $month->addMonth()->toDateString())
-            ->orderBy('date')->orderBy('id')->get(['date', 'status', 'corrected_at']);
+            ->orderByDesc('date')->orderByDesc('id')->get(['date', 'status', 'corrected_at']);
 
         $counts = $this->counts($attendances->countBy('status')->all());
-        $monthlyChart = $this->calendar($month, $attendances->keyBy(
-            // Uses the official date as the key for the calendar.
-            fn (Attendance $record) => $record->date->toDateString())->all());
         $monthlySummary = $this->summary($query, $thisMonth);
         $canGoNext = $month->lt($thisMonth);
         $total = $attendances->count();
 
-        return $counts + compact('month', 'attendances', 'monthlyChart', 'monthlySummary', 'canGoNext', 'total');
+        return $counts + compact('month', 'attendances', 'monthlySummary', 'canGoNext', 'total');
     }
 
     // Ensures a malformed month keeps the parent on the current calendar.
@@ -37,29 +53,6 @@ class ReadParentAttendance
         return is_string($value) && preg_match('/^(?!0000)\d{4}-(0[1-9]|1[0-2])$/D', $value)
             ? CarbonImmutable::parse($value.'-01')
             : $fallback;
-    }
-
-    // Maps calendar days to their published status and correction marker.
-    private function calendar(CarbonImmutable $month, array $records): array
-    {
-        $today = CarbonImmutable::today();
-        $end = $month->addMonth();
-        $days = [];
-
-        for ($day = $month; $day->lt($end); $day = $day->addDay()) {
-            $key = $day->toDateString();
-            $record = $records[$key] ?? null;
-            $days[] = [
-                'date' => $key,
-                'day' => $day->format('j'),
-                'status' => $record?->status,
-                'corrected' => $record?->corrected_at !== null,
-                'weekend' => $day->isWeekend(),
-                'future' => $day->gt($today),
-            ];
-        }
-
-        return $days;
     }
 
     // Fetches recent monthly counts in SQL even when the calendar shows an older month.

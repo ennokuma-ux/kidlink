@@ -9,7 +9,7 @@
 @section('page-title', __('notifications.title'))
 
 @section('content')
-<div class="mx-auto max-w-5xl space-y-6">
+<div class="space-y-6">
     @if(session('status'))
         <x-ui.alert>{{ session('status') }}</x-ui.alert>
     @endif
@@ -34,7 +34,7 @@
                                 <span class="font-mono text-sm text-kl-ink-muted">{{ $item['time'] }}</span>
                             </span>
                             @if($item['unread'])
-                                <x-ui.badge variant="info">{{ __('notifications.unread') }}</x-ui.badge>
+                                <x-ui.badge :variant="auth()->user()->role === 'parent' ? 'danger' : 'info'">{{ __('notifications.unread') }}</x-ui.badge>
                             @endif
                         </button>
                     </form>
