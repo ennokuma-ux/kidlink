@@ -6,99 +6,33 @@
 <style>
     @import url('/css/fonts.css');
 
-    * { font-family: 'Nunito', sans-serif; }
-    h1, h2, h3, h4 { font-family: 'Fredoka One', cursive; }
 
-    .game-bg {
-        min-height: 100vh;
-    }
 
-    .btn-secondary {
-        background: white;
-        color: #5f6873;
-        padding: 10px 20px;
-        border-radius: 10px;
-        font-weight: 700;
-        border: 1px solid #f1e7cc;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
 
-    .btn-secondary:hover {
-        border-color: #6a4c93;
-        color: #6a4c93;
-        background: #f4f0f8;
-    }
 
-    .btn-primary {
-        background: #6a4c93;
-        color: white;
-        padding: 12px 28px;
-        border-radius: 12px;
-        font-weight: 800;
-        border: none;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        font-size: 1.05rem;
-    }
 
-    .btn-primary:hover { background: #523a75; }
 
-    .round-badge {
-        background: #f4f0f8;
-        color: #523a75;
-        border: 2px solid #d4c8e4;
-        padding: 5px 14px;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 800;
-    }
 
-    .score-display {
-        font-family: 'Fredoka One', cursive;
-        font-size: 2rem;
-        color: #182438;
-    }
 
-    .bingo-board {
-        width: min(94vw, 620px);
-        margin: 0 auto;
-    }
 
-    .panel {
-        background: white;
-        border: 2px solid #d4c8e4;
-        border-radius: 24px;
-        padding: 18px;
-        box-shadow: 0 12px 30px rgba(124, 58, 237, 0.08);
-    }
 
-    .caller-panel { margin-bottom: 18px; }
 
     .zone-label {
         font-size: 0.75rem;
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.08em;
-        color: #523a75;
+        color: rgb(var(--kl-on-violet-container));
         margin-bottom: 12px;
     }
 
-    .caller-row {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 20px;
-        flex-wrap: wrap;
-        min-height: 116px;
-    }
 
     .caller-shape-wrap {
         width: 100px;
         height: 100px;
         border-radius: 24px;
-        background: linear-gradient(160deg, #faf5ff 0%, #e8e0f0 100%);
-        border: 3px dashed #b9a6d0;
+        background: linear-gradient(160deg, rgb(var(--kl-surface)) 0%, rgb(var(--kl-violet-container)) 100%);
+        border: 3px dashed rgb(var(--kl-brand-purple) / .5);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -110,7 +44,7 @@
         display: block;
         width: 64px;
         height: 64px;
-        background-color: var(--caller-color, #6a4c93);
+        background-color: var(--caller-color, rgb(var(--kl-brand-purple)));
         -webkit-mask-image: var(--caller-img);
         mask-image: var(--caller-img);
         -webkit-mask-repeat: no-repeat;
@@ -126,10 +60,10 @@
     .caller-text .caller-name {
         font-family: 'Fredoka One', cursive;
         font-size: 1.9rem;
-        color: #182438;
+        color: rgb(var(--kl-ink));
         line-height: 1.05;
     }
-    .caller-text .caller-find { font-size: 0.95rem; color: #5f6873; font-weight: 700; }
+    .caller-text .caller-find { font-size: 0.95rem; color: rgb(var(--kl-ink-muted)); font-weight: 700; }
 
     @keyframes callerPop {
         0% { transform: scale(0.85); opacity: 0.4; }
@@ -145,8 +79,8 @@
         position: relative;
         aspect-ratio: 1 / 1;
         border-radius: 18px;
-        background: linear-gradient(160deg, #ffffff 0%, #f4f0f8 100%);
-        border: 3px solid #d4c8e4;
+        background: linear-gradient(160deg, rgb(var(--kl-surface)) 0%, rgb(var(--kl-violet-container)) 100%);
+        border: 3px solid rgb(var(--kl-border));
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -161,14 +95,14 @@
 
     .bingo-cell:hover {
         transform: translateY(-3px);
-        border-color: #8a6fb0;
+        border-color: rgb(var(--kl-brand-purple));
     }
 
     .bingo-cell .cell-shape {
         scale: 1 var(--shape-scale, 1);
         width: 54%;
         aspect-ratio: 1 / 1;
-        background-color: var(--shape-color, #6a4c93);
+        background-color: var(--shape-color, rgb(var(--kl-brand-purple)));
         -webkit-mask-image: var(--shape-img);
         mask-image: var(--shape-img);
         -webkit-mask-repeat: no-repeat;
@@ -183,7 +117,7 @@
     .bingo-cell .cell-name {
         font-size: 0.62rem;
         font-weight: 800;
-        color: #523a75;
+        color: rgb(var(--kl-on-violet-container));
         line-height: 1;
     }
 
@@ -194,13 +128,13 @@
         align-items: center;
         justify-content: center;
         font-size: 2.2rem;
-        color: #8ac926;
+        color: rgb(var(--kl-success));
         text-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
     }
 
     .bingo-cell.covered {
-        background: linear-gradient(160deg, #e8e0f0 0%, #d4c8e4 100%);
-        border-color: #6a4c93;
+        background: linear-gradient(160deg, rgb(var(--kl-violet-container)) 0%, rgb(var(--kl-border)) 100%);
+        border-color: rgb(var(--kl-brand-purple));
         transform: none;
         cursor: default;
     }
@@ -210,7 +144,7 @@
     .bingo-cell.covered .dab { display: flex; animation: correctPop 0.35s ease; }
 
     .bingo-cell.wrong {
-        border-color: #ff595e;
+        border-color: rgb(var(--kl-brand-red));
         animation: shake 0.4s ease;
     }
 
@@ -256,7 +190,7 @@
     }
 
     .overlay-card .card {
-        background: white;
+        background: rgb(var(--kl-surface));
         border-radius: 24px;
         padding: 40px 48px;
         text-align: center;
@@ -277,66 +211,45 @@
 </style>
 @endpush
 
+@section('body-class', 'kl-child-shell kl-child-play')
+@section('child-shell', '1')
+
 @section('content')
+<x-child.game-header game="shapes-bingo" :level="$level" :tier="$settings->tier ?? null">
+    <x-game-kit game="shapes-bingo" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
+</x-child.game-header>
+
 {{-- In-game mascot buddy: reacts to correct/wrong/next-stage feedback --}}
 <x-mascot buddy side state="start" :size="200" />
 <x-tutorial-stage :settings="$settings" game="shapes-bingo" />
-@if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
-<div class="game-bg bg-kl-surface-muted p-4 md:p-8">
-    <div class="mx-auto max-w-3xl">
-        <div class="mb-5 flex flex-wrap items-center gap-3">
-            <x-game-map-link game="shapes-bingo" />
-            <div>
-                <h1 class="text-2xl font-bold text-[#182438]" style="font-family: 'Fredoka One', cursive;">{{ $levelData['title'] }}</h1>
-                <p class="text-sm text-[#5f6873] mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
-                @unless($practice)<x-game-stage-help game="shapes-bingo" />@endunless
+<main class="mx-auto max-w-[70rem] px-4 py-6 sm:px-6 sm:py-8">
+    <div class="kl-child-game kl-child-topic-shapes space-y-6">
+        <section class="kl-child-card kl-child-tint kl-child-topic-border flex flex-wrap items-center gap-4 p-4 sm:flex-nowrap sm:px-6" data-child-bingo-call>
+            <x-mascot :size="52" circle state="happy" class="kl-child-avatar kl-child-topic-border" aria-hidden="true" />
+            <div class="caller-shape-wrap">
+                <span id="callerShape" class="caller-shape" role="img" aria-label="{{ $calls[0]['name'] ?? '' }}" style="--caller-img: url('{{ $calls[0]['image'] ?? '' }}'); --caller-color: {{ $calls[0]['color'] }}; --shape-scale: {{ $calls[0]['scale'] }};"></span>
             </div>
-            <div class="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2">
-                <x-game-kit game="shapes-bingo" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
+            <div class="caller-text min-w-0 flex-1">
+                <p class="text-sm font-semibold">{{ __('game.shapes_bingo_caller') }}</p>
+                <div class="caller-name" id="callerName">{{ $calls[0]['name'] ?? '' }}</div>
+                <div class="caller-find" id="callerFind">{{ __('game.shapes_bingo_find', ['name' => $calls[0]['name'] ?? '']) }}</div>
             </div>
+            <div class="grid basis-full gap-2 sm:basis-48">
+                <span class="kl-child-pill bg-kl-surface text-kl-ink" aria-live="polite">{{ __('game.shapes_bingo_cards') }} <span id="coveredNum">0</span> / <span id="coveredTotal">{{ $totalCells }}</span></span>
+                <progress id="progressFill" class="kl-child-progress" value="0" max="{{ $totalCells }}" aria-label="{{ __('child_game.round_progress') }}"></progress>
+            </div>
+        </section>
+
+        <div id="arena" class="kl-child-card mx-auto max-w-xl p-4 sm:p-6">
+            <p class="zone-label">{{ __('game.shapes_bingo_card') }}</p>
+            <div class="board-grid" id="boardGrid" style="grid-template-columns: repeat({{ $columns }}, minmax(0, 1fr));"></div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
-            <span class="round-badge">{{ __('game.shapes_bingo_cards') }} <span id="coveredNum">0</span> / <span id="coveredTotal">{{ $totalCells }}</span></span>
-            @unless($practice)
-            <div class="bg-white rounded-xl shadow-sm px-5 py-2 border border-[#d4c8e4] flex items-center gap-2">
-                <span class="text-[#5f6873] font-semibold text-sm">{{ __('game.score_label') }}</span>
-                <span class="score-display" id="scoreDisplay">{{ $score ?? 0 }}</span>
-            </div>
-            <span class="inline-flex items-center gap-1.5 bg-white rounded-xl shadow-sm px-5 py-2 border border-[#d4c8e4]">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#ff595e]"></span>
-                <span class="text-[#5f6873] font-semibold text-sm">{{ __('game.mistakes_label') }}</span>
-                <span class="font-bold text-[#182438] text-sm" id="mistakesDisplay">{{ $mistakes ?? 0 }}</span>
-            </span>
-            @endunless
-        </div>
-
-        <div class="bingo-board">
-            <div class="panel caller-panel">
-                <p class="zone-label">{{ __('game.shapes_bingo_caller') }}</p>
-                <div class="caller-row">
-                    <div class="caller-shape-wrap">
-                        <span id="callerShape" class="caller-shape" role="img" aria-label="{{ $calls[0]['name'] ?? '' }}" style="--caller-img: url('{{ $calls[0]['image'] ?? '' }}'); --caller-color: {{ $calls[0]['color'] }}; --shape-scale: {{ $calls[0]['scale'] }};"></span>
-                    </div>
-                    <div class="caller-text">
-                        <div class="caller-name" id="callerName">{{ $calls[0]['name'] ?? '' }}</div>
-                        <div class="caller-find" id="callerFind">{{ __('game.shapes_bingo_find', ['name' => $calls[0]['name'] ?? '']) }}</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="panel">
-                <p class="zone-label">{{ __('game.shapes_bingo_card') }}</p>
-                <div class="board-grid" id="boardGrid" style="grid-template-columns: repeat({{ $columns }}, minmax(0, 1fr));"></div>
-            </div>
-        </div>
-
-        <div class="text-center mt-6 min-h-[44px]">
-            <p id="feedbackText" class="feedback-banner text-lg text-[#5f6873]">{{ __('game.instructions_shapes_bingo') }}</p>
-        </div>
+        <p id="feedbackText" class="feedback-banner min-h-6 text-center text-lg font-bold text-kl-ink-muted" role="status">{{ __('game.instructions_shapes_bingo') }}</p>
+        <x-child.stage-details game="shapes-bingo" :level-data="$levelData" :practice="$practice" :score="$score ?? 0" :mistakes="$mistakes ?? 0" />
     </div>
-</div>
+</main>
 
 <div id="nextButtonContainer" style="display:none;"></div>
 @endsection
@@ -386,11 +299,12 @@
 
     function setFeedback(message, color) {
         feedbackText.textContent = message;
-        feedbackText.style.color = color || '#5f6873';
+        feedbackText.style.color = color || '';
     }
 
     function updateHUD() {
         coveredNum.textContent = covered;
+        document.getElementById('progressFill').value = covered;
         scoreDisplay.textContent = covered;
         mistakesDisplay.textContent = mistakes;
     }
@@ -409,7 +323,7 @@
         callerShape.setAttribute('aria-label', call.name);
         callerName.textContent = call.name;
         callerFind.textContent = L.find.replace(':name', call.name);
-        setFeedback(L.find.replace(':name', call.name), '#6a4c93');
+        setFeedback(L.find.replace(':name', call.name), '');
     }
 
     // Draws the board's shape cells at their configured profiles.
@@ -444,7 +358,7 @@
             covered++;
             window.KidLinkGame.answer(true);
             updateHUD();
-            setFeedback(L.correct.replace(':name', call.name), '#8ac926');
+            setFeedback(L.correct.replace(':name', call.name), 'rgb(var(--kl-success))');
             showCelebration('star');
             callIndex++;
             renderCaller();
@@ -458,13 +372,13 @@
         mistakes++;
         window.KidLinkGame.answer(false);
         updateHUD();
-        setFeedback(L.wrong.replace(':name', call.name), '#ff595e');
+        setFeedback(L.wrong.replace(':name', call.name), 'rgb(var(--kl-danger))');
         el.classList.add('wrong');
         setTimeout(() => el.classList.remove('wrong'), 450);
     }
 
     function finishLevel() {
-        setFeedback(L.level_complete_job, '#523a75');
+        setFeedback(L.level_complete_job, 'rgb(var(--kl-success))');
         showCelebration('sparkles');
 
         // The result card shows at once; the score is saved behind it.

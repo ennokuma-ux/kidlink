@@ -6,59 +6,13 @@
 <style>
     @import url('/css/fonts.css');
 
-    * { font-family: 'Nunito', sans-serif; }
-    h1, h2, h3, h4 { font-family: 'Fredoka One', cursive; }
 
-    .game-bg {
-        min-height: 100vh;
-    }
 
-    .btn-secondary {
-        background: white;
-        color: #5f6873;
-        padding: 10px 20px;
-        border-radius: 10px;
-        font-weight: 700;
-        border: 1px solid #f1e7cc;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
 
-    .btn-secondary:hover {
-        border-color: #14b8a6;
-        color: #14b8a6;
-        background: #f0fdfa;
-    }
 
-    .btn-primary {
-        background: #0d9488;
-        color: white;
-        padding: 12px 28px;
-        border-radius: 12px;
-        font-weight: 800;
-        border: none;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        font-size: 1.05rem;
-    }
 
-    .btn-primary:hover { background: #0f766e; }
 
-    .round-badge {
-        background: #f0fdfa;
-        color: #0f766e;
-        border: 2px solid #99f6e4;
-        padding: 5px 14px;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 800;
-    }
 
-    .score-display {
-        font-family: 'Fredoka One', cursive;
-        font-size: 2rem;
-        color: #182438;
-    }
 
     .match-board {
         width: min(94vw, 640px);
@@ -66,8 +20,8 @@
     }
 
     .panel {
-        background: white;
-        border: 2px solid #99f6e4;
+        background: rgb(var(--kl-surface));
+        border: 1px solid rgb(var(--kl-border));
         border-radius: 24px;
         padding: 18px;
         box-shadow: 0 12px 30px rgba(13, 148, 136, 0.08);
@@ -80,7 +34,7 @@
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.08em;
-        color: #0f766e;
+        color: rgb(var(--kl-child-topic-ink));
         margin-bottom: 12px;
     }
 
@@ -97,8 +51,8 @@
         width: 92px;
         height: 96px;
         border-radius: 20px;
-        background: linear-gradient(160deg, #ffffff 0%, #ccfbf1 100%);
-        border: 3px solid #5eead4;
+        background: linear-gradient(160deg, rgb(var(--kl-surface)) 0%, rgb(var(--kl-child-topic-surface)) 100%);
+        border: 3px solid rgb(var(--kl-child-topic-border));
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -111,11 +65,11 @@
 
     .game-object-icon { width: 1em; height: 1em; object-fit: contain; vertical-align: middle; }
     .match-target .t-image { font-size: 2.6rem; line-height: 1.1; }
-    .match-target .t-name { font-size: 0.62rem; font-weight: 800; color: #0f766e; line-height: 1; }
+    .match-target .t-name { font-size: 0.62rem; font-weight: 800; color: rgb(var(--kl-child-topic-ink)); line-height: 1; }
 
     .match-target.matched {
-        background: #ecfdf5;
-        border-color: #8ac926;
+        background: rgb(var(--kl-success-container));
+        border-color: rgb(var(--kl-brand-green));
         animation: correctPop 0.4s ease;
     }
 
@@ -136,8 +90,8 @@
         width: 80px;
         height: 84px;
         border-radius: 18px;
-        background: white;
-        border: 3px solid #14b8a6;
+        background: rgb(var(--kl-surface));
+        border: 3px solid rgb(var(--kl-child-topic-border));
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -152,7 +106,7 @@
     }
 
     .tray-chip .c-image { font-size: 2.2rem; line-height: 1.1; }
-    .tray-chip .c-name { font-size: 0.58rem; font-weight: 800; color: #0f766e; line-height: 1; }
+    .tray-chip .c-name { font-size: 0.58rem; font-weight: 800; color: rgb(var(--kl-child-topic-ink)); line-height: 1; }
 
     .tray-chip:hover { transform: scale(1.06); }
 
@@ -172,7 +126,7 @@
     }
 
     .tray-chip.header-hot .grip {
-        background: #fed7aa;
+        background: rgb(var(--kl-warning-container));
     }
 
     @keyframes correctPop {
@@ -217,7 +171,7 @@
     }
 
     .overlay-card .card {
-        background: white;
+        background: rgb(var(--kl-surface));
         border-radius: 24px;
         padding: 40px 48px;
         text-align: center;
@@ -238,42 +192,30 @@
 </style>
 @endpush
 
+@section('body-class', 'kl-child-shell kl-child-play')
+@section('child-shell', '1')
+
 @section('content')
+<x-child.game-header game="animals-match" :level="$level" :tier="$settings->tier ?? null">
+    <x-game-kit game="animals-match" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
+</x-child.game-header>
+
 {{-- In-game mascot buddy: reacts to correct/wrong/next-stage feedback --}}
 <x-mascot buddy side state="start" :size="200" />
 <x-tutorial-stage :settings="$settings" game="animals-match" />
-@if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
-<div class="game-bg bg-kl-surface-muted p-4 md:p-8">
-    <div class="mx-auto max-w-4xl">
-        <div class="mb-5 flex flex-wrap items-center gap-3">
-            <x-game-map-link game="animals-match" />
-            <div>
-                <h1 class="text-2xl font-bold text-[#182438]" style="font-family: 'Fredoka One', cursive;">{{ $levelData['title'] }}</h1>
-                <p class="text-sm text-[#5f6873] mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
-                @unless($practice)<x-game-stage-help game="animals-match" />@endunless
+<main class="mx-auto max-w-[70rem] px-4 py-6 sm:px-6 sm:py-8">
+    <div class="kl-child-game kl-child-topic-animals space-y-6">
+        <section class="kl-child-card kl-child-tint kl-child-topic-border flex flex-wrap items-center gap-4 p-4 sm:flex-nowrap sm:px-6" data-child-match-call>
+            <x-mascot :size="52" circle state="happy" class="kl-child-avatar kl-child-topic-border" aria-hidden="true" />
+            <p class="min-w-0 flex-1 text-lg font-bold">{{ __('game.instructions_animals_match') }}</p>
+            <div class="grid basis-full gap-2 sm:basis-48">
+                <span class="kl-child-pill bg-kl-surface text-kl-ink" aria-live="polite">{{ __('game.animals_match_pairs') }} <span id="pairsNum">0</span> / <span id="pairsTotal">{{ $totalPairs }}</span></span>
+                <progress id="progressFill" class="kl-child-progress" value="0" max="{{ $totalPairs }}" aria-label="{{ __('child_game.round_progress') }}"></progress>
             </div>
-            <div class="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2">
-                <x-game-kit game="animals-match" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
-            </div>
-        </div>
+        </section>
 
-        <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
-            <span class="round-badge">{{ __('game.animals_match_pairs') }} <span id="pairsNum">0</span> / <span id="pairsTotal">{{ $totalPairs }}</span></span>
-            @unless($practice)
-            <div class="bg-white rounded-xl shadow-sm px-5 py-2 border border-[#99f6e4] flex items-center gap-2">
-                <span class="text-[#5f6873] font-semibold text-sm">{{ __('game.score_label') }}</span>
-                <span class="score-display" id="scoreDisplay">{{ $score ?? 0 }}</span>
-            </div>
-            <span class="inline-flex items-center gap-1.5 bg-white rounded-xl shadow-sm px-5 py-2 border border-[#99f6e4]">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#ff595e]"></span>
-                <span class="text-[#5f6873] font-semibold text-sm">{{ __('game.mistakes_label') }}</span>
-                <span class="font-bold text-[#182438] text-sm" id="mistakesDisplay">{{ $mistakes ?? 0 }}</span>
-            </span>
-            @endunless
-        </div>
-
-        <div class="match-board">
+        <div class="match-board" id="arena">
             <div class="panel targets-panel">
                 <p class="zone-label">{{ __('game.animals_match_targets') }}</p>
                 <div class="targets-row" id="targetsRow"></div>
@@ -284,11 +226,10 @@
             </div>
         </div>
 
-        <div class="text-center mt-6 min-h-[44px]">
-            <p id="feedbackText" class="feedback-banner text-lg text-[#5f6873]">{{ __('game.instructions_animals_match') }}</p>
-        </div>
+        <p id="feedbackText" class="feedback-banner min-h-6 text-center text-lg font-bold text-kl-ink-muted" role="status">{{ __('game.instructions_animals_match') }}</p>
+        <x-child.stage-details game="animals-match" :level-data="$levelData" :practice="$practice" :score="$score ?? 0" :mistakes="$mistakes ?? 0" />
     </div>
-</div>
+</main>
 
 <div id="nextButtonContainer" style="display:none;"></div>
 @endsection
@@ -336,11 +277,12 @@
 
     function setFeedback(message, color) {
         feedbackText.textContent = message;
-        feedbackText.style.color = color || '#5f6873';
+        feedbackText.style.color = color || '';
     }
 
     function updateHUD() {
         pairsNum.textContent = matched;
+        document.getElementById('progressFill').value = matched;
         scoreDisplay.textContent = matched;
         mistakesDisplay.textContent = mistakes;
     }
@@ -420,7 +362,7 @@
             matched++;
             window.KidLinkGame.answer(true);
             updateHUD();
-            setFeedback(L.animals_match_correct.replace(':name', name), '#8ac926');
+            setFeedback(L.animals_match_correct.replace(':name', name), 'rgb(var(--kl-success))');
             showCelebration('star');
 
             if (matched === totalPairs) {
@@ -435,7 +377,7 @@
         mistakes++;
         window.KidLinkGame.answer(false);
         updateHUD();
-        setFeedback(L.animals_match_wrong.replace(':name', name), '#ff595e');
+        setFeedback(L.animals_match_wrong.replace(':name', name), 'rgb(var(--kl-danger))');
 
         if (target) {
             target.classList.add('mismatch');
@@ -451,7 +393,7 @@
     });
 
     function finishLevel() {
-        setFeedback(L.level_complete_job, '#0f766e');
+        setFeedback(L.level_complete_job, 'rgb(var(--kl-success))');
         showCelebration('trophy');
 
         // The result card shows at once; the score is saved behind it.

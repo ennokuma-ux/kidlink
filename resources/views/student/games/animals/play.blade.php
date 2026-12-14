@@ -6,80 +6,33 @@
 <style>
     @import url('/css/fonts.css');
 
-    * { font-family: 'Nunito', sans-serif; }
-    h1, h2, h3, h4 { font-family: 'Fredoka One', cursive; }
 
-    .game-bg {
-        min-height: 100vh;
-    }
 
-    .btn-secondary {
-        background: white;
-        color: #5f6873;
-        padding: 10px 20px;
-        border-radius: 10px;
-        font-weight: 700;
-        border: 1px solid #f1e7cc;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
 
-    .btn-secondary:hover {
-        border-color: #6a4c93;
-        color: #6a4c93;
-        background: #f4f0f8;
-    }
 
-    .btn-primary {
-        background: #6a4c93;
-        color: white;
-        padding: 12px 28px;
-        border-radius: 12px;
-        font-weight: 800;
-        border: none;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        font-size: 1.05rem;
-    }
 
-    .btn-primary:hover { background: #6a4c93; }
 
-    .progress-bar { height: 10px; background: #e8e0f0; border-radius: 6px; overflow: hidden; }
+    .progress-bar { height: 10px; background: rgb(var(--kl-surface-muted)); border-radius: 6px; overflow: hidden; }
     .progress-fill {
         height: 100%;
-        background: linear-gradient(90deg, #6a4c93, #6a4c93);
+        background: rgb(var(--kl-child-topic-border));
         border-radius: 6px;
         transition: width 0.4s ease;
     }
 
-    .round-badge {
-        background: #f4f0f8;
-        color: #6a4c93;
-        border: 2px solid #d4c8e4;
-        padding: 5px 14px;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 800;
-    }
 
-    .score-display {
-        font-family: 'Fredoka One', cursive;
-        font-size: 2rem;
-        color: #182438;
-    }
 
     .arena {
-        width: min(92vw, 560px);
-        margin: 0 auto;
+        width: 100%;
     }
 
     .board {
-        background: white;
-        border: 2px solid #e8e0f0;
+        background: rgb(var(--kl-surface));
+        border: 1px solid rgb(var(--kl-border));
         border-radius: 28px;
+        width: min(100%, 560px);
         padding: 32px 16px;
-        box-shadow: 0 12px 30px rgba(139, 92, 246, 0.08);
-        margin-bottom: 22px;
+        margin-bottom: 0;
         text-align: center;
     }
 
@@ -105,7 +58,7 @@
     .target-name {
         font-family: 'Fredoka One', cursive;
         font-size: 1.6rem;
-        color: #182438;
+        color: rgb(var(--kl-ink));
     }
 
     @keyframes popIn {
@@ -115,11 +68,11 @@
     }
 
     .tray {
-        background: #faf5ff;
-        border: 2px solid #e8e0f0;
+        background: rgb(var(--kl-surface));
+        border: 1px solid rgb(var(--kl-border));
         border-radius: 28px;
+        margin-top: 1.5rem;
         padding: 20px 16px;
-        box-shadow: 0 12px 30px rgba(139, 92, 246, 0.06);
     }
 
     #trayRow {
@@ -135,8 +88,8 @@
         width: 90px;
         height: 90px;
         border-radius: 20px;
-        background: #e8e0f0;
-        border: 2px solid #d4c8e4;
+        background: rgb(var(--kl-surface));
+        border: 2px solid rgb(var(--kl-border));
         box-shadow: 0 6px 16px rgba(139, 92, 246, 0.08);
         display: flex;
         flex-direction: column;
@@ -151,7 +104,7 @@
 
     .option-btn:hover {
         transform: scale(1.06);
-        border-color: #6a4c93;
+        border-color: rgb(var(--kl-child-topic-border));
         box-shadow: 0 10px 22px rgba(139, 92, 246, 0.15);
     }
 
@@ -179,19 +132,19 @@
     .option-btn .opt-name {
         font-size: 0.65rem;
         font-weight: 700;
-        color: #6b21a8;
+        color: rgb(var(--kl-ink));
         line-height: 1;
     }
 
     .option-btn.correct {
-        background: #ecf7d6;
-        border-color: #8ac926;
+        background: rgb(var(--kl-success-container));
+        border-color: rgb(var(--kl-brand-green));
         animation: correctPop 0.4s ease;
     }
 
     .option-btn.wrong {
-        background: #fee2e2;
-        border-color: #ff595e;
+        background: rgb(var(--kl-danger-container));
+        border-color: rgb(var(--kl-brand-red));
         animation: shake 0.4s ease;
     }
 
@@ -237,7 +190,7 @@
     }
 
     .overlay-card .card {
-        background: white;
+        background: rgb(var(--kl-surface));
         border-radius: 24px;
         padding: 40px 48px;
         text-align: center;
@@ -264,9 +217,9 @@
     }
 
     .multiplier-badge {
-        background: #fef3c7;
-        color: #e6b020;
-        border: 2px solid #fde68a;
+        background: rgb(var(--kl-warning-container));
+        color: rgb(var(--kl-on-warning-container));
+        border: 2px solid rgb(var(--kl-brand-yellow));
         padding: 4px 10px;
         border-radius: 14px;
         font-size: 0.7rem;
@@ -275,56 +228,38 @@
 </style>
 @endpush
 
+@section('body-class', 'kl-child-shell kl-child-play')
+@section('child-shell', '1')
+
 @section('content')
+<x-child.game-header game="animals" :level="$level" :tier="$settings->tier ?? null">
+    <x-game-kit game="animals" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
+</x-child.game-header>
+
 {{-- In-game mascot buddy: reacts to correct/wrong/next-stage feedback --}}
 <x-mascot buddy side state="start" :size="200" />
 <x-tutorial-stage :settings="$settings" game="animals" />
-@if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
-<div class="game-bg bg-kl-surface-muted p-4 md:p-8">
-    <div class="mx-auto max-w-4xl">
-        <div class="mb-5 flex flex-wrap items-center gap-3">
-            <x-game-map-link game="animals" />
-            <div>
-                <h1 class="text-2xl font-bold text-[#182438]" style="font-family: 'Fredoka One', cursive;">{{ $levelData['title'] }}</h1>
-                <p class="text-sm text-[#5f6873] mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
-                @unless($practice)<x-game-stage-help game="animals" />@endunless
-            </div>
-            <div class="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2">
-                <x-game-kit game="animals" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
-            </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
-            <span class="round-badge">{{ __('game.round') }} <span id="roundNum">1</span> / <span id="roundTotal">{{ $totalRounds }}</span></span>
-            @unless($practice)
-            <div class="bg-white rounded-xl shadow-sm px-5 py-2 border border-[#e8e0f0] flex items-center gap-2">
-                <span class="text-[#5f6873] font-semibold text-sm">{{ __('game.score_label') }}</span>
-                <span class="score-display" id="scoreDisplay">{{ $score ?? 0 }}</span>
-            </div>
-            <span class="inline-flex items-center gap-1.5 bg-white rounded-xl shadow-sm px-5 py-2 border border-[#e8e0f0]">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#ff595e]"></span>
-                <span class="text-[#5f6873] font-semibold text-sm">{{ __('game.mistakes_label') }}</span>
-                <span class="font-bold text-[#182438] text-sm" id="mistakesDisplay">{{ $mistakes ?? 0 }}</span>
-            </span>
-            @endunless
-        </div>
+<main class="mx-auto max-w-[70rem] px-4 py-6 sm:px-6 sm:py-8">
+    <div class="kl-child-game kl-child-topic-animals space-y-6">
+        <x-child.round-card :total="$totalRounds" :instruction="__('game.instructions_animals')" />
 
         <div class="arena" id="arena">
-            <div class="board">
-                <div id="targetImage" class="target-image"></div>
-                <div id="targetName" class="target-name"></div>
-            </div>
+            <x-child.prompt-card :label="__('child_game.animal_clue')">
+                <div class="board">
+                    <div id="targetImage" class="target-image"></div>
+                    <div id="targetName" class="target-name"></div>
+                </div>
+            </x-child.prompt-card>
             <div class="tray">
                 <div id="trayRow"></div>
             </div>
         </div>
 
-        <div class="text-center mt-6 min-h-[44px]">
-            <p id="feedbackText" class="feedback-banner text-lg text-[#5f6873]">{{ __('game.instructions_animals') }}</p>
-        </div>
+        <p id="feedbackText" class="feedback-banner min-h-6 text-center text-lg font-bold text-kl-ink-muted" role="status">{{ __('game.instructions_animals') }}</p>
+        <x-child.stage-details game="animals" :level-data="$levelData" :practice="$practice" :score="$score ?? 0" :mistakes="$mistakes ?? 0" />
     </div>
-</div>
+</main>
 
 <div id="nextButtonContainer" style="display:none;"></div>
 @endsection
@@ -368,13 +303,14 @@
 
     function setFeedback(message, color) {
         feedbackText.textContent = message;
-        feedbackText.style.color = color || '#5f6873';
+        feedbackText.style.color = color || '';
     }
 
     function updateHUD() {
         document.getElementById('scoreDisplay').textContent = score;
         document.getElementById('mistakesDisplay').textContent = mistakes;
         document.getElementById('roundNum').textContent = (currentRound + 1);
+        document.getElementById('progressFill').value = currentRound + 1;
     }
 
     // Shows the current animal picture and the answer options.
@@ -407,7 +343,7 @@
         });
 
         updateHUD();
-        setFeedback(L.instructions_animals, '#5f6873');
+        setFeedback(L.instructions_animals);
     }
 
     // Checks the selected animal against the prompt.
@@ -418,7 +354,7 @@
             btn.classList.add('correct');
             score++;
             window.KidLinkGame.answer(true);
-            setFeedback(L.animals_correct.replace(':name', option.name), '#8ac926');
+            setFeedback(L.animals_correct.replace(':name', option.name), 'rgb(var(--kl-success))');
             showCelebration('star');
             updateHUD();
             setTimeout(() => {
@@ -428,7 +364,7 @@
             btn.classList.add('wrong');
             mistakes++;
             window.KidLinkGame.answer(false);
-            setFeedback(L.animals_wrong.replace(':name', option.name), '#ff595e');
+            setFeedback(L.animals_wrong.replace(':name', option.name), 'rgb(var(--kl-danger))');
             updateHUD();
             setTimeout(() => {
                 btn.classList.remove('wrong');
@@ -443,7 +379,7 @@
             finishLevel();
             return;
         }
-        setFeedback(L.round_coming_up.replace(':number', currentRound + 1), '#6a4c93');
+        setFeedback(L.round_coming_up.replace(':number', currentRound + 1), '');
         showCelebration('sparkles');
         setTimeout(() => loadRound(currentRound), 500);
     }
@@ -451,7 +387,7 @@
     function finishLevel() {
         playing = false;
         showCelebration('trophy');
-        setFeedback(L.level_complete_job, '#6a4c93');
+        setFeedback(L.level_complete_job, '');
 
         // The result card shows at once; the score is saved behind it.
         KidLinkGame.finish({ score: score, total: totalRounds, mistakes: mistakes });

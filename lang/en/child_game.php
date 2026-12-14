@@ -18,9 +18,17 @@ return [
     'level' => 'Level :level',
     'new' => 'New',
     'play_now' => 'Play Now',
-    'titles' => ['letters' => 'Letter Game', 'numbers' => 'Number Counting', 'whats-missing' => 'What Number Is Missing?'],
+    'titles' => [
+        'letters' => 'Letter Game', 'numbers' => 'Number Counting', 'whats-missing' => 'What Number Is Missing?',
+        'colors' => 'Identify the Color', 'colors-sort' => 'Put the Color in the Bucket', 'shapes' => 'Shape in the Hole',
+        'shapes-bingo' => 'Shape Bingo', 'animals' => 'Name the Animals', 'animals-match' => 'Match the Animals',
+    ],
     'tap_to_match' => 'Tap to match',
     'tap_number' => 'Tap number',
     'look_at_sequence' => 'Look at the number sequence',
     'missing_prompt' => 'Which number belongs in the yellow box?',
+    'find_this_color' => 'Find this color',
+    'which_bucket' => 'Which bucket does this go into?',
+    'which_block_fits' => 'Which block fits inside?',
+    'animal_clue' => 'Animal clue',
 ];

@@ -2,65 +2,47 @@
 
 @section('title', $practice ? __('games_progress.practice') : __('game.color_sort_stage_title', ['level' => $level]))
 
+@section('body-class', 'kl-child-shell kl-child-play')
+@section('child-shell', '1')
+
 @section('content')
+<x-child.game-header game="colors-sort" :level="$level" :tier="$settings->tier ?? null">
+    <x-game-kit game="colors-sort" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
+</x-child.game-header>
+
 {{-- In-game mascot buddy: reacts to correct/wrong/next-stage feedback --}}
 <x-mascot buddy side state="start" :size="200" />
 <x-tutorial-stage :settings="$settings" game="colors-sort" />
-@if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
-<div class="min-h-screen bg-kl-surface-muted p-4 md:p-8">
-    <div class="mx-auto max-w-4xl">
-        <div class="mb-5 flex flex-wrap items-center gap-3">
-            <x-game-map-link game="colors-sort" />
-            <div>
-                <h1 class="text-2xl font-bold text-gray-800" style="font-family: 'Fredoka One', cursive;">{{ $levelData['title'] }}</h1>
-                <p class="text-sm text-gray-500 mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
-                @unless($practice)<x-game-stage-help game="colors-sort" />@endunless
-            </div>
-            <div class="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2">
-                <x-game-kit game="colors-sort" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
+<main class="mx-auto max-w-[70rem] px-4 py-6 sm:px-6 sm:py-8">
+    <div class="kl-child-game kl-child-topic-colors space-y-6">
+        <x-child.round-card :total="$totalRounds" :instruction="__('game.instructions_colors_sort')" />
+
+        <div class="flex justify-center"><x-color-prompt prompt="sort" /></div>
+
+        <div id="arena" class="space-y-6">
+            <x-child.prompt-card :label="__('child_game.which_bucket')">
+                <div id="tray" class="w-full">
+                    <div id="trayRow" class="flex min-h-20 flex-wrap items-center justify-center gap-4"></div>
+                </div>
+            </x-child.prompt-card>
+            <div id="board" class="kl-child-card p-6">
+                <div id="bucketsRow" class="flex min-h-[7.5rem] flex-wrap items-end justify-center gap-4"></div>
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
-            <span class="bg-[#fff1f1] text-[#e8454a] border-2 border-[#ffc9cb] px-3 py-1 rounded-full text-xs font-extrabold">{{ __('game.round') }} <span id="roundNum">1</span> / <span id="roundTotal">{{ $totalRounds }}</span></span>
-            @unless($practice)
-            <div class="bg-white rounded-xl shadow-sm px-5 py-2 border border-gray-200 flex items-center gap-2">
-                <span class="text-gray-500 font-semibold text-sm">{{ __('game.score_label') }}</span>
-                <span class="text-2xl font-bold text-gray-800" id="scoreDisplay">{{ $score ?? 0 }}</span>
-                <span class="text-gray-500 font-medium text-sm">/ {{ $levelData['questions'] }}</span>
-            </div>
-            <span class="inline-flex items-center gap-1.5 bg-white rounded-xl shadow-sm px-5 py-2 border border-gray-200">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#ff595e]"></span>
-                <span class="text-gray-500 font-semibold text-sm">{{ __('game.mistakes_label') }}</span>
-                <span class="font-bold text-gray-800 text-sm" id="mistakesDisplay">{{ $mistakes ?? 0 }}</span>
-            </span>
-            @endunless
-            <x-color-prompt prompt="sort" />
-        </div>
-
-        <div id="arena" class="mx-auto" style="width: min(92vw, 560px);">
-            <div id="tray" class="bg-white border-2 border-gray-200 rounded-3xl p-5 mb-5 shadow-md">
-                <div id="trayRow" class="flex justify-center items-center gap-4 flex-wrap" style="min-height: 80px;"></div>
-            </div>
-            <div id="board" class="bg-white border-2 border-gray-200 rounded-3xl p-6 shadow-lg">
-                <div id="bucketsRow" class="flex justify-center items-end gap-4 flex-wrap" style="min-height: 120px;"></div>
-            </div>
-        </div>
-
-        <div class="text-center mt-6" style="min-height: 44px;">
-            <p id="feedbackText" class="text-lg font-bold text-gray-500 transition-all">{{ __('game.instructions_colors_sort') }}</p>
-        </div>
+        <p id="feedbackText" class="min-h-6 text-center text-lg font-bold text-kl-ink-muted transition-all" role="status">{{ __('game.instructions_colors_sort') }}</p>
+        <x-child.stage-details game="colors-sort" :level-data="$levelData" :practice="$practice" :score="$score ?? 0" :mistakes="$mistakes ?? 0" />
     </div>
-</div>
+</main>
 
 <style>
 .bucket {
     width: 104px;
     height: 92px;
     border-radius: 10px 10px 22px 22px;
-    background-color: var(--bucket-tint, #ffe9ea);
-    border: 3px dashed var(--bucket-border, #ff595e);
+    background-color: var(--bucket-tint, rgb(var(--kl-danger-container)));
+    border: 3px dashed var(--bucket-border, rgb(var(--kl-brand-red)));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -75,16 +57,16 @@
     right: -6px;
     height: 14px;
     border-radius: 8px;
-    background: var(--bucket-border, #ff595e);
+    background: var(--bucket-border, rgb(var(--kl-brand-red)));
     opacity: 0.35;
 }
 .bucket.drag-over {
     transform: scale(1.08);
-    box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.3);
+    box-shadow: 0 0 0 4px rgb(var(--kl-primary) / .3);
 }
 .bucket.filled {
-    background-color: var(--bucket-color, #ff595e);
-    border: 3px solid var(--bucket-color, #ff595e);
+    background-color: var(--bucket-color, rgb(var(--kl-brand-red)));
+    border: 3px solid var(--bucket-color, rgb(var(--kl-brand-red)));
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
 }
 .bucket.filled::before { opacity: 0.9; }
@@ -92,7 +74,7 @@
     width: 74px;
     height: 74px;
     border-radius: 50%;
-    background-color: var(--item-color, #ff595e);
+    background-color: var(--item-color, rgb(var(--kl-brand-red)));
     border: 3px solid rgba(0, 0, 0, 0.08);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
     display: flex;
@@ -117,7 +99,7 @@
     width: 84px;
     height: 84px;
     border-radius: 50%;
-    background-color: var(--ghost-bg, #ffe9ea);
+    background-color: var(--ghost-bg, rgb(var(--kl-danger-container)));
     border: 3px solid rgba(0, 0, 0, 0.08);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
     display: flex;
@@ -148,7 +130,7 @@
     z-index: 900; backdrop-filter: blur(4px);
 }
 .overlay-card .card {
-    background: white; border-radius: 24px; padding: 40px 48px;
+    background: rgb(var(--kl-surface)); border-radius: 24px; padding: 40px 48px;
     text-align: center; max-width: 400px; box-shadow: 0 24px 60px rgba(0,0,0,0.25);
 }
 </style>
@@ -201,13 +183,14 @@
 
     function setFeedback(message, color) {
         feedbackText.textContent = message;
-        feedbackText.style.color = color || '#6b7280';
+        feedbackText.style.color = color || '';
     }
 
     function updateHUD() {
         document.getElementById('scoreDisplay').textContent = score;
         document.getElementById('mistakesDisplay').textContent = mistakes;
         document.getElementById('roundNum').textContent = currentRound + 1;
+        document.getElementById('progressFill').value = currentRound + 1;
     }
 
     // Renders the buckets and paint drops for the current round.
@@ -246,7 +229,7 @@
 
         updateHUD();
         KidLinkColors.setPrompt(round.tray[0]);
-        setFeedback(L.drag_into_bucket, '#6b7280');
+        setFeedback(L.drag_into_bucket, '');
     }
 
     // Tracks one paint drop until the matching pointer is released or canceled.
@@ -297,7 +280,7 @@
                 score++;
                 window.KidLinkGame.answer(true);
                 filledThisRound++;
-                setFeedback(L.paint_fits.replace(':name', item.name), '#8ac926');
+                setFeedback(L.paint_fits.replace(':name', item.name), 'rgb(var(--kl-success))');
                 showCelebration('color-palette');
                 if (filledThisRound >= bucketsThisRound) {
                     playing = false;
@@ -309,11 +292,11 @@
                 itemEl.classList.add('wrong');
                 mistakes++;
                 window.KidLinkGame.answer(false);
-                setFeedback(L.paint_wrong_bucket, '#ff595e');
+                setFeedback(L.paint_wrong_bucket, 'rgb(var(--kl-danger))');
                 // Clears the retry animation without changing the drop.
                 setTimeout(() => itemEl.classList.remove('wrong'), 500);
             } else {
-                setFeedback(L.drop_in_bucket, '#6b7280');
+                setFeedback(L.drop_in_bucket, '');
             }
 
             const next = trayRow.querySelector('.tray-item:not(.used)');
@@ -353,7 +336,7 @@
 
     function finishLevel() {
         showCelebration('sparkles');
-        setFeedback(L.level_complete_colors_sort, '#e8454a');
+        setFeedback(L.level_complete_colors_sort, 'rgb(var(--kl-success))');
 
         // The result card shows at once; the score is saved behind it.
         KidLinkGame.finish({ score: score, total: totalQuestions, mistakes: mistakes });

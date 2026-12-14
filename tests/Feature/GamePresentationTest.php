@@ -48,13 +48,12 @@ class GamePresentationTest extends TestCase
             $stage = $this->get(route($prefix.'stage-select'))->assertOk()
                 ->assertSee($mapImage, false)
                 ->assertSee('ss-page bg-kl-surface-muted', false);
-            $usesChildShell = in_array($game['slug'], ['letters', 'numbers', 'whats-missing'], true);
-            $this->assertSame($usesChildShell ? 2 : 3, substr_count($stage->getContent(), 'src="'.asset($image).'?v='));
+            $this->assertSame(2, substr_count($stage->getContent(), 'src="'.asset($image).'?v='));
             $stage->assertSee(str_replace('/', '\/', $image), false);
 
             $this->get(route($prefix.'practice'))->assertOk()->assertSee('data-game-map-link', false)
-                ->assertSeeInOrder([__($usesChildShell ? 'child_game.back_to_games' : 'game.back_to_map'), 'window.KidLinkGameConfig'], false)
-                ->assertSee($usesChildShell ? 'data-child-round-card' : 'bg-kl-surface-muted', false)
+                ->assertSeeInOrder([__('child_game.back_to_games'), 'window.KidLinkGameConfig'], false)
+                ->assertSee('data-child-game-header', false)
                 ->assertSee('background:rgb(var(--kl-surface-muted)', false)
                 ->assertSee('KidLinkGame.answer(false)', false)
                 ->assertSee('KidLinkGame.answer(true)', false)

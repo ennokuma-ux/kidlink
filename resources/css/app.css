@@ -504,7 +504,8 @@
     color: rgb(var(--kl-on-success-container));
 }
 
-.kl-child-play .game-object-icon {
+.kl-child-topic-numbers .game-object-icon,
+.kl-child-play .fruit-pop .game-object-icon {
     width: 1em;
     height: 1em;
     object-fit: contain;

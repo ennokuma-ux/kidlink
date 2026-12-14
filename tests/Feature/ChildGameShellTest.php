@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Games\GameLevels;
+use App\Games\GameProgress;
 use App\Models\GameScore;
 use App\Models\Point;
 use App\Models\Student;
@@ -117,6 +118,43 @@ class ChildGameShellTest extends TestCase
                 $page->assertSee($hook, false);
             }
         }
+    }
+
+    // Renders the remaining seven games in the shared shell with their board hooks and no adult exit.
+    public function test_remaining_games_render_shell_with_board_hooks(): void
+    {
+        $worker = $this->account('teacher');
+        $child = $this->child($worker);
+        $this->assignCatalogGames($child);
+        $this->actingAs($worker)->post(route('child-mode.enter', $child))->assertRedirect(route('student.home'));
+        $exit = 'href="'.route('child-mode.exit-form').'"';
+
+        foreach ([
+            'colors' => ['data-child-round-card', 'id="boardStage"', 'id="targetSquare"', 'id="answerChoices"', 'id="foundNum"', 'Identify the Color'],
+            'color-vision' => ['data-child-round-card', 'id="boardStage"', 'twins-board', 'id="answerChoices"', 'Color Twins'],
+            'colors-sort' => ['data-child-round-card', 'id="trayRow"', 'id="bucketsRow"', 'Put the Color in the Bucket'],
+            'shapes' => ['data-child-round-card', 'id="holesRow"', 'id="trayRow"', 'Shape in the Hole'],
+            'shapes-bingo' => ['data-child-bingo-call', 'id="callerShape"', 'id="boardGrid"', 'id="coveredNum"', 'Shape Bingo'],
+            'animals' => ['data-child-round-card', 'id="targetImage"', 'id="trayRow"', 'Name the Animals'],
+            'animals-match' => ['data-child-match-call', 'id="targetsRow"', 'id="trayRow"', 'id="pairsNum"', 'Match the Animals'],
+        ] as $slug => $hooks) {
+            $stage = route('student.games.'.$slug.'.stage-select');
+            $this->get($stage)->assertOk()->assertSee('data-child-game-header', false)
+                ->assertSee('href="'.route('student.home').'"', false)->assertDontSee($exit, false);
+
+            app(GameProgress::class)->completePractice($child, $slug);
+            $page = $this->get(route('student.games.'.$slug.'.play', 1))->assertOk()
+                ->assertSee('kl-child-play', false)->assertSee('data-child-game-header', false)
+                ->assertSee('href="'.$stage.'"', false)->assertDontSee($exit, false)
+                ->assertSee('<progress id="progressFill"', false)->assertSee('id="feedbackText"', false)
+                ->assertSee('id="scoreDisplay"', false)->assertSee('id="mistakesDisplay"', false);
+            foreach ($hooks as $hook) {
+                $page->assertSee($hook, false);
+            }
+        }
+
+        $this->get(route('child-mode.exit-form'))->assertOk()->assertSee('data-child-exit-header', false)
+            ->assertSee('type="password"', false)->assertSee('href="'.route('student.home').'"', false);
     }
 
     // Assigns a game directly or through the child's CDW and class.

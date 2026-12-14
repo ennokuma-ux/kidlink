@@ -10,60 +10,21 @@
 
 @push('styles')
 <style>
-    @import url('/css/fonts.css');
 
-    * { font-family: 'Nunito', sans-serif; }
-    h1, h2, h3, h4 { font-family: 'Fredoka One', cursive; }
 
-    .game-bg {
-        min-height: 100vh;
-    }
 
-    .btn-secondary {
-        background: white;
-        color: #5f6873;
-        padding: 10px 20px;
-        border-radius: 10px;
-        font-weight: 700;
-        border: 1px solid #f1e7cc;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
 
-    .btn-secondary:hover {
-        border-color: #ff595e;
-        color: #ff595e;
-        background: #fff1f1;
-    }
-
-    .round-badge {
-        background: #fff1f1;
-        color: #e8454a;
-        border: 2px solid #ffc9cb;
-        padding: 5px 14px;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 800;
-    }
-
-    .score-display {
-        font-family: 'Fredoka One', cursive;
-        font-size: 2rem;
-        color: #182438;
-    }
 
     .arena {
-        width: min(94vw, 520px);
-        margin: 0 auto;
+        width: 100%;
     }
 
     .board {
-        background: white;
-        border: 2px solid #ffe9ea;
-        border-radius: 28px;
+        width: min(100%, 520px);
+        border: 1px solid rgb(var(--kl-border));
+        border-radius: 1.5rem;
+        background: rgb(var(--kl-surface));
         padding: 22px;
-        box-shadow: 0 12px 30px rgba(236, 72, 153, 0.08);
-        margin-bottom: 22px;
     }
 
     /* The square the circles are matched against. */
@@ -156,8 +117,8 @@
     /* Right and wrong are marked with a glyph and a neutral double ring, never
        with red/green alone. */
     .circle.found {
-        border-color: #111827;
-        box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px #111827;
+        border-color: rgb(var(--kl-ink));
+        box-shadow: 0 0 0 3px rgb(var(--kl-surface)), 0 0 0 6px rgb(var(--kl-ink));
     }
 
     .circle.found::after,
@@ -169,18 +130,18 @@
         width: 24px;
         height: 24px;
         border-radius: 50%;
-        border: 2px solid white;
+        border: 2px solid rgb(var(--kl-surface));
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 14px;
         font-weight: 900;
-        color: white;
+        color: rgb(var(--kl-surface));
     }
 
-    .circle.found::after { content: '\2713'; background: #111827; }
-    .circle.wrong::after  { content: '\2718'; background: #7f1d1d; }
+    .circle.found::after { content: '\2713'; background: rgb(var(--kl-ink)); }
+    .circle.wrong::after  { content: '\2718'; background: rgb(var(--kl-on-danger-container)); }
 
     .circle.correct {
         animation: popIn 0.3s ease;
@@ -194,7 +155,7 @@
 
     .circle.wrong {
         animation: shake 0.4s ease;
-        border-color: #111827;
+        border-color: rgb(var(--kl-ink));
     }
 
     @keyframes shake {
@@ -204,15 +165,6 @@
         75% { transform: translate(var(--circle-shift), var(--circle-shift)) translateX(-5px); }
     }
 
-    .found-badge {
-        background: #f4fae6;
-        color: #6fa51c;
-        border: 2px solid #bbf7d0;
-        padding: 5px 14px;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 800;
-    }
 
     .feedback-banner {
         transition: all 0.3s ease;
@@ -221,58 +173,42 @@
 </style>
 @endpush
 
+@section('body-class', 'kl-child-shell kl-child-play')
+@section('child-shell', '1')
+
 @section('content')
+<x-child.game-header :game="$game" :level="$level" :tier="$settings->tier ?? null">
+    <x-game-kit :game="$game" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
+</x-child.game-header>
+
 {{-- In-game mascot buddy: reacts to correct/wrong/next-stage feedback --}}
 <x-mascot buddy side state="start" :size="200" />
 <x-tutorial-stage :settings="$settings" :game="$game" />
-@if($practice)<span id="scoreDisplay" hidden>0</span><span id="mistakesDisplay" hidden>0</span>@endif
 
-<div class="game-bg bg-kl-surface-muted p-4 md:p-8">
-    <div class="mx-auto max-w-4xl">
-        <div class="mb-5 flex flex-wrap items-center gap-3">
-            <x-game-map-link :game="$game" />
-            <div>
-                <h1 class="text-2xl font-bold text-[#182438]" style="font-family: 'Fredoka One', cursive;">{{ $twins ? $title : $levelData['title'] }}</h1>
-                <p class="text-sm text-[#5f6873] mt-1">@if(!$practice){{ __('game.level_of_total', ['level' => $level, 'total' => $totalLevels]) }} &middot; @endif{{ $levelData['description'] }}</p>
-                @unless($practice)<x-game-stage-help :game="$game" />@endunless
-            </div>
-            <div class="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2">
-                <x-game-kit :game="$game" :level="$level" :settings="$settings" :total-levels="$totalLevels" />
-            </div>
-        </div>
+<main class="mx-auto max-w-[70rem] px-4 py-6 sm:px-6 sm:py-8">
+    <div class="kl-child-game kl-child-topic-colors space-y-6">
+        <x-child.round-card :total="$totalRounds" :instruction="$instructions" />
 
-<div class="flex flex-wrap items-center justify-center gap-3 mb-6">
-            <span class="round-badge">{{ __('game.round') }} <span id="roundNum">1</span> / <span id="roundTotal">{{ $totalRounds }}</span></span>
-            <span class="found-badge">{{ __('game.found') }} <span id="foundNum">0</span> {{ __('game.of') }} <span id="foundTotal">0</span></span>
-            @unless($practice)
-            <div class="bg-white rounded-xl shadow-sm px-5 py-2 border border-[#ffe9ea] flex items-center gap-2">
-                <span class="text-[#5f6873] font-semibold text-sm">{{ __('game.score_label') }}</span>
-                <span class="score-display" id="scoreDisplay">{{ $score ?? 0 }}</span>
-                <span class="text-[#5f6873] font-medium text-sm">/ {{ $levelData['questions'] }}</span>
-            </div>
-            <span class="inline-flex items-center gap-1.5 bg-white rounded-xl shadow-sm px-5 py-2 border border-[#ffe9ea]">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#ff595e]"></span>
-                <span class="text-[#5f6873] font-semibold text-sm">{{ __('game.mistakes_label') }}</span>
-                <span class="font-bold text-[#182438] text-sm" id="mistakesDisplay">{{ $mistakes ?? 0 }}</span>
-            </span>
-            @endunless
+        <div class="flex flex-wrap items-center justify-center gap-3">
+            <span class="kl-child-pill kl-child-tint">{{ __('game.found') }} <span id="foundNum">0</span> {{ __('game.of') }} <span id="foundTotal">0</span></span>
             <x-color-prompt />
         </div>
 
         <div class="arena" id="arena">
-            <div @class(['board', 'twins-board' => $twins])>
-                <div class="board-stage" id="boardStage">
-                    <div class="target-square" id="targetSquare" role="img"></div>
-                    <div id="answerChoices" @class(['twins-options' => $twins, 'paired-circles' => !$twins])></div>
+            <x-child.prompt-card :label="__('child_game.find_this_color')">
+                <div @class(['board', 'twins-board' => $twins])>
+                    <div class="board-stage" id="boardStage">
+                        <div class="target-square" id="targetSquare" role="img"></div>
+                        <div id="answerChoices" @class(['twins-options' => $twins, 'paired-circles' => !$twins])></div>
+                    </div>
                 </div>
-            </div>
+            </x-child.prompt-card>
         </div>
 
-        <div class="text-center mt-6 min-h-[44px]">
-            <p id="feedbackText" role="status" class="feedback-banner text-lg text-[#5f6873]">{{ $instructions }}</p>
-        </div>
+        <p id="feedbackText" role="status" class="feedback-banner min-h-6 text-center text-lg font-bold text-kl-ink-muted">{{ $instructions }}</p>
+        <x-child.stage-details :game="$game" :level-data="$levelData" :practice="$practice" :score="$score ?? 0" :mistakes="$mistakes ?? 0" />
     </div>
-</div>
+</main>
 @endsection
 
 @push('scripts')
@@ -309,7 +245,7 @@
     // Displays the latest instruction or answer feedback.
     function setFeedback(message, color) {
         feedbackText.textContent = message;
-        feedbackText.style.color = color || '#5f6873';
+        feedbackText.style.color = color || '';
     }
 
     // Refreshes progress and score after an answer or round change.
@@ -318,6 +254,7 @@
         document.getElementById('mistakesDisplay').textContent = mistakes;
         document.getElementById('roundNum').textContent = currentRound + 1;
         document.getElementById('foundNum').textContent = found;
+        document.getElementById('progressFill').value = currentRound + 1;
     }
 
     // Draws the target and answer circles for the next round.
@@ -353,7 +290,7 @@
         });
 
         updateHUD();
-        setFeedback(L.instructions_colors, '#5f6873');
+        setFeedback(L.instructions_colors);
     }
 
     // Checks a circle against the target and counts each answer the same way in either game.
@@ -371,18 +308,18 @@
 
             if (found >= rounds[currentRound].matchesNeeded) {
                 playing = false;
-                setFeedback(L.found_all, '#8ac926');
+                setFeedback(L.found_all, 'rgb(var(--kl-success))');
                 // Gives the child time to see the answer before advancing.
                 setTimeout(() => nextRound(), currentRound + 1 >= totalRounds ? 350 : 1000);
             } else {
                 const left = rounds[currentRound].matchesNeeded - found;
-                setFeedback(L.more_to_find.replace(':count', left), '#8ac926');
+                setFeedback(L.more_to_find.replace(':count', left), 'rgb(var(--kl-success))');
             }
         } else {
             el.classList.add('wrong');
             mistakes++;
             window.KidLinkGame.answer(false);
-            setFeedback(L.wrong_keep_looking, '#ff595e');
+            setFeedback(L.wrong_keep_looking, 'rgb(var(--kl-danger))');
             // Clears the retry animation before the child tries again.
             setTimeout(() => el.classList.remove('wrong'), 400);
         }
@@ -404,7 +341,7 @@
     // Sends the final answer counts to the shared completion flow.
     function finishLevel() {
         showCelebration('sparkles');
-        setFeedback(L.level_complete_colors, '#e8454a');
+        setFeedback(L.level_complete_colors, 'rgb(var(--kl-success))');
 
         KidLinkGame.finish({ score: score, total: totalQuestions, mistakes: mistakes });
     }
