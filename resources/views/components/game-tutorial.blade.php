@@ -16,29 +16,29 @@
 >
     {{-- Always-available entry point, styled like a stage chip --}}
     <button type="button" @click="show()"
-            class="fixed top-16 sm:top-20 right-3 sm:right-4 z-[60] inline-flex items-center gap-2 rounded-full bg-white border-4 border-[#ffd9a0] px-3 py-2 sm:px-5 sm:py-3 text-sm sm:text-base font-bold text-[#182438] shadow-lg hover:scale-105 transition"
-            style="font-family: 'Fredoka One', 'Inter', sans-serif;">
+            class="fixed top-16 sm:top-20 right-3 sm:right-4 z-[60] inline-flex items-center gap-2 rounded-full bg-kl-surface border-4 border-kl-brand-yellow px-3 py-2 sm:px-5 sm:py-3 text-sm sm:text-base font-bold text-kl-ink shadow-lg hover:scale-105 transition"
+            style="font-family: 'Inter', system-ui, sans-serif;">
         <img src="{{ asset('assets/images/game/tutorial/cap.webp') }}" alt="" class="size-7 object-contain"> {{ $ui['button'] }}
     </button>
 
     <div x-show="open" x-cloak style="display:none;" class="fixed inset-0 z-[100] flex items-center justify-center bg-kl-surface-muted/95 p-4"
          role="dialog" aria-modal="true" aria-label="{{ $ui['title'] }}">
-        <div class="relative w-full max-w-lg rounded-3xl bg-white p-5 sm:p-8 text-center max-h-[92vh] overflow-y-auto shadow-2xl border-4 border-[#ffd9a0]"
+        <div class="relative w-full max-w-lg rounded-3xl bg-kl-surface p-5 sm:p-8 text-center max-h-[92vh] overflow-y-auto shadow-2xl border-4 border-kl-brand-yellow"
              x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100">
 
-            <button type="button" @click="close()" class="absolute top-3 right-4 text-3xl text-[#6b7280] hover:text-[#182438]" aria-label="{{ $ui['close'] }}">&times;</button>
+            <button type="button" @click="close()" class="absolute top-3 right-4 text-3xl text-kl-ink-muted hover:text-kl-ink" aria-label="{{ $ui['close'] }}">&times;</button>
 
             <div class="flex justify-center -mt-2 mb-2">
                 <x-mascot state="happy" :size="120" />
             </div>
 
-            <p class="text-xs font-semibold uppercase tracking-wide text-[#6b7280] mb-1"
+            <p class="text-xs font-semibold uppercase tracking-wide text-kl-ink-muted mb-1"
                x-text="@js($ui['step_of']).replace(':current', step + 1).replace(':total', 3)"></p>
-            <h2 class="text-2xl font-bold text-[#182438] mb-4" style="font-family: 'Fredoka One', 'Inter', sans-serif;">{{ $content['name'] }}</h2>
+            <h2 class="text-2xl font-bold text-kl-ink mb-4" style="font-family: 'Inter', system-ui, sans-serif;">{{ $content['name'] }}</h2>
 
             {{-- Step 1: the goal --}}
             <div x-show="step === 0">
-                <p class="text-lg text-[#5f6873] leading-relaxed">{{ $content['goal'] }}</p>
+                <p class="text-lg text-kl-ink-muted leading-relaxed">{{ $content['goal'] }}</p>
             </div>
 
             {{-- Step 2: unscored practice --}}
@@ -65,14 +65,14 @@
                         </button>
                     @endforeach
                 </div>
-                <p class="mt-4 h-6 font-semibold" :class="solved ? 'text-[#8ac926]' : 'text-[#ff595e]'"
+                <p class="mt-4 h-6 font-semibold" :class="solved ? 'text-kl-success' : 'text-kl-danger'"
                    x-text="solved ? @js($ui['correct']) : (wrongIndex !== null ? @js($ui['wrong']) : '')"></p>
             </div>
 
             {{-- Step 3: ready --}}
             <div x-show="step === 2">
-                <p class="text-xl font-bold text-[#182438] mb-2">{{ $ui['ready_title'] }}</p>
-                <p class="text-[#5f6873] mb-3">{{ $ui['ready_text'] }}</p>
+                <p class="text-xl font-bold text-kl-ink mb-2">{{ $ui['ready_title'] }}</p>
+                <p class="text-kl-ink-muted mb-3">{{ $ui['ready_text'] }}</p>
                 <p class="flex items-center gap-2 rounded-xl bg-kl-surface-muted px-4 py-3 text-sm text-kl-ink-muted">
                     <img src="{{ asset('assets/images/game/tutorial/lightbulb.webp') }}" alt="" class="size-9 shrink-0 object-contain">
                     {{ $content['tip'] }}
@@ -80,13 +80,13 @@
             </div>
 
             <div class="mt-6 flex items-center justify-between gap-3">
-                <button type="button" @click="back()" x-show="step > 0" class="px-5 py-3 rounded-xl border border-[#f1e7cc] text-[#5f6873] font-semibold hover:bg-[#fffbf0]">{{ $ui['back'] }}</button>
+                <button type="button" @click="back()" x-show="step > 0" class="px-5 py-3 rounded-xl border border-kl-border-soft text-kl-ink-muted font-semibold hover:bg-kl-table-head">{{ $ui['back'] }}</button>
                 <span x-show="step === 0" class="w-1"></span>
                 <button type="button" @click="next()" :disabled="step === 1 && !solved"
-                        class="ml-auto px-8 py-3 rounded-xl bg-[#ff8555] text-white font-bold text-lg hover:bg-[#f47548] transition disabled:opacity-40 disabled:cursor-not-allowed"
+                        class="ml-auto px-8 py-3 rounded-xl bg-kl-primary text-kl-on-primary font-bold text-lg hover:bg-kl-on-info-container transition disabled:opacity-40 disabled:cursor-not-allowed"
                         x-text="step === 2 ? @js($ui['start']) : @js($ui['next'])"></button>
             </div>
-            <button type="button" @click="close()" x-show="step < 2" class="mt-3 text-sm text-[#6b7280] hover:text-[#182438]">{{ $ui['skip'] }}</button>
+            <button type="button" @click="close()" x-show="step < 2" class="mt-3 text-sm text-kl-ink-muted hover:text-kl-ink">{{ $ui['skip'] }}</button>
         </div>
     </div>
 </div>

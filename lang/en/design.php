@@ -88,4 +88,13 @@ return [
         'child_theme' => 'Child theme',
         'announcements' => 'Announcements',
     ],
+    'from_year' => 'From year',
+    'to_year' => 'To year',
+    'saved_as' => 'Saved as',
+    'item_pages' => ':Items pages',
+    'page_link' => 'Go to page :page',
+    'showing_items' => 'Showing :first-:last of :total :items',
+    'pager_items' => 'items',
+    'pager_students' => 'students',
+    'pager_interventions' => 'interventions',
 ];

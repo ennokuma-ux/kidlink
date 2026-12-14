@@ -24,7 +24,7 @@
         border: 1px solid rgb(var(--kl-border));
         border-radius: 24px;
         padding: 18px;
-        box-shadow: 0 12px 30px rgba(13, 148, 136, 0.08);
+        box-shadow: 0 12px 30px rgb(var(--kl-success) / 0.08);
     }
 
     .targets-panel { margin-bottom: 18px; }
@@ -48,7 +48,7 @@
     }
 
     .match-target {
-        width: 92px;
+        width: 96px;
         height: 96px;
         border-radius: 20px;
         background: linear-gradient(160deg, rgb(var(--kl-surface)) 0%, rgb(var(--kl-child-topic-surface)) 100%);
@@ -87,8 +87,8 @@
     }
 
     .tray-chip {
-        width: 80px;
-        height: 84px;
+        width: 96px;
+        height: 96px;
         border-radius: 18px;
         background: rgb(var(--kl-surface));
         border: 3px solid rgb(var(--kl-child-topic-border));
@@ -102,7 +102,7 @@
         transition: transform 0.15s ease, opacity 0.25s ease, box-shadow 0.15s ease;
         -webkit-user-select: none;
         user-select: none;
-        box-shadow: 0 6px 14px rgba(13, 148, 136, 0.12);
+        box-shadow: 0 6px 14px rgb(var(--kl-success) / 0.12);
     }
 
     .tray-chip .c-image { font-size: 2.2rem; line-height: 1.1; }
@@ -115,7 +115,7 @@
         margin: 0;
         z-index: 999;
         pointer-events: none;
-        box-shadow: 0 16px 34px rgba(13, 148, 136, 0.35);
+        box-shadow: 0 16px 34px rgb(var(--kl-success) / 0.35);
         transform: scale(1.12);
         opacity: 0.95;
     }
@@ -125,9 +125,6 @@
         pointer-events: none;
     }
 
-    .tray-chip.header-hot .grip {
-        background: rgb(var(--kl-warning-container));
-    }
 
     @keyframes correctPop {
         0% { transform: scale(1); }
@@ -142,16 +139,6 @@
         75% { transform: translateX(-5px); }
     }
 
-    .celebration {
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        font-size: 3.5rem;
-        z-index: 1000;
-        pointer-events: none;
-        animation: floatUp 1s ease-out forwards;
-    }
 
     @keyframes floatUp {
         0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
@@ -159,26 +146,7 @@
         100% { opacity: 0; transform: translate(-50%, -120%) scale(1); }
     }
 
-    .overlay-card {
-        position: fixed;
-        inset: 0;
-        background: rgba(24, 36, 56, 0.55);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 900;
-        backdrop-filter: blur(3px);
-    }
 
-    .overlay-card .card {
-        background: rgb(var(--kl-surface));
-        border-radius: 24px;
-        padding: 40px 48px;
-        text-align: center;
-        max-width: 420px;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
-        animation: fadeIn 0.3s ease;
-    }
 
     @keyframes fadeIn {
         from { opacity: 0; transform: scale(0.9); }

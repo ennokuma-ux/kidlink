@@ -89,4 +89,13 @@ return [
         'child_theme' => 'Child theme',
         'announcements' => 'Announcements',
     ],
+    'from_year' => 'From year', // TODO translate
+    'to_year' => 'To year', // TODO translate
+    'saved_as' => 'Saved as', // TODO translate
+    'item_pages' => ':Items pages', // TODO translate
+    'page_link' => 'Go to page :page', // TODO translate
+    'showing_items' => 'Showing :first-:last of :total :items', // TODO translate
+    'pager_items' => 'items', // TODO translate
+    'pager_students' => 'students', // TODO translate
+    'pager_interventions' => 'interventions', // TODO translate
 ];

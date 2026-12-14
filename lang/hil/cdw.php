@@ -88,5 +88,5 @@ return [
     'announcement_pin' => 'Pin', // TODO translate
     'announcement_archive' => 'Archive', // TODO translate
     'announcement_archive_title' => 'Archive announcement', // TODO translate
-    'announcement_archive_confirmation' => 'Archive this announcement? It will leave the board but stays in the archive for teachers and admins.', // TODO translate
+    'announcement_archive_confirmation' => 'Archive this announcement? It will leave the board but stays in the archive for CDWs and admins.', // TODO translate
 ];

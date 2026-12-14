@@ -92,6 +92,9 @@ class ParentPortalR15Test extends TestCase
         $this->assertSame(0, $search->viewData('children')->total());
         $results = $this->get(route('parent.results.index', $query))->assertOk()->assertSee('parent-term-scores', false)
             ->assertDontSee('UnrelatedChild')->assertDontSee('97%');
+        $domainColor = config('kidlink.theme.brand.green');
+        $results->assertSee('stroke="'.$domainColor.'"', false);
+        $this->assertSame($domainColor, $results->viewData('assessment')['chart']['columns'][0]['color']);
         $this->assertSame($inside->id, $results->viewData('assessment')['evaluation']->id);
         $this->assertSame([11, null, null, null, null, null, null], $results->viewData('assessment')['terms']->first()['values']);
         $this->get(route('parent.attendance.index', $query))->assertOk()->assertViewHas('total', 0)->assertDontSee('09:37');

@@ -21,6 +21,7 @@
     <script defer src="{{ \App\Support\Asset::v('js/alpine.min.js') }}"></script>
     @endif
     <script defer src="{{ \App\Support\Asset::v('js/mascot.js') }}"></script>
+    <script defer src="{{ \App\Support\Asset::v('js/modal-focus.js') }}"></script>
     <style>
         body { font-family: 'Inter', sans-serif; }
     </style>

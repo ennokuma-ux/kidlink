@@ -53,7 +53,7 @@
 .hole.filled {
     background: var(--hole-color, rgb(var(--kl-brand-purple)));
     border: 3px solid var(--hole-color, rgb(var(--kl-brand-purple)));
-    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    box-shadow: 0 6px 16px rgb(var(--kl-ink) / 0.15);
 }
 .hole .shape-img {
     width: 60px;
@@ -66,12 +66,12 @@
     filter: none;
 }
 .tray-item {
-    width: 74px;
-    height: 74px;
+    width: 96px;
+    height: 96px;
     border-radius: 18px;
     background: var(--item-tint, rgb(var(--kl-danger-container)));
     border: 2px solid var(--item-border, rgb(var(--kl-brand-red)));
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 12px rgb(var(--kl-ink) / 0.08);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -85,7 +85,7 @@
 }
 .tray-item:hover {
     transform: scale(1.06);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    box-shadow: 0 8px 20px rgb(var(--kl-ink) / 0.12);
 }
 .tray-item.dragging { opacity: 0.25; transform: scale(0.9); }
 .tray-item.used { opacity: 0.2; pointer-events: none; transform: scale(0.8); }
@@ -105,7 +105,7 @@
     border-radius: 20px;
     background: var(--ghost-bg, rgb(var(--kl-danger-container)));
     border: 2px solid var(--ghost-border, rgb(var(--kl-brand-red)));
-    box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+    box-shadow: 0 12px 32px rgb(var(--kl-ink) / 0.25);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -113,11 +113,7 @@
     transform: translate(-50%, -50%);
 }
 .drag-ghost .shape-img { width: 50px; height: 50px; object-fit: contain; pointer-events: none; }
-.celebration {
-    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    font-size: 3.5rem; z-index: 1000; pointer-events: none;
-    animation: floatUp 1s ease-out forwards;
-}
+
 @keyframes floatUp {
     0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
     30% { opacity: 1; transform: translate(-50%, -55%) scale(1.15); }
@@ -129,15 +125,8 @@
     50% { transform: translateX(9px); }
     75% { transform: translateX(-6px); }
 }
-.overlay-card {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.4);
-    display: flex; align-items: center; justify-content: center;
-    z-index: 900; backdrop-filter: blur(4px);
-}
-.overlay-card .card {
-    background: rgb(var(--kl-surface)); border-radius: 24px; padding: 40px 48px;
-    text-align: center; max-width: 400px; box-shadow: 0 24px 60px rgba(0,0,0,0.25);
-}
+
+
 </style>
 
 @push('scripts')

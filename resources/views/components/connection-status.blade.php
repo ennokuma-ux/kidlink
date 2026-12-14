@@ -28,32 +28,32 @@
     ];
 @endphp
 <style>
-    #kl-offline{position:fixed;inset:0;z-index:2147483500;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(24,36,56,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+    #kl-offline{position:fixed;inset:0;z-index:2147483500;display:none;align-items:center;justify-content:center;padding:20px;background:rgb(var(--kl-ink) / .72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
     #kl-offline.is-visible{display:flex;animation:klo-fade .2s ease-out}
-    #kl-offline .klo-card{width:100%;max-width:420px;padding:32px 28px 26px;background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center;font-family:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;color:#182438}
-    #kl-offline .klo-icon{width:92px;height:92px;margin:0 auto 14px;border-radius:50%;background:#fff1ea;display:flex;align-items:center;justify-content:center}
+    #kl-offline .klo-card{width:100%;max-width:420px;padding:32px 28px 26px;background:rgb(var(--kl-surface));border-radius:22px;box-shadow:0 18px 50px rgb(var(--kl-ink) / .35);text-align:center;font-family:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;color:rgb(var(--kl-ink))}
+    #kl-offline .klo-icon{width:92px;height:92px;margin:0 auto 14px;border-radius:50%;background:rgb(var(--kl-warning-container));display:flex;align-items:center;justify-content:center}
     #kl-offline .klo-icon svg{width:54px;height:54px}
-    #kl-offline .klo-zzz{display:none;font:800 15px/1 'Fredoka One',cursive,sans-serif;fill:#1982c4}
+    #kl-offline .klo-zzz{display:none;font:800 15px/1 'Inter', system-ui, sans-serif;fill:rgb(var(--kl-primary))}
     #kl-offline .klo-title{margin:0 0 8px;font-size:22px;font-weight:800;line-height:1.2}
-    #kl-offline .klo-body{margin:0 0 18px;font-size:14px;line-height:1.55;color:#5f6873}
-    #kl-offline .klo-status{min-height:20px;margin:0 0 14px;font-size:13px;font-weight:600;color:#8b949d}
-    #kl-offline .klo-btn{appearance:none;border:0;cursor:pointer;padding:12px 26px;border-radius:12px;background:#ff8555;color:#fff;font:700 15px/1 'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 4px 0 #e2663a;transition:transform .08s,box-shadow .08s}
-    #kl-offline .klo-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #e2663a}
+    #kl-offline .klo-body{margin:0 0 18px;font-size:14px;line-height:1.55;color:rgb(var(--kl-ink-muted))}
+    #kl-offline .klo-status{min-height:20px;margin:0 0 14px;font-size:13px;font-weight:600;color:rgb(var(--kl-ink-muted))}
+    #kl-offline .klo-btn{appearance:none;border:0;cursor:pointer;padding:12px 26px;border-radius:12px;background:rgb(var(--kl-primary));color:rgb(var(--kl-surface));font:700 15px/1 'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 4px 0 rgb(var(--kl-on-info-container));transition:transform .08s,box-shadow .08s}
+    #kl-offline .klo-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgb(var(--kl-on-info-container))}
     #kl-offline .klo-btn:disabled{opacity:.6;cursor:wait}
-    #kl-offline .klo-btn:focus-visible{outline:3px solid #1982c4;outline-offset:3px}
-    #kl-offline.is-restored .klo-card{box-shadow:0 18px 50px rgba(34,197,94,.45)}
-    #kl-offline.is-restored .klo-icon{background:#ecf7d6}
-    #kl-offline.is-restored .klo-wifi{stroke:#6fa51c}
+    #kl-offline .klo-btn:focus-visible{outline:3px solid rgb(var(--kl-primary));outline-offset:3px}
+    #kl-offline.is-restored .klo-card{box-shadow:0 18px 50px rgb(var(--kl-success) / .45)}
+    #kl-offline.is-restored .klo-icon{background:rgb(var(--kl-success-container))}
+    #kl-offline.is-restored .klo-wifi{stroke:rgb(var(--kl-success))}
     #kl-offline.is-restored .klo-slash{display:none}
     #kl-offline.is-restored .klo-btn{display:none}
-    #kl-offline.is-restored .klo-status{color:#6fa51c;font-size:15px;font-weight:800}
+    #kl-offline.is-restored .klo-status{color:rgb(var(--kl-success));font-size:15px;font-weight:800}
 
     /* Child version: bigger, rounder, brighter. */
-    #kl-offline.is-child .klo-card{max-width:460px;border-radius:32px;padding:36px 28px 30px;background:linear-gradient(160deg,#fff 0%,#fff7f1 100%);border:6px solid #ffd9c7}
-    #kl-offline.is-child .klo-icon{width:120px;height:120px;background:#e4f2fb;animation:klo-float 2.6s ease-in-out infinite}
+    #kl-offline.is-child .klo-card{max-width:460px;border-radius:32px;padding:36px 28px 30px;background:linear-gradient(160deg,rgb(var(--kl-surface)) 0%,rgb(var(--kl-background)) 100%);border:6px solid rgb(var(--kl-brand-yellow))}
+    #kl-offline.is-child .klo-icon{width:120px;height:120px;background:rgb(var(--kl-info-container));animation:klo-float 2.6s ease-in-out infinite}
     #kl-offline.is-child .klo-icon svg{width:76px;height:76px}
     #kl-offline.is-child .klo-zzz{display:block;animation:klo-zzz 2.2s ease-in-out infinite}
-    #kl-offline.is-child .klo-title{font-family:'Fredoka One',cursive,sans-serif;font-size:28px;font-weight:400;color:#1982c4}
+    #kl-offline.is-child .klo-title{font-family:'Inter', system-ui, sans-serif;font-size:28px;font-weight:750;color:rgb(var(--kl-primary))}
     #kl-offline.is-child .klo-body{font-size:17px;font-weight:600}
     #kl-offline.is-child .klo-btn{padding:16px 34px;font-size:18px;border-radius:18px}
     #kl-offline.is-child.is-restored .klo-icon{animation:none}
@@ -69,13 +69,13 @@
     <div class="klo-card">
         <div class="klo-icon" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <g class="klo-wifi" stroke="#ff8555" stroke-width="5">
+                <g class="klo-wifi" stroke="rgb(var(--kl-primary))" stroke-width="5">
                     <path d="M8 24c13-11 35-11 48 0"/>
                     <path d="M16 33c9-7.5 23-7.5 32 0"/>
                     <path d="M24 42c4.6-3.6 11.4-3.6 16 0"/>
                 </g>
-                <circle cx="32" cy="51" r="3.2" fill="#ff8555"/>
-                <path class="klo-slash" d="M10 8l44 48" stroke="#182438" stroke-width="5"/>
+                <circle cx="32" cy="51" r="3.2" fill="rgb(var(--kl-primary))"/>
+                <path class="klo-slash" d="M10 8l44 48" stroke="rgb(var(--kl-ink))" stroke-width="5"/>
                 <text class="klo-zzz" x="42" y="13">z z</text>
             </svg>
         </div>

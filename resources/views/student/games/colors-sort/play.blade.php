@@ -39,7 +39,7 @@
 <style>
 .bucket {
     width: 104px;
-    height: 92px;
+    height: 96px;
     border-radius: 10px 10px 22px 22px;
     background-color: var(--bucket-tint, rgb(var(--kl-danger-container)));
     border: 3px dashed var(--bucket-border, rgb(var(--kl-brand-red)));
@@ -67,16 +67,16 @@
 .bucket.filled {
     background-color: var(--bucket-color, rgb(var(--kl-brand-red)));
     border: 3px solid var(--bucket-color, rgb(var(--kl-brand-red)));
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 6px 16px rgb(var(--kl-ink) / 0.15);
 }
 .bucket.filled::before { opacity: 0.9; }
 .tray-item {
-    width: 74px;
-    height: 74px;
+    width: 96px;
+    height: 96px;
     border-radius: 50%;
     background-color: var(--item-color, rgb(var(--kl-brand-red)));
-    border: 3px solid rgba(0, 0, 0, 0.08);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    border: 3px solid rgb(var(--kl-ink) / 0.08);
+    box-shadow: 0 4px 12px rgb(var(--kl-ink) / 0.12);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -88,7 +88,7 @@
 .tray-item:active { cursor: grabbing; }
 .tray-item:hover {
     transform: scale(1.06);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+    box-shadow: 0 8px 20px rgb(var(--kl-ink) / 0.16);
 }
 .tray-item.dragging { opacity: 0.25; transform: scale(0.9); }
 .tray-item.used { opacity: 0.2; pointer-events: none; transform: scale(0.8); }
@@ -100,19 +100,15 @@
     height: 84px;
     border-radius: 50%;
     background-color: var(--ghost-bg, rgb(var(--kl-danger-container)));
-    border: 3px solid rgba(0, 0, 0, 0.08);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    border: 3px solid rgb(var(--kl-ink) / 0.08);
+    box-shadow: 0 12px 32px rgb(var(--kl-ink) / 0.25);
     display: flex;
     align-items: center;
     justify-content: center;
     pointer-events: none;
     transform: translate(-50%, -50%);
 }
-.celebration {
-    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    font-size: 3.5rem; z-index: 1000; pointer-events: none;
-    animation: floatUp 1s ease-out forwards;
-}
+
 @keyframes floatUp {
     0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
     30% { opacity: 1; transform: translate(-50%, -55%) scale(1.15); }
@@ -124,15 +120,8 @@
     50% { transform: translateX(9px); }
     75% { transform: translateX(-6px); }
 }
-.overlay-card {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.4);
-    display: flex; align-items: center; justify-content: center;
-    z-index: 900; backdrop-filter: blur(4px);
-}
-.overlay-card .card {
-    background: rgb(var(--kl-surface)); border-radius: 24px; padding: 40px 48px;
-    text-align: center; max-width: 400px; box-shadow: 0 24px 60px rgba(0,0,0,0.25);
-}
+
+
 </style>
 
 @push('scripts')

@@ -36,15 +36,15 @@
         width: clamp(76px, 24vw, 116px);
         aspect-ratio: 1 / 1;
         border-radius: 10px;
-        border: 3px solid rgba(0, 0, 0, 0.12);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+        border: 3px solid rgb(var(--kl-ink) / 0.12);
+        box-shadow: 0 8px 24px rgb(var(--kl-ink) / 0.16);
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         text-align: center;
         padding: 4px;
-        font-family: 'Fredoka One', cursive;
+        font-family: 'Inter', system-ui, sans-serif;
         font-size: clamp(0.8rem, 3.2vw, 1.05rem);
         line-height: 1.15;
         overflow: hidden;
@@ -63,11 +63,11 @@
         display: grid;
         place-items: center;
         padding: 2px;
-        width: clamp(42px, 13vw, 62px);
+        width: 96px;
         aspect-ratio: 1 / 1;
         border-radius: 50%;
-        border: 3px solid rgba(0, 0, 0, 0.28);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+        border: 3px solid rgb(var(--kl-ink) / 0.28);
+        box-shadow: 0 6px 16px rgb(var(--kl-ink) / 0.1);
         cursor: pointer;
         transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.2s ease;
         -webkit-user-select: none;
@@ -77,7 +77,7 @@
 
     .circle:hover {
         transform: translate(var(--circle-shift), var(--circle-shift)) scale(1.1);
-        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.16);
+        box-shadow: 0 10px 22px rgb(var(--kl-ink) / 0.16);
     }
 
     .circle:active {
@@ -114,6 +114,32 @@
         display: contents;
     }
 
+    @media (max-width: 767px) {
+        .board-stage {
+            display: grid;
+            justify-items: center;
+            gap: 1rem;
+            aspect-ratio: auto;
+        }
+
+        .target-square {
+            position: static;
+            transform: none;
+        }
+
+        .paired-circles {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: .75rem;
+        }
+
+        .circle {
+            --circle-shift: 0%;
+            position: static;
+        }
+    }
+
     /* Right and wrong are marked with a glyph and a neutral double ring, never
        with red/green alone. */
     .circle.found {
@@ -131,7 +157,7 @@
         height: 24px;
         border-radius: 50%;
         border: 2px solid rgb(var(--kl-surface));
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 2px 6px rgb(var(--kl-ink) / 0.35);
         display: flex;
         align-items: center;
         justify-content: center;

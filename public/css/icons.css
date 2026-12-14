@@ -63,10 +63,8 @@
 .ico-mail              { --ico: url('../assets/icons/mail.svg'); }
 
 /* Default colours for the floating celebration / spark effects in the games */
-.celebration .ico-star, .fruit-pop .ico-star { color: #ffca3a; }
-.celebration .ico-star-half, .fruit-pop .ico-star-half { color: #ffca3a; }
-.celebration .ico-trophy { color: #ffca3a; }
-.celebration .ico-sparkles, .fruit-pop .ico-sparkles { color: #6a4c93; }
+.fruit-pop .ico-star, .fruit-pop .ico-star-half { color: rgb(var(--kl-brand-yellow)); }
+.fruit-pop .ico-sparkles { color: rgb(var(--kl-brand-purple)); }
 
 /* Celebration effects (public/js/effects.js): icons in the palette, never emoji. */
 .kl-fx-layer {
@@ -85,9 +83,8 @@
     will-change: transform, opacity;
 }
 .kl-fx-pop {
-    filter: drop-shadow(0 6px 10px rgba(24, 36, 56, 0.25));
+    filter: drop-shadow(0 6px 10px rgb(var(--kl-ink) / 0.25));
 }
-.celebration .ico-party-popper { color: #ff595e; }
 
 /*
  * "Abc" is a text icon (used by the Letters games). It is not a mask like the
@@ -111,6 +108,6 @@
 }
 .ico.ico-abc::before {
     content: 'Abc';
-    font-family: 'Fredoka One', 'Nunito', system-ui, sans-serif;
+    font-family: 'Inter', system-ui, sans-serif;
     font-size: 0.72em;
 }

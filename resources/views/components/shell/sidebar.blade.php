@@ -7,7 +7,8 @@
 @endphp
 
 <aside id="app-sidebar" {{ $attributes->class('fixed inset-y-0 left-0 z-40 flex w-[300px] max-w-full -translate-x-full flex-col overflow-y-auto border-r border-kl-border bg-kl-surface transition-transform duration-200 motion-reduce:transition-none md:translate-x-0') }}
-    :class="{ '-translate-x-full': !navOpen, 'translate-x-0': navOpen }" :inert="mobileNav && !navOpen">
+    :class="{ '-translate-x-full': !navOpen, 'translate-x-0': navOpen }" :inert="mobileNav && !navOpen"
+    :data-kl-focus-trap="mobileNav && navOpen ? '' : null" tabindex="-1">
     <div class="relative px-7 pb-6 pt-8 text-center">
         <button type="button" x-ref="navClose" @click="navOpen = false; await $nextTick(); $refs.navTrigger.focus()"
             class="kl-touch absolute right-2 top-2 rounded-full text-2xl text-kl-ink-muted hover:bg-kl-surface-muted md:hidden"

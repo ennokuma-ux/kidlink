@@ -1,3 +1,12 @@
+{{-- Scaled domain colors come from the configured ECCD theme palette. --}}
+@php
+    $pointColors = [];
+    foreach ($chart['columns'] as $column) {
+        if (isset($column['color'])) {
+            $pointColors[(string) $column['x']] = $column['color'];
+        }
+    }
+@endphp
 <div class="eccd-chart-scroll overflow-x-auto">
     <svg class="eccd-chart block w-full min-w-[36rem] text-kl-primary" viewBox="0 0 680 350" role="img" aria-label="{{ $chartLabel }}">
         <title>{{ $chartLabel }}</title>
@@ -16,7 +25,7 @@
         @endforeach
         @if($bars ?? false)
             @foreach($chart['points'] as [$x, $y, $value])
-                <rect x="{{ $x - 14 }}" y="{{ $y }}" width="28" height="{{ max(1, $chart['bottom'] - $y) }}" rx="4" fill="currentColor">
+                <rect x="{{ $x - 14 }}" y="{{ $y }}" width="28" height="{{ max(1, $chart['bottom'] - $y) }}" rx="4" fill="{{ $pointColors[(string) $x] ?? 'currentColor' }}">
                     <title>{{ $value }}</title>
                 </rect>
                 <text x="{{ $x }}" y="{{ $y - 5 }}" text-anchor="middle" font-size="11" fill="currentColor">{{ $value }}</text>
@@ -26,7 +35,7 @@
                 <line x1="{{ $from[0] }}" y1="{{ $from[1] }}" x2="{{ $to[0] }}" y2="{{ $to[1] }}" stroke="currentColor" stroke-width="2" />
             @endforeach
             @foreach($chart['points'] as [$x, $y, $value])
-                <path d="M {{ $x - 4 }} {{ $y - 4 }} l 8 8 m -8 0 l 8 -8" stroke="currentColor" stroke-width="2">
+                <path d="M {{ $x - 4 }} {{ $y - 4 }} l 8 8 m -8 0 l 8 -8" stroke="{{ $pointColors[(string) $x] ?? 'currentColor' }}" stroke-width="3">
                     <title>{{ $value }}</title>
                 </path>
             @endforeach

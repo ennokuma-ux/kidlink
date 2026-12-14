@@ -9,7 +9,7 @@ return [
     'oops_title' => 'Oops!',
     'signed_out_title' => 'Signed out',
     'signed_out_recover' => 'Your session expired. Sign in again to carry on.',
-    'signed_out_ask_teacher' => 'Your session expired. Please ask your teacher to sign you back in.',
+    'signed_out_ask_teacher' => 'Your session expired. Please ask your Child Development Worker (CDW) to sign you back in.',
     'sign_in' => 'Sign in',
     'ok' => 'OK',
 

@@ -6,5 +6,6 @@
 @endphp
 const attendanceStatuses = @json($attendanceStatuses);
 const attendanceTheme = getComputedStyle(document.documentElement);
-// Resolves a KidLink theme color to a value the chart canvas can draw.
-const attendanceColor = token => 'rgb(' + attendanceTheme.getPropertyValue('--kl-' + token).trim() + ')';
+// Resolves theme channels and optional opacity to a color the chart canvas can draw.
+const attendanceColor = (token, opacity = 1) => 'rgb(' + attendanceTheme.getPropertyValue('--kl-' + token).trim() + ' / ' + opacity + ')';
+Chart.defaults.color = attendanceColor('ink-muted');

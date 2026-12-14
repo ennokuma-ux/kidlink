@@ -88,5 +88,5 @@ return [
     'announcement_pin' => 'Pin',
     'announcement_archive' => 'Archive',
     'announcement_archive_title' => 'Archive announcement',
-    'announcement_archive_confirmation' => 'Archive this announcement? It will leave the board but stays in the archive for teachers and admins.',
+    'announcement_archive_confirmation' => 'Archive this announcement? It will leave the board but stays in the archive for CDWs and admins.',
 ];

@@ -11,61 +11,63 @@
 
 <div class="mb-4" data-ajax-filter-scope
      x-data="attendancePeriodPicker(@js($period['anchor']), @js($mode), @js($baseUrl), @js($keep), @js(['today' => __('analytics.period_today'), 'viewMonth' => __('analytics.period_view_month')]))"
-     @click.outside="open = false" @keydown.escape.window="open = false">
+     @click.outside="open = false" @keydown.escape.window="if (open) { open = false; await $nextTick(); $refs.periodTrigger.focus(); }">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="min-w-0">
-            <h3 class="text-lg font-semibold text-[#182438] truncate">{{ $title }}</h3>
-            <p class="text-xs text-[#6b7280]">{{ $mode === 'week' ? $period['label'] : __('analytics.this_week_subtitle') }}</p>
+            <h3 class="text-lg font-semibold text-kl-ink truncate">{{ $title }}</h3>
+            <p class="text-xs text-kl-ink-muted">{{ $mode === 'week' ? $period['label'] : __('analytics.this_week_subtitle') }}</p>
         </div>
 
-        <div class="flex items-center gap-2 relative">
+        <div class="relative flex max-w-full flex-wrap items-center gap-2">
             {{-- Week / month --}}
-            <div class="inline-flex rounded-lg border border-[#f1e7cc] overflow-hidden text-sm font-medium">
+            <div class="inline-flex rounded-lg border border-kl-border-soft overflow-hidden text-sm font-medium">
                 <a href="{{ $link(['att_mode' => 'week', 'att_date' => $period['anchor']]) }}"
-                   class="px-3 py-1.5 {{ $mode === 'week' ? 'bg-[#182438] text-white' : 'text-[#5f6873] hover:bg-[#fbf0d6]' }}">{{ __('analytics.period_week') }}</a>
+                   class="kl-touch kl-focus inline-flex items-center px-3 py-1.5 {{ $mode === 'week' ? 'bg-kl-ink text-kl-on-primary' : 'text-kl-ink-muted hover:bg-kl-surface-muted' }}">{{ __('analytics.period_week') }}</a>
                 <a href="{{ $link(['att_mode' => 'month', 'att_date' => $period['anchor']]) }}"
-                   class="px-3 py-1.5 {{ $mode === 'month' ? 'bg-[#182438] text-white' : 'text-[#5f6873] hover:bg-[#fbf0d6]' }}">{{ __('analytics.period_month') }}</a>
+                   class="kl-touch kl-focus inline-flex items-center px-3 py-1.5 {{ $mode === 'month' ? 'bg-kl-ink text-kl-on-primary' : 'text-kl-ink-muted hover:bg-kl-surface-muted' }}">{{ __('analytics.period_month') }}</a>
             </div>
 
             {{-- Step back / forward --}}
             <a href="{{ $link(['att_mode' => $mode, 'att_date' => $period['prev']]) }}" title="{{ __('analytics.period_prev') }}" aria-label="{{ __('analytics.period_prev') }}"
-               class="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-[#f1e7cc] text-[#182438] hover:bg-[#fbf0d6]">&lsaquo;</a>
+               class="kl-touch kl-focus inline-flex items-center justify-center rounded-full border border-kl-border-soft text-kl-ink hover:bg-kl-surface-muted">&lsaquo;</a>
             <a href="{{ $link(['att_mode' => $mode, 'att_date' => $period['next']]) }}" title="{{ __('analytics.period_next') }}" aria-label="{{ __('analytics.period_next') }}"
-               class="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-[#f1e7cc] text-[#182438] hover:bg-[#fbf0d6]">&rsaquo;</a>
+               class="kl-touch kl-focus inline-flex items-center justify-center rounded-full border border-kl-border-soft text-kl-ink hover:bg-kl-surface-muted">&rsaquo;</a>
 
             {{-- Calendar pop-up --}}
-            <button type="button" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="dialog" title="{{ __('analytics.period_pick') }}"
-                    class="inline-flex items-center gap-2 px-3 h-8 rounded-lg border border-[#f1e7cc] text-sm font-medium text-[#182438] hover:border-[#ff8555] hover:bg-[#fff6f0]">
-                <svg class="w-4 h-4 text-[#ff8555]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3M4 11h16M5 21h14a1 1 0 001-1V7a1 1 0 00-1-1H5a1 1 0 00-1 1v13a1 1 0 001 1z"/></svg>
+            <button type="button" x-ref="periodTrigger" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="dialog" aria-label="{{ __('analytics.period_pick') }}" title="{{ __('analytics.period_pick') }}"
+                    class="inline-flex items-center gap-2 px-3 h-8 rounded-lg border border-kl-border-soft text-sm font-medium text-kl-ink hover:border-kl-primary hover:bg-kl-surface-muted">
+                <svg class="w-4 h-4 text-kl-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3M4 11h16M5 21h14a1 1 0 001-1V7a1 1 0 00-1-1H5a1 1 0 00-1 1v13a1 1 0 001 1z"/></svg>
                 <span class="hidden sm:inline">{{ __('analytics.period_pick') }}</span>
             </button>
 
-            <div x-show="open" x-cloak style="display:none;" x-transition.opacity.duration.150ms role="dialog"
-                 class="absolute right-0 top-full mt-2 z-40 w-72 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-[#f1e7cc] p-4">
+            <div x-show="open" x-cloak style="display:none;" role="dialog" aria-label="{{ __('analytics.period_pick') }}" data-kl-focus-trap
+                 class="fixed inset-x-2 bottom-2 z-40 max-h-[calc(100dvh-1rem)] overflow-auto rounded-2xl border border-kl-border-soft bg-kl-surface p-2 shadow-xl sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:p-4">
                 <div class="flex items-center justify-between mb-2">
-                    <button type="button" @click="shift(-1)" class="w-8 h-8 rounded-lg hover:bg-[#fbf0d6] text-[#182438]" aria-label="Previous month">&lsaquo;</button>
-                    <span class="font-semibold text-sm text-[#182438]" x-text="monthLabel"></span>
-                    <button type="button" @click="shift(1)" class="w-8 h-8 rounded-lg hover:bg-[#fbf0d6] text-[#182438]" aria-label="Next month">&rsaquo;</button>
+                    <button type="button" @click="shift(-1)" class="w-8 h-8 rounded-lg hover:bg-kl-surface-muted text-kl-ink" aria-label="{{ __('cdw.previous_month') }}">&lsaquo;</button>
+                    <span class="font-semibold text-sm text-kl-ink" x-text="monthLabel"></span>
+                    <button type="button" @click="shift(1)" class="w-8 h-8 rounded-lg hover:bg-kl-surface-muted text-kl-ink" aria-label="{{ __('cdw.next_month') }}">&rsaquo;</button>
                 </div>
-                <div class="grid grid-cols-7 text-center text-xs font-semibold uppercase text-[#6b7280] mb-1">
-                    <template x-for="d in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']" :key="d"><span x-text="d"></span></template>
+                <div class="grid grid-cols-7 text-center text-xs font-semibold uppercase text-kl-ink-muted mb-1">
+                    @foreach(range(0, 6) as $day)
+                        <span>{{ now()->locale(app()->getLocale())->startOfWeek(\Carbon\CarbonInterface::MONDAY)->addDays($day)->isoFormat('ddd') }}</span>
+                    @endforeach
                 </div>
                 <div class="grid grid-cols-7 gap-y-0.5">
                     <template x-for="cell in cells" :key="cell.date">
                         <a :href="href(cell.date)"
-                           class="h-8 inline-flex items-center justify-center text-xs transition hover:bg-[#ffe3d1]"
+                           :aria-label="cell.date" class="kl-focus inline-flex min-h-12 items-center justify-center font-mono text-xs transition hover:bg-kl-info-container sm:min-h-8"
                            :class="{
-                               'text-[#c9ced6]': !cell.inMonth, 'text-[#182438]': cell.inMonth,
-                               'bg-[#fff0e6]': cell.selected, 'rounded-l-lg': cell.first, 'rounded-r-lg': cell.last
+                               'text-kl-ink-muted': !cell.inMonth, 'text-kl-ink': cell.inMonth,
+                               'bg-kl-info-container': cell.selected, 'rounded-l-lg': cell.first, 'rounded-r-lg': cell.last
                            }">
-                            <span class="w-6 h-6 inline-flex items-center justify-center rounded-full" :class="cell.today ? 'ring-2 ring-[#ff8555] font-bold' : ''" x-text="cell.day"></span>
+                            <span class="w-6 h-6 inline-flex items-center justify-center rounded-full" :class="cell.today ? 'ring-2 ring-kl-primary font-bold' : ''" x-text="cell.day"></span>
                         </a>
                     </template>
                 </div>
-                <p class="mt-3 text-xs text-[#6b7280]">{{ $mode === 'week' ? __('analytics.period_hint_week') : __('analytics.period_hint_month') }}</p>
-                <div class="mt-2 pt-2 border-t border-[#f1e7cc] flex items-center justify-between text-xs">
-                    <a :href="href(todayStr)" class="font-medium text-[#ff8555] hover:text-[#f47548]" x-text="labels.today"></a>
-                    <a x-show="mode === 'month'" :href="href(viewFirst)" class="font-medium text-[#1982c4] hover:text-[#1e73a8]" x-text="labels.viewMonth.replace(':month', monthLabel)"></a>
+                <p class="mt-3 text-xs text-kl-ink-muted">{{ $mode === 'week' ? __('analytics.period_hint_week') : __('analytics.period_hint_month') }}</p>
+                <div class="mt-2 pt-2 border-t border-kl-border-soft flex items-center justify-between text-xs">
+                    <a :href="href(todayStr)" class="kl-touch inline-flex items-center font-medium text-kl-primary hover:text-kl-on-info-container" x-text="labels.today"></a>
+                    <a x-show="mode === 'month'" :href="href(viewFirst)" class="kl-touch inline-flex items-center font-medium text-kl-primary hover:text-kl-on-info-container" x-text="labels.viewMonth.replace(':month', monthLabel)"></a>
                 </div>
             </div>
         </div>

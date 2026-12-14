@@ -80,8 +80,10 @@ final class CdwRevisionR14Test extends TestCase
         $this->assertSame(1, $summary['recommendations']);
         $this->assertSame(3, $summary['queue']->total());
 
+        $domainColor = config('kidlink.theme.brand.green');
         $this->get(route('teacher.eccd.index', ['chart_child' => $present->id]))->assertOk()
             ->assertSeeText($band->label)->assertSeeText(__('cdw.bar_chart'))
+            ->assertSee('stroke="'.$domainColor.'"', false)->assertSee('fill="'.$domainColor.'"', false)
             ->assertSee(route('eccd.evaluations.results', $final), false);
         $this->get(route('teacher.eccd.index', ['chart_child' => $private->id]))->assertNotFound();
         $this->from(route('teacher.eccd.index'))->get(route('teacher.eccd.index', ['chart_child' => 'invalid']))

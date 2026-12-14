@@ -163,7 +163,7 @@
                                         <span class="text-sm font-bold text-kl-info">{{ $rate }}%</span>
                                         <div class="h-1.5 rounded-full bg-kl-surface-muted mt-1" role="img" aria-label="{{ __('expert.attendance_value', ['rate' => $rate]) }}"><div class="h-1.5 rounded-full bg-kl-info" style="width: {{ $rate }}%"></div></div>
                                     @else
-                                        <span class="text-xs text-kl-ink-muted">&mdash;</span>
+                                        <span class="text-xs text-kl-ink-muted">-</span>
                                     @endif
                                 </div>
                             </div>
@@ -285,10 +285,10 @@
          so changing it makes no request and recomputes nothing. --}}
     <div data-standings>
     <div class="mb-4 flex items-center gap-3">
-        <label class="text-xs font-semibold text-kl-ink-muted">Show
+        <label class="text-xs font-semibold text-kl-ink-muted">{{ __('analytics.leaderboard_show') }}
             <select data-standings-filter class="ml-2 rounded-lg border border-kl-border-soft px-3 py-2 text-sm">
-                <option value="all" @selected($topicType === 'all')>Games and ECCD</option>
-                <option value="game" @selected($topicType === 'game')>Games only</option>
+                <option value="all" @selected($topicType === 'all')>{{ __('analytics.standings_both') }}</option>
+                <option value="game" @selected($topicType === 'game')>{{ __('analytics.standings_games_only') }}</option>
                 <option value="eccd" @selected($topicType === 'eccd')>{{ __('expert.category.eccd') }}</option>
             </select>
         </label>
@@ -381,7 +381,13 @@
 
 @push('scripts')
 <script src="{{ \App\Support\Asset::v('js/chart.umd.min.js') }}"></script>
-<script src="{{ \App\Support\Asset::v('js/dash-partials.js') }}"></script>
+<script src="{{ \App\Support\Asset::v('js/dash-partials.js') }}" data-pager-labels="{{ json_encode([
+    'page' => __('design.page_link'),
+    'summary' => __('design.showing_items'),
+    'items' => __('design.pager_items'),
+    'previous' => __('design.previous'),
+    'next' => __('design.next'),
+], JSON_THROW_ON_ERROR) }}"></script>
 <script data-page-script>
 Chart.defaults.maintainAspectRatio = false;
 const chartIfPresent = (id, config) => { const el = document.getElementById(id); if (el) new Chart(el, config); };
@@ -430,7 +436,7 @@ new Chart(document.getElementById('attendanceTrendChart'), {
             label: L.present_rate,
             data: attendanceRate.map(r => r.rate),
             borderColor: attendanceColor('primary'),
-            backgroundColor: 'rgba(255, 133, 85, 0.12)',
+            backgroundColor: attendanceColor('primary', 0.12),
             fill: true,
             tension: 0.35,
             pointRadius: 4
@@ -499,7 +505,7 @@ new Chart(document.getElementById('gamePlayTrendChart'), {
     data: {
         labels: gamePlayTrend.map(r => r.week),
         datasets: [
-            { type: 'bar', label: L.levels_played, data: shareOf(gamePlayTrend.map(r => r.plays)), backgroundColor: 'rgba(37, 140, 197, 0.55)', borderRadius: 4, maxBarThickness: 36, yAxisID: 'y' },
+            { type: 'bar', label: L.levels_played, data: shareOf(gamePlayTrend.map(r => r.plays)), backgroundColor: attendanceColor('brand-blue', 0.55), borderRadius: 4, maxBarThickness: 36, yAxisID: 'y' },
             { type: 'line', label: L.avg_accuracy, data: gamePlayTrend.map(r => r.avg_pct), borderColor: attendanceColor('success'), backgroundColor: attendanceColor('success'), tension: 0.35, yAxisID: 'y1', pointRadius: 3, clip: false }
         ]
     },

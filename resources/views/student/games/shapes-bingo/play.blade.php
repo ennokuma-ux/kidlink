@@ -53,12 +53,12 @@
         mask-position: center;
         -webkit-mask-size: contain;
         mask-size: contain;
-        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12));
+        filter: drop-shadow(0 4px 8px rgb(var(--kl-ink) / 0.12));
     }
 
     .caller-text { text-align: left; }
     .caller-text .caller-name {
-        font-family: 'Fredoka One', cursive;
+        font-family: 'Inter', system-ui, sans-serif;
         font-size: 1.9rem;
         color: rgb(var(--kl-ink));
         line-height: 1.05;
@@ -73,6 +73,8 @@
     .board-grid {
         display: grid;
         gap: 12px;
+        overflow-x: auto;
+        padding: 4px;
     }
 
     .bingo-cell {
@@ -129,7 +131,7 @@
         justify-content: center;
         font-size: 2.2rem;
         color: rgb(var(--kl-success));
-        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        text-shadow: 0 2px 6px rgb(var(--kl-ink) / 0.15);
     }
 
     .bingo-cell.covered {
@@ -161,16 +163,6 @@
         75% { transform: translateX(-5px); }
     }
 
-    .celebration {
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        font-size: 3.5rem;
-        z-index: 1000;
-        pointer-events: none;
-        animation: floatUp 1s ease-out forwards;
-    }
 
     @keyframes floatUp {
         0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
@@ -178,26 +170,7 @@
         100% { opacity: 0; transform: translate(-50%, -120%) scale(1); }
     }
 
-    .overlay-card {
-        position: fixed;
-        inset: 0;
-        background: rgba(24, 36, 56, 0.55);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 900;
-        backdrop-filter: blur(3px);
-    }
 
-    .overlay-card .card {
-        background: rgb(var(--kl-surface));
-        border-radius: 24px;
-        padding: 40px 48px;
-        text-align: center;
-        max-width: 420px;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
-        animation: fadeIn 0.3s ease;
-    }
 
     @keyframes fadeIn {
         from { opacity: 0; transform: scale(0.9); }
@@ -243,7 +216,7 @@
 
         <div id="arena" class="kl-child-card mx-auto max-w-xl p-4 sm:p-6">
             <p class="zone-label">{{ __('game.shapes_bingo_card') }}</p>
-            <div class="board-grid" id="boardGrid" style="grid-template-columns: repeat({{ $columns }}, minmax(0, 1fr));"></div>
+            <div class="board-grid" id="boardGrid" style="grid-template-columns: repeat({{ $columns }}, minmax(96px, 1fr));"></div>
         </div>
 
         <p id="feedbackText" class="feedback-banner min-h-6 text-center text-lg font-bold text-kl-ink-muted" role="status">{{ __('game.instructions_shapes_bingo') }}</p>

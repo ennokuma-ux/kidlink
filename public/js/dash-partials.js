@@ -13,11 +13,14 @@
  * The address bar is kept in sync (replaceState), so refresh and shared links open the
  * same view. Any failure falls back to a normal page navigation to the same URL.
  */
+
+// Installs dashboard fragment loading and local pagination once per page.
 (function () {
     'use strict';
 
     if (window.__klDashPartials) return;
     window.__klDashPartials = true;
+    var pagerLabels = JSON.parse(document.currentScript.dataset.pagerLabels);
 
     // ------------------------------------------------------------------ helpers
     function currentParams() {
@@ -227,26 +230,28 @@
         return out;
     }
 
+    // Renders an accessible client pager item in its current, disabled or link state.
     function pagerButton(label, page, kind, extra) {
         var el = document.createElement(kind === 'current' || kind === 'off' ? 'span' : 'button');
         el.textContent = label;
         var base = 'px-3 py-2 rounded-lg text-xs font-semibold ';
         if (kind === 'current') {
-            el.className = base + 'min-w-9 bg-[#1982c4] text-white text-center font-bold';
+            el.className = base + 'min-w-9 bg-kl-primary text-kl-on-primary text-center font-bold';
             el.setAttribute('aria-current', 'page');
         } else if (kind === 'off') {
-            el.className = base + 'border border-gray-200 text-gray-400 bg-gray-50 font-normal';
+            el.className = base + 'border border-kl-border-soft text-kl-ink-muted bg-kl-surface-muted font-normal';
             el.setAttribute('aria-disabled', 'true');
         } else {
             el.type = 'button';
-            el.className = base + 'border border-[#d7dee8] bg-white text-[#182438] hover:bg-[#eef6fc] focus:outline-none focus:ring-2 focus:ring-[#1982c4] ' + (extra || '');
+            el.className = base + 'kl-touch kl-focus border border-kl-border-soft bg-kl-surface text-kl-ink hover:bg-kl-info-container ' + (extra || '');
             el.setAttribute('data-pager-go', String(page));
-            el.setAttribute('data-allow-repeat', ''); // quick successive clicks are fine here
-            if (/^\d+$/.test(label)) el.setAttribute('aria-label', 'Go to page ' + label);
+            el.setAttribute('data-allow-repeat', '');
+            if (/^\d+$/.test(label)) el.setAttribute('aria-label', pagerLabels.page.replace(':page', label));
         }
         return el;
     }
 
+    // Updates the visible rows and localizes the summary and navigation.
     function renderPager(root, page) {
         var per = parseInt(root.getAttribute('data-per-page'), 10) || 5;
         var rows = root.querySelectorAll('[data-pager-row]');
@@ -266,28 +271,30 @@
 
         var from = (page - 1) * per + 1;
         var to = Math.min(total, page * per);
-        var label = root.getAttribute('data-label') || 'items';
+        var label = root.getAttribute('data-label') || pagerLabels.items;
 
         var summary = document.createElement('p');
-        summary.className = 'text-xs text-[#6b7280]';
+        summary.className = 'text-xs text-kl-ink-muted';
         summary.setAttribute('aria-live', 'polite');
-        summary.textContent = 'Showing ' + from + '–' + to + ' of ' + total + ' ' + label;
+        summary.textContent = pagerLabels.summary.replace(':first', from).replace(':last', to)
+            .replace(':total', total).replace(':items', label);
 
         var controls = document.createElement('div');
         controls.className = 'flex flex-wrap items-center gap-1.5';
-        controls.appendChild(page > 1 ? pagerButton('Previous', page - 1, 'btn') : pagerButton('Previous', 0, 'off'));
+        controls.appendChild(pagerButton(pagerLabels.previous, page - 1, page > 1 ? 'btn' : 'off'));
+        // Renders numeric pages and any gap in the page window.
         pageWindow(page, pages).forEach(function (n) {
             if (n === '…') {
                 var gap = document.createElement('span');
-                gap.className = 'px-1 text-xs text-[#6b7280]';
+                gap.className = 'px-1 text-xs text-kl-ink-muted';
                 gap.setAttribute('aria-hidden', 'true');
                 gap.textContent = n;
                 controls.appendChild(gap);
             } else {
-                controls.appendChild(n === page ? pagerButton(String(n), n, 'current') : pagerButton(String(n), n, 'btn', 'min-w-9'));
+                controls.appendChild(pagerButton(String(n), n, n === page ? 'current' : 'btn', 'min-w-9'));
             }
         });
-        controls.appendChild(page < pages ? pagerButton('Next', page + 1, 'btn') : pagerButton('Next', 0, 'off'));
+        controls.appendChild(pagerButton(pagerLabels.next, page + 1, page < pages ? 'btn' : 'off'));
 
         nav.appendChild(summary);
         nav.appendChild(controls);

@@ -23,13 +23,25 @@ class EccdCharts
             $scores = $assessment->scores->keyBy('domain_id');
             $columns = [];
             foreach ($domains as $domain) {
-                $columns[] = ['label' => __('eccd.domain_'.$domain->key), 'score' => $scores->get($domain->id)?->scaled];
+                $columns[] = [
+                    'label' => __('eccd.domain_'.$domain->key),
+                    'score' => $scores->get($domain->id)?->scaled,
+                    'color' => $this->domainColor($domain->key),
+                ];
             }
 
             $profiles[$assessment->id] = $this->plot($ticks, $columns);
         }
 
         return $profiles;
+    }
+
+    // Resolves the domain's progress-bar token for SVG and canvas plots.
+    private function domainColor(string $domain): string
+    {
+        $token = config('kidlink.eccd.domain_bar_colors.'.$domain, 'blue');
+
+        return config('kidlink.theme.brand.'.$token) ?? config('kidlink.theme.adult.'.$token);
     }
 
     // Places each standard score in its assessment column and leaves printed gaps empty.

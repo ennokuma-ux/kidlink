@@ -15,6 +15,7 @@
 
     function region() { return document.getElementById('live-region'); }
 
+    // Shows the themed progress bar while a filter request is in flight.
     function progress(on) {
         var r = region();
         if (r) {
@@ -24,7 +25,7 @@
         }
         if (!bar) {
             bar = document.createElement('div');
-            bar.style.cssText = 'position:fixed;top:0;left:0;height:3px;width:0;background:#ff8555;z-index:9999;transition:width .4s ease,opacity .2s;opacity:0;pointer-events:none';
+            bar.style.cssText = 'position:fixed;top:0;left:0;height:3px;width:0;background:rgb(var(--kl-primary));z-index:9999;transition:width .4s ease,opacity .2s;opacity:0;pointer-events:none';
             document.body.appendChild(bar);
         }
         if (on) { bar.style.opacity = '1'; bar.style.width = '70%'; }

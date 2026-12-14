@@ -26,7 +26,7 @@
         border-radius: 24px;
         border: 4px solid rgb(var(--kl-topic-{{ $topic }}));
         overflow: hidden;
-        box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+        box-shadow: 0 20px 40px rgb(var(--kl-ink) / 0.12);
         background: rgb(var(--kl-surface-muted));
     }
     .ss-map-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .68; }
@@ -39,10 +39,10 @@
     }
     .ss-btn {
         position: relative; display: flex; align-items: center; justify-content: center;
-        width: clamp(36px, 4.4vw, 58px); height: clamp(36px, 4.4vw, 58px);
+        width: max(var(--kl-target, 64px), 4.4vw); height: max(var(--kl-target, 64px), 4.4vw);
         border-radius: 50%; border: 4px solid rgb(var(--kl-surface)); color: rgb(var(--kl-on-primary));
-        font-family: 'Fredoka One', cursive; font-size: clamp(1rem, 1.7vw, 1.45rem);
-        box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+        font-family: 'Inter', system-ui, sans-serif; font-size: clamp(1rem, 1.7vw, 1.45rem);
+        box-shadow: 0 6px 14px rgb(var(--kl-ink) / 0.25);
         transition: transform .2s ease;
     }
     .ss-node.is-open .ss-btn {
@@ -59,17 +59,17 @@
     }
     .ss-node.is-locked { cursor: not-allowed; }
     .ss-node.is-locked .ss-btn {
-        background: rgb(var(--kl-surface-muted)); border-color: rgb(var(--kl-border) / .4); color: rgb(var(--kl-ink-muted)); box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+        background: rgb(var(--kl-surface-muted)); border-color: rgb(var(--kl-border) / .4); color: rgb(var(--kl-ink-muted)); box-shadow: 0 4px 10px rgb(var(--kl-ink) / 0.12);
     }
     .ss-node.is-locked .ss-btn .ico { font-size: clamp(1rem, 1.8vw, 1.5rem); }
     @keyframes ssPulse {
-        0%, 100% { box-shadow: 0 6px 14px rgba(0,0,0,0.25), 0 0 0 0 color-mix(in srgb, var(--ss-accent) 55%, transparent); }
-        50%      { box-shadow: 0 6px 14px rgba(0,0,0,0.25), 0 0 0 12px color-mix(in srgb, var(--ss-accent) 0%, transparent); }
+        0%, 100% { box-shadow: 0 6px 14px rgb(var(--kl-ink) / 0.25), 0 0 0 0 color-mix(in srgb, var(--ss-accent) 55%, transparent); }
+        50%      { box-shadow: 0 6px 14px rgb(var(--kl-ink) / 0.25), 0 0 0 12px color-mix(in srgb, var(--ss-accent) 0%, transparent); }
     }
     .ss-label {
         position: absolute; top: calc(100% + 3px); background: rgb(var(--kl-surface)); padding: 1px 6px; border-radius: 12px;
         font-size: 0.65rem; font-weight: 800; white-space: nowrap; color: var(--ss-dark);
-        box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+        box-shadow: 0 2px 4px rgb(var(--kl-ink) / 0.12);
     }
     .ss-label.is-easy { background: rgb(var(--kl-success) / .12); color: rgb(var(--kl-success)); }
     .ss-label.is-medium { background: rgb(var(--kl-warning-surface)); color: rgb(var(--kl-warning)); }
@@ -83,7 +83,7 @@
     .ss-here span {
         display: block; width: 24px; height: 24px; border-radius: 50%;
         background: var(--ss-accent); border: 3px solid rgb(var(--kl-surface));
-        box-shadow: 0 0 14px color-mix(in srgb, var(--ss-accent) 60%, transparent), 0 4px 8px rgba(0,0,0,0.2);
+        box-shadow: 0 0 14px color-mix(in srgb, var(--ss-accent) 60%, transparent), 0 4px 8px rgb(var(--kl-ink) / 0.2);
         animation: ssBounce 1s ease-in-out infinite;
     }
     @keyframes ssBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
@@ -92,10 +92,10 @@
     .ss-flag {
         position: absolute; z-index: 21; transform: translate(-12%, -190%);
         font-size: clamp(1.4rem, 2.4vw, 2rem); color: var(--ss-dark);
-        filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25)); pointer-events: none;
+        filter: drop-shadow(0 2px 3px rgb(var(--kl-ink) / 0.25)); pointer-events: none;
     }
     @media (max-width: 768px) {
-        .ss-map { aspect-ratio: 4/3; }
+        .ss-map { min-width: 36rem; aspect-ratio: 12/7; }
         .ss-label { font-size: .56rem; }
     }
     @media (max-width: 380px) {
@@ -120,6 +120,7 @@
 
         <x-games-switcher :topic="$topic" :current="$game" />
 
+        <div class="overflow-x-auto rounded-3xl">
         <div class="ss-map">
             <img src="{{ \App\Support\Asset::v('assets/images/game/topics/'.$mapArt.'.webp') }}" alt="" class="ss-map-image" decoding="async">
 
@@ -173,6 +174,7 @@
             @if($last)
                 <i class="ico ico-flag ss-flag" style="left: {{ $last['left'] }}; top: {{ $last['top'] }};" role="img" aria-label="{{ __('game.finish') }}"></i>
             @endif
+        </div>
         </div>
     </div>
 </div>

@@ -15,9 +15,12 @@ class ThemeContrastTest extends TestCase
             ['ink', 'surface', 4.5],
             ['ink', 'surface-muted', 4.5],
             ['on-primary', 'primary', 4.5],
+            ['primary', 'surface', 4.5],
+            ['primary', 'background', 4.5],
             ['on-accent', 'accent', 4.5],
             ['ink-muted', 'surface', 4.5],
             ['ink-muted', 'surface-muted', 4.5],
+            ['ink-muted', 'background', 4.5],
             ['focus', 'surface', 3.0],
             ['focus', 'surface-muted', 3.0],
             ['focus', 'accent', 3.0],
@@ -32,11 +35,9 @@ class ThemeContrastTest extends TestCase
             ['success', 'success-container', 4.5],
             ['warning', 'warning-container', 4.5],
             ['danger', 'danger-container', 4.5],
-            ['on-info-container', 'info-container', 4.5],
-            ['on-success-container', 'success-container', 4.5],
-            ['on-warning-container', 'warning-container', 4.5],
-            ['on-danger-container', 'danger-container', 4.5],
-            ['on-violet-container', 'violet-container', 4.5],
+            ['warning', 'table-head', 4.5],
+            ['success', 'background', 4.5],
+            ['danger', 'background', 4.5],
         ];
 
         foreach (['adult', 'child'] as $name) {
@@ -44,8 +45,14 @@ class ThemeContrastTest extends TestCase
                 yield "$name $foreground on $background" => [$theme[$name][$foreground], $theme[$name][$background], $minimum];
             }
 
+            foreach ($theme[$name] as $token => $background) {
+                if (str_ends_with($token, '-container') && ! str_starts_with($token, 'on-')) {
+                    yield "$name on-$token on $token" => [$theme[$name]['on-'.$token], $background, 4.5];
+                }
+            }
+
             foreach ($theme['topics'] as $topic => $background) {
-                yield "$name ink on $topic" => [$theme[$name]['ink'], $background, 3.0];
+                yield "$name ink on $topic" => [$theme[$name]['ink'], $background, 4.5];
             }
         }
 

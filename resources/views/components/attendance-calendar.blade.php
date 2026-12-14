@@ -11,22 +11,22 @@
         fn (mixed $value): bool => $value !== '' && $value !== null);
 @endphp
 
-<div class="bg-white rounded-xl shadow-sm p-4 mt-6 w-full"
+<div class="bg-kl-surface rounded-xl shadow-sm p-4 mt-6 w-full"
      x-data="attendanceCalendar(@js($days), @js($date), @js($baseUrl), @js($extra), @js($labels))">
     <div class="flex items-center justify-between gap-2 mb-3">
         <div>
-            <h3 class="text-sm font-semibold text-[#182438]">{{ __('teacher.calendar_attendance_title') }}</h3>
-            <p class="text-xs text-[#6b7280] hidden sm:block">{{ __('teacher.calendar_attendance_hint') }}</p>
+            <h3 class="text-sm font-semibold text-kl-ink">{{ __('teacher.calendar_attendance_title') }}</h3>
+            <p class="text-xs text-kl-ink-muted hidden sm:block">{{ __('teacher.calendar_attendance_hint') }}</p>
         </div>
         <div class="flex items-center gap-2">
-            <button type="button" @click="shift(-1)" class="w-7 h-7 rounded-lg border border-[#f1e7cc] hover:bg-[#fbf0d6] text-[#182438]" aria-label="Previous month">&lsaquo;</button>
-            <span class="min-w-[7rem] text-center text-sm font-semibold text-[#182438]" x-text="monthLabel"></span>
-            <button type="button" @click="shift(1)" class="w-7 h-7 rounded-lg border border-[#f1e7cc] hover:bg-[#fbf0d6] text-[#182438]" aria-label="Next month">&rsaquo;</button>
-            <button type="button" @click="jump(todayStr)" class="ml-1 px-2 h-7 rounded-lg border border-[#f1e7cc] text-xs font-medium text-[#ff8555] hover:bg-[#fff6f0]" x-text="labels.today"></button>
+            <button type="button" @click="shift(-1)" class="w-7 h-7 rounded-lg border border-kl-border-soft hover:bg-kl-surface-muted text-kl-ink" aria-label="{{ __('cdw.previous_month') }}">&lsaquo;</button>
+            <span class="min-w-[7rem] text-center text-sm font-semibold text-kl-ink" x-text="monthLabel"></span>
+            <button type="button" @click="shift(1)" class="w-7 h-7 rounded-lg border border-kl-border-soft hover:bg-kl-surface-muted text-kl-ink" aria-label="{{ __('cdw.next_month') }}">&rsaquo;</button>
+            <button type="button" @click="jump(todayStr)" class="ml-1 px-2 h-7 rounded-lg border border-kl-border-soft text-xs font-medium text-kl-primary hover:bg-kl-surface-muted" x-text="labels.today"></button>
         </div>
     </div>
 
-    <div class="grid grid-cols-7 text-center text-xs font-semibold uppercase text-[#6b7280] mb-1">
+    <div class="grid grid-cols-7 text-center text-xs font-semibold uppercase text-kl-ink-muted mb-1">
         <template x-for="d in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']" :key="d"><span x-text="d"></span></template>
     </div>
     <div class="grid grid-cols-7 gap-1">
@@ -36,11 +36,11 @@
                     :class="{
                         'border-kl-accent bg-kl-accent/10 font-bold': cell.selected,
                         'border-transparent hover:bg-kl-surface-muted': !cell.selected,
-                        'text-[#c9ced6]': !cell.inMonth,
-                        'text-[#182438]': cell.inMonth && !cell.weekend,
-                        'text-[#6b7280]': cell.inMonth && cell.weekend
+                        'text-kl-ink-muted': !cell.inMonth,
+                        'text-kl-ink': cell.inMonth && !cell.weekend,
+                        'text-kl-ink-muted': cell.inMonth && cell.weekend
                     }">
-                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full" :class="cell.today ? 'ring-2 ring-[#ff8555] font-bold' : ''" x-text="cell.day"></span>
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full" :class="cell.today ? 'ring-2 ring-kl-primary font-bold' : ''" x-text="cell.day"></span>
                 <span x-show="days[cell.date]" class="mt-0.5 flex flex-wrap items-center justify-center gap-1">
                     @foreach(\App\Modules\Attendance\Enums\AttendanceStatus::cases() as $status)
                         <span x-show="(days[cell.date]?.[@js(strtolower($status->value))] ?? 0) > 0"
@@ -48,15 +48,15 @@
                             <x-icon :name="$status->icon()" class="size-3" />
                         </span>
                     @endforeach
-                    <span class="hidden md:inline text-xs text-[#5f6873]" x-text="rateText(cell.date)"></span>
+                    <span class="hidden md:inline text-xs text-kl-ink-muted" x-text="rateText(cell.date)"></span>
                 </span>
             </button>
         </template>
     </div>
 
-    <div class="mt-3 pt-2 border-t border-[#f1e7cc] flex flex-wrap items-center justify-between gap-2 text-xs text-[#5f6873]">
+    <div class="mt-3 pt-2 border-t border-kl-border-soft flex flex-wrap items-center justify-between gap-2 text-xs text-kl-ink-muted">
         <x-attendance.legend />
-        <span class="min-h-[1rem] font-medium text-[#182438]" x-text="hover ? describe(hover) : ''"></span>
+        <span class="min-h-[1rem] font-medium text-kl-ink" x-text="hover ? describe(hover) : ''"></span>
     </div>
 </div>
 

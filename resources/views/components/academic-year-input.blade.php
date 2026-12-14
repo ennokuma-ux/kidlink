@@ -18,29 +18,29 @@
     $years = \App\Support\AcademicYear::parse($current);
     $min = \App\Support\AcademicYear::MIN_YEAR;
     $max = \App\Support\AcademicYear::MAX_YEAR;
-    $box = 'w-full px-4 py-3 border border-[#f1e7cc] rounded-lg focus:ring-2 focus:ring-[#ff8555] outline-none';
+    $box = 'w-full px-4 py-3 border border-kl-border-soft rounded-lg focus:ring-2 focus:ring-kl-primary outline-none';
 @endphp
 
 <div data-academic-year-field>
     <input type="hidden" name="{{ $name }}" id="{{ $id }}" value="{{ $current }}" data-academic-year-value {{ $attributes->only('x-ref') }}>
     <div class="grid grid-cols-2 gap-3">
         <label class="block">
-            <span class="block text-xs font-semibold text-[#5f6873] mb-1">{{ __('From year') }}</span>
+            <span class="block text-xs font-semibold text-kl-ink-muted mb-1">{{ __('design.from_year') }}</span>
             <input type="number" inputmode="numeric" min="{{ $min }}" max="{{ $max }}" step="1"
                    value="{{ $years['start'] ?? '' }}" placeholder="{{ now()->year }}"
-                   data-academic-year-start aria-label="{{ __('Academic year starts') }}"
+                   data-academic-year-start aria-label="{{ __('design.from_year') }}"
                    @required($required) class="{{ $box }}">
         </label>
         <label class="block">
-            <span class="block text-xs font-semibold text-[#5f6873] mb-1">{{ __('To year') }}</span>
+            <span class="block text-xs font-semibold text-kl-ink-muted mb-1">{{ __('design.to_year') }}</span>
             <input type="number" inputmode="numeric" min="{{ $min }}" max="{{ $max }}" step="1"
                    value="{{ $years['end'] ?? '' }}" placeholder="{{ now()->year + 1 }}"
-                   data-academic-year-end aria-label="{{ __('Academic year ends') }}"
+                   data-academic-year-end aria-label="{{ __('design.to_year') }}"
                    @required($required) class="{{ $box }}">
         </label>
     </div>
-    <p class="mt-1 text-xs text-[#6b7280]" data-academic-year-note @if($current === '' || $years) hidden @endif>
-        {{ __('Saved as') }}: <span data-academic-year-saved>{{ $current }}</span>
+    <p class="mt-1 text-xs text-kl-ink-muted" data-academic-year-note @if($current === '' || $years) hidden @endif>
+        {{ __('design.saved_as') }}: <span data-academic-year-saved>{{ $current }}</span>
     </p>
 </div>
 

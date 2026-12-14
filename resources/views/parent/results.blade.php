@@ -151,25 +151,28 @@
         <script src="{{ \App\Support\Asset::v('js/chart.umd.min.js') }}"></script>
         <script data-page-script>
             {
-                const theme = getComputedStyle(document.documentElement);
-                const colors = @js(config('kidlink.parent.term_chart_colors'));
+                // Keeps each domain the same theme color across all published terms.
+                const colors = @js(array_column($assessment['chart']['columns'], 'color'));
                 const terms = @js($assessment['terms']);
                 new Chart(document.getElementById('parent-term-scores'), {
                     type: 'bar',
                     data: {
                         labels: @js($assessment['domains']->pluck('name')),
                         datasets: terms.map(
-                            // Uses a distinct theme color for each published term.
+                            // Uses the term order to distinguish bar outlines in each domain group.
                             (term, index) => ({
                                 label: term.label,
                                 data: term.values,
-                                backgroundColor: 'rgb(' + theme.getPropertyValue('--kl-' + colors[index % colors.length]).trim() + ')',
+                                backgroundColor: colors,
+                                borderColor: @js(config('kidlink.theme.adult.ink')),
+                                borderWidth: index + 1,
                                 borderRadius: 3
                             })
                         )
                     },
                     options: {
                         maintainAspectRatio: false,
+                        color: @js(config('kidlink.theme.adult.ink-muted')),
                         scales: { y: { beginAtZero: true, max: @js($assessment['maximum']), ticks: { precision: 0 } } }
                     }
                 });

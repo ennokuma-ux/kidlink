@@ -73,7 +73,7 @@
     #kl-transition .klt-badge .ico{font-size:clamp(26px,7vw,46px);color:rgb(var(--kl-primary))}
     #kl-transition .klt-badge img{width:90%;height:90%;object-fit:contain}
     #kl-transition .klt-badge [hidden]{display:none}
-    #kl-transition .klt-title{margin:10px 0 0;font-family:'Fredoka One',cursive,sans-serif;font-weight:400;font-size:clamp(30px,7vw,52px);line-height:1.1}
+    #kl-transition .klt-title{margin:10px 0 0;font-family:'Inter', system-ui, sans-serif;font-weight:750;font-size:clamp(30px,7vw,52px);line-height:1.1}
     #kl-transition .klt-sub{margin:0;font-size:clamp(16px,3.4vw,22px);font-weight:700;color:rgb(var(--kl-ink-muted))}
     #kl-transition .klt-dots{display:flex;gap:10px;margin-top:14px}
     #kl-transition .klt-dots i{width:14px;height:14px;border-radius:50%;background:rgb(var(--kl-primary));animation:klt-dot .9s ease-in-out infinite}

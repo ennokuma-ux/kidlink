@@ -33,7 +33,7 @@ return [
     'http_403_title' => 'Access denied - KidLink',
     'http_403_tag' => 'HTTP 403',
     'http_403_heading' => 'Access denied',
-    'http_403_message' => 'You are not allowed to view this page. If you think this is a mistake, go back to the landing page or contact your teacher or centre admin.',
+    'http_403_message' => 'You are not allowed to view this page. If you think this is a mistake, go back to the landing page or contact your Child Development Worker (CDW) or centre admin.',
     'http_404_title' => 'Page not found - KidLink',
     'http_404_tag' => 'HTTP 404',
     'http_404_heading' => 'Page not found',

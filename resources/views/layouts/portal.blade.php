@@ -15,6 +15,7 @@
     <link href="{{ \App\Support\Asset::v('css/icons.css') }}" rel="stylesheet">
     <x-swal-lazy :prefetch="true" />
     <script defer src="{{ \App\Support\Asset::v('js/alpine.min.js') }}"></script>
+    <script defer src="{{ \App\Support\Asset::v('js/modal-focus.js') }}"></script>
     @stack('styles')
     <link href="{{ \App\Support\Asset::v('css/tailwind.css') }}" rel="stylesheet">
 </head>
@@ -66,7 +67,7 @@
             <script>Swal.fire({ icon: 'error', title: @json(__(View::yieldContent('portal-error-title', 'misc.oops_title'))), text: @json(session('error')) });</script>
         @endif
         @if($errors->any())
-            <script>Swal.fire({ icon: 'error', title: @json(__('misc.error_title')), text: @json($errors->first()), confirmButtonText: @json(__('OK')) });</script>
+            <script>Swal.fire({ icon: 'error', title: @json(__('misc.error_title')), text: @json($errors->first()), confirmButtonText: @json(__('misc.ok')) });</script>
         @endif
         @if(session('info'))
             <script>Swal.fire({ icon: 'info', title: @json(__(View::yieldContent('portal-info-title', 'misc.notice_title'))), text: @json(session('info')), timer: 3500, showConfirmButton: false });</script>

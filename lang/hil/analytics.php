@@ -41,7 +41,7 @@ return [
     'arrival_word' => 'ka ulihi nga pag-abot',
     'student_word' => 'ka estudyante',
     'active_word' => 'aktibo',
-    'teacher_word' => 'ka manunudlo',
+    'teacher_word' => 'ka CDW',
     'admin_word' => 'ka super admin',
     'point_word' => 'ka punto',
 
@@ -90,10 +90,10 @@ return [
     // Data quality
     'dq_title' => 'Pagsuskis sa Kalidad sang Data',
     'dq_subtitle' => 'Mga rekord nga nagakinahanglan sang atensyon sang administrasyon antes masaligan ang pag-report.',
-    'dq_no_teacher' => 'Mga estudyante nga wala naka-assign nga manunudlo',
+    'dq_no_teacher' => 'Mga estudyante nga wala naka-assign nga CDW',
     'dq_no_parent' => 'Mga estudyante nga wala naka-link nga ginikanan',
     'dq_inactive_users' => 'Inactive nga mga user account',
-    'dq_teachers_no_students' => 'Mga manunudlo nga wala estudyante',
+    'dq_teachers_no_students' => 'Mga CDW nga wala estudyante',
 
     // Growth
     'growth_title' => 'Pagtubo sang Account base sa Role',
@@ -208,9 +208,9 @@ return [
     'lpm_subtitle_cohort' => 'Kadamuon sang mga indi parehas nga estudyante nga nakaabot sa kada lebel.',
 
     // Admin tables
-    'teacher_caseload' => 'Caseload sang Manunudlo',
-    'tc_subtitle' => 'Damuon sang estudyante, damuon sang gameplay kag mga na-assess nga resulta kada manunudlo.',
-    'th_teacher' => 'Manunudlo',
+    'teacher_caseload' => 'Caseload sang Child Development Worker (CDW)',
+    'tc_subtitle' => 'Damuon sang estudyante, damuon sang gameplay kag mga na-assess nga resulta kada CDW.',
+    'th_teacher' => 'Child Development Worker (CDW)',
     'th_active' => 'Aktibo',
     'th_eccd_achieved' => 'ECCD nga Achieved',
     'th_rating' => 'Rating',
@@ -227,7 +227,7 @@ return [
     'spc_subtitle' => 'Kadamuon sang enrolment nga naka-grupo base sa naka-assign nga klase.',
     'unassigned' => 'Wala naka-assign',
     'no_enrolments_yet' => 'Wala pa sang enrolment.',
-    'no_teacher_accounts' => 'Wala pa sang teacher account.',
+    'no_teacher_accounts' => 'Wala pa sang Child Development Worker (CDW) account.',
     'describe_excellent' => 'Labing maayo',
     'describe_good' => 'Maayo',
     'describe_fair' => 'Kasarangan',
@@ -277,7 +277,7 @@ return [
     'chart_levels' => 'Mga Lebel',
     'chart_avg_score' => 'Average nga score',
     'chart_attempts' => 'Mga pagsubok',
-    'chart_teachers' => 'Mga Manunudlo',
+    'chart_teachers' => 'Mga Child Development Worker (CDW)',
     'chart_parents' => 'Mga Ginikanan',
     'chart_pct_achieved' => '% Achieved',
     'chart_indicators' => ':pct% sa :count ka indicators',
@@ -343,4 +343,35 @@ return [
     'period_hint_month' => 'Click a day to see its month.',
     'period_view_month' => 'View :month',
     'period_column_week' => 'Week',
+    'lpm_pick' => 'Select a student to view individual level progression.', // TODO translate
+    'individual_analytics' => 'Individual Analytics', // TODO translate
+    'student_search_hint' => 'Search by a student\'s full name or nickname.', // TODO translate
+    'student_search_placeholder' => 'Enter full name or nickname', // TODO translate
+    'student_search_empty' => 'No students found. Try another name or nickname.', // TODO translate
+    'view_analytics' => 'View analytics', // TODO translate
+    'leaderboards_title' => 'Leaderboards', // TODO translate
+    'leaderboards_description' => 'Who is leading in every game, ECCD domain and activity type. Filter by category, topic or section.', // TODO translate
+    'leaderboard_games' => 'Games', // TODO translate
+    'standings_both' => 'Games and ECCD', // TODO translate
+    'standings_games_only' => 'Games only', // TODO translate
+    'leaderboard_domains' => 'ECCD domains', // TODO translate
+    'leaderboard_activities' => 'Activities', // TODO translate
+    'leaderboard_ranked' => 'ranked', // TODO translate
+    'leaderboard_more' => 'more', // TODO translate
+    'leaderboard_selected' => 'Selected', // TODO translate
+    'leaderboard_category' => 'Category', // TODO translate
+    'leaderboard_all' => 'All', // TODO translate
+    'leaderboard_topic' => 'Topic', // TODO translate
+    'leaderboard_all_topics' => 'All topics', // TODO translate
+    'leaderboard_all_sections' => 'All sections', // TODO translate
+    'leaderboard_show' => 'Show', // TODO translate
+    'leaderboard_top' => 'Top :count', // TODO translate
+    'leaderboard_everyone' => 'Everyone', // TODO translate
+    'leaderboard_find' => 'Find a student', // TODO translate
+    'leaderboard_search' => 'Search name', // TODO translate
+    'leaderboard_reset' => 'Reset filters', // TODO translate
+    'leaderboard_no_match' => 'No scores match these filters.', // TODO translate
+    'interventions_pages' => 'Intervention pagination', // TODO translate
+    'interventions_pages_top' => 'Intervention pagination (top)', // TODO translate
+    'interventions_page' => 'Go to intervention page :page', // TODO translate
 ];

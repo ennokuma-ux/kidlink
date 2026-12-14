@@ -209,7 +209,7 @@
             if (clue) {
                 mascotSay(clue);
                 if (typeof window.setFeedback === 'function') {
-                    window.setFeedback(clue, '#6a4c93');
+                    window.setFeedback(clue, 'rgb(var(--kl-brand-purple))');
                 }
             }
         }
@@ -251,10 +251,10 @@
             '.kl-finish{position:fixed;inset:0;z-index:950;display:flex;align-items:center;justify-content:center;padding:16px;' +
             'background:rgb(var(--kl-surface-muted) / .94);backdrop-filter:blur(3px);animation:klFinishFade .25s ease}' +
             '.kl-finish__card{background:rgb(var(--kl-surface));border:1px solid rgb(var(--kl-border) / .35);border-radius:24px;padding:24px 32px;text-align:center;width:min(100%,440px);max-height:100%;overflow:auto;' +
-            'box-shadow:0 24px 60px rgb(var(--kl-ink) / .15);animation:klFinishPop .35s cubic-bezier(.2,1.2,.4,1);font-family:Nunito,Inter,sans-serif}' +
+            'box-shadow:0 24px 60px rgb(var(--kl-ink) / .15);animation:klFinishPop .35s cubic-bezier(.2,1.2,.4,1);font-family:Inter,system-ui,sans-serif}' +
             '.kl-finish__icon{font-size:3rem;line-height:1;margin-bottom:10px;color:rgb(var(--kl-primary))}' +
             '.kl-finish__art{display:block;width:100px;height:100px;object-fit:contain;margin:0 auto}' +
-            '.kl-finish__title{font-family:"Fredoka One",cursive;font-size:1.6rem;color:rgb(var(--kl-ink));margin:0 0 4px}' +
+            '.kl-finish__title{font-weight:750;font-size:1.6rem;color:rgb(var(--kl-ink));margin:0 0 4px}' +
             '.kl-finish__sub{color:rgb(var(--kl-ink-muted));margin:0 0 4px}' +
             '.kl-finish__stats{margin:12px 0 4px}' +
             '.kl-finish__stats p{margin:2px 0;color:rgb(var(--kl-ink-muted))}' +

@@ -22,7 +22,7 @@
     #kl-loader .kl-card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 38px;background:rgb(var(--kl-surface));border:1px solid rgb(var(--kl-border) / .4);border-radius:18px;box-shadow:0 12px 40px rgb(var(--kl-identity-navy) / .13)}
     #kl-loader .kl-text{font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:rgb(var(--kl-ink));letter-spacing:.02em}
     /* One consistent dim behind every dialog that sits on top of the page. */
-    .swal2-container.swal2-backdrop-show,.swal2-container.swal2-noanimation{background:rgba(24,36,56,.55)!important}
+    .swal2-container.swal2-backdrop-show,.swal2-container.swal2-noanimation{background:rgb(var(--kl-ink) / .55)!important}
     @keyframes kl-spin{to{transform:rotate(360deg)}}
     @media (prefers-reduced-motion:reduce){#kl-loader .kl-spinner{animation-duration:2.4s}}
 </style>

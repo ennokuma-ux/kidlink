@@ -158,10 +158,10 @@
     </div>
 </div>
 
-<div id="addActivityModal" class="fixed inset-0 bg-kl-identity-navy/50 flex items-start sm:items-center justify-center z-50 hidden p-4 overflow-y-auto">
+<div id="addActivityModal" role="dialog" aria-modal="true" aria-labelledby="addActivityTitle" class="fixed inset-0 bg-kl-identity-navy/50 flex items-start sm:items-center justify-center z-50 hidden p-4 overflow-y-auto">
     <div class="bg-kl-surface rounded-3xl p-5 sm:p-8 w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div class="flex justify-between items-center mb-6">
-            <h3 class="text-xl font-bold text-kl-ink">{{ __('teacher.new_activity') }}</h3>
+            <h3 id="addActivityTitle" class="text-xl font-bold text-kl-ink">{{ __('teacher.new_activity') }}</h3>
             <button onclick="this.closest('#addActivityModal').classList.add('hidden')" class="kl-button rounded-full text-kl-ink-muted hover:bg-kl-surface-muted text-2xl" type="button" aria-label="{{ __('cdw.close') }}">&times;</button>
         </div>
 
@@ -209,10 +209,10 @@
         </form>
     </div>
 </div>
-<div id="editActivityModal" class="fixed inset-0 bg-kl-identity-navy/50 flex items-start sm:items-center justify-center z-50 hidden p-4 overflow-y-auto">
+<div id="editActivityModal" role="dialog" aria-modal="true" aria-labelledby="editActivityTitle" class="fixed inset-0 bg-kl-identity-navy/50 flex items-start sm:items-center justify-center z-50 hidden p-4 overflow-y-auto">
     <div class="bg-kl-surface rounded-3xl p-5 sm:p-8 w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div class="flex justify-between items-center mb-6">
-            <h3 class="text-xl font-bold text-kl-ink">{{ __('teacher.edit_activity') }}</h3>
+            <h3 id="editActivityTitle" class="text-xl font-bold text-kl-ink">{{ __('teacher.edit_activity') }}</h3>
             <button onclick="this.closest('#editActivityModal').classList.add('hidden')" class="kl-button rounded-full text-kl-ink-muted hover:bg-kl-surface-muted text-2xl" type="button" aria-label="{{ __('cdw.close') }}">&times;</button>
         </div>
 

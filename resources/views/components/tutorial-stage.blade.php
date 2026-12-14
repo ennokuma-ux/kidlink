@@ -31,30 +31,30 @@
     #kl-tut-intro.is-open { display: flex; }
     #kl-tut-intro .kl-tut-card { position: relative; width: min(100%, 460px); max-height: 94vh; overflow-y: auto; padding: 22px 22px 24px; border-radius: 28px; background: rgb(var(--kl-surface)); border: 4px solid rgb(var(--kl-accent)); box-shadow: 0 24px 60px rgb(var(--kl-ink) / .15); text-align: center; animation: klTutPop .35s cubic-bezier(.3, 1.4, .5, 1); }
     #kl-tut-intro .kl-tut-mascot { display: flex; justify-content: center; margin: 4px 0 18px; }
-    #kl-tut-intro .kl-tut-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; border-radius: 999px; background: #fff0e6; color: #d4572a; font-weight: 800; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }
-    #kl-tut-intro h2 { margin: 10px 0 4px; font-family: 'Fredoka One', cursive; font-weight: 400; font-size: 1.7rem; line-height: 1.15; color: #182438; }
-    #kl-tut-intro .kl-tut-sub { margin: 0 0 12px; color: #5f6873; font-weight: 600; font-size: .95rem; }
-    #kl-tut-intro .kl-tut-goal { margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; background: #fff8ec; border: 2px solid #ffd9a0; color: #182438; font-weight: 800; font-size: 1.05rem; line-height: 1.35; }
+    #kl-tut-intro .kl-tut-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; border-radius: 999px; background: rgb(var(--kl-info-container)); color: rgb(var(--kl-on-warning-container)); font-weight: 800; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }
+    #kl-tut-intro h2 { margin: 10px 0 4px; font-family: 'Inter', system-ui, sans-serif; font-weight:750; font-size: 1.7rem; line-height: 1.15; color: rgb(var(--kl-ink)); }
+    #kl-tut-intro .kl-tut-sub { margin: 0 0 12px; color: rgb(var(--kl-ink-muted)); font-weight: 600; font-size: .95rem; }
+    #kl-tut-intro .kl-tut-goal { margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; background: rgb(var(--kl-warning-container)); border: 2px solid rgb(var(--kl-brand-yellow)); color: rgb(var(--kl-ink)); font-weight: 800; font-size: 1.05rem; line-height: 1.35; }
     #kl-tut-intro ol { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; text-align: left; }
-    #kl-tut-intro li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; background: #fffbf0; border: 1px solid #f1e7cc; color: #182438; font-weight: 700; font-size: 1rem; }
-    #kl-tut-intro li b { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #ff8555; color: #fff; font-family: 'Fredoka One', cursive; font-weight: 400; font-size: 1rem; }
-    #kl-tut-intro .kl-tut-go { width: 100%; padding: 14px 20px; border: 0; border-radius: 16px; background: #ff8555; color: #fff; font-family: 'Fredoka One', cursive; font-size: 1.3rem; cursor: pointer; box-shadow: 0 5px 0 #d4572a; transition: transform .12s ease, box-shadow .12s ease; }
-    #kl-tut-intro .kl-tut-go:hover { background: #f47548; }
-    #kl-tut-intro .kl-tut-go:active { transform: translateY(3px); box-shadow: 0 2px 0 #d4572a; }
+    #kl-tut-intro li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; background: rgb(var(--kl-table-head)); border: 1px solid rgb(var(--kl-border-soft)); color: rgb(var(--kl-ink)); font-weight: 700; font-size: 1rem; }
+    #kl-tut-intro li b { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: rgb(var(--kl-primary)); color: rgb(var(--kl-surface)); font-family: 'Inter', system-ui, sans-serif; font-weight:750; font-size: 1rem; }
+    #kl-tut-intro .kl-tut-go { width: 100%; padding: 14px 20px; border: 0; border-radius: 16px; background: rgb(var(--kl-primary)); color: rgb(var(--kl-surface)); font-family: 'Inter', system-ui, sans-serif; font-size: 1.3rem; cursor: pointer; box-shadow: 0 5px 0 rgb(var(--kl-on-warning-container)); transition: transform .12s ease, box-shadow .12s ease; }
+    #kl-tut-intro .kl-tut-go:hover { background: rgb(var(--kl-on-info-container)); }
+    #kl-tut-intro .kl-tut-go:active { transform: translateY(3px); box-shadow: 0 2px 0 rgb(var(--kl-on-warning-container)); }
 
     /* ---- coach bar ---- */
-    #kl-tut-bar { position: fixed; z-index: 840; bottom: 14px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); display: none; align-items: center; gap: 12px; padding: 10px 12px 10px 14px; border-radius: 22px; background: #fff; border: 4px solid #ffd9a0; box-shadow: 0 12px 30px rgba(24, 36, 56, .22); }
+    #kl-tut-bar { position: fixed; z-index: 840; bottom: 14px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); display: none; align-items: center; gap: 12px; padding: 10px 12px 10px 14px; border-radius: 22px; background: rgb(var(--kl-surface)); border: 4px solid rgb(var(--kl-brand-yellow)); box-shadow: 0 12px 30px rgb(var(--kl-ink) / .22); }
     #kl-tut-bar.is-on { display: flex; }
-    #kl-tut-bar .kl-tut-pill { flex: none; padding: 4px 10px; border-radius: 999px; background: #ff8555; color: #fff; font-family: 'Fredoka One', cursive; font-size: .8rem; letter-spacing: .03em; }
-    #kl-tut-bar .kl-tut-say { flex: 1; min-width: 0; margin: 0; color: #182438; font-weight: 800; font-size: 1rem; line-height: 1.3; }
-    #kl-tut-bar .kl-tut-say.is-oops { color: #d4572a; }
-    #kl-tut-bar button { flex: none; padding: 8px 14px; border-radius: 12px; border: 2px solid #ffd9a0; background: #fff8ec; color: #d4572a; font-weight: 800; font-size: .85rem; cursor: pointer; transition: background .15s ease, transform .15s ease; }
-    #kl-tut-bar button:hover { background: #ffe9cc; transform: scale(1.04); }
+    #kl-tut-bar .kl-tut-pill { flex: none; padding: 4px 10px; border-radius: 999px; background: rgb(var(--kl-primary)); color: rgb(var(--kl-surface)); font-family: 'Inter', system-ui, sans-serif; font-size: .8rem; letter-spacing: .03em; }
+    #kl-tut-bar .kl-tut-say { flex: 1; min-width: 0; margin: 0; color: rgb(var(--kl-ink)); font-weight: 800; font-size: 1rem; line-height: 1.3; }
+    #kl-tut-bar .kl-tut-say.is-oops { color: rgb(var(--kl-on-warning-container)); }
+    #kl-tut-bar button { flex: none; padding: 8px 14px; border-radius: 12px; border: 2px solid rgb(var(--kl-brand-yellow)); background: rgb(var(--kl-warning-container)); color: rgb(var(--kl-on-warning-container)); font-weight: 800; font-size: .85rem; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+    #kl-tut-bar button:hover { background: rgb(var(--kl-warning-container)); transform: scale(1.04); }
     #kl-tut-bar button[hidden] { display: none; }
 
     /* ---- pointer: a pulsing ring and a hand on the right answer ---- */
     #kl-tut-ring, #kl-tut-hand { position: fixed; z-index: 850; pointer-events: none; opacity: 0; transition: left .5s ease, top .5s ease, width .5s ease, height .5s ease, opacity .25s ease; }
-    #kl-tut-ring { box-sizing: border-box; border: 5px solid #ff8555; background: rgba(255, 133, 85, .14); box-shadow: 0 0 0 4px rgba(255, 255, 255, .9), 0 0 22px 6px rgba(255, 133, 85, .55); animation: klTutPulse 1.1s ease-in-out infinite; }
+    #kl-tut-ring { box-sizing: border-box; border: 5px solid rgb(var(--kl-primary)); background: rgb(var(--kl-primary) / .14); box-shadow: 0 0 0 4px rgb(var(--kl-surface) / .9), 0 0 22px 6px rgb(var(--kl-primary) / .55); animation: klTutPulse 1.1s ease-in-out infinite; }
     #kl-tut-hand { width: 2.6rem; height: auto; color: rgb(var(--kl-primary)); transform: translate(-50%, 0); filter: drop-shadow(0 4px 4px rgb(var(--kl-ink) / .25)); animation: klTutPoke .9s ease-in-out infinite; }
     #kl-tut-ring.is-on, #kl-tut-hand.is-on { opacity: 1; }
 
@@ -92,7 +92,7 @@
                 <li><b>{{ $i + 1 }}</b><span>{{ $step }}</span></li>
             @endforeach
         </ol>
-        <button type="button" class="kl-tut-go" id="kl-tut-go" data-allow-repeat>{{ __('tutorial_stage.start') }}</button>
+        <button type="button" class="kl-tut-go kl-touch kl-focus" id="kl-tut-go" data-allow-repeat>{{ __('tutorial_stage.start') }}</button>
     </div>
 </div>
 
@@ -280,7 +280,7 @@ window.addEventListener('load', function () {
     function tick() {
         if (finished) return;
 
-        if ($('.overlay-card, .kl-finish')) {
+        if ($('.kl-finish')) {
             finished = true;
             hidePointer();
             bar.classList.remove('is-on');

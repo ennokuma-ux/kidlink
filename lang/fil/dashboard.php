@@ -10,6 +10,6 @@ return array (
   'late' => 'Late',
   'age' => 'Edad',
   'class_label' => 'Klase:',
-  'teacher_label' => 'Guro:',
+  'teacher_label' => 'Child Development Worker (CDW):',
   'enrolled' => 'Nakapag-enroll:',
 );

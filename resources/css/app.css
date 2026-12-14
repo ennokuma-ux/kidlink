@@ -68,21 +68,15 @@
     touch-action: manipulation;
 }
 
-/* Preserve contrast in legacy controls until their pages adopt the shared buttons. */
-:where(button, a, input[type="submit"], [role="button"]):is([class~="bg-orange-500"], [class~="bg-[#ff8555]"], [class~="bg-[#f47548]"]),
-:is([class~="bg-[#ff8555]"], [class~="bg-[#f47548]"])[class~="text-white"] {
-    @apply bg-kl-brand-yellow text-kl-ink;
-}
-
-:where(button, a, input[type="submit"], [role="button"]):is([class~="bg-orange-500"], [class~="bg-[#ff8555]"], [class~="bg-[#f47548]"]):hover {
-    @apply bg-kl-warning-container text-kl-on-warning-container;
-}
-
 @media (pointer: coarse), (max-width: 767px) {
-    main :is(button, [role="button"], select, input[type="submit"], input[type="button"], textarea),
-    main input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"]),
-    main :is(a.text-sm, a.text-xs, label:has(> input:is([type="checkbox"], [type="radio"]))) {
+    :is(button, [role="button"], select, textarea, input[type="submit"], input[type="button"]),
+    input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"]),
+    :is(summary, label:has(> input:is([type="checkbox"], [type="radio"]))) {
         min-height: var(--kl-target, 48px);
+    }
+
+    :is(button, [role="button"], input[type="submit"], input[type="button"]) {
+        min-width: var(--kl-target, 48px);
     }
 }
 
@@ -104,9 +98,8 @@
     border-radius: .35em;
 }
 
-.kl-focus:focus-visible,
-.kl-button:focus-visible,
-.kl-control:focus-visible {
+:root :focus-visible,
+.kl-focus:focus-visible {
     outline: 3px solid rgb(var(--kl-focus));
     outline-offset: 2px;
 }
@@ -174,6 +167,21 @@
 .kl-dialog::backdrop {
     background: rgb(var(--kl-identity-navy) / .65);
 }
+
+.swal2-popup.swal2-modal {
+    @apply rounded-3xl border border-kl-border-soft bg-kl-surface text-kl-ink;
+}
+
+.swal2-popup .swal2-styled {
+    @apply kl-touch rounded-full text-kl-on-primary;
+}
+
+.swal2-popup .swal2-confirm { @apply bg-kl-primary; }
+.swal2-popup .swal2-cancel { @apply bg-kl-ink-muted; }
+.swal2-popup .swal2-icon.swal2-warning { @apply border-kl-warning text-kl-warning; }
+.swal2-popup .swal2-icon.swal2-info { @apply border-kl-info text-kl-info; }
+.swal2-popup .swal2-icon.swal2-error { @apply border-kl-danger text-kl-danger; }
+.swal2-popup .swal2-icon.swal2-error [class^="swal2-x-mark-line"] { @apply bg-kl-danger; }
 
 .kl-table th, .kl-table td {
     @apply px-4 py-3 align-top;
@@ -246,8 +254,8 @@
 }
 
 [data-color-pattern] {
-    --pattern-dark: rgb(0 0 0 / 50%);
-    --pattern-light: rgb(255 255 255 / 65%);
+    --pattern-dark: rgb(var(--kl-print-ink) / 50%);
+    --pattern-light: rgb(var(--kl-surface) / 65%);
 }
 
 [data-color-pattern="dots"] {
@@ -401,7 +409,7 @@
 }
 
 .kl-child-game {
-    font-family: 'Nunito', sans-serif;
+    font-family: 'Inter', system-ui, sans-serif;
 }
 
 .kl-child-game #arena {
@@ -449,7 +457,7 @@
 .kl-child-letter-prompt {
     width: clamp(5.5rem, 11vw, 8rem);
     aspect-ratio: 1;
-    font: 2.75rem 'Fredoka One', cursive;
+    font: 800 2.75rem 'Inter', system-ui, sans-serif;
 }
 
 .kl-child-prompt-items {
@@ -469,7 +477,7 @@
     border-radius: 1.5rem;
     background: rgb(var(--kl-surface));
     color: rgb(var(--kl-ink));
-    font: clamp(1.5rem, 4vw, 2.5rem) 'Fredoka One', cursive;
+    font: 800 clamp(1.5rem, 4vw, 2.5rem) 'Inter', system-ui, sans-serif;
 }
 
 .kl-child-game .object-item {
@@ -548,14 +556,14 @@
 }
 
 .kl-child-answer-glyph {
-    font: clamp(1.75rem, 5vw, 2.625rem)/1.15 'Fredoka One', cursive;
+    font: 800 clamp(1.75rem, 5vw, 2.625rem)/1.15 'Inter', system-ui, sans-serif;
 }
 
 .kl-child-answer::after {
     content: attr(data-child-answer-caption);
     margin-top: .375rem;
     color: inherit;
-    font: 600 .875rem/1.25 'Nunito', sans-serif;
+    font: 600 .875rem/1.25 'Inter', system-ui, sans-serif;
 }
 
 .kl-child-answer:hover {
@@ -597,7 +605,7 @@
 .kl-child-play .kl-finish .kl-finish__card {
     border: 2px solid rgb(var(--kl-brand-yellow));
     border-radius: 1.5rem;
-    font-family: 'Nunito', sans-serif;
+    font-family: 'Inter', system-ui, sans-serif;
 }
 
 .kl-child-play .kl-finish .kl-finish__btn {
@@ -611,7 +619,7 @@
     border-radius: 1.5rem;
     background: rgb(var(--kl-surface));
     color: rgb(var(--kl-ink));
-    font-family: 'Nunito', sans-serif;
+    font-family: 'Inter', system-ui, sans-serif;
 }
 
 .kl-child-play #kl-tut-intro :is(.kl-tut-tag, .kl-tut-go, li b),

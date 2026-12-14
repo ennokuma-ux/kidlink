@@ -1,21 +1,14 @@
-/**
- * SweetAlert confirmation for any form that carries data-confirm.
- *
- *   <form method="POST" ... data-confirm="Remove this?" data-confirm-title="Remove"
- *         data-confirm-yes="Remove" data-confirm-no="Cancel">
- *
- * Replaces the browser's native confirm() dialog.
- */
+// Registers SweetAlert confirmation for forms marked with data-confirm.
 (function () {
     'use strict';
 
+    // Submits the original form only after the user confirms.
     document.addEventListener('submit', function (e) {
         var form = e.target;
         if (!form.matches || !form.hasAttribute('data-confirm') || form.dataset.confirmed === '1') return;
 
         e.preventDefault();
 
-        // Without SweetAlert on the page, fall back to the native dialog.
         if (!window.Swal) {
             if (window.confirm(form.dataset.confirm)) { form.dataset.confirmed = '1'; form.submit(); }
             return;
@@ -28,15 +21,19 @@
             showCancelButton: true,
             confirmButtonText: form.dataset.confirmYes || 'OK',
             cancelButtonText: form.dataset.confirmNo || 'Cancel',
-            confirmButtonColor: '#ff595e',
-            cancelButtonColor: '#8b949d',
+            confirmButtonColor: 'rgb(var(--kl-danger))',
+            cancelButtonColor: 'rgb(var(--kl-ink-muted))',
+            customClass: { confirmButton: 'kl-touch kl-focus', cancelButton: 'kl-touch kl-focus' },
             reverseButtons: true,
             focusCancel: true
-        }).then(function (result) {
-            if (result.isConfirmed) {
-                form.dataset.confirmed = '1';
-                form.submit();
+        }).then(
+            // Continues submission when the confirmation button was chosen.
+            function (result) {
+                if (result.isConfirmed) {
+                    form.dataset.confirmed = '1';
+                    form.submit();
+                }
             }
-        });
+        );
     });
 })();

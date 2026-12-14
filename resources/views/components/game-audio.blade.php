@@ -9,7 +9,7 @@
 
 @if($music || $sounds)
     <button type="button" id="kidlink-audio-toggle" data-allow-repeat
-        class="kl-focus inline-flex size-16 shrink-0 items-center justify-center rounded-2xl border border-kl-border bg-white text-kl-primary"
+        class="kl-focus inline-flex size-16 shrink-0 items-center justify-center rounded-2xl border border-kl-border bg-kl-surface text-kl-primary"
         aria-label="{{ __('game_audio.toggle.'.$label) }}" title="{{ __('game_audio.toggle.'.$label) }}"
         aria-pressed="{{ $audio['startsOn'] ? 'false' : 'true' }}">
         <svg aria-hidden="true" class="size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

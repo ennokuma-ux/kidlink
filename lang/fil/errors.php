@@ -33,7 +33,7 @@ return [
     'http_403_title' => 'Hindi pinahihintulutan - KidLink',
     'http_403_tag' => 'HTTP 403',
     'http_403_heading' => 'Hindi pinahihintulutan',
-    'http_403_message' => 'Hindi ka pinahihintulutang makita ang pahinang ito. Kung sa palagay mo ay may pagkakamali, bumalik sa landing page o makipag-ugnayan sa iyong guro o tagapangasiwa ng center.',
+    'http_403_message' => 'Hindi ka pinahihintulutang makita ang pahinang ito. Kung sa palagay mo ay may pagkakamali, bumalik sa landing page o makipag-ugnayan sa iyong CDW o tagapangasiwa ng center.',
     'http_404_title' => 'Hindi nahanap ang pahina - KidLink',
     'http_404_tag' => 'HTTP 404',
     'http_404_heading' => 'Hindi nahanap ang pahina',

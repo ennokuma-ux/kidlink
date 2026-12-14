@@ -10,6 +10,6 @@ return array (
   'late' => 'Late',
   'age' => 'Age',
   'class_label' => 'Class:',
-  'teacher_label' => 'Teacher:',
+  'teacher_label' => 'Child Development Worker (CDW):',
   'enrolled' => 'Enrolled:',
 );

@@ -1,21 +1,12 @@
-/**
- * KidLink effects: the pop, burst and confetti shown when a child gets
- * something right. Everything is drawn with the icon set (star, sparkles,
- * party-popper ...) in the app palette, never with emoji, so it looks the
- * same on every device.
- *
- *   KidLinkFx.celebrate('star')        big icon in the middle + a burst
- *   KidLinkFx.burst(element, 12)       icons fly out of an element
- *   KidLinkFx.confetti(40)             icons rain down the whole screen
- */
+// Plays celebration effects using KidLink icons and theme colors.
 (function () {
     'use strict';
 
-    var PALETTE = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#ff8555'];
+    var PALETTE = ['rgb(var(--kl-brand-red))', 'rgb(var(--kl-brand-yellow))', 'rgb(var(--kl-brand-green))', 'rgb(var(--kl-brand-blue))', 'rgb(var(--kl-brand-purple))', 'rgb(var(--kl-primary))'];
     var SHAPES = ['star', 'sparkles', 'star-half', 'party-popper'];
     var ICON_COLOR = {
-        'star': '#ffca3a', 'star-half': '#ffca3a', 'trophy': '#ffca3a', 'lightbulb': '#ffca3a',
-        'sparkles': '#6a4c93', 'party-popper': '#ff595e', 'color-palette': '#1982c4', 'target': '#ff595e'
+        'star': 'rgb(var(--kl-brand-yellow))', 'star-half': 'rgb(var(--kl-brand-yellow))', 'trophy': 'rgb(var(--kl-brand-yellow))', 'lightbulb': 'rgb(var(--kl-brand-yellow))',
+        'sparkles': 'rgb(var(--kl-brand-purple))', 'party-popper': 'rgb(var(--kl-brand-red))', 'color-palette': 'rgb(var(--kl-primary))', 'target': 'rgb(var(--kl-brand-red))'
     };
     var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var layer = null;

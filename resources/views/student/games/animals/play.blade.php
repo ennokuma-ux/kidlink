@@ -10,18 +10,6 @@
 
 
 
-
-
-    .progress-bar { height: 10px; background: rgb(var(--kl-surface-muted)); border-radius: 6px; overflow: hidden; }
-    .progress-fill {
-        height: 100%;
-        background: rgb(var(--kl-child-topic-border));
-        border-radius: 6px;
-        transition: width 0.4s ease;
-    }
-
-
-
     .arena {
         width: 100%;
     }
@@ -56,7 +44,7 @@
     }
 
     .target-name {
-        font-family: 'Fredoka One', cursive;
+        font-family: 'Inter', system-ui, sans-serif;
         font-size: 1.6rem;
         color: rgb(var(--kl-ink));
     }
@@ -85,12 +73,13 @@
     }
 
     .option-btn {
-        width: 90px;
+        width: 96px;
+        min-height: 96px;
         height: 90px;
         border-radius: 20px;
         background: rgb(var(--kl-surface));
         border: 2px solid rgb(var(--kl-border));
-        box-shadow: 0 6px 16px rgba(139, 92, 246, 0.08);
+        box-shadow: 0 6px 16px rgb(var(--kl-brand-purple) / 0.08);
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -105,7 +94,7 @@
     .option-btn:hover {
         transform: scale(1.06);
         border-color: rgb(var(--kl-child-topic-border));
-        box-shadow: 0 10px 22px rgba(139, 92, 246, 0.15);
+        box-shadow: 0 10px 22px rgb(var(--kl-brand-purple) / 0.15);
     }
 
     .option-btn:active {
@@ -161,16 +150,6 @@
         75% { transform: translateX(-6px); }
     }
 
-    .celebration {
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        font-size: 3.5rem;
-        z-index: 1000;
-        pointer-events: none;
-        animation: floatUp 1s ease-out forwards;
-    }
 
     @keyframes floatUp {
         0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
@@ -178,26 +157,7 @@
         100% { opacity: 0; transform: translate(-50%, -120%) scale(1); }
     }
 
-    .overlay-card {
-        position: fixed;
-        inset: 0;
-        background: rgba(24, 36, 56, 0.55);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 900;
-        backdrop-filter: blur(3px);
-    }
 
-    .overlay-card .card {
-        background: rgb(var(--kl-surface));
-        border-radius: 24px;
-        padding: 40px 48px;
-        text-align: center;
-        max-width: 420px;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
-        animation: fadeIn 0.3s ease;
-    }
 
     @keyframes fadeIn {
         from { opacity: 0; transform: scale(0.9); }
@@ -216,15 +176,6 @@
         .option-btn .opt-image img { width: 36px; height: 36px; }
     }
 
-    .multiplier-badge {
-        background: rgb(var(--kl-warning-container));
-        color: rgb(var(--kl-on-warning-container));
-        border: 2px solid rgb(var(--kl-brand-yellow));
-        padding: 4px 10px;
-        border-radius: 14px;
-        font-size: 0.7rem;
-        font-weight: 800;
-    }
 </style>
 @endpush
 
