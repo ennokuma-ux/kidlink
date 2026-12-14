@@ -27,7 +27,7 @@ return [
     'max_detail_length' => 255,
     'max_note_length' => 4000,
     'max_snapshot_count' => 32767,
-    'chart' => ['minimum_standard' => 20, 'maximum_standard' => 160, 'standard_step' => 10],
+    'chart' => ['minimum_standard' => 20, 'maximum_standard' => 160, 'standard_step' => 10, 'label_wrap' => 14],
     'score_domain_aliases' => [
         'receptive_language' => 'receptive',
         'expressive_language' => 'expressive',

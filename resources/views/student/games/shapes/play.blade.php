@@ -114,18 +114,12 @@
 }
 .drag-ghost .shape-img { width: 50px; height: 50px; object-fit: contain; pointer-events: none; }
 
-@keyframes floatUp {
-    0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
-    30% { opacity: 1; transform: translate(-50%, -55%) scale(1.15); }
-    100% { opacity: 0; transform: translate(-50%, -120%) scale(1); }
-}
 @keyframes shake {
     0%, 100% { transform: translateX(0); }
     25% { transform: translateX(-9px); }
     50% { transform: translateX(9px); }
     75% { transform: translateX(-6px); }
 }
-
 
 </style>
 
@@ -152,7 +146,6 @@
         'next_level': @json(__('game.next_level')),
         'score_saved': @json(__('game.score_saved')),
     };
-
 
     let currentRound = 0;
     let score = {{ $score ?? 0 }};

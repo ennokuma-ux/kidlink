@@ -109,18 +109,12 @@
     transform: translate(-50%, -50%);
 }
 
-@keyframes floatUp {
-    0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
-    30% { opacity: 1; transform: translate(-50%, -55%) scale(1.15); }
-    100% { opacity: 0; transform: translate(-50%, -120%) scale(1); }
-}
 @keyframes shake {
     0%, 100% { transform: translateX(0); }
     25% { transform: translateX(-9px); }
     50% { transform: translateX(9px); }
     75% { transform: translateX(-6px); }
 }
-
 
 </style>
 

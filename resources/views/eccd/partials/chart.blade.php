@@ -1,10 +1,18 @@
-{{-- Scaled domain colors come from the configured ECCD theme palette. --}}
+{{-- Scaled domain colors come from the configured ECCD theme palette; long undated labels wrap onto two lines. --}}
 @php
     $pointColors = [];
+    $labelLines = [];
     foreach ($chart['columns'] as $column) {
         if (isset($column['color'])) {
             $pointColors[(string) $column['x']] = $column['color'];
         }
+        $label = (string) $column['label'];
+        $lines = [$label];
+        if (! ($column['date'] ?? null) && mb_strlen($label) > config('kidlink.eccd.chart.label_wrap')) {
+            $lines = explode("\n", wordwrap($label, (int) ceil(strlen($label) / 2), "\n"));
+            $lines = count($lines) > 2 ? [$lines[0], implode(' ', array_slice($lines, 1))] : $lines;
+        }
+        $labelLines[(string) $column['x']] = $lines;
     }
 @endphp
 <div class="eccd-chart-scroll overflow-x-auto">
@@ -18,7 +26,7 @@
         <line x1="{{ $chart['left'] }}" y1="{{ $chart['bottom'] }}" x2="{{ $chart['right'] }}" y2="{{ $chart['bottom'] }}" stroke="currentColor" />
         @foreach($chart['columns'] as $column)
             <line x1="{{ $column['x'] }}" y1="{{ $chart['top'] }}" x2="{{ $column['x'] }}" y2="{{ $chart['bottom'] }}" stroke="currentColor" opacity=".16" />
-            <text x="{{ $column['x'] }}" y="{{ $chart['bottom'] + 17 }}" text-anchor="middle" font-size="10" fill="currentColor">{{ $column['label'] }}</text>
+            <text x="{{ $column['x'] }}" y="{{ $chart['bottom'] + 17 }}" text-anchor="middle" font-size="10" fill="currentColor">@foreach($labelLines[(string) $column['x']] as $line)<tspan x="{{ $column['x'] }}" dy="{{ $loop->first ? 0 : 12 }}">{{ $line }}</tspan>@endforeach</text>
             @if($column['date'] ?? null)
                 <text x="{{ $column['x'] }}" y="{{ $chart['bottom'] + 33 }}" text-anchor="middle" font-size="10" fill="currentColor">{{ $column['date'] }}</text>
             @endif

@@ -6,17 +6,6 @@
 <style>
     @import url('/css/fonts.css');
 
-
-
-
-
-
-
-
-
-
-
-
     .zone-label {
         font-size: 0.75rem;
         font-weight: 800;
@@ -25,7 +14,6 @@
         color: rgb(var(--kl-on-violet-container));
         margin-bottom: 12px;
     }
-
 
     .caller-shape-wrap {
         width: 100px;
@@ -161,20 +149,6 @@
         25% { transform: translateX(-8px); }
         50% { transform: translateX(8px); }
         75% { transform: translateX(-5px); }
-    }
-
-
-    @keyframes floatUp {
-        0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
-        30% { opacity: 1; transform: translate(-50%, -55%) scale(1.15); }
-        100% { opacity: 0; transform: translate(-50%, -120%) scale(1); }
-    }
-
-
-
-    @keyframes fadeIn {
-        from { opacity: 0; transform: scale(0.9); }
-        to { opacity: 1; transform: scale(1); }
     }
 
     .feedback-banner {

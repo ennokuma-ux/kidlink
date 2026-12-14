@@ -5,11 +5,16 @@
     const open = new Map();
     let lastFocused = document.activeElement;
 
+    // Reports whether an element is rendered, using layout boxes where checkVisibility is missing.
+    function visible(element) {
+        return element.checkVisibility ? element.checkVisibility({ visibilityProperty: true }) : element.getClientRects().length > 0;
+    }
+
     // Finds controls that can actually receive focus in the current overlay.
     function tabStops(overlay) {
         return Array.from(overlay.querySelectorAll(focusable)).filter(
             // Skips controls hidden by conditional sections and disabled fields.
-            control => control.tabIndex >= 0 && !control.matches(':disabled') && control.checkVisibility({ visibilityProperty: true })
+            control => control.tabIndex >= 0 && !control.matches(':disabled') && visible(control)
         );
     }
 
@@ -29,7 +34,7 @@
 
     // Records the opener when an overlay appears and restores it when the overlay closes.
     function updateOverlay(overlay) {
-        if (overlay.matches(selector) && overlay.isConnected && overlay.checkVisibility({ visibilityProperty: true })) {
+        if (overlay.matches(selector) && overlay.isConnected && visible(overlay)) {
             if (open.has(overlay)) return;
             const active = document.activeElement;
             const focusedInside = overlay.contains(active);

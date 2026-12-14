@@ -6,14 +6,6 @@
 <style>
     @import url('/css/fonts.css');
 
-
-
-
-
-
-
-
-
     .match-board {
         width: min(94vw, 640px);
         margin: 0 auto;
@@ -65,7 +57,8 @@
 
     .game-object-icon { width: 1em; height: 1em; object-fit: contain; vertical-align: middle; }
     .match-target .t-image { font-size: 2.6rem; line-height: 1.1; }
-    .match-target .t-name { font-size: 0.62rem; font-weight: 800; color: rgb(var(--kl-child-topic-ink)); line-height: 1; }
+    .match-target .t-image img, .tray-chip .c-image img { width: 56px; height: 56px; object-fit: contain; }
+    .match-target .t-name { font-size: 0.75rem; font-weight: 800; color: rgb(var(--kl-child-topic-ink)); line-height: 1; }
 
     .match-target.matched {
         background: rgb(var(--kl-success-container));
@@ -106,7 +99,7 @@
     }
 
     .tray-chip .c-image { font-size: 2.2rem; line-height: 1.1; }
-    .tray-chip .c-name { font-size: 0.58rem; font-weight: 800; color: rgb(var(--kl-child-topic-ink)); line-height: 1; }
+    .tray-chip .c-name { font-size: 0.75rem; font-weight: 800; color: rgb(var(--kl-child-topic-ink)); line-height: 1; }
 
     .tray-chip:hover { transform: scale(1.06); }
 
@@ -125,7 +118,6 @@
         pointer-events: none;
     }
 
-
     @keyframes correctPop {
         0% { transform: scale(1); }
         40% { transform: scale(1.12); }
@@ -137,20 +129,6 @@
         25% { transform: translateX(-8px); }
         50% { transform: translateX(8px); }
         75% { transform: translateX(-5px); }
-    }
-
-
-    @keyframes floatUp {
-        0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
-        30% { opacity: 1; transform: translate(-50%, -55%) scale(1.15); }
-        100% { opacity: 0; transform: translate(-50%, -120%) scale(1); }
-    }
-
-
-
-    @keyframes fadeIn {
-        from { opacity: 0; transform: scale(0.9); }
-        to { opacity: 1; transform: scale(1); }
     }
 
     .feedback-banner {

@@ -154,18 +154,22 @@
                 // Keeps each domain the same theme color across all published terms.
                 const colors = @js(array_column($assessment['chart']['columns'], 'color'));
                 const terms = @js($assessment['terms']);
+                const ink = @js(config('kidlink.theme.adult.ink'));
+                const minimum = @js(config('kidlink.parent.term_chart_min_opacity'));
+                // Shades older terms lighter so the newest term stands out in each domain group.
+                const shade = (color, index) => color + Math.round((minimum + (1 - minimum) * (index + 1) / terms.length) * 255).toString(16).padStart(2, '0');
                 new Chart(document.getElementById('parent-term-scores'), {
                     type: 'bar',
                     data: {
                         labels: @js($assessment['domains']->pluck('name')),
                         datasets: terms.map(
-                            // Uses the term order to distinguish bar outlines in each domain group.
+                            // Builds one bar series per published term in the domain colors.
                             (term, index) => ({
                                 label: term.label,
                                 data: term.values,
-                                backgroundColor: colors,
-                                borderColor: @js(config('kidlink.theme.adult.ink')),
-                                borderWidth: index + 1,
+                                backgroundColor: colors.map(color => shade(color, index)),
+                                borderColor: colors,
+                                borderWidth: 1,
                                 borderRadius: 3
                             })
                         )
@@ -173,6 +177,17 @@
                     options: {
                         maintainAspectRatio: false,
                         color: @js(config('kidlink.theme.adult.ink-muted')),
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    // Shows each term as a neutral swatch at its shade, since bar colors mark domains.
+                                    generateLabels: chart => chart.data.datasets.map((dataset, index) => ({
+                                        text: dataset.label, fillStyle: shade(ink, index), strokeStyle: ink, lineWidth: 1,
+                                        datasetIndex: index, hidden: !chart.isDatasetVisible(index)
+                                    }))
+                                }
+                            }
+                        },
                         scales: { y: { beginAtZero: true, max: @js($assessment['maximum']), ticks: { precision: 0 } } }
                     }
                 });

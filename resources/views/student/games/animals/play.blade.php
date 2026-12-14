@@ -4,12 +4,6 @@
 
 @push('styles')
 <style>
-    @import url('/css/fonts.css');
-
-
-
-
-
     .arena {
         width: 100%;
     }
@@ -74,8 +68,7 @@
 
     .option-btn {
         width: 96px;
-        min-height: 96px;
-        height: 90px;
+        height: 96px;
         border-radius: 20px;
         background: rgb(var(--kl-surface));
         border: 2px solid rgb(var(--kl-border));
@@ -105,15 +98,15 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 44px;
-        height: 44px;
+        width: 60px;
+        height: 60px;
         font-size: 32px;
         line-height: 1.2;
     }
 
     .option-btn .opt-image img {
-        width: 40px;
-        height: 40px;
+        width: 56px;
+        height: 56px;
         object-fit: contain;
         object-position: center;
     }
@@ -148,20 +141,6 @@
         25% { transform: translateX(-9px); }
         50% { transform: translateX(9px); }
         75% { transform: translateX(-6px); }
-    }
-
-
-    @keyframes floatUp {
-        0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
-        30% { opacity: 1; transform: translate(-50%, -55%) scale(1.15); }
-        100% { opacity: 0; transform: translate(-50%, -120%) scale(1); }
-    }
-
-
-
-    @keyframes fadeIn {
-        from { opacity: 0; transform: scale(0.9); }
-        to { opacity: 1; transform: scale(1); }
     }
 
     .feedback-banner {
@@ -236,7 +215,6 @@
         'next_level': @json(__('game.next_level')),
         'score_saved': @json(__('game.score_saved')),
     };
-
 
     let currentRound = 0;
     let score = {{ $score ?? 0 }};
