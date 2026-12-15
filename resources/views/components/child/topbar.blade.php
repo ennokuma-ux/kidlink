@@ -17,18 +17,19 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
             {{ $slot }}
-            <form method="POST" action="{{ route('language.switch') }}" class="inline-flex rounded-full border border-kl-border bg-kl-surface-muted p-0.5"
-                role="group" aria-label="{{ __('common.language') }}">
+            <form method="POST" action="{{ route('language.switch') }}">
                 @csrf
-                @foreach(config('app.supported_locales') as $code => $language)
-                    <button type="submit" name="locale" value="{{ $code }}" title="{{ $language }}"
-                        aria-current="{{ app()->getLocale() === $code ? 'true' : 'false' }}"
-                        @class(['kl-focus min-h-10 min-w-10 rounded-full px-2 text-xs font-semibold',
-                            'bg-kl-surface text-kl-on-accent shadow-sm ring-1 ring-kl-border' => app()->getLocale() === $code,
-                            'text-kl-ink-muted hover:bg-kl-surface' => app()->getLocale() !== $code])>
-                        {{ strtoupper($code) }}<span class="sr-only"> {{ $language }}</span>
-                    </button>
-                @endforeach
+                <div class="inline-flex rounded-full border border-kl-border bg-kl-surface-muted p-0.5" role="group" aria-label="{{ __('common.language') }}">
+                    @foreach(config('app.supported_locales') as $code => $language)
+                        <button type="submit" name="locale" value="{{ $code }}" title="{{ $language }}"
+                            aria-current="{{ app()->getLocale() === $code ? 'true' : 'false' }}"
+                            @class(['kl-focus min-h-10 min-w-10 rounded-full px-2 text-xs font-semibold',
+                                'bg-kl-surface text-kl-on-accent shadow-sm ring-1 ring-kl-border' => app()->getLocale() === $code,
+                                'text-kl-ink-muted hover:bg-kl-surface' => app()->getLocale() !== $code])>
+                            {{ strtoupper($code) }}<span class="sr-only"> {{ $language }}</span>
+                        </button>
+                    @endforeach
+                </div>
             </form>
             @if(session('parent_user_id'))
                 <x-child.exit-pill :label="__('student.exit_child_mode')" />

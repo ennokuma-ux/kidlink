@@ -178,10 +178,10 @@
                 @endif
 
                 <div class="mt-5 pt-4 border-t border-dashed border-kl-border-soft">
-                    <h4 class="text-sm font-semibold text-kl-ink mb-3">
+                    <p class="text-sm font-semibold text-kl-ink mb-3">
                         {{ __('announcements.comments') }}
                         <span class="text-kl-ink-muted font-normal">({{ $commentCount }})</span>
-                    </h4>
+                    </p>
 
                     <div class="space-y-3">
                         @forelse($announcement->comments as $comment)

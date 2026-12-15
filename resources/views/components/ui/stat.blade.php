@@ -17,17 +17,15 @@
 @endphp
 
 <x-ui.card :attributes="$attributes->class('flex h-full flex-col justify-between gap-4')">
-    <div class="flex items-start justify-between gap-2">
-        <div class="min-w-0">
-            <p class="font-semibold text-kl-ink">{{ $title ?? $label }}</p>
-            @if($subtitle !== null)
-                <p class="mt-1 text-sm text-kl-ink-muted">{{ $subtitle }}</p>
-            @endif
-        </div>
+    <div class="flow-root">
         @if($icon)
-            <x-ui.badge :variant="$variant" class="size-11 shrink-0 justify-center">
+            <x-ui.badge :variant="$variant" class="float-right mb-2 ml-2 size-11 justify-center">
                 <x-icon :name="$icon" class="size-5" />
             </x-ui.badge>
+        @endif
+        <p class="font-semibold text-kl-ink [overflow-wrap:normal]">{{ $title ?? $label }}</p>
+        @if($subtitle !== null)
+            <p class="mt-1 text-sm text-kl-ink-muted">{{ $subtitle }}</p>
         @endif
     </div>
     <div>

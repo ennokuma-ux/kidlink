@@ -131,7 +131,7 @@
      ]))">
     <div class="flex items-center justify-between mb-4">
         <button type="button" @click="shift(-1)" class="w-9 h-9 rounded-lg border border-kl-border-soft hover:bg-kl-surface-muted text-kl-ink" aria-label="{{ __('cdw.previous_month') }}">&lsaquo;</button>
-        <h3 class="font-semibold text-kl-ink" x-text="monthLabel"></h3>
+        <h2 class="font-semibold text-kl-ink" x-text="monthLabel"></h2>
         <button type="button" @click="shift(1)" class="w-9 h-9 rounded-lg border border-kl-border-soft hover:bg-kl-surface-muted text-kl-ink" aria-label="{{ __('cdw.next_month') }}">&rsaquo;</button>
     </div>
     <div class="grid grid-cols-7 text-center text-xs font-semibold uppercase text-kl-ink-muted mb-1">
