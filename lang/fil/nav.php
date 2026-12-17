@@ -17,4 +17,5 @@ return array (
   'manage_users' => 'Pamamahala ng mga User',
   'exit_child_mode' => 'Lumabas sa Child Mode',
   'account_requests' => 'Mga Kahilingan sa Account',
+  'my_settings' => 'Aking mga Setting',
 );

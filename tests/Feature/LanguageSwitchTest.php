@@ -54,8 +54,10 @@ class LanguageSwitchTest extends TestCase
 
     public function test_the_switcher_offers_every_configured_language(): void
     {
-        $response = $this->actingAs($this->teacher)->get('/teacher/analytics')->assertOk();
+        $this->actingAs($this->teacher)->get('/teacher/analytics')->assertOk()->assertDontSee('name="locale"', false);
+        $response = $this->actingAs($this->teacher)->get('/teacher/settings')->assertOk();
 
+        $response->assertSee('data-language-settings', false);
         $response->assertSee('name="locale"', false);
         $response->assertSee(route('language.switch'), false);
 
@@ -70,8 +72,9 @@ class LanguageSwitchTest extends TestCase
     public function test_the_switcher_appears_on_the_admin_page_too(): void
     {
         $this->actingAs($this->admin)
-            ->get('/admin/analytics')
+            ->get('/admin/my-settings')
             ->assertOk()
+            ->assertSee('data-language-settings', false)
             ->assertSee('name="locale"', false);
     }
 
@@ -79,7 +82,7 @@ class LanguageSwitchTest extends TestCase
     {
         $english = $this->actingAs($this->teacher)
             ->withSession(['locale' => 'en'])
-            ->get('/teacher/analytics')
+            ->get('/teacher/settings')
             ->assertOk();
 
         // Only the chosen one carries aria-current="true"; the others say false,
@@ -164,7 +167,7 @@ class LanguageSwitchTest extends TestCase
     {
         $response = $this->actingAs($this->teacher)
             ->withSession(['locale' => 'en'])
-            ->get('/teacher/analytics')
+            ->get('/teacher/settings')
             ->assertOk();
 
         $response->assertSee('Welcome, Test Teacher');

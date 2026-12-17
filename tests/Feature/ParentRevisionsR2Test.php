@@ -172,7 +172,7 @@ class ParentRevisionsR2Test extends TestCase
             ->assertSee('ico-person')->assertSee('ico-notepad')->assertSee('<body class="bg-kl-background ', false);
         $this->assertLastSettingsLink($parentScreen->getContent(), route('notifications.settings.edit'));
         $admin = $this->actingAs($this->account('super_admin'))->get(route('admin.center-settings.edit'))->assertOk();
-        $this->assertLastSettingsLink($admin->getContent(), route('admin.center-settings.edit'));
+        $this->assertLastSettingsLink($admin->getContent(), route('admin.my-settings'));
     }
 
     // Builds a valid recommendation with private evidence and a named ECCD area.
@@ -197,7 +197,7 @@ class ParentRevisionsR2Test extends TestCase
         return ['photo' => UploadedFile::fake()->image($file), 'guardian_consent' => '1'];
     }
 
-    // Checks that Settings remains the final touch-sized link in the sidebar.
+    // Checks that Settings is the final touch-sized link in the sidebar, followed only by Log Out.
     private function assertLastSettingsLink(string $html, string $url): void
     {
         $start = strpos($html, '<nav', strpos($html, 'id="app-sidebar"'));
@@ -205,5 +205,6 @@ class ParentRevisionsR2Test extends TestCase
         preg_match_all('/<a\b[^>]*href="([^"]+)"[^>]*>/', $sidebar, $links);
         $this->assertSame($url, end($links[1]));
         $this->assertStringContainsString('kl-touch', end($links[0]));
+        $this->assertStringContainsString('data-sidebar-logout', substr($sidebar, strrpos($sidebar, end($links[0]))));
     }
 }

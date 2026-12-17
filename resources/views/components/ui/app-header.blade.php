@@ -42,15 +42,17 @@
             @if($user && $user->role !== 'student')
                 <x-notifications.bell :user="$user" :portal="$sidebar" />
             @endif
-            <x-lang_switcher :segmented="$sidebar" />
+            @unless($sidebar)
+                <x-lang_switcher />
+            @endunless
             @if($canOpenChildMode)
                 @include('components.child_mode')
             @endif
-            @if($user)
+            @if($user && ! $sidebar)
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <x-ui.button type="submit" variant="danger" size="sm" :aria-label="__('header.logout')">
-                        <x-icon name="arrow-forward" class="size-4" />
+                        <x-icon name="log-out" class="size-4" />
                         <span class="sr-only xl:not-sr-only">{{ __('header.logout') }}</span>
                     </x-ui.button>
                 </form>

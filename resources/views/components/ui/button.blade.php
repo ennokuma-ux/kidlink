@@ -19,9 +19,9 @@
         default => 'border-transparent bg-kl-primary text-kl-on-primary hover:brightness-95',
     };
     $spacing = match ($size) {
-        'sm' => 'px-3 py-2 text-sm',
-        'lg' => 'px-5 py-3 text-lg',
-        default => 'px-4 py-2.5 text-base',
+        'sm' => 'px-3 py-1.5 text-sm',
+        'lg' => 'px-5 py-2.5 text-base',
+        default => 'px-4 py-2 text-sm',
     };
     $inactive = $loading || $disabled;
     $attributes = $attributes->class([

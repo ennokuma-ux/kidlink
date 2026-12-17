@@ -29,6 +29,7 @@ return [
             ['label' => 'nav.account_requests', 'route' => 'admin.account-requests.index', 'icon' => 'add-circle', 'active' => ['admin.account-requests.*'], 'badge' => PendingAccountRequests::class, 'badge_tone' => 'yellow'],
             $announcements,
             ['label' => 'school_year.settings', 'route' => 'admin.center-settings.edit', 'icon' => 'settings', 'active' => ['admin.center-settings.*']],
+            ['label' => 'nav.my_settings', 'route' => 'admin.my-settings', 'icon' => 'person', 'active' => ['admin.my-settings']],
         ],
     ],
     'teacher' => [
@@ -55,7 +56,7 @@ return [
             ['label' => 'nav.milestones', 'route' => 'parent.milestones.index', 'icon' => 'trophy', 'active' => ['parent.milestones.*']],
             ['label' => 'nav.attendance', 'route' => 'parent.attendance.index', 'icon' => 'calendar', 'active' => ['parent.attendance.*']],
             $announcements + ['badge' => UnreadAnnouncements::class, 'badge_label' => 'sidebar.unread_count'],
-            ['label' => 'notifications.settings', 'route' => 'notifications.settings.edit', 'icon' => 'notifications', 'active' => ['notifications.settings.*']],
+            ['label' => 'nav.settings', 'route' => 'notifications.settings.edit', 'icon' => 'settings', 'active' => ['notifications.settings.*']],
         ],
     ],
     'admin' => ['portal' => 'sidebar.legacy_admin_portal', 'items' => [$announcements]],

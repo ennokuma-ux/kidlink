@@ -292,6 +292,7 @@ Route::middleware(['auth', 'active', 'role:super_admin', PreventDuplicateSubmiss
     Route::get('/center-settings', [CenterSettingsController::class, 'edit'])->can('manage', CenterSetting::class)->name('center-settings.edit');
     Route::put('/center-settings', [CenterSettingsController::class, 'update'])->can('manage', CenterSetting::class)->name('center-settings.update');
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->can('viewAny', AuditLog::class)->name('audit-logs.index');
+    Route::view('/my-settings', 'admin.my-settings')->name('my-settings');
 });
 
 // Registers CDW pages and operations that can be used before a school year is active.

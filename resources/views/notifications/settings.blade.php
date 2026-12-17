@@ -1,11 +1,14 @@
 @extends(auth()->user()->role === 'parent' ? 'layouts.parent' : 'layouts.teacher')
 
-@section('title', __('notifications.settings'))
-@section('page-title', __('notifications.settings'))
+@section('title', __(auth()->user()->role === 'parent' ? 'nav.settings' : 'notifications.settings'))
+@section('page-title', __(auth()->user()->role === 'parent' ? 'nav.settings' : 'notifications.settings'))
 
 @section('content')
 @php($parentSettings = auth()->user()->role === 'parent')
 <div class="space-y-6">
+    @if($parentSettings)
+        <x-settings.language-card />
+    @endif
     @if(session('status'))
         <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
     @endif

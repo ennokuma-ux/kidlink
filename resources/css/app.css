@@ -80,6 +80,12 @@
     }
 }
 
+@media (pointer: fine) and (min-width: 768px) {
+    :root {
+        --kl-target: 40px;
+    }
+}
+
 .theme-child {
     --kl-target: 64px;
 }
@@ -711,5 +717,40 @@
     .kl-child-play .fruit-pop {
         animation: none;
         transition: none;
+    }
+}
+
+.kl-child-game-card {
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.kl-child-game-card:hover,
+.kl-child-game-card:focus-within {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 28px -14px rgb(var(--kl-ink) / .4);
+}
+
+.kl-child-game-card:hover .kl-child-game-art,
+.kl-child-game-card:focus-within .kl-child-game-art {
+    animation: kl-game-wiggle .6s ease-in-out;
+}
+
+@keyframes kl-game-wiggle {
+    0%, 100% { transform: rotate(0) scale(1); }
+    25% { transform: rotate(-8deg) scale(1.08); }
+    75% { transform: rotate(8deg) scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kl-child-game-card,
+    .kl-child-game-card:hover,
+    .kl-child-game-card:focus-within {
+        transform: none;
+        transition: none;
+    }
+
+    .kl-child-game-card:hover .kl-child-game-art,
+    .kl-child-game-card:focus-within .kl-child-game-art {
+        animation: none;
     }
 }

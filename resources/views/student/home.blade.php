@@ -42,12 +42,12 @@
     <x-child.topbar :student="$student">
         <x-game-audio :student="$student" />
         <a href="{{ route('notifications.index') }}" data-child-notifications data-unread-count="{{ $notificationIndicators['unread'] }}"
-            class="kl-focus relative inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-kl-border bg-kl-surface-muted text-kl-ink"
+            class="kl-focus relative inline-flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-kl-brand-blue bg-kl-info-container text-kl-on-info-container shadow-sm"
             @if(!$notificationIndicators['unread']) style="display:none" @endif
             x-show="notices.unread > 0" :data-unread-count="notices.unread"
             aria-label="{{ __('notifications.count', ['count' => $notificationIndicators['unread']]) }}" :aria-label="label.replace('{count}', notices.unread)">
             <x-notifications.bell-icon class="size-6" />
-            <span aria-hidden="true" class="absolute -right-2 -top-2 rounded-full bg-kl-accent px-2 font-black text-kl-on-accent"
+            <span aria-hidden="true" class="absolute -right-2 -top-2 rounded-full bg-kl-brand-red px-2 font-black text-kl-ink"
                 x-text="notices.unread > 99 ? '99+' : notices.unread">{{ $notificationIndicators['unread'] > 99 ? '99+' : $notificationIndicators['unread'] }}</span>
         </a>
     </x-child.topbar>
@@ -95,7 +95,7 @@
         @if($games)
             <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-child-game-grid>
                 @foreach($games as $game)
-                    <li class="kl-child-card kl-child-topic-border kl-child-topic-{{ $game['topic'] }} flex min-w-0 flex-col p-5 text-center sm:p-6"
+                    <li class="kl-child-card kl-child-game-card kl-child-topic-border kl-child-topic-{{ $game['topic'] }} flex min-w-0 flex-col p-5 text-center sm:p-6"
                         data-child-game="{{ $game['slug'] }}" data-child-topic="{{ $game['topic'] }}"
                         x-show="topic === 'all' || topic === @js($game['topic'])">
                         <div class="flex min-h-7 flex-wrap justify-end gap-2">
@@ -107,7 +107,7 @@
                                 {{ $game['highestLevel'] > 0 ? __('child_game.level', ['level' => $game['highestLevel']]) : __('child_game.new') }}
                             </span>
                         </div>
-                        <div class="kl-child-tint mx-auto mb-4 mt-3 grid size-20 place-items-center rounded-3xl border border-kl-border">
+                        <div class="kl-child-tint kl-child-game-art mx-auto mb-4 mt-3 grid size-20 place-items-center rounded-3xl border border-kl-border">
                             <x-game-icon :game="$game" class="size-16" />
                         </div>
                         <h2 id="home-game-{{ $game['slug'] }}" class="text-xl font-bold sm:text-2xl">{{ \App\Games\GameCatalog::childTitle($game) }}</h2>

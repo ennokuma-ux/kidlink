@@ -111,3 +111,11 @@
     font-family: 'Inter', system-ui, sans-serif;
     font-size: 0.72em;
 }
+.ico-arrow-back        { --ico: url('../assets/icons/arrow-back.svg'); }
+.ico-chevron-back      { --ico: url('../assets/icons/chevron-back.svg'); }
+.ico-chevron-down      { --ico: url('../assets/icons/chevron-down.svg'); }
+.ico-chevron-forward   { --ico: url('../assets/icons/chevron-forward.svg'); }
+.ico-document-text     { --ico: url('../assets/icons/document-text.svg'); }
+.ico-log-out           { --ico: url('../assets/icons/log-out.svg'); }
+.ico-pin               { --ico: url('../assets/icons/pin.svg'); }
+.ico-trash             { --ico: url('../assets/icons/trash.svg'); }

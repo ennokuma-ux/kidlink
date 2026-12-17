@@ -69,7 +69,7 @@ class PortalFoundationTest extends TestCase
         $this->get(route('admin.account-requests.index'))->assertForbidden();
     }
 
-    // Checks the existing Child Mode policy, language form and POST logout on all adult portals.
+    // Checks the Child Mode policy, the sidebar POST logout and that the language form left the header on all adult portals.
     public function test_header_honors_child_mode_roles_and_posts_logout(): void
     {
         $this->startAttendanceDay();
@@ -87,8 +87,9 @@ class PortalFoundationTest extends TestCase
             $response = $this->actingAs($actor)->get(route($routeName))->assertOk();
             $markup = $this->markup($response);
             $this->assertSame($allowed ? 1 : 0, $markup->query("//header[@data-app-header]//dialog[@id='child-mode-picker']")->length);
-            $this->assertSame(1, $markup->query("//header[@data-app-header]//form[@method='POST' and @action='$logout']//input[@name='_token']")->length);
-            $this->assertSame(3, $markup->query("//header[@data-app-header]//form[@method='POST' and @action='$language']//button[@name='locale']")->length);
+            $this->assertSame(0, $markup->query("//header[@data-app-header]//form[@method='POST' and @action='$logout']")->length);
+            $this->assertSame(1, $markup->query("//aside[@id='app-sidebar']//form[@method='POST' and @action='$logout']//input[@name='_token']")->length);
+            $this->assertSame(0, $markup->query("//header[@data-app-header]//form[@method='POST' and @action='$language']")->length);
         }
 
         $this->actingAs($admin)->get(route('child-mode.accounts'))->assertForbidden();

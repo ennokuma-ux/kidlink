@@ -21,9 +21,9 @@ class UiComponentsTest extends TestCase
         yield 'warning button' => ['<x-ui.button variant="warning">Review</x-ui.button>', 'bg-kl-warning-container text-kl-on-warning-container'];
         yield 'neutral button' => ['<x-ui.button variant="neutral">Review</x-ui.button>', 'bg-kl-surface-muted text-kl-ink'];
         yield 'ghost link' => ['<x-ui.button variant="ghost" href="/board">Board</x-ui.button>', 'href="/board"'];
-        yield 'small button' => ['<x-ui.button size="sm">Save</x-ui.button>', 'px-3 py-2 text-sm'];
-        yield 'medium button' => ['<x-ui.button size="md">Save</x-ui.button>', 'px-4 py-2.5 text-base'];
-        yield 'large button' => ['<x-ui.button size="lg">Play</x-ui.button>', 'px-5 py-3 text-lg'];
+        yield 'small button' => ['<x-ui.button size="sm">Save</x-ui.button>', 'px-3 py-1.5 text-sm'];
+        yield 'medium button' => ['<x-ui.button size="md">Save</x-ui.button>', 'px-4 py-2 text-sm'];
+        yield 'large button' => ['<x-ui.button size="lg">Play</x-ui.button>', 'px-5 py-2.5 text-base'];
         yield 'loading button' => ['<x-ui.button loading>Save</x-ui.button>', 'aria-busy="true"'];
         yield 'disabled button' => ['<x-ui.button disabled>Save</x-ui.button>', ' disabled'];
         yield 'disabled link' => ['<x-ui.button href="/board" disabled>Board</x-ui.button>', 'role="link" aria-disabled="true"'];

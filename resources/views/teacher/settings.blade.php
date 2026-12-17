@@ -89,6 +89,8 @@
         </x-ui.card>
     @endif
 
+    <x-settings.language-card />
+
     <x-ui.card :title="__('notifications.settings')">
         <x-slot:actions>
             <x-ui.button :href="route('notifications.settings.edit')" variant="secondary">{{ __('cdw.notifications_open_settings') }}</x-ui.button>

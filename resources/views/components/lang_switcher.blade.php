@@ -1,4 +1,4 @@
-@props(['segmented' => false])
+@props(['segmented' => false, 'full' => false])
 
 <form method="POST" action="{{ route('language.switch') }}"
     @class(['inline shrink-0', 'relative' => $segmented])
@@ -17,7 +17,7 @@
             'absolute right-0 z-30 mt-1 hidden rounded-full shadow-md sm:static sm:mt-0 sm:inline-flex sm:shadow-none' => $segmented])
         role="group" aria-label="{{ __('common.language') }}"
         @if($segmented) id="portal-language-options" :class="{ hidden: !open, 'inline-flex': open }" @endif>
-        @unless($segmented)
+        @unless($segmented || $full)
             <x-icon name="language" class="ml-1.5 size-4 text-kl-ink-muted" />
         @endunless
         @foreach(config('app.supported_locales') as $code => $label)
@@ -25,12 +25,18 @@
             <button type="submit" name="locale" value="{{ $code }}" title="{{ $label }}"
                     aria-current="{{ $active ? 'true' : 'false' }}"
                     @if($active && $segmented) x-ref="currentLanguage" @endif
-                    @class(['kl-touch kl-focus px-2 text-xs font-semibold transition',
+                    @class(['kl-touch kl-focus font-semibold transition',
+                        'px-2 text-xs' => ! $full,
+                        'px-4 text-sm' => $full,
                         'rounded-full' => $segmented,
                         'rounded-lg' => ! $segmented,
                         'bg-kl-surface text-kl-on-accent shadow-sm ring-1 ring-kl-border' => $active,
                         'text-kl-ink-muted hover:bg-kl-surface hover:text-kl-ink' => ! $active])>
-                {{ strtoupper($code) }}<span class="sr-only"> {{ $label }}</span>
+                @if($full)
+                    {{ $label }}
+                @else
+                    {{ strtoupper($code) }}<span class="sr-only"> {{ $label }}</span>
+                @endif
             </button>
         @endforeach
     </div>
