@@ -12,7 +12,7 @@
         @if(auth()->user()->role === 'teacher')
             <form method="GET" action="{{ route('children.attendance', $student) }}" class="mb-4 flex flex-wrap items-end gap-3">
                 <x-records.filters :sections="$sections" historical />
-                <x-ui.button type="submit" variant="secondary">{{ __('audit.filter') }}</x-ui.button>
+                <x-ui.filter-actions :reset="route('children.attendance', $student)" />
             </form>
         @endif
         <x-ui.table :columns="[__('profiling.date'), __('profiling.status')]" :caption="__('profiling.attendance')" :is-empty="$records->isEmpty()">

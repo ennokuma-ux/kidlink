@@ -15,7 +15,7 @@
         <form method="GET" action="{{ route('teacher.attendance.history') }}" class="flex flex-wrap items-end gap-3">
             <x-ui.field type="month" name="month" :label="__('attendance.month')" :value="$month->format('Y-m')" />
             <x-records.filters :sections="$sections" historical />
-            <x-ui.button type="submit" variant="secondary">{{ __('attendance.filter') }}</x-ui.button>
+            <x-ui.filter-actions :reset="route('teacher.attendance.history')" />
         </form>
         <x-ui.table :columns="[__('attendance.date'), __('attendance.section'), __('attendance.status'), __('attendance.corrections_title'), __('attendance.actions')]"
             :caption="__('attendance.history_title')" :is-empty="$sheets->isEmpty()">

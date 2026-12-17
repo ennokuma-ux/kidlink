@@ -10,7 +10,7 @@
     <x-school-year.feedback />
     @if($parentView)
         <div class="flex flex-wrap gap-2">
-            <x-ui.button size="sm" variant="secondary" :href="route('parent.children.index')">{{ __('profiling.my_child') }}</x-ui.button>
+            <x-ui.button size="sm" variant="ghost" :href="route('parent.children.index')" data-back-button><x-icon name="arrow-back" class="size-4" />{{ __('profiling.back_to_my_child') }}</x-ui.button>
             @if($student->is_active)
                 <x-ui.button size="sm" variant="secondary" :href="route('parent.interventions.index', ['child_id' => $student->id])">{{ __('interventions.title') }}</x-ui.button>
             @endif

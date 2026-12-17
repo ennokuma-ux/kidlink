@@ -21,7 +21,7 @@
                 :placeholder="__('enrollment.any_status')" />
             <x-profiling.field namespace="enrollment" field="eligibility" :values="$filters" as="select" :options="\App\Modules\Enrollment\Enums\Eligibility::cases()"
                 :placeholder="__('enrollment.any_eligibility')" />
-            <x-ui.button type="submit" variant="secondary">{{ __('enrollment.filter') }}</x-ui.button>
+            <x-ui.filter-actions :reset="route('admin.school-years.enrollments.index', $year)" />
         </form>
         @include('enrollment.table', ['yearList' => true])
     </x-ui.card>

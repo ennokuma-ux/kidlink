@@ -98,7 +98,7 @@
                 @unless($admin)
                     <x-records.filters :section-field="false" />
                 @endunless
-                <x-ui.button type="submit">{{ __('expert.apply') }}</x-ui.button>
+                <x-ui.filter-actions :reset="route($target)" />
             </form>
             @if($admin)
                 @php($yearFilters = \Illuminate\Support\Arr::except($filters, ['school_year', 'section']))

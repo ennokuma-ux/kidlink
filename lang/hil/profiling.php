@@ -144,4 +144,8 @@ return [
         'photo_dimensions' => 'Choose a JPEG or PNG image with each side at most :limit pixels.',
         'photo_invalid' => 'KidLink could not read this image.',
     ],
+    'fact_groups' => ['name' => 'Ngalan', 'birth' => 'Pagkatawo kag ginhalinan', 'address' => 'Puluy-an', 'personal' => 'Personal nga detalye', 'work' => 'Obra', 'contact' => 'Kontak'],
+    'back_to_children' => 'Balik sa mga profile sang bata',
+    'back_to_accounts' => 'Balik sa mga account',
+    'back_to_my_child' => 'Balik sa Akon Bata',
 ];

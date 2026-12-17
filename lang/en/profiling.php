@@ -142,4 +142,8 @@ return [
         'photo_dimensions' => 'Choose a JPEG or PNG image with each side at most :limit pixels.',
         'photo_invalid' => 'KidLink could not read this image.',
     ],
+    'fact_groups' => ['name' => 'Name', 'birth' => 'Birth and background', 'address' => 'Address', 'personal' => 'Personal details', 'work' => 'Work', 'contact' => 'Contact'],
+    'back_to_children' => 'Back to child profiles',
+    'back_to_accounts' => 'Back to accounts',
+    'back_to_my_child' => 'Back to My Child',
 ];

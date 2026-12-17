@@ -13,7 +13,7 @@
     @if(auth()->user()->role === 'teacher')
         <form method="GET" action="{{ route('children.guardians.index', $student) }}" class="flex flex-wrap items-end gap-3">
             <x-records.filters :sections="$sections" />
-            <x-ui.button type="submit" variant="secondary">{{ __('audit.filter') }}</x-ui.button>
+            <x-ui.filter-actions :reset="route('children.guardians.index', $student)" />
         </form>
     @endif
     @forelse($guardians as $guardian)
@@ -27,15 +27,15 @@
                     </p>
                 </div>
                 @if($guardian->pivot->is_primary)
-                    <x-ui.badge>{{ __('profiling.primary_guardian') }}</x-ui.badge>
+                    <x-ui.badge variant="success" data-primary-guardian><x-icon name="checkmark-circle" class="size-4" />{{ __('profiling.primary_guardian') }}</x-ui.badge>
                 @endif
             </div>
-            <x-profiling.facts :facts="[
-                'date_of_birth' => $guardian->date_of_birth?->toDateString(),
-                'occupation' => $guardian->occupation, 'occupational_status' => $guardian->occupational_status?->label(),
-                'educational_attainment' => $guardian->educational_attainment?->label(), 'contact' => $guardian->contact,
-                'login_email' => $guardian->user?->email,
-            ] + array_filter($guardian->only(array_keys(\App\Modules\Profiling\ChildProfileRules::address())))" />
+            <x-profiling.fact-groups :groups="[
+                'personal' => ['date_of_birth' => $guardian->date_of_birth?->toDateString(), 'educational_attainment' => $guardian->educational_attainment?->label()],
+                'work' => ['occupation' => $guardian->occupation, 'occupational_status' => $guardian->occupational_status?->label()],
+                'contact' => ['contact' => $guardian->contact, 'login_email' => $guardian->user?->email],
+                'address' => array_filter($guardian->only(array_keys(\App\Modules\Profiling\ChildProfileRules::address()))),
+            ]" />
             <div class="flex flex-wrap gap-2">
                 @can('update', [$guardian, $student])
                     <x-ui.button size="sm" variant="secondary" :href="route('children.guardians.edit', [$student, $guardian])">{{ __('profiling.edit') }}</x-ui.button>
@@ -57,7 +57,7 @@
         <x-ui.page-header :title="__('profiling.link_existing_guardian')" />
         <form action="{{ route('children.guardians.index', $student) }}" method="GET" class="flex flex-wrap items-end gap-3">
             <x-ui.field name="q" :label="__('profiling.search_guardians')" type="search" :value="$search" />
-            <x-ui.button type="submit" variant="secondary">{{ __('profiling.search') }}</x-ui.button>
+            <x-ui.filter-actions icon="search" :apply="__('profiling.search')" :reset="route('children.guardians.index', $student)" />
         </form>
         @forelse($matches as $match)
             @php

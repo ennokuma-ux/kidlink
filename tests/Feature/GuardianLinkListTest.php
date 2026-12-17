@@ -144,7 +144,7 @@ class GuardianLinkListTest extends TestCase
     // Counts and orders both row kinds together and preserves the search in the next page URL.
     public function test_super_admin_choices_paginate_the_union_in_stable_order(): void
     {
-        config(['kidlink.profiling.page_size' => 3]);
+        config(['kidlink.profiling.guardian_choice_page_size' => 3]);
         $child = $this->child();
         $admin = $this->account('super_admin');
         $first = $this->account('parent');

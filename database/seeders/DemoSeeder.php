@@ -64,8 +64,6 @@ class DemoSeeder extends Seeder
             ['Sofia', 'Mendoza', 'Female', '2021-09-17'], ['Gabriel', 'Torres', 'Male', '2021-11-03'],
             ['Isabel', 'Flores', 'Female', '2021-08-25'], ['Carlo', 'Aquino', 'Male', '2022-01-12'],
             ['Janelle', 'Castro', 'Female', '2021-10-06'], ['Rafael', 'Navarro', 'Male', '2021-12-19'],
-        ],
-        'morning' => [
             ['Kyla', 'Bautista', 'Female', '2022-04-22'], ['Joshua', 'Reyes', 'Male', '2022-06-14'],
             ['Mae', 'Santiago', 'Female', '2022-03-09'], ['Enzo', 'Domingo', 'Male', '2022-07-27'],
         ],
@@ -85,7 +83,7 @@ class DemoSeeder extends Seeder
         $admin = $this->rename('admin@kidlink.test', 'Elena', 'Gonzales');
         $maria = $this->rename('teacher@kidlink.test', 'Maria', 'Santos');
         $parent = $this->rename('parent@kidlink.test', 'Ana', 'Dela Cruz');
-        $jose = User::firstOrCreate(['email' => 'cdw2@kidlink.test'], [
+        User::firstOrCreate(['email' => 'cdw2@kidlink.test'], [
             'first_name' => 'Jose', 'last_name' => 'Reyes', 'role' => 'teacher', 'is_active' => true,
             'password' => Hash::make('password'),
         ]);
@@ -98,7 +96,6 @@ class DemoSeeder extends Seeder
         $sections = [
             'younger' => $this->section($year, $youngerName, $younger['min'], $younger['max'], SectionSession::Morning, $maria),
             'older' => $this->section($year, $olderName, $older['min'], $older['max'], SectionSession::Afternoon, $maria),
-            'morning' => $this->section($year, 'Morning', $older['min'], $older['max'], SectionSession::Morning, $jose),
         ];
 
         $children = [];

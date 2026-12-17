@@ -15,12 +15,7 @@
             autocomplete="off"
             class="min-w-0 flex-1 rounded-xl border border-kl-border px-4 py-3 text-sm text-kl-ink outline-none transition focus:border-kl-primary focus:ring-2 focus:ring-kl-focus"
         >
-        <button
-            type="submit"
-            class="rounded-xl bg-kl-primary px-5 py-3 text-sm font-semibold text-kl-on-primary transition hover:bg-kl-on-info-container focus:outline-none focus:ring-2 focus:ring-kl-focus"
-        >
-            {{ __('profiling.search') }}
-        </button>
+        <x-ui.filter-actions icon="search" :apply="__('profiling.search')" :reset="route('teacher.analytics.individual.index')" />
     </form>
 
     @if (isset($students))

@@ -23,7 +23,7 @@
     <x-ui.card :title="__('cdw.check_in')">
         <form method="GET" action="{{ route('teacher.attendance.sheets.show', $sheet) }}" class="mb-4 flex flex-wrap items-end gap-3">
             <x-records.filters :section-field="false" />
-            <x-ui.button type="submit" variant="secondary">{{ __('audit.filter') }}</x-ui.button>
+            <x-ui.filter-actions :reset="route('teacher.attendance.sheets.show', $sheet)" />
         </form>
         <x-ui.table :columns="[__('attendance.child'), __('attendance.status'), __('attendance.arrival_time'), __('attendance.reason'), __('attendance.actions')]"
             :caption="__('attendance.submitted_title')" :is-empty="$records->isEmpty()">

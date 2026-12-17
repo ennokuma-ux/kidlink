@@ -24,7 +24,7 @@
                 <input type="hidden" name="section" value="{{ $section->id }}">
                 <x-ui.field type="date" name="date" :label="__('attendance.date')" :value="$date->toDateString()" :max="today()->toDateString()" />
                 <x-ui.field type="search" name="search" :label="__('attendance.search')" :value="$search" />
-                <x-ui.button type="submit" variant="secondary">{{ __('attendance.view_day') }}</x-ui.button>
+                <x-ui.filter-actions :apply="__('attendance.view_day')" :reset="route('teacher.attendance.index')" />
             </form>
         </x-ui.card>
     @endisset

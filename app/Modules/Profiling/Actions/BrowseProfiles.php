@@ -90,7 +90,7 @@ class BrowseProfiles
         $choices = DB::query()->fromSub($people, 'choices');
         $this->matchName($choices, $search, ['first_name', 'last_name', 'email']);
         $page = $choices->orderBy('last_name')->orderBy('first_name')->orderBy('kind')->orderBy('id')
-            ->paginate(config('kidlink.profiling.page_size'), pageName: 'matches_page')->withQueryString();
+            ->paginate(config('kidlink.profiling.guardian_choice_page_size'), pageName: 'matches_page')->withQueryString();
 
         $idsByKind = $page->getCollection()->groupBy('kind')->map->pluck('id');
         $children = [

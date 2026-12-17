@@ -12,36 +12,21 @@
 <div class="space-y-6">
     <x-school-year.feedback />
     @unless($parentView)
-        @php
-            $chipFilters = array_diff_key($filters, ['section' => true]);
-            $chips = [[
-                'label' => __('admin_revision.all_sections'), 'count' => $allCount,
-                'href' => route('admin.children.index', $chipFilters), 'active' => !isset($filters['section']),
-            ]];
-            foreach ($sections as $section) {
-                $chips[] = [
-                    'label' => $section->display_name, 'count' => $sectionCounts[$section->id] ?? 0,
-                    'href' => route('admin.children.index', $chipFilters + ['section' => $section->id]),
-                    'active' => (int) ($filters['section'] ?? 0) === $section->id,
-                ];
-            }
-            $columns = [__('profiling.children'), __('school_year.sections'), __('profiling.primary_guardian'), __('admin_revision.eccd_status')];
-        @endphp
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <x-ui.chips :items="$chips" :label="__('school_year.sections')" />
-            <x-ui.button :href="route('admin.users.index', ['create' => 'child'])">{{ __('admin_revision.enroll_child') }}</x-ui.button>
+        @php($columns = [__('profiling.children'), __('records.section'), __('profiling.primary_guardian'), __('admin_revision.eccd_status'), __('school_year.actions')])
+        <div class="flex flex-wrap items-center justify-end gap-3">
+            <x-ui.button variant="secondary" :href="route('children.needs-guardian')">{{ __('records.needs_guardian') }}</x-ui.button>
+            <x-ui.button :href="route('admin.users.index', ['create' => 'child'])"><x-icon name="add-circle" class="size-4" />{{ __('admin_revision.enroll_child') }}</x-ui.button>
         </div>
-        <x-ui.card class="space-y-3">
-        <x-ui.button variant="secondary" :href="route('children.needs-guardian')">{{ __('records.needs_guardian') }}</x-ui.button>
+        <x-ui.card>
         <form method="GET" action="{{ route('admin.children.index') }}" class="flex flex-wrap items-end gap-3">
             <x-ui.field name="q" :label="__('profiling.search_children')" :value="$search" type="search" class="w-full sm:w-72" />
-            <x-records.filters :sections="$sections" />
+            <x-records.filters :sections="$sections" :section-field="false" />
             <x-profiling.field field="sex" :label="__('profiling.fields.sex')" as="select" :placeholder="__('records.all_sexes')"
                 :options="\App\Modules\Profiling\Enums\StudentSex::cases()" :values="request()->only('sex')" />
             <x-profiling.field field="sort" :label="__('profiling.sort_by')" as="select"
                 :options="\App\Modules\Profiling\Enums\StudentAccountSort::cases()"
                 :values="['sort' => request('sort') ?? \App\Modules\Profiling\Enums\StudentAccountSort::NameAscending->value]" />
-            <x-ui.button type="submit">{{ __('audit.filter') }}</x-ui.button>
+            <x-ui.filter-actions :reset="route('admin.children.index')" />
         </form>
         </x-ui.card>
     @endunless
@@ -61,7 +46,6 @@
                                     @if($student->date_of_birth)
                                         <p class="text-kl-ink-muted">{{ trans_choice('profiling.age_years', $student->age) }}</p>
                                     @endif
-                                    <a class="kl-touch kl-focus inline-flex items-center font-semibold text-kl-primary underline" href="{{ route('children.show', $student) }}">{{ __('profiling.view_profile') }}</a>
                                 </div>
                             </div>
                         </x-ui.table-cell>
@@ -74,6 +58,11 @@
                                 <x-ui.badge>{{ __('admin_revision.not_assessed') }}</x-ui.badge>
                             @endif
                         </x-ui.table-cell>
+                        <x-ui.table-cell :label="$columns[4]" class="text-right">
+                            <x-ui.button size="sm" variant="secondary" class="whitespace-nowrap" :href="route('children.show', $student)" data-view-profile>
+                                <x-icon name="eye" class="size-4" />{{ __('profiling.view_profile') }}
+                            </x-ui.button>
+                        </x-ui.table-cell>
                     </tr>
                 @endforeach
             </x-ui.table>
@@ -84,13 +73,12 @@
     @else
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             @foreach($students as $student)
-                <x-ui.card class="flex items-center gap-4">
+                <x-ui.card class="flex items-start gap-4">
                     <x-ui.avatar :student="$student" size="md" />
-                    <div class="min-w-0">
-                        <h2 class="break-words font-semibold">{{ $student->name }}</h2>
-                        <a class="kl-focus text-sm font-semibold text-kl-primary underline decoration-kl-accent underline-offset-4"
-                           href="{{ route('parent.children.show', $student) }}">{{ __('profiling.view_profile') }}</a>
-                    </div>
+                    <h2 class="min-w-0 flex-1 break-words pt-2 font-semibold">{{ $student->name }}</h2>
+                    <x-ui.button size="sm" variant="secondary" class="shrink-0 whitespace-nowrap" :href="route('parent.children.show', $student)" data-view-profile>
+                        <x-icon name="eye" class="size-4" />{{ __('profiling.view_profile') }}
+                    </x-ui.button>
                 </x-ui.card>
             @endforeach
         </div>

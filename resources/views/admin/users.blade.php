@@ -91,7 +91,7 @@
             <option value="student" {{ request('role') == 'student' ? 'selected' : '' }}>{{ __('admin_ui.student') }}</option>
             <option value="super_admin" {{ request('role') == 'super_admin' ? 'selected' : '' }}>{{ __('admin_ui.super_admin') }}</option>
         </select>
-        <button type="submit" class="kl-button rounded-full bg-kl-primary px-5 py-2.5 font-semibold text-kl-on-primary hover:brightness-95">{{ __('admin_ui.filter') }}</button>
+        <x-ui.filter-actions :reset="route('admin.users.index', array_filter(['status' => request('status')]))" />
             <x-ui.button class="md:ml-auto" aria-haspopup="dialog" aria-controls="addUserModal" onclick="document.getElementById('addUserModal').classList.remove('hidden')">
                 {{ __('admin_revision.add_user') }}
             </x-ui.button>

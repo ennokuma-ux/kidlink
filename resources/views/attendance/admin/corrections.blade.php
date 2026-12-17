@@ -37,7 +37,7 @@
             </x-ui.field>
             <x-ui.field type="date" name="date" :label="__('attendance.date')" :value="request('date')" />
             <x-ui.field type="search" name="search" :label="__('attendance.search')" :value="request('search')" />
-            <x-ui.button type="submit" variant="secondary">{{ __('attendance.filter') }}</x-ui.button>
+            <x-ui.filter-actions :reset="route('admin.attendance.corrections.index')" />
         </form>
     </x-ui.card>
 

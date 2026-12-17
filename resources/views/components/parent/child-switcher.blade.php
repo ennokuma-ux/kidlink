@@ -15,7 +15,7 @@
                         @endif
                     @endforeach
                     <x-ui.field name="child_search" :label="__('child.search_children_placeholder')" type="search" :value="$search" />
-                    <x-ui.button type="submit" variant="secondary" size="sm">{{ __('notifications.search') }}</x-ui.button>
+                    <x-ui.filter-actions size="sm" icon="search" :apply="__('notifications.search')" :reset="route(request()->route()->getName())" />
                 </form>
             @endif
             <div class="mt-3 flex flex-wrap gap-2">

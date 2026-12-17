@@ -27,7 +27,7 @@
     <x-records.filters :sections="$sections" />
     <x-profiling.field as="select" field="type" :label="__('teacher.type')" :placeholder="__('teacher.all_types')"
         :options="\App\Modules\Activities\ActivityType::cases()" :values="request()->only('type')" />
-    <x-ui.button type="submit" variant="secondary">{{ __('audit.filter') }}</x-ui.button>
+    <x-ui.filter-actions :reset="route('teacher.activities.index')" />
 </form>
 <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <div class="flex items-center gap-2">

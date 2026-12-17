@@ -108,7 +108,7 @@
                     </select>
                 </div>
                 @endif
-                <x-ui.button type="submit" variant="secondary">{{ __('audit.filter') }}</x-ui.button>
+                <x-ui.filter-actions :reset="route('teacher.game-assignments.index')" />
                 <p class="text-xs text-kl-ink-muted sm:col-span-2">{{ __('games_progress.showing_students', ['count' => $students->count(), 'total' => $students->total()]) }}</p>
             </form>
         @endif

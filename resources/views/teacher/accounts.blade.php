@@ -55,10 +55,7 @@
                     :options="\App\Modules\Profiling\Enums\StudentAccountSort::cases()" :placeholder="__('profiling.account_sort.newest')" />
             @endif
         </div>
-        <div class="flex flex-wrap gap-2">
-            <x-ui.button type="submit" size="sm" variant="secondary">{{ __('enrollment.filter') }}</x-ui.button>
-            <x-ui.button size="sm" variant="secondary" :href="route('teacher.accounts.index', ['view' => $tab->value])">{{ __('profiling.clear_filters') }}</x-ui.button>
-        </div>
+        <x-ui.filter-actions size="sm" :reset="route('teacher.accounts.index', ['view' => $tab->value])" />
     </form>
 </x-ui.card>
 

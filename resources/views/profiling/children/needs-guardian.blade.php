@@ -9,7 +9,7 @@
     <form method="GET" action="{{ route('children.needs-guardian') }}" class="flex flex-wrap items-end gap-3">
         <x-ui.field name="q" type="search" :label="__('profiling.search_children')" :value="$search" />
         <x-records.filters :sections="$sections" />
-        <x-ui.button type="submit">{{ __('audit.filter') }}</x-ui.button>
+        <x-ui.filter-actions :reset="route('children.needs-guardian')" />
     </form>
     <ul class="divide-y divide-kl-border/40">
         @forelse($students as $student)

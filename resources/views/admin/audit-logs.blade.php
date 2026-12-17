@@ -35,7 +35,7 @@
             </x-ui.field>
             <x-ui.field name="user_id" type="number" min="1" :label="__('audit.user_id')" :value="$filters['user_id'] ?? null" :help="__('audit.user_id_help')" />
             <div class="flex flex-wrap gap-2 sm:col-span-2">
-                <x-ui.button type="submit">{{ __('audit.filter') }}</x-ui.button>
+                <x-ui.filter-actions :reset="route('admin.audit-logs.index')" />
                 @if(array_filter($filters))
                     <x-ui.button variant="secondary" :href="route('admin.audit-logs.index')">{{ __('audit.clear') }}</x-ui.button>
                 @endif

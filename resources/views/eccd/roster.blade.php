@@ -22,7 +22,7 @@
             <x-profiling.field field="sort" :label="__('profiling.sort_by')" as="select"
                 :options="\App\Modules\Profiling\Enums\StudentAccountSort::cases()"
                 :values="['sort' => request('sort', 'name_asc')]" />
-            <x-ui.button type="submit">{{ __('audit.filter') }}</x-ui.button>
+            <x-ui.filter-actions :reset="route('teacher.eccd.index')" />
         </form>
         <x-ui.table :caption="__('eccd_checklist.roster')" :is-empty="$children->isEmpty()"
             :columns="[__('cdw.learner'), __('records.section'), __('cdw.term_status'), __('cdw.checklist_progress'), __('cdw.official_band'), __('eccd_terms.title')]">

@@ -78,7 +78,7 @@
             <form method="GET" action="{{ route($route) }}" class="mb-3 flex flex-wrap items-end gap-3">
                 <x-ui.field type="search" name="q" :label="__('analytics.scope_search')" :value="request('q')" />
                 <x-records.filters :section-field="false" />
-                <x-ui.button type="submit" variant="secondary">{{ __('audit.filter') }}</x-ui.button>
+                <x-ui.filter-actions :reset="route($route)" />
             </form>
         @endif
         @if($studentList->isEmpty())

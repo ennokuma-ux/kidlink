@@ -20,7 +20,7 @@
             <form method="GET" action="{{ route($reportRoute) }}" class="flex flex-wrap items-end gap-3">
                 <input type="hidden" name="section" value="{{ $selection }}">
                 <x-ui.field type="date" name="date" :label="__('attendance.date')" :value="$date->toDateString()" />
-                <x-ui.button type="submit" variant="secondary">{{ __('attendance.filter') }}</x-ui.button>
+                <x-ui.filter-actions :reset="route($reportRoute)" />
                 @if($rows->isNotEmpty())
                     <x-ui.button :href="route($reportRoute, $reportFilters + ['print' => 1])" target="_blank" rel="noopener">
                         {{ __('attendance.print') }}

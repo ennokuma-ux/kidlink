@@ -38,7 +38,7 @@
 
 <form method="GET" action="{{ route('teacher.activities.participation', $activity) }}" class="mb-4 flex flex-wrap items-end gap-3">
     <x-records.filters :sections="$sections" />
-    <x-ui.button type="submit" variant="secondary">{{ __('audit.filter') }}</x-ui.button>
+    <x-ui.filter-actions :reset="route('teacher.activities.participation', $activity)" />
 </form>
 
 @if ($students->isEmpty())
