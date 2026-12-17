@@ -5,7 +5,7 @@
 @section('page-subtitle', $student->name)
 
 @section('content')
-<div class="mx-auto max-w-4xl space-y-5">
+<div class="space-y-6" data-eccd-page>
     @include('eccd.partials.child-heading', ['subtitle' => __('eccd_checklist.start')])
     <x-profiling.child-nav :student="$student" />
     @include('eccd.partials.feedback')

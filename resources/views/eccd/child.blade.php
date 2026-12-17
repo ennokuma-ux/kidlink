@@ -5,7 +5,7 @@
 @section('page-subtitle', $student->name)
 
 @section('content')
-<div class="mx-auto max-w-6xl space-y-7">
+<div class="space-y-6" data-eccd-page>
     <div class="flex flex-wrap items-center justify-between gap-4">
         @include('eccd.partials.child-heading', ['subtitle' => __('eccd_checklist.title')])
         @if($year)

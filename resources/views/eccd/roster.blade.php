@@ -5,7 +5,7 @@
 @section('page-subtitle', $term?->label() ?? __('cdw.no_current_term'))
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-6" data-eccd-page>
     <div class="flex flex-wrap gap-2" role="group" aria-label="{{ __('cdw.domain_chips') }}">
         @foreach($domains as $domain)
             @php($variant = config('kidlink.eccd.domain_tints.'.$domain, 'info'))

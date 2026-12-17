@@ -5,7 +5,7 @@
 @section('page-subtitle', __('eccd_checklist.overview_help'))
 
 @section('content')
-<div class="mx-auto max-w-6xl space-y-7">
+<div class="space-y-6" data-eccd-page>
     <x-ui.page-header :title="$section?->display_name ?? __('eccd_checklist.staff_overview')" :subtitle="__('eccd_checklist.overview_help')">
         @if($section)
             <x-slot:actions><x-ui.button variant="secondary" :href="route('admin.eccd.index')">{{ __('eccd_checklist.sections') }}</x-ui.button></x-slot:actions>

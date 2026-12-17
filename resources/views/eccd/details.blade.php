@@ -5,7 +5,7 @@
 @section('page-subtitle', $evaluation->student->name)
 
 @section('content')
-<div class="mx-auto max-w-4xl space-y-5">
+<div class="space-y-6" data-eccd-page>
     @include('eccd.partials.assessment-heading')
     @include('eccd.partials.feedback')
     <x-ui.page-header :title="__('eccd_checklist.edit_details')" :subtitle="$evaluation->tested_on->toDateString()">

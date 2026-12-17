@@ -11,6 +11,7 @@
     $pages = collect([1, $last, $current - 1, $current, $current + 1])
         ->filter(fn ($p) => $p >= 1 && $p <= $last)->unique()->sort()->values();
     $linkAttrs = fn (int $page) => 'href="'.e($paginator->url($page)).'" data-partial-link data-no-loader data-partial-url="'.e($url).'" data-param="'.e($param).'" data-value="'.$page.'"';
+    $partialAttrs = fn (int $page) => 'data-partial-link data-no-loader data-partial-url="'.e($url).'" data-param="'.e($param).'" data-value="'.$page.'"';
     $btn = 'kl-touch kl-focus inline-flex items-center justify-center px-3 py-2 rounded-full border border-kl-border-soft text-xs font-semibold text-kl-ink bg-kl-surface hover:bg-kl-info-container';
     $off = 'px-3 py-2 rounded-lg border border-kl-border-soft text-xs text-kl-ink-muted bg-kl-surface-muted';
 @endphp
@@ -23,11 +24,8 @@
 
     @if($paginator->hasPages())
     <div class="flex flex-wrap items-center gap-1.5">
-        @if($current > 1)
-            <a {!! $linkAttrs($current - 1) !!} rel="prev" class="{{ $btn }}">{{ __('design.previous') }}</a>
-        @else
-            <span class="{{ $off }}" aria-disabled="true">{{ __('design.previous') }}</span>
-        @endif
+        <x-ui.pager-step direction="prev" :href="$current > 1 ? $paginator->url($current - 1) : null"
+            :link-attributes="$current > 1 ? $partialAttrs($current - 1) : ''" />
 
         @foreach($pages as $i => $p)
             @if($i > 0 && $p - $pages[$i - 1] > 1)
@@ -40,11 +38,8 @@
             @endif
         @endforeach
 
-        @if($current < $last)
-            <a {!! $linkAttrs($current + 1) !!} rel="next" class="{{ $btn }}">{{ __('design.next') }}</a>
-        @else
-            <span class="{{ $off }}" aria-disabled="true">{{ __('design.next') }}</span>
-        @endif
+        <x-ui.pager-step direction="next" :href="$current < $last ? $paginator->url($current + 1) : null"
+            :link-attributes="$current < $last ? $partialAttrs($current + 1) : ''" />
     </div>
     @endif
 </nav>

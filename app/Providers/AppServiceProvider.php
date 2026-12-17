@@ -24,6 +24,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -38,6 +39,8 @@ class AppServiceProvider extends ServiceProvider
     // Registers domain event listeners, access policies, the database resolver and layout data.
     public function boot(): void
     {
+        Paginator::defaultView('vendor.pagination.kidlink');
+        Paginator::defaultSimpleView('vendor.pagination.kidlink');
         Gate::policy(ExpertRecommendation::class, ExpertRecommendationPolicy::class);
         Gate::policy(ExpertRule::class, ExpertRulePolicy::class);
         Event::listen(EccdEvaluationFinalized::class, RunAfterEvaluation::class);

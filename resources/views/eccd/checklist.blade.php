@@ -9,7 +9,7 @@
     $recordOne = $evaluation->instrument === \App\Modules\Eccd\Enums\Instrument::RecordOne;
     $limit = config('kidlink.eccd.stop_after_absences');
 @endphp
-<div class="mx-auto max-w-6xl space-y-5">
+<div class="space-y-6" data-eccd-page>
     @include('eccd.partials.assessment-heading')
     @include('eccd.partials.feedback')
     <div class="space-y-5">

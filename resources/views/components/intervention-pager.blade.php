@@ -3,11 +3,7 @@
         {{ __('design.showing_items', ['first' => $interventions->firstItem(), 'last' => $interventions->lastItem(), 'total' => $interventions->total(), 'items' => __('design.pager_interventions')]) }}
     </p>
     <div class="flex flex-wrap items-center gap-1.5">
-        @if($interventions->onFirstPage())
-            <span class="px-3 py-2 rounded-lg border border-kl-border-soft text-xs text-kl-ink-muted bg-kl-surface-muted" aria-disabled="true">{{ __('design.previous') }}</span>
-        @else
-            <a href="{{ $interventions->previousPageUrl() }}" rel="prev" class="kl-touch kl-focus inline-flex items-center justify-center rounded-full border border-kl-border-soft px-3 py-2 text-xs font-semibold text-kl-ink hover:bg-kl-surface">{{ __('design.previous') }}</a>
-        @endif
+        <x-ui.pager-step direction="prev" :href="$interventions->previousPageUrl()" />
 
         @foreach($interventions->getUrlRange(1, $interventions->lastPage()) as $page => $url)
             @if($page === $interventions->currentPage())
@@ -17,10 +13,6 @@
             @endif
         @endforeach
 
-        @if($interventions->hasMorePages())
-            <a href="{{ $interventions->nextPageUrl() }}" rel="next" class="kl-touch kl-focus inline-flex items-center justify-center rounded-full border border-kl-border-soft px-3 py-2 text-xs font-semibold text-kl-ink hover:bg-kl-surface">{{ __('design.next') }}</a>
-        @else
-            <span class="px-3 py-2 rounded-lg border border-kl-border-soft text-xs text-kl-ink-muted bg-kl-surface-muted" aria-disabled="true">{{ __('design.next') }}</span>
-        @endif
+        <x-ui.pager-step direction="next" :href="$interventions->nextPageUrl()" />
     </div>
 </nav>
