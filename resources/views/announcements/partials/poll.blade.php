@@ -19,7 +19,7 @@
      x-data="{ results: @js($startOnResults) }">
     <div class="flex items-start gap-3">
         <span class="mt-0.5 w-8 h-8 rounded-lg bg-kl-on-violet-container text-kl-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6m6 13V10M3 19V13m18 6V3"/></svg>
+            <x-icon name="stats-chart" class="w-4 h-4" />
         </span>
         <div class="min-w-0 flex-1">
             <p class="text-xs font-semibold uppercase tracking-wide text-kl-on-violet-container">{{ __('Poll') }}</p>

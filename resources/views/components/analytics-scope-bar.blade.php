@@ -17,7 +17,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center gap-3">
         <a href="{{ route($route) }}"
            class="inline-flex items-center gap-2 self-start px-4 py-2 rounded-lg border border-kl-border-soft text-sm font-semibold text-kl-ink hover:bg-kl-warning-container transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            <x-icon name="chevron-back" class="w-4 h-4" />
             {{ __('analytics.scope_back') }}
         </a>
 

@@ -71,9 +71,7 @@
             <div id="student-speech-control" hidden>
                 <x-ui.button id="student-read-aloud" variant="secondary" size="sm" :aria-label="__('design.read_instruction')"
                     aria-describedby="student-game-instruction" data-read-aloud>
-                    <svg aria-hidden="true" class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5 6 9H3v6h3l5 4V5zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
-                    </svg>
+                    <x-icon name="volume-high" class="size-5" />
                     {{ __('design.read_aloud') }}
                 </x-ui.button>
             </div>

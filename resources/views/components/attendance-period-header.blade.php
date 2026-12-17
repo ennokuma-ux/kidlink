@@ -36,7 +36,7 @@
             {{-- Calendar pop-up --}}
             <button type="button" x-ref="periodTrigger" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="dialog" aria-label="{{ __('analytics.period_pick') }}" title="{{ __('analytics.period_pick') }}"
                     class="inline-flex items-center gap-2 px-3 h-8 rounded-lg border border-kl-border-soft text-sm font-medium text-kl-ink hover:border-kl-primary hover:bg-kl-surface-muted">
-                <svg class="w-4 h-4 text-kl-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3M4 11h16M5 21h14a1 1 0 001-1V7a1 1 0 00-1-1H5a1 1 0 00-1 1v13a1 1 0 001 1z"/></svg>
+                <x-icon name="calendar" class="w-4 h-4 text-kl-primary" />
                 <span class="hidden sm:inline">{{ __('analytics.period_pick') }}</span>
             </button>
 

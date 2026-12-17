@@ -9,9 +9,7 @@
                 <x-ui.button variant="ghost" size="sm" class="shrink-0 md:hidden" x-ref="navTrigger"
                     aria-controls="app-sidebar" ::aria-expanded="navOpen"
                     :aria-label="__('design.open_menu')" @click="navOpen = !navOpen; if (navOpen) { await $nextTick(); $refs.navClose.focus(); }">
-                    <svg aria-hidden="true" class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                    </svg>
+                    <x-icon name="menu" class="size-5" />
                 </x-ui.button>
             @else
                 <x-brand-logo />

@@ -50,7 +50,7 @@
                         &middot; {{ __('archived') }} {{ $announcement->archived_at?->format('M j, Y') }} {{ __('by') }} {{ $archiverName }}
                     </span>
                 </span>
-                <svg class="w-5 h-5 shrink-0 text-kl-ink-muted transition-transform" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                <x-icon name="chevron-down" class="w-5 h-5 shrink-0 text-kl-ink-muted transition-transform"  x-bind:class="open ? 'rotate-180' : ''" />
             </button>
 
             <div x-show="open" x-cloak style="display:none;" class="px-5 pb-5 pt-4 border-t border-kl-border-soft">

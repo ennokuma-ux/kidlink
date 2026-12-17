@@ -119,3 +119,9 @@
 .ico-log-out           { --ico: url('../assets/icons/log-out.svg'); }
 .ico-pin               { --ico: url('../assets/icons/pin.svg'); }
 .ico-trash             { --ico: url('../assets/icons/trash.svg'); }
+.ico-chatbubble        { --ico: url('../assets/icons/chatbubble.svg'); }
+.ico-information-circle { --ico: url('../assets/icons/information-circle.svg'); }
+.ico-menu              { --ico: url('../assets/icons/menu.svg'); }
+.ico-stats-chart       { --ico: url('../assets/icons/stats-chart.svg'); }
+.ico-warning           { --ico: url('../assets/icons/warning.svg'); }
+.ico-volume-high       { --ico: url('../assets/icons/volume-high.svg'); }

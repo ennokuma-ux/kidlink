@@ -35,7 +35,7 @@
                             <span class="flex size-7 items-center justify-center rounded-full bg-kl-surface-muted font-bold text-kl-primary">{{ $loop->iteration }}</span>
                             <span class="font-semibold">{{ $label }}</span>
                             @unless($loop->last)
-                                <svg class="size-4 text-kl-ink-muted" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                <x-icon name="chevron-forward" class="size-4 text-kl-ink-muted" />
                             @endunless
                         </li>
                     @endforeach
@@ -128,9 +128,11 @@
             </details>
         </x-ui.card>
         <div class="space-y-5" data-ajax-filter-scope>
-            <div class="grid items-start gap-5 lg:grid-cols-2">
+            <div class="gap-5 lg:columns-2" data-recommendation-columns>
             @forelse($groups as $group)
-                @include('expert.child-group', ['group' => $group, 'reviewable' => !$admin])
+                <div class="mb-5 break-inside-avoid">
+                    @include('expert.child-group', ['group' => $group, 'reviewable' => !$admin])
+                </div>
             @empty
                 <x-ui.empty-state :message="__('expert.empty')" />
             @endforelse

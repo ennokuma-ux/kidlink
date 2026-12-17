@@ -56,11 +56,11 @@
         <p class="mt-1 text-sm text-kl-ink-muted">{{ __('game_assignments.assignment_help') }}</p>
         <div class="mt-4 grid gap-3 sm:grid-cols-2">
             <button type="button" data-assignment-mode="class" aria-pressed="false" class="kl-touch flex items-start gap-3 rounded-2xl border border-kl-border-soft p-4 text-left hover:bg-kl-surface-muted aria-pressed:border-kl-focus aria-pressed:bg-kl-accent">
-                <span class="rounded-lg bg-kl-warning-container p-2 text-kl-on-warning-container"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 8v6m3-3h-6"/></svg></span>
+                <span class="rounded-lg bg-kl-warning-container p-2 text-kl-on-warning-container"><x-icon name="add-circle" class="h-5 w-5" /></span>
                 <span><span class="block font-bold text-kl-ink">{{ __('game_assignments.assign_class') }}</span><span class="mt-1 block text-sm text-kl-ink-muted">{{ __('game_assignments.assign_class_help') }}</span></span>
             </button>
             <button type="button" data-assignment-mode="individual" aria-pressed="false" class="kl-touch flex items-start gap-3 rounded-2xl border border-kl-border-soft p-4 text-left hover:bg-kl-surface-muted aria-pressed:border-kl-focus aria-pressed:bg-kl-accent">
-                <span class="rounded-lg bg-kl-accent p-2 text-kl-on-accent"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span>
+                <span class="rounded-lg bg-kl-accent p-2 text-kl-on-accent"><x-icon name="person" class="h-5 w-5" /></span>
                 <span><span class="block font-bold text-kl-ink">{{ __('game_assignments.assign_individual') }}</span><span class="mt-1 block text-sm text-kl-ink-muted">{{ __('game_assignments.assign_individual_help') }}</span></span>
             </button>
         </div>
@@ -92,7 +92,7 @@
                 <input type="hidden" name="individual" value="1">
                 <div class="relative">
                     <label for="gameAssignmentStudentSearch" class="mb-1 block text-sm font-semibold text-kl-ink">{{ __('game_assignments.search') }}</label>
-                    <span class="pointer-events-none absolute bottom-0 inset-y-auto flex h-[46px] items-center pl-4 text-kl-ink-muted"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>
+                    <span class="pointer-events-none absolute bottom-0 inset-y-auto flex h-[46px] items-center pl-4 text-kl-ink-muted"><x-icon name="search" class="h-5 w-5" /></span>
                     <input id="gameAssignmentStudentSearch" name="search" value="{{ $search }}" type="search" placeholder="{{ __('game_assignments.search_placeholder') }}" autocomplete="off" class="kl-touch w-full rounded-xl border border-kl-border bg-kl-surface py-3 pl-11 pr-4 text-sm text-kl-ink shadow-sm focus:border-kl-focus focus:outline-none focus:ring-2 focus:ring-kl-focus">
                 </div>
                 <x-records.filters :sections="$sections" :section-field="$sections->isNotEmpty()" />
