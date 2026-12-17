@@ -72,7 +72,7 @@ class LanguageSwitchTest extends TestCase
     public function test_the_switcher_appears_on_the_admin_page_too(): void
     {
         $this->actingAs($this->admin)
-            ->get('/admin/my-settings')
+            ->get('/admin/center-settings')
             ->assertOk()
             ->assertSee('data-language-settings', false)
             ->assertSee('name="locale"', false);

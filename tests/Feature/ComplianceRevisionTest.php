@@ -99,7 +99,9 @@ class ComplianceRevisionTest extends TestCase
         $this->assertStringContainsString('data-sidebar-logout', $sidebar);
         $this->assertStringNotContainsString('data-ui-rainbow', substr($sidebar, 0, strpos($sidebar, '</aside>')));
         $page->assertDontSee('name="locale"', false);
-        $this->get(route('admin.my-settings'))->assertOk()->assertSee('data-language-settings', false)->assertSee('name="locale"', false);
+        $this->get(route('admin.center-settings.edit'))->assertOk()->assertSee('data-language-settings', false)->assertSee('name="locale"', false)
+            ->assertSee('action="'.route('admin.center-settings.update').'"', false);
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('admin.my-settings'));
     }
 
     // Opens a game at the current stage with the level map above the board, and shows letters in A-B-C order.

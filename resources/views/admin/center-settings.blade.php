@@ -45,5 +45,7 @@
             <div class="flex justify-end"><x-ui.button type="submit">{{ __('school_year.save_settings') }}</x-ui.button></div>
         </x-ui.card>
     </form>
+
+    <x-settings.language-card />
 </div>
 @endsection

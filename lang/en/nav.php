@@ -17,5 +17,4 @@ return array (
   'manage_users' => 'Manage Users',
   'exit_child_mode' => 'Exit Child Mode',
   'account_requests' => 'Account Requests',
-  'my_settings' => 'My Settings',
 );

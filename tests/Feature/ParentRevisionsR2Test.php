@@ -172,7 +172,7 @@ class ParentRevisionsR2Test extends TestCase
             ->assertSee('ico-person')->assertSee('ico-notepad')->assertSee('<body class="bg-kl-background ', false);
         $this->assertLastSettingsLink($parentScreen->getContent(), route('notifications.settings.edit'));
         $admin = $this->actingAs($this->account('super_admin'))->get(route('admin.center-settings.edit'))->assertOk();
-        $this->assertLastSettingsLink($admin->getContent(), route('admin.my-settings'));
+        $this->assertLastSettingsLink($admin->getContent(), route('admin.center-settings.edit'));
     }
 
     // Builds a valid recommendation with private evidence and a named ECCD area.

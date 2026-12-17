@@ -29,7 +29,6 @@ return [
             ['label' => 'nav.account_requests', 'route' => 'admin.account-requests.index', 'icon' => 'add-circle', 'active' => ['admin.account-requests.*'], 'badge' => PendingAccountRequests::class, 'badge_tone' => 'yellow'],
             $announcements,
             ['label' => 'school_year.settings', 'route' => 'admin.center-settings.edit', 'icon' => 'settings', 'active' => ['admin.center-settings.*']],
-            ['label' => 'nav.my_settings', 'route' => 'admin.my-settings', 'icon' => 'person', 'active' => ['admin.my-settings']],
         ],
     ],
     'teacher' => [
