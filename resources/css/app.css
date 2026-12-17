@@ -758,3 +758,38 @@
         animation: none;
     }
 }
+
+/* Shining blue notification bell: glossy gradient body, deep blue rim, gloss streak, soft glow, and glints that twinkle unless reduced motion is requested. */
+.kl-bell-shine {
+    overflow: visible;
+    filter: drop-shadow(0 0 4px rgb(var(--kl-brand-blue) / .55));
+}
+.kl-bell-shine__light { stop-color: color-mix(in srgb, rgb(var(--kl-brand-blue)) 45%, rgb(var(--kl-surface))); }
+.kl-bell-shine__mid { stop-color: rgb(var(--kl-brand-blue)); }
+.kl-bell-shine__deep { stop-color: rgb(var(--kl-primary)); }
+.kl-bell-shine__rim { fill: rgb(var(--kl-primary)); }
+.kl-bell-shine__gloss {
+    fill: none;
+    stroke: rgb(var(--kl-surface) / .95);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+}
+.kl-bell-shine__dot,
+.kl-bell-shine__glint { fill: rgb(var(--kl-surface)); }
+.kl-bell-shine__spark { fill: rgb(var(--kl-brand-blue)); }
+.kl-bell-shine__glint,
+.kl-bell-shine__spark {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .kl-bell-shine__glint { animation: kl-bell-twinkle 2.4s ease-in-out infinite; }
+    .kl-bell-shine__spark { animation: kl-bell-twinkle 2.4s ease-in-out 1.2s infinite; }
+}
+
+@keyframes kl-bell-twinkle {
+    0%, 100% { opacity: .35; transform: scale(.6) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.2) rotate(45deg); }
+}
+

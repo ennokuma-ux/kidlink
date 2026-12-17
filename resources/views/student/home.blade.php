@@ -46,7 +46,7 @@
             @if(!$notificationIndicators['unread']) style="display:none" @endif
             x-show="notices.unread > 0" :data-unread-count="notices.unread"
             aria-label="{{ __('notifications.count', ['count' => $notificationIndicators['unread']]) }}" :aria-label="label.replace('{count}', notices.unread)">
-            <x-notifications.bell-icon class="size-6" />
+            <x-notifications.bell-icon class="size-7" />
             <span aria-hidden="true" class="absolute -right-2 -top-2 rounded-full bg-kl-brand-red px-2 font-black text-kl-ink"
                 x-text="notices.unread > 99 ? '99+' : notices.unread">{{ $notificationIndicators['unread'] > 99 ? '99+' : $notificationIndicators['unread'] }}</span>
         </a>

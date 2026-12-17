@@ -160,7 +160,8 @@ class RevisionR1Test extends TestCase
 
         $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()
             ->assertSee('data-unread-count="1"', false)
-            ->assertSee('bg-kl-info-container px-1.5 py-0.5 font-mono text-xs font-bold text-kl-on-info-container">1</span>', false);
+            ->assertSee('bg-kl-primary px-1.5 py-0.5 font-mono text-xs font-bold text-kl-on-primary">1</span>', false)
+            ->assertSee('data-bell-shine', false);
     }
 
     // Verifies the exact R4 month boundaries for placement and the two analytics buckets.

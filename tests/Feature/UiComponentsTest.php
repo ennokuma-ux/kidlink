@@ -63,7 +63,7 @@ class UiComponentsTest extends TestCase
         yield 'tile' => ['<x-ui.tile title="Setup" variant="success" body="Complete" />', 'border-kl-brand-green bg-kl-success-container'];
         yield 'rainbow' => ['<x-ui.rainbow />', 'bg-kl-brand-purple'];
         yield 'initials avatar' => ['<x-ui.avatar initials="KL" />', '>KL</span>'];
-        yield 'notification bell icon' => ['<x-notifications.bell-icon class="size-5" />', 'ico ico-notifications size-5" aria-hidden="true"'];
+        yield 'notification bell icon' => ['<x-notifications.bell-icon class="size-5" />', 'data-bell-shine class="kl-bell-shine size-5"'];
         yield 'header' => ['<x-ui.app-header>Page title</x-ui.app-header>', 'data-app-header'];
         yield 'header subtitle slot' => ['<x-ui.app-header><x-slot:subtitle>Center overview</x-slot:subtitle> Page title</x-ui.app-header>', '>Center overview</p>'];
         yield 'header status slot' => ['<x-ui.app-header><x-slot:status>Current school year</x-slot:status> Page title</x-ui.app-header>', 'Current school year'];
