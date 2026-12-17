@@ -5,17 +5,6 @@
 @section('inline-feedback', 'true')
 @section('page-subtitle', __('cdw.settings_subtitle'))
 
-@push('styles')
-<style>
-    input.password-entry::-ms-reveal,
-    input.password-entry::-ms-clear,
-    input.password-entry::-webkit-credentials-auto-fill-button {
-        display: none !important;
-        visibility: hidden !important;
-        pointer-events: none !important;
-    }
-</style>
-@endpush
 
 @section('content')
 <div class="mx-auto max-w-5xl space-y-6">

@@ -1,0 +1,172 @@
+/* Shared page and component styles moved out of Blade views. Loaded after tailwind.css by every layout. */
+
+/* From layouts/app.blade.php */
+body { font-family: 'Inter', sans-serif; }
+
+/* From components/page-loader.blade.php */
+#kl-loader{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:rgb(var(--kl-surface-muted) / .97)}
+#kl-loader.is-visible{display:flex}
+#kl-loader .kl-spinner{width:56px;height:56px;border-radius:50%;border:6px solid rgb(var(--kl-border) / .3);border-top-color:rgb(var(--kl-primary));animation:kl-spin .8s linear infinite}
+#kl-loader .kl-card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 38px;background:rgb(var(--kl-surface));border:1px solid rgb(var(--kl-border) / .4);border-radius:18px;box-shadow:0 12px 40px rgb(var(--kl-identity-navy) / .13)}
+#kl-loader .kl-text{font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:rgb(var(--kl-ink));letter-spacing:.02em}
+/* One consistent dim behind every dialog that sits on top of the page. */
+.swal2-container.swal2-backdrop-show,.swal2-container.swal2-noanimation{background:rgb(var(--kl-ink) / .55)!important}
+@keyframes kl-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#kl-loader .kl-spinner{animation-duration:2.4s}}
+
+/* From components/connection-status.blade.php */
+#kl-offline{position:fixed;inset:0;z-index:2147483500;display:none;align-items:center;justify-content:center;padding:20px;background:rgb(var(--kl-ink) / .72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#kl-offline.is-visible{display:flex;animation:klo-fade .2s ease-out}
+#kl-offline .klo-card{width:100%;max-width:420px;padding:32px 28px 26px;background:rgb(var(--kl-surface));border-radius:22px;box-shadow:0 18px 50px rgb(var(--kl-ink) / .35);text-align:center;font-family:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;color:rgb(var(--kl-ink))}
+#kl-offline .klo-icon{width:92px;height:92px;margin:0 auto 14px;border-radius:50%;background:rgb(var(--kl-warning-container));display:flex;align-items:center;justify-content:center}
+#kl-offline .klo-icon svg{width:54px;height:54px}
+#kl-offline .klo-zzz{display:none;font:800 15px/1 'Inter', system-ui, sans-serif;fill:rgb(var(--kl-primary))}
+#kl-offline .klo-title{margin:0 0 8px;font-size:22px;font-weight:800;line-height:1.2}
+#kl-offline .klo-body{margin:0 0 18px;font-size:14px;line-height:1.55;color:rgb(var(--kl-ink-muted))}
+#kl-offline .klo-status{min-height:20px;margin:0 0 14px;font-size:13px;font-weight:600;color:rgb(var(--kl-ink-muted))}
+#kl-offline .klo-btn{appearance:none;border:0;cursor:pointer;padding:12px 26px;border-radius:12px;background:rgb(var(--kl-primary));color:rgb(var(--kl-surface));font:700 15px/1 'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 4px 0 rgb(var(--kl-on-info-container));transition:transform .08s,box-shadow .08s}
+#kl-offline .klo-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgb(var(--kl-on-info-container))}
+#kl-offline .klo-btn:disabled{opacity:.6;cursor:wait}
+#kl-offline .klo-btn:focus-visible{outline:3px solid rgb(var(--kl-primary));outline-offset:3px}
+#kl-offline.is-restored .klo-card{box-shadow:0 18px 50px rgb(var(--kl-success) / .45)}
+#kl-offline.is-restored .klo-icon{background:rgb(var(--kl-success-container))}
+#kl-offline.is-restored .klo-wifi{stroke:rgb(var(--kl-success))}
+#kl-offline.is-restored .klo-slash{display:none}
+#kl-offline.is-restored .klo-btn{display:none}
+#kl-offline.is-restored .klo-status{color:rgb(var(--kl-success));font-size:15px;font-weight:800}
+
+/* Child version: bigger, rounder, brighter. */
+#kl-offline.is-child .klo-card{max-width:460px;border-radius:32px;padding:36px 28px 30px;background:linear-gradient(160deg,rgb(var(--kl-surface)) 0%,rgb(var(--kl-background)) 100%);border:6px solid rgb(var(--kl-brand-yellow))}
+#kl-offline.is-child .klo-icon{width:120px;height:120px;background:rgb(var(--kl-info-container));animation:klo-float 2.6s ease-in-out infinite}
+#kl-offline.is-child .klo-icon svg{width:76px;height:76px}
+#kl-offline.is-child .klo-zzz{display:block;animation:klo-zzz 2.2s ease-in-out infinite}
+#kl-offline.is-child .klo-title{font-family:'Inter', system-ui, sans-serif;font-size:28px;font-weight:750;color:rgb(var(--kl-primary))}
+#kl-offline.is-child .klo-body{font-size:17px;font-weight:600}
+#kl-offline.is-child .klo-btn{padding:16px 34px;font-size:18px;border-radius:18px}
+#kl-offline.is-child.is-restored .klo-icon{animation:none}
+#kl-offline.is-child.is-restored .klo-zzz{display:none}
+
+@keyframes klo-fade{from{opacity:0}to{opacity:1}}
+@keyframes klo-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes klo-zzz{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#kl-offline.is-visible,#kl-offline .klo-icon,#kl-offline .klo-zzz{animation:none!important}}
+
+/* From components/child-transition.blade.php */
+#kl-transition{position:fixed;inset:0;z-index:2147483200;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgb(var(--kl-surface-muted));color:rgb(var(--kl-ink));text-align:center;font-family:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;visibility:hidden;pointer-events:none;clip-path:circle(0% at 50% 50%);opacity:0;transition:clip-path .38s cubic-bezier(.65,0,.35,1),opacity .2s ease-out}
+/* last resort on .is-in: never stay up longer than 8 seconds (klt-failsafe) */
+#kl-transition.is-in{visibility:visible;pointer-events:auto;clip-path:circle(150% at 50% 50%);opacity:1;animation:klt-failsafe 0s linear 8s forwards}
+#kl-transition.is-instant{transition:none}
+#kl-transition.is-out{visibility:visible;pointer-events:none;clip-path:circle(0% at 50% 50%);opacity:0;transition:clip-path .45s cubic-bezier(.65,0,.35,1),opacity .45s ease-in}
+#kl-transition .klt-shade{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgb(var(--kl-surface)),rgb(var(--kl-surface) / 0) 55%)}
+#kl-transition .klt-star{position:absolute;width:1em;height:1em;object-fit:contain;font-size:28px;animation:klt-twinkle 2.4s ease-in-out infinite}
+#kl-transition .klt-star:nth-child(2){left:8%;top:18%;font-size:34px}
+#kl-transition .klt-star:nth-child(3){right:10%;top:14%;animation-delay:.5s}
+#kl-transition .klt-star:nth-child(4){left:14%;bottom:20%;animation-delay:1s;font-size:22px}
+#kl-transition .klt-star:nth-child(5){right:16%;bottom:24%;animation-delay:1.5s;font-size:38px}
+#kl-transition .klt-star:nth-child(6){left:46%;top:8%;animation-delay:.9s;font-size:20px}
+#kl-transition .klt-body{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px;max-width:92vw}
+/* The mascot always sits in a white circle with outlines */
+#kl-transition .klt-figure{position:relative;box-sizing:border-box;width:min(44vw,190px);height:min(44vw,190px);display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgb(var(--kl-surface));border:6px solid rgb(var(--kl-accent));box-shadow:0 0 0 6px rgb(var(--kl-surface)),0 0 0 11px rgb(var(--kl-accent) / .4),0 14px 30px rgb(var(--kl-identity-navy) / .13)}
+#kl-transition .klt-mascot{position:relative;width:84%;height:84%;object-fit:contain;animation:klt-bounce .9s ease-in-out infinite}
+#kl-transition .klt-badge{position:absolute;right:-6%;bottom:2%;width:34%;height:34%;border-radius:22%;background:rgb(var(--kl-surface));box-shadow:0 6px 14px rgb(var(--kl-identity-navy) / .15);display:none;align-items:center;justify-content:center;transform:rotate(8deg);animation:klt-pop .5s cubic-bezier(.3,1.6,.5,1) .15s both}
+#kl-transition .klt-badge .ico{font-size:clamp(26px,7vw,46px);color:rgb(var(--kl-primary))}
+#kl-transition .klt-badge img{width:90%;height:90%;object-fit:contain}
+#kl-transition .klt-badge [hidden]{display:none}
+#kl-transition .klt-title{margin:10px 0 0;font-family:'Inter', system-ui, sans-serif;font-weight:750;font-size:clamp(30px,7vw,52px);line-height:1.1}
+#kl-transition .klt-sub{margin:0;font-size:clamp(16px,3.4vw,22px);font-weight:700;color:rgb(var(--kl-ink-muted))}
+#kl-transition .klt-dots{display:flex;gap:10px;margin-top:14px}
+#kl-transition .klt-dots i{width:14px;height:14px;border-radius:50%;background:rgb(var(--kl-primary));animation:klt-dot .9s ease-in-out infinite}
+#kl-transition .klt-dots i:nth-child(2){animation-delay:.15s}
+#kl-transition .klt-dots i:nth-child(3){animation-delay:.3s}
+#kl-transition.is-in .klt-body{animation:klt-rise .45s cubic-bezier(.3,1.4,.5,1) .12s both}
+#kl-transition.is-instant .klt-body{animation:none}
+
+@keyframes klt-bounce{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes klt-dot{0%,80%,100%{transform:scale(.6);opacity:.55}40%{transform:scale(1.15);opacity:1}}
+@keyframes klt-twinkle{0%,100%{transform:scale(.8) rotate(0);opacity:.35}50%{transform:scale(1.15) rotate(20deg);opacity:1}}
+@keyframes klt-pop{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1) rotate(8deg)}}
+@keyframes klt-rise{from{transform:translateY(24px) scale(.92);opacity:0}to{transform:none;opacity:1}}
+@keyframes klt-failsafe{to{visibility:hidden;pointer-events:none}}
+@media (prefers-reduced-motion:reduce){
+    #kl-transition,#kl-transition.is-out{transition:opacity .2s linear;clip-path:none}
+    #kl-transition.is-in{clip-path:none}
+    #kl-transition .klt-star,#kl-transition .klt-mascot,#kl-transition .klt-dots i,#kl-transition .klt-badge,#kl-transition.is-in .klt-body{animation:none}
+}
+
+/* From components/tutorial-stage.blade.php */
+body.kl-tut-on { padding-bottom: 132px; }
+
+/* ---- welcome card ---- */
+#kl-tut-intro { position: fixed; inset: 0; z-index: 1200; display: none; align-items: center; justify-content: center; padding: 16px; background: rgb(var(--kl-surface-muted) / .94); backdrop-filter: blur(3px); }
+#kl-tut-intro.is-open { display: flex; }
+#kl-tut-intro .kl-tut-card { position: relative; width: min(100%, 460px); max-height: 94vh; overflow-y: auto; padding: 22px 22px 24px; border-radius: 28px; background: rgb(var(--kl-surface)); border: 4px solid rgb(var(--kl-accent)); box-shadow: 0 24px 60px rgb(var(--kl-ink) / .15); text-align: center; animation: klTutPop .35s cubic-bezier(.3, 1.4, .5, 1); }
+#kl-tut-intro .kl-tut-mascot { display: flex; justify-content: center; margin: 4px 0 18px; }
+#kl-tut-intro .kl-tut-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; border-radius: 999px; background: rgb(var(--kl-info-container)); color: rgb(var(--kl-on-warning-container)); font-weight: 800; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }
+#kl-tut-intro h2 { margin: 10px 0 4px; font-family: 'Inter', system-ui, sans-serif; font-weight:750; font-size: 1.7rem; line-height: 1.15; color: rgb(var(--kl-ink)); }
+#kl-tut-intro .kl-tut-sub { margin: 0 0 12px; color: rgb(var(--kl-ink-muted)); font-weight: 600; font-size: .95rem; }
+#kl-tut-intro .kl-tut-goal { margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; background: rgb(var(--kl-warning-container)); border: 2px solid rgb(var(--kl-brand-yellow)); color: rgb(var(--kl-ink)); font-weight: 800; font-size: 1.05rem; line-height: 1.35; }
+#kl-tut-intro ol { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; text-align: left; }
+#kl-tut-intro li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; background: rgb(var(--kl-table-head)); border: 1px solid rgb(var(--kl-border-soft)); color: rgb(var(--kl-ink)); font-weight: 700; font-size: 1rem; }
+#kl-tut-intro li b { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: rgb(var(--kl-primary)); color: rgb(var(--kl-surface)); font-family: 'Inter', system-ui, sans-serif; font-weight:750; font-size: 1rem; }
+#kl-tut-intro .kl-tut-go { width: 100%; padding: 14px 20px; border: 0; border-radius: 16px; background: rgb(var(--kl-primary)); color: rgb(var(--kl-surface)); font-family: 'Inter', system-ui, sans-serif; font-size: 1.3rem; cursor: pointer; box-shadow: 0 5px 0 rgb(var(--kl-on-warning-container)); transition: transform .12s ease, box-shadow .12s ease; }
+#kl-tut-intro .kl-tut-go:hover { background: rgb(var(--kl-on-info-container)); }
+#kl-tut-intro .kl-tut-go:active { transform: translateY(3px); box-shadow: 0 2px 0 rgb(var(--kl-on-warning-container)); }
+
+/* ---- coach bar ---- */
+#kl-tut-bar { position: fixed; z-index: 840; bottom: 14px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); display: none; align-items: center; gap: 12px; padding: 10px 12px 10px 14px; border-radius: 22px; background: rgb(var(--kl-surface)); border: 4px solid rgb(var(--kl-brand-yellow)); box-shadow: 0 12px 30px rgb(var(--kl-ink) / .22); }
+#kl-tut-bar.is-on { display: flex; }
+#kl-tut-bar .kl-tut-pill { flex: none; padding: 4px 10px; border-radius: 999px; background: rgb(var(--kl-primary)); color: rgb(var(--kl-surface)); font-family: 'Inter', system-ui, sans-serif; font-size: .8rem; letter-spacing: .03em; }
+#kl-tut-bar .kl-tut-say { flex: 1; min-width: 0; margin: 0; color: rgb(var(--kl-ink)); font-weight: 800; font-size: 1rem; line-height: 1.3; }
+#kl-tut-bar .kl-tut-say.is-oops { color: rgb(var(--kl-on-warning-container)); }
+#kl-tut-bar button { flex: none; padding: 8px 14px; border-radius: 12px; border: 2px solid rgb(var(--kl-brand-yellow)); background: rgb(var(--kl-warning-container)); color: rgb(var(--kl-on-warning-container)); font-weight: 800; font-size: .85rem; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+#kl-tut-bar button:hover { background: rgb(var(--kl-warning-container)); transform: scale(1.04); }
+#kl-tut-bar button[hidden] { display: none; }
+
+/* ---- pointer: a pulsing ring and a hand on the right answer ---- */
+#kl-tut-ring, #kl-tut-hand { position: fixed; z-index: 850; pointer-events: none; opacity: 0; transition: left .5s ease, top .5s ease, width .5s ease, height .5s ease, opacity .25s ease; }
+#kl-tut-ring { box-sizing: border-box; border: 5px solid rgb(var(--kl-primary)); background: rgb(var(--kl-primary) / .14); box-shadow: 0 0 0 4px rgb(var(--kl-surface) / .9), 0 0 22px 6px rgb(var(--kl-primary) / .55); animation: klTutPulse 1.1s ease-in-out infinite; }
+#kl-tut-hand { width: 2.6rem; height: auto; color: rgb(var(--kl-primary)); transform: translate(-50%, 0); filter: drop-shadow(0 4px 4px rgb(var(--kl-ink) / .25)); animation: klTutPoke .9s ease-in-out infinite; }
+#kl-tut-ring.is-on, #kl-tut-hand.is-on { opacity: 1; }
+
+@keyframes klTutPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes klTutPoke { 0%, 100% { margin-top: 0; } 50% { margin-top: -10px; } }
+@keyframes klTutPop { from { transform: scale(.88); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* keep clear of the in-game buddy card pinned to the bottom-left */
+@media (min-width: 641px) and (max-width: 1023px) { #kl-tut-bar { left: 204px; right: 12px; width: auto; max-width: 560px; transform: none; } }
+@media (min-width: 1024px) and (max-width: 1199px) { #kl-tut-bar { left: 300px; right: 12px; width: auto; max-width: 560px; transform: none; } }
+@media (max-width: 640px) {
+    #kl-tut-bar { left: 108px; right: 10px; width: auto; transform: none; bottom: 10px; gap: 8px; padding: 8px 10px; }
+    #kl-tut-bar .kl-tut-pill { display: none; }
+    #kl-tut-bar .kl-tut-say { font-size: .9rem; }
+    #kl-tut-hand { width: 2.1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #kl-tut-ring, #kl-tut-hand, #kl-tut-intro .kl-tut-card { animation: none; }
+    #kl-tut-ring, #kl-tut-hand { transition: opacity .2s ease; }
+}
+
+/* From admin/analytics.blade.php */
+/* Padding keeps axis labels and legends off the card edge; the cards sit a full gap apart. */
+.chart-box { position: relative; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; overflow: hidden; padding: 0.5rem 0.5rem 0.75rem; height: clamp(210px, 32vh, 340px); }
+.chart-box > canvas { max-width: 100%; }
+.chart-box--tall { height: clamp(250px, 40vh, 420px); }
+
+/* From teacher/dashboard.blade.php */
+/* A card that is reloading on its own (dash-partials.js) dims instead of blanking the page. */
+[data-partial].is-loading, [data-partial-body].is-loading { opacity: .55; pointer-events: none; transition: opacity .15s; }
+
+/* From admin/users.blade.php */
+input.password-entry::-ms-reveal,
+input.password-entry::-ms-clear,
+input.password-entry::-webkit-credentials-auto-fill-button {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+/* From expert/rules.blade.php */
+@media print {
+    body:has(.expert-print-controls) :is(#app-sidebar, header, .expert-print-controls) { display: none !important; }
+    body:has(.expert-print-controls) main { margin: 0 !important; padding: 0 !important; }
+}

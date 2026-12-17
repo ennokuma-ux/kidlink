@@ -6,14 +6,6 @@
 @section('page-subtitle', __('admin_revision.analytics_sub'))
 
 @section('content')
-{{-- Charts size to the screen, not to the card's width: a full-width chart used to
-     grow as tall as it was wide. Chart.js fills this box (maintainAspectRatio is off). --}}
-<style>
-    /* Padding keeps axis labels and legends off the card edge; the cards sit a full gap apart. */
-    .chart-box { position: relative; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; overflow: hidden; padding: 0.5rem 0.5rem 0.75rem; height: clamp(210px, 32vh, 340px); }
-    .chart-box > canvas { max-width: 100%; }
-    .chart-box--tall { height: clamp(250px, 40vh, 420px); }
-</style>
 
 
 <x-analytics-scope-bar route="admin.analytics.index" :scope="$scope" :section="$section" :student="$selectedStudent"

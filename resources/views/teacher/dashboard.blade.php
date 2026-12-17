@@ -7,14 +7,6 @@
 @section('content')
 {{-- Charts size to the screen, not to the card's width: a full-width chart used to
      grow as tall as it was wide. Chart.js fills this box (maintainAspectRatio is off). --}}
-<style>
-    /* Padding keeps axis labels and legends off the card edge; the cards sit a full gap apart. */
-    .chart-box { position: relative; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; overflow: hidden; padding: 0.5rem 0.5rem 0.75rem; height: clamp(210px, 32vh, 340px); }
-    .chart-box > canvas { max-width: 100%; }
-    .chart-box--tall { height: clamp(250px, 40vh, 420px); }
-    /* A card that is reloading on its own (dash-partials.js) dims instead of blanking the page. */
-    [data-partial].is-loading, [data-partial-body].is-loading { opacity: .55; pointer-events: none; transition: opacity .15s; }
-</style>
 
 @include('teacher.partials.dashboard-summary')
 

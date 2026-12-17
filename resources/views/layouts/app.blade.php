@@ -22,11 +22,9 @@
     @endif
     <script defer src="{{ \App\Support\Asset::v('js/mascot.js') }}"></script>
     <script defer src="{{ \App\Support\Asset::v('js/modal-focus.js') }}"></script>
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-    </style>
     @stack('styles')
     <link href="{{ \App\Support\Asset::v('css/tailwind.css') }}" rel="stylesheet">
+    <link href="{{ \App\Support\Asset::v('css/kidlink-pages.css') }}" rel="stylesheet">
 </head>
 <body @class(['theme-child' => auth()->user()?->role === 'student', 'bg-kl-background text-kl-ink antialiased', View::yieldContent('body-class')])>
     @if(auth()->check() && auth()->user()->role === 'student')

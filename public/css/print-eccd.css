@@ -1,0 +1,21 @@
+/* Styles for eccd/print.blade.php, moved out of the view. */
+.eccd-print table { width: 100%; border-collapse: collapse; }
+    .eccd-print th, .eccd-print td { border: 1px solid rgb(var(--kl-border)); padding: .35rem; vertical-align: top; }
+    .eccd-print dt { font-weight: 600; }
+    .eccd-print dd { margin: 0 0 .75rem; overflow-wrap: anywhere; }
+    .eccd-print thead { display: table-header-group; }
+    .eccd-print .eccd-checklist-table { table-layout: fixed; }
+    .eccd-print .eccd-checklist-table th:first-child { width: 40%; }
+    .eccd-print .eccd-checklist-table td { overflow-wrap: anywhere; }
+    .eccd-print .eccd-chart-figure { break-inside: avoid; }
+    @page { size: A4 landscape; margin: 12mm; }
+    @media print {
+        .eccd-print { max-width: none; padding: 0; font: 10pt/1.35 system-ui, sans-serif; color: rgb(var(--kl-ink)); }
+        .eccd-print-toolbar { display: none; }
+        .eccd-print-section { break-before: page; }
+        .eccd-print h2, .eccd-print h3, .eccd-print caption { break-after: avoid; }
+        .eccd-print tr, .eccd-print .eccd-note { break-inside: avoid; }
+        .eccd-print .eccd-chart-scroll { overflow: visible; }
+        .eccd-print .eccd-chart { min-width: 0; max-height: 125mm; }
+        .eccd-print * { box-shadow: none !important; }
+    }

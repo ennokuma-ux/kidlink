@@ -54,7 +54,7 @@ class GamePresentationTest extends TestCase
             $this->get(route($prefix.'practice'))->assertOk()->assertSee('data-game-map-link', false)
                 ->assertSeeInOrder([__('child_game.back_to_games'), 'window.KidLinkGameConfig'], false)
                 ->assertSee('data-child-game-header', false)
-                ->assertSee('background:rgb(var(--kl-surface-muted)', false)
+                ->assertSee('css/kidlink-pages.css', false)
                 ->assertSee('KidLinkGame.answer(false)', false)
                 ->assertSee('KidLinkGame.answer(true)', false)
                 ->assertSee('game-confused.webp', false)

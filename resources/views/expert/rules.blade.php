@@ -4,14 +4,6 @@
 @section('page-title', __('expert.rule_base'))
 @section('page-subtitle', __('admin_revision.rules_sub'))
 
-@push('styles')
-<style>
-    @media print {
-        #app-sidebar, header, .expert-print-controls { display: none !important; }
-        main { margin: 0 !important; padding: 0 !important; }
-    }
-</style>
-@endpush
 
 @section('content')
     @php($columns = [__('expert.rule_base'), __('expert.if'), __('expert.then'), __('attendance.status'), __('school_year.actions')])

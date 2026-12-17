@@ -14,15 +14,6 @@
     $internalLogin = '@'.config('kidlink.child_mode.internal_login_domain');
     $accountFields = array_diff_key($submittedAccount, array_filter($submittedAccount, 'is_array'));
 @endphp
-<style>
-    input.password-entry::-ms-reveal,
-    input.password-entry::-ms-clear,
-    input.password-entry::-webkit-credentials-auto-fill-button {
-        display: none !important;
-        visibility: hidden !important;
-        pointer-events: none !important;
-    }
-</style>
 @if(session('generated_credentials'))
 <div id="generatedCredentials" class="bg-kl-surface rounded-3xl border border-kl-border-soft p-6 mb-6 ">
     <div class="flex items-start justify-between gap-4">

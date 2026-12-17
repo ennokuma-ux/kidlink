@@ -18,6 +18,7 @@
     <script defer src="{{ \App\Support\Asset::v('js/modal-focus.js') }}"></script>
     @stack('styles')
     <link href="{{ \App\Support\Asset::v('css/tailwind.css') }}" rel="stylesheet">
+    <link href="{{ \App\Support\Asset::v('css/kidlink-pages.css') }}" rel="stylesheet">
 </head>
 <body class="bg-kl-background font-sans text-kl-ink antialiased">
     <a href="#portal-main" class="skip-link" data-no-print>{{ __('design.skip_to_content') }}</a>

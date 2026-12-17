@@ -55,9 +55,12 @@ class AttendanceReportsTest extends TestCase
                 ->assertSee('<div data-app-shell ', false)->assertSee('<div data-app-content ', false)
                 ->assertSee('<div data-nav-overlay ', false)->assertSee('id="app-sidebar"', false)
                 ->assertSee('data-app-header>', false)->assertSee('id="kl-offline"', false)->assertSee('id="kl-loader"', false)
-                ->assertSee('[data-report-card] [data-attendance-mark-icon] { display: none !important; }', false)
-                ->assertSee('color: rgb(var(--kl-print-ink));', false)->assertSeeText(__('attendance.marks.Present'))
+                ->assertSee('css/print-attendance.css', false)->assertSeeText(__('attendance.marks.Present'))
                 ->assertDontSee('body > div:first-child', false);
+            $printCss = file_get_contents(public_path('css/print-attendance.css'));
+            $this->assertStringContainsString('[data-report-card] [data-attendance-mark-icon] { display: none !important; }', $printCss);
+            $this->assertStringContainsString('color: rgb(var(--kl-print-ink));', $printCss);
+            $this->assertStringNotContainsString('body > div:first-child', $printCss);
             $this->assertSame(1, substr_count($printed->getContent(), 'window.print()'));
 
             config(['kidlink.attendance.print_row_limit' => 1]);
@@ -93,7 +96,7 @@ class AttendanceReportsTest extends TestCase
         $this->actingAs($this->account('super_admin'));
 
         $daily = $this->get(route('admin.attendance.reports.daily', ['section' => $this->section->id, 'date' => '2026-06-10']))
-            ->assertOk()->assertSee(__('attendance.daily_report'))->assertSee(__('attendance.signature_cdw'))->assertSee('@media print', false);
+            ->assertOk()->assertSee(__('attendance.daily_report'))->assertSee(__('attendance.signature_cdw'))->assertSee('css/print-attendance.css', false);
         $this->assertSame([$one->id, $two->id], $daily->viewData('rows')->pluck('student_id')->all());
         $this->assertSame(['Present', 'Absent'], $daily->viewData('rows')->pluck('status')->all());
         $draftDay = $this->get(route('admin.attendance.reports.daily', ['section' => $otherSection->id, 'date' => '2026-06-10']))

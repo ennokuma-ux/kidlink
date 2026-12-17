@@ -52,48 +52,6 @@
         ])->mapWithKeys(fn ($key) => [$key => __('transition.'.$key)])->all(),
     ];
 @endphp
-<style>
-    #kl-transition{position:fixed;inset:0;z-index:2147483200;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgb(var(--kl-surface-muted));color:rgb(var(--kl-ink));text-align:center;font-family:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;visibility:hidden;pointer-events:none;clip-path:circle(0% at 50% 50%);opacity:0;transition:clip-path .38s cubic-bezier(.65,0,.35,1),opacity .2s ease-out}
-    /* last resort on .is-in: never stay up longer than 8 seconds (klt-failsafe) */
-    #kl-transition.is-in{visibility:visible;pointer-events:auto;clip-path:circle(150% at 50% 50%);opacity:1;animation:klt-failsafe 0s linear 8s forwards}
-    #kl-transition.is-instant{transition:none}
-    #kl-transition.is-out{visibility:visible;pointer-events:none;clip-path:circle(0% at 50% 50%);opacity:0;transition:clip-path .45s cubic-bezier(.65,0,.35,1),opacity .45s ease-in}
-    #kl-transition .klt-shade{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgb(var(--kl-surface)),rgb(var(--kl-surface) / 0) 55%)}
-    #kl-transition .klt-star{position:absolute;width:1em;height:1em;object-fit:contain;font-size:28px;animation:klt-twinkle 2.4s ease-in-out infinite}
-    #kl-transition .klt-star:nth-child(2){left:8%;top:18%;font-size:34px}
-    #kl-transition .klt-star:nth-child(3){right:10%;top:14%;animation-delay:.5s}
-    #kl-transition .klt-star:nth-child(4){left:14%;bottom:20%;animation-delay:1s;font-size:22px}
-    #kl-transition .klt-star:nth-child(5){right:16%;bottom:24%;animation-delay:1.5s;font-size:38px}
-    #kl-transition .klt-star:nth-child(6){left:46%;top:8%;animation-delay:.9s;font-size:20px}
-    #kl-transition .klt-body{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px;max-width:92vw}
-    /* The mascot always sits in a white circle with outlines */
-    #kl-transition .klt-figure{position:relative;box-sizing:border-box;width:min(44vw,190px);height:min(44vw,190px);display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgb(var(--kl-surface));border:6px solid rgb(var(--kl-accent));box-shadow:0 0 0 6px rgb(var(--kl-surface)),0 0 0 11px rgb(var(--kl-accent) / .4),0 14px 30px rgb(var(--kl-identity-navy) / .13)}
-    #kl-transition .klt-mascot{position:relative;width:84%;height:84%;object-fit:contain;animation:klt-bounce .9s ease-in-out infinite}
-    #kl-transition .klt-badge{position:absolute;right:-6%;bottom:2%;width:34%;height:34%;border-radius:22%;background:rgb(var(--kl-surface));box-shadow:0 6px 14px rgb(var(--kl-identity-navy) / .15);display:none;align-items:center;justify-content:center;transform:rotate(8deg);animation:klt-pop .5s cubic-bezier(.3,1.6,.5,1) .15s both}
-    #kl-transition .klt-badge .ico{font-size:clamp(26px,7vw,46px);color:rgb(var(--kl-primary))}
-    #kl-transition .klt-badge img{width:90%;height:90%;object-fit:contain}
-    #kl-transition .klt-badge [hidden]{display:none}
-    #kl-transition .klt-title{margin:10px 0 0;font-family:'Inter', system-ui, sans-serif;font-weight:750;font-size:clamp(30px,7vw,52px);line-height:1.1}
-    #kl-transition .klt-sub{margin:0;font-size:clamp(16px,3.4vw,22px);font-weight:700;color:rgb(var(--kl-ink-muted))}
-    #kl-transition .klt-dots{display:flex;gap:10px;margin-top:14px}
-    #kl-transition .klt-dots i{width:14px;height:14px;border-radius:50%;background:rgb(var(--kl-primary));animation:klt-dot .9s ease-in-out infinite}
-    #kl-transition .klt-dots i:nth-child(2){animation-delay:.15s}
-    #kl-transition .klt-dots i:nth-child(3){animation-delay:.3s}
-    #kl-transition.is-in .klt-body{animation:klt-rise .45s cubic-bezier(.3,1.4,.5,1) .12s both}
-    #kl-transition.is-instant .klt-body{animation:none}
-
-    @keyframes klt-bounce{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
-    @keyframes klt-dot{0%,80%,100%{transform:scale(.6);opacity:.55}40%{transform:scale(1.15);opacity:1}}
-    @keyframes klt-twinkle{0%,100%{transform:scale(.8) rotate(0);opacity:.35}50%{transform:scale(1.15) rotate(20deg);opacity:1}}
-    @keyframes klt-pop{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1) rotate(8deg)}}
-    @keyframes klt-rise{from{transform:translateY(24px) scale(.92);opacity:0}to{transform:none;opacity:1}}
-    @keyframes klt-failsafe{to{visibility:hidden;pointer-events:none}}
-    @media (prefers-reduced-motion:reduce){
-        #kl-transition,#kl-transition.is-out{transition:opacity .2s linear;clip-path:none}
-        #kl-transition.is-in{clip-path:none}
-        #kl-transition .klt-star,#kl-transition .klt-mascot,#kl-transition .klt-dots i,#kl-transition .klt-badge,#kl-transition.is-in .klt-body{animation:none}
-    }
-</style>
 
 <div id="kl-transition" role="status" aria-live="polite" aria-hidden="true">
     <div class="klt-shade"></div>
