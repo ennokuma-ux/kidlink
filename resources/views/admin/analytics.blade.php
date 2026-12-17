@@ -19,6 +19,25 @@
 <x-analytics-scope-bar route="admin.analytics.index" :scope="$scope" :section="$section" :student="$selectedStudent"
                        :sort="$sort" :shown="$scopeCount" :total="$totalStudents" :legend="$sectionLegend" />
 
+@php
+    $analyticsCategories = config('kidlink.analytics.categories');
+    $category = in_array(request('category'), $analyticsCategories, true) && ! $selectedStudent ? request('category') : $analyticsCategories[0];
+@endphp
+<div x-data="{ category: @js($category) }" data-analytics-categories
+    x-init="$watch('category', value => { const url = new URL(window.location.href); url.searchParams.set('category', value); history.replaceState(history.state, '', url); window.dispatchEvent(new Event('resize')); })">
+@unless($selectedStudent)
+    <x-ui.card class="mb-6">
+        <label for="analytics-category" class="block text-sm font-semibold text-kl-ink">{{ __('analytics.category_label') }}</label>
+        <p class="mt-0.5 text-sm text-kl-ink-muted">{{ __('analytics.category_help') }}</p>
+        <select id="analytics-category" x-model="category" class="kl-control mt-3 w-full sm:w-80" data-analytics-category-select>
+            @foreach($analyticsCategories as $option)
+                <option value="{{ $option }}" @selected($category === $option)>{{ __('analytics.categories.'.$option) }}</option>
+            @endforeach
+        </select>
+    </x-ui.card>
+@endunless
+
+<div x-show="category === 'children'" data-analytics-category="children">
 <div class="mb-6 grid gap-4 md:grid-cols-3">
     <x-ui.stat :label="__('analytics.stat_attendance_rate')" :value="$summary['attendance_rate'].'%'" />
     <x-ui.stat :label="__('admin_revision.assessment_count')" :value="number_format($assessmentCount)" />
@@ -52,6 +71,14 @@
     @endforelse
 </x-ui.card>
 
+{{-- Stated outright, above the stats: a missing record cannot be seen in an average --}}
+<x-intervention-panel :recommendations="$recommendations" :missing-records="$missingRecords"
+    route="admin.recommendations.index" :student="$selectedStudent" />
+</div>
+@php
+    $overviewCategory = $selectedStudent ? 'children' : 'system';
+@endphp
+<div x-show="category === '{{ $overviewCategory }}'" data-analytics-category="{{ $overviewCategory }}">
 {{-- Narrative overview built from the live figures --}}
 <div class="bg-kl-surface border border-kl-border rounded-xl p-5 mb-6">
     <h3 class="text-sm font-bold text-kl-primary uppercase tracking-wide mb-2">
@@ -103,9 +130,6 @@
     </p>
 </div>
 
-{{-- Stated outright, above the stats: a missing record cannot be seen in an average --}}
-<x-intervention-panel :recommendations="$recommendations" :missing-records="$missingRecords"
-    route="admin.recommendations.index" :student="$selectedStudent" />
 
 {{-- Headline stats. A single-student view swaps the centre-wide counters for
      that child's own numbers, so the page never mixes the two scales. --}}
@@ -151,7 +175,9 @@
     </div>
 </div>
 @endif
+</div>
 
+<div x-show="category === 'system'" data-analytics-category="system">
 @unless($selectedStudent)
 {{-- Data quality --}}
 <div class="bg-kl-surface rounded-3xl border border-kl-border-soft p-6 mb-6">
@@ -178,7 +204,9 @@
     </div>
 </div>
 @endunless
+</div>
 
+<div x-show="category === 'children'" data-analytics-category="children">
 {{-- Attendance + engagement --}}
 <div class="grid grid-cols-1 2xl:grid-cols-2 gap-6 mb-8">
     <div class="bg-kl-surface rounded-3xl border border-kl-border-soft p-6">
@@ -252,8 +280,10 @@
                 @endforeach
     </x-ui.table>
 </div>
+</div>
 
 @unless($selectedStudent)
+<div x-show="category === 'cdw'" data-analytics-category="cdw">
 {{-- Teacher workload --}}
 <div class="bg-kl-surface rounded-3xl border border-kl-border-soft p-6 mb-6" data-ajax-filter-scope>
     <h3 class="text-lg font-semibold text-kl-ink mb-1">{{ __('analytics.teacher_caseload') }}</h3>
@@ -279,7 +309,9 @@
     </x-ui.table>
     <x-school-year.pagination :paginator="$teacherWorkload" />
 </div>
+</div>
 
+<div x-show="category === 'children'" data-analytics-category="children">
 {{-- Student tables --}}
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
     <div class="bg-kl-surface rounded-3xl border border-kl-border-soft p-6" data-ajax-filter-scope>
@@ -339,8 +371,10 @@
         <x-school-year.pagination :paginator="$needsSupport" />
     </div>
 </div>
+</div>
 @endunless
 
+<div x-show="category === 'children'" data-analytics-category="children">
 @unless($selectedStudent)
 <div class="grid grid-cols-1 gap-6">
 
@@ -356,6 +390,8 @@
     </div>
 </div>
 @endunless
+</div>
+</div>
 @endsection
 
 @push('scripts')

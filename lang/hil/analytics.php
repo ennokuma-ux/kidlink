@@ -374,4 +374,7 @@ return [
     'interventions_pages' => 'Intervention pagination', // TODO translate
     'interventions_pages_top' => 'Intervention pagination (top)', // TODO translate
     'interventions_page' => 'Go to intervention page :page', // TODO translate
+    'category_label' => 'Ipakita ang analytics parte sa',
+    'category_help' => 'Magpili sang isa ka grupo agod indi magsambit ang datos sang bata, CDW kag sistema.',
+    'categories' => ['children' => 'Mga bata', 'cdw' => 'Mga Child Development Worker (CDW)', 'system' => 'Sistema kag mga account'],
 ];

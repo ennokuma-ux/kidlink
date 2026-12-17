@@ -380,4 +380,7 @@ return [
     'interventions_pages' => 'Intervention pagination',
     'interventions_pages_top' => 'Intervention pagination (top)',
     'interventions_page' => 'Go to intervention page :page',
+    'category_label' => 'Show analytics about',
+    'category_help' => 'Pick one group so child, CDW and system figures are not mixed.',
+    'categories' => ['children' => 'Children', 'cdw' => 'Child Development Workers (CDWs)', 'system' => 'System and accounts'],
 ];
