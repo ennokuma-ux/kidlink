@@ -109,7 +109,7 @@ class ChildGameShellTest extends TestCase
             $this->postJson(route($prefix.'practice.complete'), ['score' => app(GameLevels::class)->practice($slug)->totalAnswers()])
                 ->assertOk();
             $page = $this->get(route($prefix.'play', 1))->assertOk()
-                ->assertDontSee($exit, false)->assertSee('href="'.$stage.'"', false)
+                ->assertDontSee($exit, false)->assertSee('data-level-map', false)->assertSee('#kl-game-board', false)
                 ->assertSee('data-game-map-link', false)->assertSee('ico-'.$level->tier->icon(), false)
                 ->assertSee('data-child-round-card', false)->assertSee('id="roundNum"', false)->assertSee('id="roundTotal"', false)
                 ->assertSee('<progress id="progressFill"', false)->assertSee('data-child-prompt-card', false)
@@ -145,7 +145,7 @@ class ChildGameShellTest extends TestCase
             app(GameProgress::class)->completePractice($child, $slug);
             $page = $this->get(route('student.games.'.$slug.'.play', 1))->assertOk()
                 ->assertSee('kl-child-play', false)->assertSee('data-child-game-header', false)
-                ->assertSee('href="'.$stage.'"', false)->assertDontSee($exit, false)
+                ->assertSee('data-level-map', false)->assertDontSee($exit, false)
                 ->assertSee('<progress id="progressFill"', false)->assertSee('id="feedbackText"', false)
                 ->assertSee('id="scoreDisplay"', false)->assertSee('id="mistakesDisplay"', false);
             foreach ($hooks as $hook) {

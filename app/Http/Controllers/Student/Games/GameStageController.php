@@ -12,6 +12,7 @@ use App\Games\StageSettings;
 use App\Http\Controllers\Controller;
 use App\Support\StageMap;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\View as ViewFactory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,17 +25,17 @@ abstract class GameStageController extends Controller
     // Supplies the validated settings and shared progression queries.
     public function __construct(private readonly GameLevels $levels, private readonly GameProgress $progress) {}
 
-    // Shows the map with Practice first and the current scored level, if any.
+    // Opens the game page at the child's current stage, with the level map on top of the board.
     public function stageSelect(Request $request): View
     {
         $game = $this->levels->game(static::GAME);
-        $progress = $this->progress->forStudent($request->attributes->get('gameStudent'), static::GAME);
+        $current = $this->progress->forStudent($request->attributes->get('gameStudent'), static::GAME)['level'];
+        if ($current < 1) {
+            return $this->stage($game, $game->practice, 0);
+        }
+        $level = min($current, max(array_keys($game->levels)));
 
-        return view('student.games.'.static::GAME.'.stage-select', [
-            'currentLevel' => $progress['level'],
-            'totalScore' => $progress['score'],
-            'levels' => StageMap::levels(static::GAME, $progress['level'], $game->levels),
-        ]);
+        return $this->stage($game, $game->levels[$level], $level);
     }
 
     // Opens a scored level after checking Practice and prior results.
@@ -88,9 +89,16 @@ abstract class GameStageController extends Controller
         return $this->levels->level(static::GAME, $level)->totalAnswers();
     }
 
-    // Shares the view setup between Practice and scored play.
+    // Shares the view setup between Practice and scored play, including the level map shown above the board.
     private function stage(GameDefinition $game, StageSettings $settings, int $level): View
     {
+        $progress = $this->progress->forStudent(request()->attributes->get('gameStudent'), static::GAME);
+        ViewFactory::share('stageMap', [
+            'levels' => StageMap::levels(static::GAME, $progress['level'], $game->levels),
+            'score' => $progress['score'],
+            'playing' => $level,
+        ]);
+
         return view('student.games.'.static::GAME.'.play', [
             'level' => $level,
             'settings' => $settings,

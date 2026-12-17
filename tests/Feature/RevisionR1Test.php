@@ -141,7 +141,7 @@ class RevisionR1Test extends TestCase
         $child = $this->child($this->account('teacher'), $login);
         $this->assignCatalogGames($child);
         $this->actingAs($login)->get(route('student.home'))->assertOk()->assertSee($logo)->assertSee($icon);
-        $this->get(route('student.games.letters.stage-select'))->assertOk()->assertSee($logo)->assertSee($icon)
+        $this->get(route('student.games.letters.stage-select'))->assertOk()->assertSee($icon)
             ->assertSee('css/kidlink-pages.css', false);
         $this->assertStringContainsString('background:rgb(var(--kl-surface-muted))', file_get_contents(public_path('css/kidlink-pages.css')));
         $this->assertSame([512, 404], array_slice(getimagesize(public_path('assets/images/kidlink-logo.png')), 0, 2));

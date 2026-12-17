@@ -32,4 +32,5 @@ return [
     'which_bucket' => 'Which bucket does this go into?',
     'which_block_fits' => 'Which block fits inside?',
     'animal_clue' => 'Animal clue',
+    'pick_level_scroll' => 'Magpili sang level sa mapa, dayon i-scroll paubos para magkampay.',
 ];

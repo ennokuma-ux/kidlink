@@ -71,7 +71,7 @@ class GameSwitcherTest extends TestCase
             app(GameProgress::class)->completePractice($this->student, $game['slug']);
             $playUrl = route('student.games.'.$game['slug'].'.play', ['level' => 1]);
             $this->get($playUrl)->assertOk()
-                ->assertDontSee('Choose a game:', $gameName.' play page should hide the game switcher.');
+                ->assertSee('data-level-map', false);
         }
     }
 

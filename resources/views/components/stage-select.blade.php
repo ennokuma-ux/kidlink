@@ -5,6 +5,8 @@
     'levels' => [],
     'totalScore' => 0,
     'tagline' => null, // override for games whose tagline lives outside lang/game.php
+    'embedded' => false, // true on a play page: the map sits above the board without its own header
+    'playing' => null,   // the stage shown on the board below, when embedded
 ])
 
 @php
@@ -19,6 +21,7 @@
         --ss-dark: rgb(var(--kl-ink));
         min-height: 100vh;
     }
+    .ss-page.ss-embedded { min-height: 0; }
     .ss-map {
         position: relative;
         width: 100%;
@@ -49,6 +52,7 @@
         background: rgb(var(--kl-primary));
     }
     .ss-node.is-open:hover .ss-btn { transform: scale(1.15); }
+    .ss-node.is-playing .ss-btn { outline: 5px solid rgb(var(--kl-brand-yellow)); outline-offset: 3px; }
     .ss-node.is-current .ss-btn {
         animation: ssPulse 1.6s ease-in-out infinite;
     }
@@ -104,17 +108,23 @@
 </style>
 @endpush
 
+@unless($embedded)
 {{-- Welcome mascot: Kido for boys, Linka for girls --}}
 <x-mascot float bounce state="start" :size="230" />
 
 <x-child.game-header :game="$game" :level="$current['number'] ?? 0" :tier="$current['tier'] ?? null" stage-select>
     <x-game-audio />
 </x-child.game-header>
+@endunless
 
-<div class="ss-page bg-kl-surface-muted kl-child-stage kl-child-topic-{{ $topic }} p-4 md:p-8">
-    <div class="mx-auto max-w-7xl">
+<div @class(['ss-page bg-kl-surface-muted kl-child-stage kl-child-topic-'.$topic, 'p-4 md:p-8' => ! $embedded, 'ss-embedded px-4 pt-6 sm:px-6' => $embedded]) @if($embedded) data-level-map @endif>
+    <div @class(['mx-auto', 'max-w-7xl' => ! $embedded, 'max-w-[70rem]' => $embedded])>
         <div class="kl-child-card mb-5 flex flex-wrap items-center justify-between gap-3 p-4">
-            <p class="text-sm text-kl-ink-muted">{{ $tagline ?? __('game.'.$lang.'_tagline') }}</p>
+            @if($embedded)
+                <p class="flex items-center gap-2 text-sm font-semibold text-kl-ink"><x-icon name="flag" class="size-5" />{{ __('child_game.pick_level_scroll') }}</p>
+            @else
+                <p class="text-sm text-kl-ink-muted">{{ $tagline ?? __('game.'.$lang.'_tagline') }}</p>
+            @endif
             <span class="kl-child-pill kl-child-tint">{{ __('game.score_label') }} {{ $totalScore }}</span>
         </div>
 
@@ -141,8 +151,8 @@
                         : __('game.level_locked_title', ['number' => $level['number']]).' ('.$label.')');
                     $tag = $level['unlocked'] ? 'a' : 'div';
                 @endphp
-                <{{ $tag }} @if($level['unlocked']) href="{{ $level['route'] }}" @endif
-                    class="ss-node {{ $level['unlocked'] ? 'is-open kl-focus' : 'is-locked' }} {{ $state }}"
+                <{{ $tag }} @if($level['unlocked']) href="{{ $level['route'] }}{{ $embedded ? '#kl-game-board' : '' }}" @endif
+                    class="ss-node {{ $level['unlocked'] ? 'is-open kl-focus' : 'is-locked' }} {{ $state }} {{ $embedded && $playing === $level['number'] ? 'is-playing' : '' }}"
                     style="left: {{ $level['left'] }}; top: {{ $level['top'] }};"
                     title="{{ $title }}" aria-label="{{ $title }}" data-stage="{{ $level['number'] }}"
                     @if($level['current']) aria-current="step" @endif>

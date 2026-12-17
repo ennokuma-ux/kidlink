@@ -184,11 +184,11 @@ class AnimalsMatchGameTest extends TestCase
         );
 
         $play = $this->get('/student/games/animals-match/play/1')->assertOk();
-        $play->assertDontSee('Choose a game:', 'The match play page should hide the game switcher.');
-        $this->assertStringNotContainsString(
+        $play->assertSee('Choose a game:')->assertSee('data-level-map', false);
+        $this->assertStringContainsString(
             'href="'.route('student.games.animals.stage-select').'"',
             $play->getContent(),
-            'The match play page should not link the sibling Animals game.'
+            'The play page shows the level map and its topic switcher.'
         );
     }
 }

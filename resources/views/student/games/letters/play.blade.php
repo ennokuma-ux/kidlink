@@ -23,6 +23,18 @@
                 </div>
                 <p class="target-label text-xl font-bold sm:text-2xl" id="targetLabel">{{ __('letters.find_small_matches') }}</p>
             </x-child.prompt-card>
+            <section class="kl-child-card p-4 sm:p-5" data-letter-guide aria-labelledby="letter-guide-title">
+                <h2 id="letter-guide-title" class="flex items-center gap-2 text-base font-bold sm:text-lg"><x-icon name="abc" class="size-5" />{{ __('letters.guide_title') }}</h2>
+                <p class="mt-1 text-sm text-kl-ink-muted">{{ __('letters.guide_help') }}</p>
+                <ol class="mt-3 flex flex-wrap gap-2" aria-label="{{ __('letters.guide_title') }}">
+                    @foreach($alphabet as $letter)
+                        <li data-guide-letter="{{ $letter }}" aria-current="false"
+                            class="flex min-w-14 items-baseline justify-center gap-0.5 rounded-2xl border-2 border-kl-border bg-kl-surface px-3 py-2 text-2xl font-bold text-kl-ink transition aria-[current=true]:scale-110 aria-[current=true]:border-kl-brand-blue aria-[current=true]:bg-kl-info-container">
+                            {{ $letter }}<span class="text-lg text-kl-ink-muted">{{ mb_strtolower($letter) }}</span>
+                        </li>
+                    @endforeach
+                </ol>
+            </section>
             <div id="letterOptions" class="kl-child-answer-grid"></div>
         </div>
 
@@ -96,6 +108,7 @@
         playing = true;
 
         document.getElementById('targetLetter').textContent = round.targetUpper;
+        document.querySelectorAll('[data-guide-letter]').forEach(item => item.setAttribute('aria-current', item.dataset.guideLetter === round.targetUpper ? 'true' : 'false'));
         document.getElementById('targetLabel').textContent = L.find_small_x.replace(':letter', round.targetLower);
 
         letterOptions.innerHTML = '';

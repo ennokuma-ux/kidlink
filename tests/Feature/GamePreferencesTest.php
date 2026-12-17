@@ -64,7 +64,7 @@ final class GamePreferencesTest extends TestCase
 
         foreach (GameCatalog::all() as $game) {
             $prefix = 'student.games.'.$game['slug'].'.';
-            $this->assertAudio($this->get(route($prefix.'stage-select')), 'home');
+            $this->assertAudio($this->get(route($prefix.'stage-select')), $game['topic']);
             $this->assertAudio($this->get(route($prefix.'practice')), $game['topic']);
             app(GameProgress::class)->completePractice($this->student, $game['slug']);
             $this->assertAudio($this->get(route($prefix.'play', 1)), $game['topic']);

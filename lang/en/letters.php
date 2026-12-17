@@ -8,4 +8,6 @@ return [
     'tap_all_small' => 'Tap every small letter that matches the big one!',
     'instructions' => 'Match each big letter with its small letter twin!',
     'tagline' => 'Match big and small letters!',
+    'guide_title' => 'Letters in order',
+    'guide_help' => 'These are this level\'s letters in A-B-C order. The letter to find lights up.',
 ];

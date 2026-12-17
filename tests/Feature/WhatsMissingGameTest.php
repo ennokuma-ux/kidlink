@@ -186,11 +186,11 @@ class WhatsMissingGameTest extends TestCase
         );
 
         $play = $this->get('/student/games/whats-missing/play/1')->assertOk();
-        $play->assertDontSee('Choose a game:', 'The what\'s-missing play page should hide the game switcher.');
-        $this->assertStringNotContainsString(
+        $play->assertSee('Choose a game:')->assertSee('data-level-map', false);
+        $this->assertStringContainsString(
             'href="'.route('student.games.numbers.stage-select').'"',
             $play->getContent(),
-            'The what\'s-missing play page should not link the sibling Numbers game.'
+            'The play page shows the level map and its topic switcher.'
         );
     }
 }

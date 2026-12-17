@@ -203,11 +203,11 @@ class ShapesBingoGameTest extends TestCase
         );
 
         $play = $this->get('/student/games/shapes-bingo/play/1')->assertOk();
-        $play->assertDontSee('Choose a game:', 'The bingo play page should hide the game switcher.');
-        $this->assertStringNotContainsString(
+        $play->assertSee('Choose a game:')->assertSee('data-level-map', false);
+        $this->assertStringContainsString(
             'href="'.route('student.games.shapes.stage-select').'"',
             $play->getContent(),
-            'The bingo play page should not link the sibling Shapes game.'
+            'The play page shows the level map and its topic switcher.'
         );
     }
 }

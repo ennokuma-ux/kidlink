@@ -2,7 +2,8 @@
 
 @php
     $student = request()->attributes->get('gameStudent');
-    $back = $stageSelect ? route('student.home') : route('student.games.'.$game.'.stage-select');
+    $back = route('student.home');
+    $catalogGame = \App\Games\GameCatalog::game($game);
 @endphp
 
 <header class="bg-kl-surface" data-child-game-header>
@@ -37,3 +38,8 @@
     </div>
     <x-ui.rainbow class="kl-child-rainbow" />
 </header>
+@if(! $stageSelect && isset($stageMap))
+    <x-stage-select embedded :game="$game" :topic="$catalogGame['topic']" lang="" :levels="$stageMap['levels']"
+        :total-score="$stageMap['score']" :playing="$stageMap['playing']" />
+    <div id="kl-game-board" class="scroll-mt-2" data-game-board-anchor></div>
+@endif

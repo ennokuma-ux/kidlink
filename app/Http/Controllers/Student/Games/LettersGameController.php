@@ -49,6 +49,9 @@ class LettersGameController extends GameStageController
             ];
         }
 
-        return ['rounds' => $rounds];
+        $alphabet = $stage->itemPool;
+        sort($alphabet);
+
+        return ['rounds' => $rounds, 'alphabet' => $alphabet];
     }
 }

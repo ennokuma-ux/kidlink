@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Games\GameLevels;
+use App\Games\GameProgress;
 use App\Modules\Audit\Enums\AuditAction;
 use App\Modules\Audit\Models\AuditLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -98,5 +100,23 @@ class ComplianceRevisionTest extends TestCase
         $this->assertStringNotContainsString('data-ui-rainbow', substr($sidebar, 0, strpos($sidebar, '</aside>')));
         $page->assertDontSee('name="locale"', false);
         $this->get(route('admin.my-settings'))->assertOk()->assertSee('data-language-settings', false)->assertSee('name="locale"', false);
+    }
+
+    // Opens a game at the current stage with the level map above the board, and shows letters in A-B-C order.
+    public function test_game_page_combines_level_map_and_board_with_a_letter_guide(): void
+    {
+        $worker = $this->account('teacher');
+        $child = $this->child($worker);
+        $this->assignCatalogGames($child);
+        $this->actingAs($worker)->post(route('child-mode.enter', $child));
+        app(GameProgress::class)->completePractice($child, 'letters');
+
+        $pool = app(GameLevels::class)->level('letters', 1)->itemPool;
+        sort($pool);
+        $page = $this->get(route('student.games.letters.stage-select'))->assertOk()
+            ->assertSee('data-level-map', false)->assertSee('id="kl-game-board"', false)
+            ->assertSee(route('student.games.letters.play', 1).'#kl-game-board', false)
+            ->assertSee('id="letterOptions"', false)->assertSee('data-letter-guide', false);
+        $page->assertSeeInOrder(array_map(fn (string $letter) => 'data-guide-letter="'.$letter.'"', $pool), false);
     }
 }

@@ -673,6 +673,10 @@
         padding-bottom: 2rem;
         padding-left: max(1.5rem, calc(19rem - max(0px, (100vw - 70rem) / 2)));
     }
+
+    .kl-child-play .ss-embedded {
+        padding-left: max(1.5rem, calc(19rem - max(0px, (100vw - 70rem) / 2)));
+    }
 }
 
 .kl-child-play #kl-tut-intro .kl-tut-sub { color: rgb(var(--kl-ink-muted)); }

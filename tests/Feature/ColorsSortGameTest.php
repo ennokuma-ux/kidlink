@@ -208,11 +208,11 @@ class ColorsSortGameTest extends TestCase
         );
 
         $play = $this->get('/student/games/colors-sort/play/1')->assertOk();
-        $play->assertDontSee('Choose a game:', 'The color-sort play page should hide the game switcher.');
-        $this->assertStringNotContainsString(
+        $play->assertSee('Choose a game:')->assertSee('data-level-map', false);
+        $this->assertStringContainsString(
             'href="'.route('student.games.colors.stage-select').'"',
             $play->getContent(),
-            'The color-sort play page should not link the sibling Colors game.'
+            'The play page shows the level map and its topic switcher.'
         );
     }
 }
