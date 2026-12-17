@@ -64,7 +64,7 @@ class ParentResultsMilestonesAttendanceTest extends TestCase
             ->assertOk()
             ->assertSee('Color Sort')
             ->assertSee('Letters')
-            ->assertSee('5 / 5 correct')
+            ->assertSee('5 of 5 correct')
             ->assertSee('1m 15s')
             ->assertSee('75%'); // average of 100 and 50
     }

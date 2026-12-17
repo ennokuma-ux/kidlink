@@ -59,7 +59,7 @@ return [
     'col_mistakes' => 'Mga Sayop',
     'col_accuracy' => 'Pagkatadlong',
     'level_label' => 'Level :n',
-    'score_of' => ':score / :total husto',
+    'score_of' => ':score sa :total husto',
     'mistakes_count' => '{0} wala sang sayop|{1} 1 ka sayop|[2,*] :count ka sayop',
     'showing_latest' => 'Ginapakita ang pinakabag-o nga :count ka score.',
     'classroom_scores' => 'Mga Score sa Gawain sa Klase',

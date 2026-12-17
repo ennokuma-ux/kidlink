@@ -41,7 +41,7 @@
                         'danger' => 'red', 'warning' => 'yellow', 'info' => 'blue', 'primary' => 'purple', default => 'green',
                     };
                     @endphp
-                    <x-ui.progress :label="$label" :value="$data[$index]" :max="$total" :color="$color" :value-label="$data[$index].' / '.$total" />
+                    <x-ui.progress :label="$label" :value="$data[$index]" :max="$total" :color="$color" :value-label="__('common.of_total', ['count' => $data[$index], 'total' => $total])" />
                 @endforeach
             @else
                 <p class="text-sm text-kl-ink-muted">{{ __('admin_revision.not_assessed') }}</p>

@@ -45,7 +45,7 @@
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <x-ui.stat :label="__('admin_revision.enrolled_children')" :value="$enrolledCount"
             :subtitle="trans_choice('admin_revision.section_count', $sectionCount)" icon="people" />
-        <x-ui.stat :label="__('admin_revision.campus_attendance')" :value="$attendanceRate" :suffix="$attended.' / '.$recorded"
+        <x-ui.stat :label="__('admin_revision.campus_attendance')" :value="$attendanceRate" :suffix="__('common.of_total', ['count' => $attended, 'total' => $recorded])"
             :subtitle="__('admin_revision.today')" icon="calendar" variant="success" />
         <x-ui.stat :label="__('admin_revision.corrections_queue')" :value="$pendingCorrectionCount" icon="clipboard" variant="warning">
             <x-slot:badge>{{ __('attendance.corrections.pending') }}</x-slot:badge>
@@ -113,7 +113,6 @@
     <x-ui.card :title="__('school_year.quick_links')">
         @if($year)
             <div class="mb-4 flex flex-wrap items-center gap-3">
-                <x-ui.badge variant="success">{{ __('school_year.active_year') }}</x-ui.badge>
                 <p class="text-sm text-kl-ink-muted">{{ __('school_year.dates', ['start' => $year->starts_on, 'end' => $year->ends_on]) }}</p>
                 <p class="text-sm text-kl-ink-muted">{{ __('school_year.assigned_cdws') }} <span class="font-mono">{{ $assignedCdwCount }}</span></p>
                 <p class="text-sm text-kl-ink-muted">{{ __('school_year.pending_requests') }} <span class="font-mono">{{ $pendingAccountRequests }}</span></p>
@@ -121,7 +120,7 @@
         @endif
         <nav class="flex flex-wrap gap-2" aria-label="{{ __('school_year.quick_links') }}">
             @if($year)
-                <x-ui.button size="sm" variant="secondary" :href="$yearUrl">{{ __('school_year.open_year', ['label' => $year->label]) }}</x-ui.button>
+                <x-ui.button size="sm" variant="secondary" :href="$yearUrl">{{ __('school_year.years') }}</x-ui.button>
             @endif
             <x-ui.button size="sm" variant="secondary" :href="route('admin.users.index')">{{ __('nav.manage_users') }}</x-ui.button>
             <x-ui.button size="sm" variant="secondary" :href="route('admin.account-requests.index')">{{ __('nav.account_requests') }}</x-ui.button>

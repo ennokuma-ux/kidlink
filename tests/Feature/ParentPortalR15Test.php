@@ -52,7 +52,7 @@ class ParentPortalR15Test extends TestCase
 
         $page = $this->actingAs($parent)->get(route('parent.dashboard', ['child_id' => $child->id]))->assertOk()
             ->assertSee('data-today-attendance', false)->assertSee(AttendanceStatus::Late->label())
-            ->assertSee('2 / 4')->assertSee($band->label)->assertSee('7 domains with scaled scores')
+            ->assertSee('2 of 4')->assertSee($band->label)->assertSee('7 domains with scaled scores')
             ->assertSee(GameCatalog::game('colors-sort')['name'])->assertSee('92%')
             ->assertSee('08:25')->assertSee('value="10" max="19"', false);
         $this->assertSame(AttendanceStatus::Late, $page->viewData('register')['status']);

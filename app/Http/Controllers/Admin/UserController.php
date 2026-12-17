@@ -39,7 +39,7 @@ class UserController extends Controller
         $activeCounts = User::query()->where('is_active', true)->toBase()->selectRaw('role, COUNT(*) AS total')
             ->groupBy('role')->pluck('total', 'role');
         $stats = [
-            'active' => (int) $activeCounts->sum(),
+            'active' => (int) $activeCounts->except(config('kidlink.profiling.admin_account_hidden_roles'))->sum(),
             'teachers' => (int) ($activeCounts['teacher'] ?? 0),
             'parents' => (int) ($activeCounts['parent'] ?? 0),
             'students' => (int) ($activeCounts['student'] ?? 0),
@@ -55,7 +55,7 @@ class UserController extends Controller
         return view('admin.users', compact('users', 'archivedUsers', 'stats', 'year', 'sections', 'addSelections', 'pendingApprovals'));
     }
 
-    // Applies account name, email, and role filters to both account tabs.
+    // Applies account name, email, and role filters to both account tabs; child logins show only when that role is chosen.
     private function filteredAccounts(string $search, string $role): Builder
     {
         $accounts = User::query();
@@ -67,6 +67,8 @@ class UserController extends Controller
         }
         if ($role !== '') {
             $accounts->where('role', $role);
+        } else {
+            $accounts->whereNotIn('role', config('kidlink.profiling.admin_account_hidden_roles'));
         }
 
         return $accounts->orderBy('first_name')->orderBy('last_name')->orderBy('id');

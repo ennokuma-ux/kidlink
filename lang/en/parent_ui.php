@@ -59,7 +59,7 @@ return [
     'col_mistakes' => 'Mistakes',
     'col_accuracy' => 'Accuracy',
     'level_label' => 'Level :n',
-    'score_of' => ':score / :total correct',
+    'score_of' => ':score of :total correct',
     'mistakes_count' => '{0} no mistakes|{1} 1 mistake|[2,*] :count mistakes',
     'showing_latest' => 'Showing the latest :count scores.',
     'classroom_scores' => 'Classroom Activity Scores',

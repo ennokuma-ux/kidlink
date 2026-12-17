@@ -3,7 +3,7 @@
 return [
     'learners' => ':count Mag-aaral',
     'classroom_summary' => 'Classroom summary', // TODO translate
-    'ratio' => ':count / :total', // TODO translate
+    'ratio' => ':count sa :total',
     'excused' => '{1} :count excused absence|[0,*] :count excused absences', // TODO translate
     'absent_today' => 'Absent Ngayon: :count',
     'no_value' => '-', // TODO translate

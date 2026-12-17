@@ -3,7 +3,7 @@
 return [
     'learners' => '{1} :count Learner|[0,*] :count Learners',
     'classroom_summary' => 'Classroom summary',
-    'ratio' => ':count / :total',
+    'ratio' => ':count of :total',
     'excused' => '{1} :count excused absence|[0,*] :count excused absences',
     'absent_today' => 'Absent today: :count',
     'no_value' => '-',

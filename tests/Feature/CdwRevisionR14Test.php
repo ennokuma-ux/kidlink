@@ -68,8 +68,8 @@ final class CdwRevisionR14Test extends TestCase
         $this->recommend($private, RecommendationStatus::Pending);
 
         $response = $this->get(route('teacher.dashboard'))->assertOk()
-            ->assertSeeText('3 Learners')->assertSeeText('2 / 3')->assertSeeText('1 excused absence')
-            ->assertSeeText('1 / 3')->assertSeeText('1 / '.$items->count())
+            ->assertSeeText('3 Learners')->assertSeeText('2 of 3')->assertSeeText('1 excused absence')
+            ->assertSeeText('1 of 3')->assertSeeText('1 of '.$items->count())
             ->assertSeeText(__('cdw.in_progress'))->assertSeeText('Present Learner')
             ->assertDontSeeText('Private Learner')->assertDontSeeText('Archived Learner');
         $summary = $response->viewData('cdwSummary');

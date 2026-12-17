@@ -61,7 +61,7 @@ final class RevisionR13AdminViewsTest extends TestCase
         $this->mark($otherToday, $this->child($worker), 'Absent');
 
         $page = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()
-            ->assertSee('Center Setup Checklist')->assertSee('2 / 5');
+            ->assertSee('Center Setup Checklist')->assertSee('2 of 5');
         $this->assertSame(4, $page->viewData('enrolledCount'));
         $this->assertSame(2, $page->viewData('sectionCount'));
         $this->assertSame(['attended' => 2, 'recorded' => 5], $page->viewData('todayAttendance'));

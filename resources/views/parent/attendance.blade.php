@@ -8,7 +8,7 @@
 <div class="space-y-6">
     <x-parent.child-switcher :children="$children" :child="$child" :search="$childSearch" />
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <x-ui.stat :title="__('parent_ui.present_days')" :subtitle="$month->translatedFormat('F Y')" :value="($present + $late).' / '.$total"
+        <x-ui.stat :title="__('parent_ui.present_days')" :subtitle="$month->translatedFormat('F Y')" :value="__('common.of_total', ['count' => $present + $late, 'total' => $total])"
             icon="calendar" variant="success" mono>
             @if($total > 0)
                 <x-slot:badge>{{ $rate }}%</x-slot:badge>

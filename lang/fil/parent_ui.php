@@ -59,7 +59,7 @@ return [
     'col_mistakes' => 'Mga Mali',
     'col_accuracy' => 'Katumpakan',
     'level_label' => 'Level :n',
-    'score_of' => ':score / :total tama',
+    'score_of' => ':score sa :total tama',
     'mistakes_count' => '{0} walang mali|{1} 1 mali|[2,*] :count mali',
     'showing_latest' => 'Ipinapakita ang pinakabagong :count iskor.',
     'classroom_scores' => 'Mga Iskor sa Gawain sa Klase',

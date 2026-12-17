@@ -37,7 +37,7 @@
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <x-ui.stat :title="__('parent_ui.monthly_attendance')" :subtitle="today()->translatedFormat('F Y')"
-                :value="($register['present'] + $register['late']).' / '.$register['total']" icon="calendar" variant="success" mono data-month-attendance />
+                :value="__('common.of_total', ['count' => $register['present'] + $register['late'], 'total' => $register['total']])" icon="calendar" variant="success" mono data-month-attendance />
             <x-ui.stat :title="__('parent_ui.eccd_result')" :value="$assessment['band']?->label ?? __('parent_ui.not_assessed')"
                 :subtitle="$assessment ? trans_choice('parent_ui.assessed_domains', $assessment['domains']->whereNotNull('score')->count()) : null"
                 icon="trophy" variant="violet" data-eccd-summary />

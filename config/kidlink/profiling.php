@@ -9,5 +9,6 @@ return [
     'account_age_filter_limit' => 150,
     'request_password_length' => 12,
     'admin_account_page_size' => 10,
+    'admin_account_hidden_roles' => ['student'],
     'account_picker_page_size' => 12,
 ];

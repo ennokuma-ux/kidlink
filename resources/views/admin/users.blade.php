@@ -10,7 +10,8 @@
     $accountView = request('view') === 'archived' ? 'archived' : 'active';
     $submittedAccount = old();
     $creatingChild = request('create') === 'child';
-    $columns = [__('admin_ui.name'), __('admin_ui.email'), __('admin_ui.role'), __('admin_ui.contact'), __('admin_ui.status'), __('admin_ui.actions')];
+    $columns = [__('admin_ui.name'), __('admin_ui.email'), __('admin_ui.contact'), __('admin_ui.status'), __('admin_ui.actions')];
+    $internalLogin = '@'.config('kidlink.child_mode.internal_login_domain');
     $accountFields = array_diff_key($submittedAccount, array_filter($submittedAccount, 'is_array'));
 @endphp
 <style>
@@ -46,7 +47,7 @@
 </div>
 @endif
 <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    <x-ui.stat :label="__('admin_revision.active_users')" :value="$stats['active']" icon="people" :detail="__('admin_ui.students').' · '.$stats['students']" />
+    <x-ui.stat :label="__('admin_revision.active_users')" :value="$stats['active']" icon="people" :detail="__('admin_ui.child_logins', ['count' => $stats['students']])" />
     <x-ui.stat :label="__('admin_ui.teachers')" :value="$stats['teachers']" icon="graduation-cap" variant="success" />
     <x-ui.stat :label="__('admin_ui.parents')" :value="$stats['parents']" icon="people" variant="violet" />
     <x-ui.stat :label="__('admin_ui.super_admins')" :value="$stats['admins']" icon="person" variant="warning" />
@@ -104,51 +105,42 @@
                 @forelse($users as $user)
                 <tr role="row">
                     <x-ui.table-cell :label="$columns[0]">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 bg-kl-primary rounded-full flex items-center justify-center text-kl-on-primary font-bold text-sm">
-                                {{ strtoupper(substr($user->first_name, 0, 1)) }}{{ strtoupper(substr($user->last_name, 0, 1)) }}
-                            </div>
-                            <span class="font-medium text-kl-ink">{{ $user->full_name }}</span>
-                        </div>
+                        @include('admin.partials.account-name', ['account' => $user])
                     </x-ui.table-cell>
-                    <x-ui.table-cell :label="$columns[1]">{{ $user->email }}</x-ui.table-cell>
-                    <x-ui.table-cell :label="$columns[2]">
-                        <x-ui.badge :variant="match ($user->role) { 'teacher' => 'info', 'parent' => 'violet', 'super_admin', 'admin' => 'warning', default => 'neutral' }">
-                            {{ __($user->role === 'admin' ? 'admin_ui.super_admin' : 'admin_ui.'.$user->role) }}
-                        </x-ui.badge>
-                    </x-ui.table-cell>
-                    <x-ui.table-cell :label="$columns[3]">{{ $user->contact ?? __('design.not_available') }}</x-ui.table-cell>
-                    <x-ui.table-cell :label="$columns[4]">
+                    <x-ui.table-cell :label="$columns[1]" class="break-all">{{ str_ends_with($user->email, $internalLogin) ? __('admin_ui.child_login_no_email') : $user->email }}</x-ui.table-cell>
+                    <x-ui.table-cell :label="$columns[2]">{{ $user->contact ?? __('design.not_available') }}</x-ui.table-cell>
+                    <x-ui.table-cell :label="$columns[3]">
                         <x-ui.badge :variant="$user->is_active ? 'success' : 'neutral'">
                             {{ $user->is_active ? __('admin_ui.active') : __('admin_ui.inactive') }}
                         </x-ui.badge>
                     </x-ui.table-cell>
-                    <x-ui.table-cell :label="$columns[5]">
-                        <div class="flex items-center justify-center gap-2">
+                    <x-ui.table-cell :label="$columns[4]">
+                        <div class="flex items-center justify-end gap-2">
                             @if($user->id !== auth()->id() && $user->role !== 'super_admin')
                             @php($editData = $user->only(['first_name', 'last_name', 'email', 'contact', 'role', 'is_active']) + [
                                 'update_url' => route('admin.users.update', $user), 'selections_url' => route('admin.users.selections', $user),
                             ])
                             <button type="button" title="{{ __('admin_ui.edit') }}"
                                 data-edit='@json($editData)'
-                                class="edit-user-btn kl-touch kl-focus rounded-full border border-kl-border-soft hover:bg-kl-table-head transition text-kl-primary">
-                                <svg class="w-4 h-4 mx-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>
+                                aria-label="{{ __('admin_ui.edit') }}: {{ $user->full_name }}" data-account-edit
+                                class="edit-user-btn kl-touch kl-focus inline-flex items-center justify-center rounded-full border border-kl-border bg-kl-surface text-kl-primary transition hover:bg-kl-table-head">
+                                <x-icon name="pencil" class="size-4" />
                             </button>
                             <form method="POST" action="{{ route('admin.users.archive', $user) }}" class="archive-form" data-name="{{ $user->full_name }}" data-archived="0">
                                 @csrf @method('PUT')
-                                <button type="submit" title="{{ __('admin_ui.archive') }}"
-                                    class="kl-touch kl-focus rounded-full border border-kl-border-soft hover:bg-kl-table-head transition text-kl-primary">
-                                    <img src="{{ asset('assets/icons/file-tray-stacked.svg') }}" alt="" class="inline-block h-5 w-5">
+                                <button type="submit" title="{{ __('admin_ui.archive') }}" aria-label="{{ __('admin_ui.archive') }}: {{ $user->full_name }}" data-account-archive
+                                    class="kl-touch kl-focus inline-flex items-center justify-center rounded-full border border-transparent bg-kl-danger-container text-kl-on-danger-container transition hover:brightness-95">
+                                    <x-icon name="trash" class="size-4" />
                                 </button>
                             </form>
                             @else
-                            <span class="text-xs text-kl-ink-muted">{{ __('design.not_available') }}</span>
+                            <span class="sr-only">{{ __('admin_ui.protected_account') }}</span>
                             @endif
                         </div>
                     </x-ui.table-cell>
                 </tr>
                 @empty
-                <tr role="row"><td role="cell" colspan="6" class="px-6 py-12 text-center text-kl-ink-muted">{{ __('admin_ui.no_accounts_found') }}</td></tr>
+                <tr role="row"><td role="cell" colspan="5" class="px-6 py-12 text-center text-kl-ink-muted">{{ __('admin_ui.no_accounts_found') }}</td></tr>
                 @endforelse
         </x-ui.table>
     </div>
@@ -166,37 +158,27 @@
                     @forelse($archivedUsers as $user)
                     <tr role="row">
                         <x-ui.table-cell :label="$columns[0]">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 bg-kl-border rounded-full flex items-center justify-center text-kl-on-primary font-bold text-sm">
-                                    {{ strtoupper(substr($user->first_name, 0, 1)) }}{{ strtoupper(substr($user->last_name, 0, 1)) }}
-                                </div>
-                                <span class="font-medium text-kl-ink-muted">{{ $user->full_name }}</span>
-                            </div>
+                            @include('admin.partials.account-name', ['account' => $user, 'archived' => true])
                         </x-ui.table-cell>
-                        <x-ui.table-cell :label="$columns[1]">{{ $user->email }}</x-ui.table-cell>
-                        <x-ui.table-cell :label="$columns[2]">
-                            <x-ui.badge :variant="match ($user->role) { 'teacher' => 'info', 'parent' => 'violet', 'super_admin', 'admin' => 'warning', default => 'neutral' }">
-                                {{ __($user->role === 'admin' ? 'admin_ui.super_admin' : 'admin_ui.'.$user->role) }}
-                            </x-ui.badge>
+                        <x-ui.table-cell :label="$columns[1]" class="break-all">{{ str_ends_with($user->email, $internalLogin) ? __('admin_ui.child_login_no_email') : $user->email }}</x-ui.table-cell>
+                        <x-ui.table-cell :label="$columns[2]">{{ $user->contact ?? __('design.not_available') }}</x-ui.table-cell>
+                        <x-ui.table-cell :label="$columns[3]">
+                            <x-ui.badge variant="danger">{{ __('admin_ui.archived') }}</x-ui.badge>
                         </x-ui.table-cell>
-                        <x-ui.table-cell :label="$columns[3]">{{ $user->contact ?? __('design.not_available') }}</x-ui.table-cell>
                         <x-ui.table-cell :label="$columns[4]">
-                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-kl-border-soft text-kl-ink-muted">{{ __('admin_ui.archived') }}</span>
-                        </x-ui.table-cell>
-                        <x-ui.table-cell :label="$columns[5]">
-                            <div class="flex items-center justify-center">
+                            <div class="flex items-center justify-end">
                                 <form method="POST" action="{{ route('admin.users.archive', $user) }}" class="archive-form" data-name="{{ $user->full_name }}" data-archived="1">
                                     @csrf @method('PUT')
-                                    <button type="submit" title="{{ __('admin_ui.restore') }}"
-                                        class="kl-touch kl-focus rounded-full border border-kl-border-soft hover:bg-kl-table-head transition text-kl-on-success-container">
-                                        ▶
+                                    <button type="submit" title="{{ __('admin_ui.restore') }}" aria-label="{{ __('admin_ui.restore') }}: {{ $user->full_name }}" data-account-restore
+                                        class="kl-touch kl-focus inline-flex items-center justify-center rounded-full border border-transparent bg-kl-success-container text-kl-on-success-container transition hover:brightness-95">
+                                        <x-icon name="arrow-back" class="size-4" />
                                     </button>
                                 </form>
                             </div>
                         </x-ui.table-cell>
                     </tr>
                     @empty
-                    <tr role="row"><td role="cell" colspan="6" class="px-6 py-12 text-center text-kl-ink-muted">{{ __('admin_ui.no_archived_accounts') }}</td></tr>
+                    <tr role="row"><td role="cell" colspan="5" class="px-6 py-12 text-center text-kl-ink-muted">{{ __('admin_ui.no_archived_accounts') }}</td></tr>
                     @endforelse
         </x-ui.table>
         </div>
