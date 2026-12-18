@@ -50,24 +50,29 @@ class GameAssignmentController extends Controller
         $directAssignments = StudentGameAssignment::where('teacher_id', $teacherId)->whereIn('student_id', $studentIds)
             ->get(['student_id', 'game_slug'])->groupBy('student_id');
         $classAssignments = StudentGameAssignment::where('teacher_id', $teacherId)->whereNull('student_id')
-            ->whereIn('class_name', $students->pluck('class_name')->filter()->unique())
-            ->get(['class_name', 'game_slug'])->groupBy('class_name');
+            ->whereIn('class_name', $classNames)->get(['class_name', 'game_slug'])->groupBy('class_name');
+        $classGames = $classAssignments->map(fn ($rows) => $rows->pluck('game_slug')->values()->all())->all();
         $activeGames = $overview->forCdw($request->user())['games'];
 
         return view('teacher.game-assignments', compact(
-            'students', 'games', 'classNames', 'directAssignments', 'classAssignments', 'gameProgress', 'search', 'section', 'sections', 'activeGames',
+            'students', 'games', 'classNames', 'directAssignments', 'classAssignments', 'classGames', 'gameProgress', 'search', 'section', 'sections', 'activeGames',
         ));
     }
 
-    // Changes the games assigned directly to a child.
+    // Changes the games assigned directly to a child and returns to that child's open panel.
     public function updateStudent(SaveGameAssignmentsRequest $request, Student $student, AssignGames $assign): RedirectResponse
     {
         $assign->execute($request->user(), $student, null, $request->slugs());
+        $index = route('teacher.game-assignments.index');
+        $previous = strtok(url()->previous(), '#');
+        $list = str_starts_with($previous, $index.'?') || $previous === $index ? $previous : $index;
 
-        return back()->with('success', __('notifications.assignments_saved', ['name' => $student->name]));
+        return redirect()->to($list.'#child-games-'.$student->id)
+            ->with('success', __('notifications.assignments_saved', ['name' => $student->name]))
+            ->with('assignment_mode', 'individual')->with('assignment_student', $student->id);
     }
 
-    // Changes the assignments for one of the CDW's classes.
+    // Changes the assignments for one of the CDW's classes and reopens that class's form.
     public function updateClass(SaveGameAssignmentsRequest $request, AssignGames $assign, ChildAccess $access): RedirectResponse
     {
         $cdw = $request->user();
@@ -75,6 +80,8 @@ class GameAssignmentController extends Controller
         abort_unless($access->forCdw($cdw)->where('class_name', $class)->where('is_active', true)->exists(), 404);
         $assign->execute($cdw, null, $class, $request->slugs());
 
-        return back()->with('success', __('notifications.assignments_saved', ['name' => $class]));
+        return redirect()->to(route('teacher.game-assignments.index').'#classAssignmentSection')
+            ->with('success', __('notifications.assignments_saved', ['name' => CdwRecordFilters::sections($cdw->id)->firstWhere('name', $class)?->display_name ?? Student::sectionLabel($class)]))
+            ->with('assignment_mode', 'class')->with('assignment_class', $class);
     }
 }
